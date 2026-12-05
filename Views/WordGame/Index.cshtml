@@ -1,266 +1,764 @@
 @{
-    ViewData["Title"] = "🔤 单词挑战";
-    var username = Context.Session.GetString("Username") ?? "玩家";
+    Layout = null;
+    ViewData["Title"] = "🔤 单词拼写闯关";
 }
 
-<link rel="stylesheet" href="~/css/casual-game.css" />
-
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔤 单词拼写闯关</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-    .game-container { max-width: 680px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
-    .game-header { text-align: center; padding: 0.6rem 0 1rem; }
-    .game-header h1 {
-        font-size: 2rem; font-weight: 800; margin: 0;
-        background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .game-header .subtitle { color: rgba(255,255,255,0.3); font-size: 0.82rem; margin-top: 0.2rem; }
+    :root { --blue:#3b82f6; --blue-d:#2563eb; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --slate:#f0f4f8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; }
+    body { font-family:'Lexend','PingFang SC','Microsoft YaHei',sans-serif; background:linear-gradient(180deg,#eef4fb 0%,#e6f0fa 100%); color:#1e293b; min-height:100vh; }
+    .hidden { display:none !important; }
+    .btn { cursor:pointer; border:none; font-family:inherit; transition:all .2s; }
+    .btn-primary { background:var(--blue); color:#fff; padding:.75rem 2rem; border-radius:9999px; font-weight:600; box-shadow:0 4px 14px rgba(59,130,246,.25); }
+    .btn-primary:hover { background:var(--blue-d); transform:translateY(-1px); }
+    .btn-secondary { background:#f1f5f9; color:#475569; padding:.75rem 2rem; border-radius:9999px; font-weight:600; }
+    .btn-secondary:hover { background:#e2e8f0; }
+    .card { background:#fff; border-radius:1.6rem; box-shadow:0 10px 25px -8px rgba(30,41,59,.08); border:1px solid #eef2f7; }
 
-    .status-bar {
-        display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
-        background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
-        border-radius: 16px; padding: 0.7rem 1.3rem; margin-bottom: 1rem;
-    }
-    .status-item { color: rgba(255,255,255,0.3); font-size: 0.8rem; display: flex; align-items: center; gap: 0.35rem; }
-    .status-item .value { color: #fff; font-weight: 700; font-size: 1.1rem; }
-    .status-item .value.time { color: #06B6D4; font-variant-numeric: tabular-nums; }
+    /* 顶部 */
+    .topbar { display:flex; align-items:center; gap:.75rem; padding:1rem 1.25rem; }
+    .topbar .brand { font-size:1.15rem; font-weight:700; color:#0f172a; }
+    .topbar .back { color:#64748b; cursor:pointer; font-size:.9rem; }
+    .topbar .spacer { flex:1; }
 
-    .diff-bar { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
-    .diff-btn {
-        padding: 0.4rem 1.3rem; font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.5);
-        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 50px; cursor: pointer; font-family: inherit; transition: all 0.15s ease;
-    }
-    .diff-btn.active { color: #fff; background: rgba(6,182,212,0.2); border-color: rgba(6,182,212,0.5); }
+    /* 学段切换 */
+    .stage-bar { display:flex; gap:.5rem; padding:.25rem 1.25rem 1rem; flex-wrap:wrap; }
+    .stage-btn { padding:.45rem 1.4rem; border-radius:9999px; font-weight:700; font-size:.9rem; border:2px solid #cbd5e1; background:#fff; color:#475569; cursor:pointer; transition:all .15s; font-family:inherit; }
+    .stage-btn.active { border-color:var(--blue); background:var(--blue); color:#fff; }
 
-    .word-card {
-        background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
-        border-radius: 24px; padding: 2rem 1.4rem 1.6rem; text-align: center; margin-bottom: 1rem;
-    }
-    .word-cn { font-size: 2.8rem; font-weight: 800; color: #fff; margin-bottom: 0.6rem; }
-    .word-hint { color: rgba(255,255,255,0.45); font-size: 1.25rem; letter-spacing: 0.25em; font-weight: 700; font-family: 'Consolas', 'Courier New', monospace; }
-    .word-hint-note { color: rgba(255,255,255,0.2); font-size: 0.75rem; margin-top: 0.3rem; }
+    /* 词表选择 */
+    .book-bar { display:flex; gap:.5rem; padding:0 1.25rem 1rem; flex-wrap:wrap; }
+    .book-btn { padding:.4rem 1.1rem; border-radius:9999px; font-weight:600; font-size:.82rem; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; cursor:pointer; transition:all .15s; font-family:inherit; }
+    .book-btn.active { border-color:var(--blue); background:#eff6ff; color:var(--blue); }
+    .book-note { width:100%; font-size:.78rem; color:#94a3b8; margin-top:.25rem; }
 
-    .answer-row { display: flex; gap: 0.6rem; margin-bottom: 0.5rem; }
-    .answer-input {
-        flex: 1; padding: 0.9rem 1.2rem; font-size: 1.15rem; color: #fff;
-        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 14px; font-family: inherit; outline: none; transition: border-color 0.2s ease;
-    }
-    .answer-input:focus { border-color: rgba(6,182,212,0.5); }
-    .answer-input.good { border-color: rgba(40,167,69,0.6); background: rgba(40,167,69,0.08); }
-    .answer-input.bad { border-color: rgba(220,53,69,0.6); background: rgba(220,53,69,0.08); animation: shake 0.4s; }
-    @@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .container { max-width:960px; margin:0 auto; padding:0 1rem 3rem; }
 
-    .submit-btn {
-        padding: 0 1.6rem; font-size: 1rem; font-weight: 700; color: #fff;
-        background: linear-gradient(135deg, #06B6D4, #3B82F6); border: none; border-radius: 14px;
-        cursor: pointer; font-family: inherit; transition: all 0.2s ease;
-    }
-    .submit-btn:hover { transform: translateY(-1px); }
+    /* 首页 */
+    .intro-title { text-align:center; margin:1.5rem 0 .5rem; }
+    .intro-title h1 { font-size:2rem; font-weight:800; color:#0f172a; margin:0; }
+    .intro-title p { color:#64748b; margin:.4rem 0 0; }
 
-    .feedback { text-align: center; margin-top: 0.7rem; font-weight: 700; font-size: 0.98rem; min-height: 1.5em; }
-    .feedback.good { color: #4ade80; }
-    .feedback.bad { color: #f87171; }
+    .mode-bar { display:flex; justify-content:center; gap:.75rem; margin:1rem 0 1.5rem; }
+    .mode-btn { padding:.55rem 1.6rem; border-radius:9999px; font-weight:700; border:2px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer; transition:all .15s; font-family:inherit; }
+    .mode-btn.active { background:var(--blue); color:#fff; }
 
-    .start-wrap { text-align: center; padding: 3rem 0; }
-    .big-btn {
-        display: inline-block; padding: 0.9rem 2.6rem; font-size: 1.05rem; font-weight: 800; color: #fff;
-        background: linear-gradient(135deg, #06B6D4, #3B82F6); border: none; border-radius: 50px;
-        cursor: pointer; font-family: inherit; transition: all 0.2s ease; box-shadow: 0 6px 20px rgba(6,182,212,0.3);
-    }
-    .big-btn:hover { transform: translateY(-2px); }
+    .level-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; }
+    .level-card { padding:1.4rem; cursor:pointer; transition:transform .15s, box-shadow .15s; position:relative; }
+    .level-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px -10px rgba(30,41,59,.15); }
+    .level-card .lvl-emoji { font-size:2.6rem; }
+    .level-card .lvl-name { font-size:1.1rem; font-weight:700; margin:.4rem 0 .2rem; }
+    .level-card .lvl-desc { font-size:.8rem; color:#64748b; }
+    .level-card .lvl-status { margin-top:.8rem; font-weight:700; font-size:.85rem; color:var(--blue); }
+    .level-card.locked { filter:grayscale(1); opacity:.55; cursor:not-allowed; }
+    .level-card.locked .lvl-status { color:#94a3b8; }
+    .level-card.test { border:2px dashed #cbd5e1; background:#f8fafc; }
+    .level-card.test .lvl-name { color:#64748b; }
 
-    .result-panel {
-        display: none; background: rgba(255,255,255,0.03); border: 1px solid rgba(6,182,212,0.3);
-        border-radius: 20px; padding: 1.6rem 1.2rem; margin-top: 1rem; text-align: center;
-    }
-    .result-panel.show { display: block; }
-    .result-panel h2 { color: #06B6D4; font-weight: 800; margin-bottom: 0.6rem; }
+    .foot-actions { display:flex; justify-content:center; gap:1rem; margin-top:2rem; flex-wrap:wrap; }
+    .mistake-entry { padding:.7rem 1.8rem; border-radius:9999px; background:#fff; border:1px solid #e2e8f0; color:#334155; font-weight:700; cursor:pointer; font-family:inherit; }
 
-    .lb-panel { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 1rem 1.1rem; margin-top: 1.4rem; }
+    /* 游戏页 */
+    .game-wrap { max-width:640px; margin:0 auto; }
+    .game-head { display:flex; justify-content:space-between; align-items:center; margin:.5rem 0 1rem; }
+    .game-head .g-title { font-weight:700; color:var(--blue); }
+    .game-head .g-prog { color:#64748b; font-size:.9rem; }
+    .q-card { padding:2rem 1.5rem; text-align:center; }
+    .q-pos { color:var(--blue); font-size:1.2rem; font-weight:600; }
+    .q-cn { font-size:2rem; font-weight:700; color:#0f172a; margin:.3rem 0; }
+    .q-ph { font-size:1.1rem; color:var(--blue); min-height:1.6rem; opacity:.85; }
+    .q-len { font-size:.85rem; color:#94a3b8; }
+    .q-input { width:100%; max-width:22rem; padding:.8rem 1rem; font-size:1.6rem; text-align:center; border:2px solid #cbd5e1; border-radius:1rem; outline:none; font-family:inherit; letter-spacing:.08em; }
+    .q-input:focus { border-color:var(--blue); }
+    .q-input.correct { border-color:var(--green); background:#f0fdf4; }
+    .q-input.wrong { border-color:var(--red); background:#fef2f2; }
+    .q-actions { display:flex; justify-content:center; gap:.75rem; margin-top:1rem; }
+    .audio-btn { width:3.6rem; height:3.6rem; border-radius:50%; background:#eff6ff; color:var(--blue); font-size:1.5rem; border:none; cursor:pointer; font-family:inherit; }
+    .audio-btn:hover { background:#dbeafe; }
+
+    /* 结果页 */
+    .result-wrap { max-width:640px; margin:0 auto; text-align:center; padding-top:2rem; }
+    .result-icon { font-size:4rem; }
+    .result-title { font-size:1.8rem; font-weight:800; color:#0f172a; }
+    .result-rate { font-size:3rem; font-weight:800; color:var(--blue); margin:.5rem 0; }
+    .result-detail { color:#64748b; }
+
+    /* 错题本 */
+    .mistake-wrap { max-width:860px; margin:0 auto; }
+    .mistake-table { width:100%; border-collapse:collapse; }
+    .mistake-table th, .mistake-table td { padding:.7rem .6rem; text-align:left; border-bottom:1px solid #f1f5f9; font-size:.88rem; }
+    .mistake-table th { background:#f8fafc; color:#64748b; font-weight:600; }
+    .mistake-table tr:nth-child(even) { background:#fafcfe; }
+
+    /* 管理员 */
+    .admin-gear { position:fixed; top:.75rem; right:.75rem; z-index:50; width:2rem; height:2rem; border-radius:50%; background:rgba(255,255,255,.7); border:1px solid #e2e8f0; cursor:pointer; font-size:.95rem; }
+    .modal-mask { position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:100; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .modal-box { background:#fff; border-radius:1.5rem; padding:1.5rem; max-width:22rem; width:100%; box-shadow:0 20px 50px rgba(0,0,0,.2); }
+
+    .toast { position:fixed; left:50%; top:5%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:.6rem 1.3rem; border-radius:9999px; font-size:.9rem; z-index:200; opacity:0; transition:opacity .25s; pointer-events:none; }
+    .toast.show { opacity:1; }
 </style>
+</head>
+<body>
 
-<div class="game-container">
-    <div class="game-header">
-        <h1>🔤 单词挑战</h1>
-        <div class="subtitle">限时看中文打英文 · 连对加分</div>
+<div class="topbar">
+    <span class="back" onclick="backToIntro()">← 返回</span>
+    <span class="brand">🔤 单词拼写闯关</span>
+    <span class="spacer"></span>
+</div>
+<div class="admin-gear" onclick="openAdmin()">⚙️</div>
+<div class="toast" id="toast"></div>
+
+<!-- 首页 -->
+<div id="introPage" class="container">
+    <div class="intro-title">
+        <h1>英语单词拼写闯关</h1>
+        <p>按学段 · 版本 · 年级 · 单元精细闯关，越练越强！</p>
     </div>
 
-    <div class="status-bar">
-        <span class="status-item">⭐ 得分 <span class="value" id="score">0</span></span>
-        <span class="status-item">🔥 连对 <span class="value" id="combo">0</span></span>
-        <span class="status-item">⏱️ 剩余 <span class="value time" id="time">60</span>s</span>
-        <span class="status-item">🏆 最佳 <span class="value" id="best">0</span></span>
+    <div class="stage-bar" id="stageBar"></div>
+    <div class="book-bar" id="bookBar"></div>
+
+    <div class="mode-bar">
+        <button id="modeChinese" class="mode-btn active" onclick="setGameMode('chinese')">看中文写单词</button>
+        <button id="modeDictation" class="mode-btn" onclick="setGameMode('dictation')">听写模式</button>
     </div>
 
-    <div class="diff-bar" id="diffBar">
-        <button class="diff-btn" data-s="90">😀 简单 90s</button>
-        <button class="diff-btn active" data-s="60">🙂 普通 60s</button>
-        <button class="diff-btn" data-s="40">😈 困难 40s</button>
-    </div>
+    <div class="level-grid" id="levelGrid"></div>
 
-    <div class="start-wrap" id="startWrap">
-        <button class="big-btn" id="startBtn">▶️ 开始挑战</button>
-        <div class="muted" style="color:rgba(255,255,255,0.3);font-size:0.82rem;margin-top:0.8rem;">输入英文单词，回车提交</div>
-    </div>
-
-    <div id="gameArea" style="display:none;">
-        <div class="word-card">
-            <div class="word-cn" id="wordCn">苹果</div>
-            <div class="word-hint" id="wordHint">a _ _ _ _</div>
-            <div class="word-hint-note">提示：首字母 + 长度</div>
-        </div>
-        <div class="answer-row">
-            <input type="text" class="answer-input" id="answerInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入英文单词…" />
-            <button class="submit-btn" id="submitBtn">确定</button>
-        </div>
-        <div class="feedback" id="feedback"></div>
-    </div>
-
-    <div class="result-panel" id="result">
-        <h2>🎉 挑战结束！</h2>
-        <div class="my-best-bar" id="myBestBar" style="justify-content:center;margin-bottom:0.8rem;"></div>
-        <button class="big-btn" id="againBtn">🔄 再来一局</button>
-    </div>
-
-    <div class="lb-panel">
-        <div class="panel-title">🏆 全站排行榜</div>
-        <div id="lb"></div>
+    <div class="foot-actions">
+        <button class="mistake-entry" onclick="showMistakeBook()">📖 我的错题本</button>
+        <button class="mistake-entry" onclick="openWordImport()">📥 导入词表</button>
+        <button class="mistake-entry" onclick="exportProgress()">⬆️ 导出进度</button>
+        <button class="mistake-entry" onclick="document.getElementById('importProgressInput').click()">⬇️ 导入进度</button>
+        <input type="file" id="importProgressInput" class="hidden" accept=".json" onchange="importProgress(event)">
     </div>
 </div>
 
-<script src="~/js/casual-game.js"></script>
+<!-- 游戏页 -->
+<div id="gamePage" class="container hidden">
+    <div class="game-wrap">
+        <div class="game-head">
+            <span class="g-title" id="gTitle">关卡</span>
+            <span class="g-prog" id="gProg">0/0</span>
+        </div>
+        <div class="card q-card">
+            <div class="q-pos" id="qPos"></div>
+            <div class="q-cn" id="qCn"></div>
+            <div class="q-ph" id="qPh"></div>
+            <div class="q-len" id="qLen"></div>
+            <div class="q-actions" style="margin-bottom:.75rem;">
+                <button class="audio-btn" id="audioBtn" onclick="speakCurrent()">🔊</button>
+            </div>
+            <input type="text" id="qInput" class="q-input" placeholder="输入单词" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')checkAnswer()">
+            <div class="q-actions">
+                <button class="btn btn-secondary" onclick="showHint()">💡 提示</button>
+                <button class="btn btn-primary" onclick="checkAnswer()">确认</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 结果页 -->
+<div id="resultPage" class="container hidden">
+    <div class="result-wrap">
+        <div class="result-icon" id="resultIcon">🎉</div>
+        <div class="result-title" id="resultTitle">完成！</div>
+        <div class="result-rate" id="resultRate">0%</div>
+        <p class="result-detail" id="resultDetail"></p>
+        <div style="display:flex;justify-content:center;gap:.75rem;margin-top:1.25rem;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="backToIntro()">返回首页</button>
+            <button class="btn btn-primary" id="retryWrongBtn" onclick="retryWrongWords()">挑战未掌握单词</button>
+            <button class="btn btn-primary" id="nextLevelBtn" onclick="startNextLevel()">进入下一关</button>
+        </div>
+    </div>
+</div>
+
+<!-- 错题本 -->
+<div id="mistakePage" class="container hidden">
+    <div class="mistake-wrap">
+        <div style="display:flex;align-items:center;gap:1rem;margin:.5rem 0 1rem;">
+            <button class="btn btn-secondary" onclick="backToIntro()">← 返回</button>
+            <h2 style="font-size:1.4rem;margin:0;">📖 我的错题本</h2>
+            <span class="spacer" style="flex:1;"></span>
+            <button class="btn btn-secondary" onclick="exportMistakes()">导出</button>
+            <button class="btn btn-primary" id="practiceSelectedBtn" onclick="practiceSelected()">练习选中</button>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+            <table class="mistake-table">
+                <thead><tr>
+                    <th style="width:2rem;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                    <th>单词</th><th>音标</th><th>中文</th><th>错误次数</th><th>正确次数</th>
+                </tr></thead>
+                <tbody id="mistakeList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 导入词表弹窗 -->
+<div id="wordImportModal" class="modal-mask hidden">
+    <div class="modal-box" style="max-width:30rem;">
+        <h2 style="margin-top:0;">📥 导入词表</h2>
+        <p style="color:#64748b;font-size:.85rem;margin-top:-.5rem;">按「版本/年级/单元」命名，例如：人教版七年级 Unit 1</p>
+        <input type="text" id="wordImportName" placeholder="词表名称（如：人教版七年级 Unit 1）" style="width:100%;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:.6rem;margin-bottom:.6rem;">
+        <textarea id="wordImportText" rows="6" placeholder="CSV：单词,音标,中文（每行一个）&#10;apple,/ˈæpl/,n. 苹果&#10;book,/bʊk/,n. 书&#10;&#10;或 JSON：[{&quot;en&quot;:&quot;apple&quot;,&quot;ph&quot;:&quot;/ˈæpl/&quot;,&quot;cn&quot;:&quot;n. 苹果&quot;}]" style="width:100%;padding:.7rem;border:1px solid #cbd5e1;border-radius:.6rem;font-family:inherit;resize:vertical;"></textarea>
+        <div style="display:flex;gap:.6rem;margin-top:.6rem;">
+            <button class="btn btn-primary" style="flex:1;" onclick="importWordList()">导入</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('wordImportText').value='';">清空</button>
+            <button class="btn btn-secondary" onclick="closeWordImport()">取消</button>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;margin-top:.6rem;" onclick="document.getElementById('wordImportFile').click()">📁 或选择文件导入</button>
+        <input type="file" id="wordImportFile" class="hidden" accept=".csv,.json,.txt" onchange="importWordFile(event)">
+    </div>
+</div>
+
+<div id="adminModal" class="modal-mask hidden">
+    <div class="modal-box">
+        <h2 style="margin-top:0;">⚙️ 管理员设置</h2>
+        <div id="adminLogin">
+            <input type="password" id="adminPwd" placeholder="管理员密码" style="width:100%;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:.6rem;margin-bottom:.6rem;">
+            <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">登录</button>
+        </div>
+        <div id="adminControls" class="hidden">
+            <label style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:#f8fafc;border-radius:.8rem;cursor:pointer;">
+                <span>关卡模式（关闭后解锁全部内容）</span>
+                <input type="checkbox" id="levelModeToggle" checked onchange="toggleLevelMode()">
+            </label>
+            <button class="btn" style="width:100%;margin-top:.6rem;background:#fef2f2;color:#dc2626;" onclick="clearAllMistakes()">清空错题本</button>
+            <button class="btn btn-secondary" style="width:100%;margin-top:.6rem;" onclick="closeAdmin()">退出</button>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/word-bank.js"></script>
+<script src="~/js/word-bank-zk.js"></script>
+<script src="~/js/word-bank-gk.js"></script>
+<script src="~/js/word-bank-pep.js"></script>
+<script src="~/js/word-bank-wys.js"></script>
+<script src="~/js/word-bank-pep-unit.js"></script>
+<script src="~/js/word-bank-versions.js"></script>
 <script>
-(function () {
-    'use strict';
-    var GAME_KEY = 'word';
-    var gameSeconds = 60;
+(function(){
+'use strict';
+var WORDS = window.WORD_BANK || [];
 
-    var words = [
-        { cn: '苹果', en: ['apple'] }, { cn: '香蕉', en: ['banana'] }, { cn: '猫', en: ['cat'] },
-        { cn: '狗', en: ['dog'] }, { cn: '书', en: ['book'] }, { cn: '水', en: ['water'] },
-        { cn: '火', en: ['fire'] }, { cn: '太阳', en: ['sun'] }, { cn: '月亮', en: ['moon'] },
-        { cn: '星星', en: ['star'] }, { cn: '学校', en: ['school'] }, { cn: '老师', en: ['teacher'] },
-        { cn: '学生', en: ['student'] }, { cn: '朋友', en: ['friend'] }, { cn: '家庭', en: ['family'] },
-        { cn: '快乐', en: ['happy'] }, { cn: '美丽', en: ['beautiful'] }, { cn: '大', en: ['big'] },
-        { cn: '小', en: ['small'] }, { cn: '快', en: ['fast', 'quick'] }, { cn: '慢', en: ['slow'] },
-        { cn: '高', en: ['tall', 'high'] }, { cn: '蓝色', en: ['blue'] }, { cn: '红色', en: ['red'] },
-        { cn: '绿色', en: ['green'] }, { cn: '黄色', en: ['yellow'] }, { cn: '时间', en: ['time'] },
-        { cn: '今天', en: ['today'] }, { cn: '明天', en: ['tomorrow'] }, { cn: '昨天', en: ['yesterday'] },
-        { cn: '早上', en: ['morning'] }, { cn: '晚上', en: ['evening', 'night'] }, { cn: '吃饭', en: ['eat'] },
-        { cn: '睡觉', en: ['sleep'] }, { cn: '跑步', en: ['run'] }, { cn: '游泳', en: ['swim'] },
-        { cn: '唱歌', en: ['sing'] }, { cn: '跳舞', en: ['dance'] }, { cn: '飞机', en: ['airplane', 'plane'] },
-        { cn: '火车', en: ['train'] }, { cn: '电脑', en: ['computer'] }, { cn: '手机', en: ['phone', 'mobile'] },
-        { cn: '音乐', en: ['music'] }, { cn: '电影', en: ['movie', 'film'] }, { cn: '天气', en: ['weather'] },
-        { cn: '春天', en: ['spring'] }, { cn: '夏天', en: ['summer'] }, { cn: '冬天', en: ['winter'] }
-    ];
-
-    var score = 0, combo = 0, bestScore = 0, current = null, locked = false;
-    var running = false, remaining = 60, timerHandle = null;
-
-    function $(id) { return document.getElementById(id); }
-    var wordCnEl = $('wordCn'), wordHintEl = $('wordHint'), answerInput = $('answerInput');
-    var scoreEl = $('score'), comboEl = $('combo'), timeEl = $('time'), bestEl = $('best');
-    var feedbackEl = $('feedback'), startWrap = $('startWrap'), gameArea = $('gameArea'), resultEl = $('result');
-
-    function loadLocalBest() { try { bestScore = parseInt(localStorage.getItem('word_best_score') || '0', 10); } catch (e) {} }
-    function saveLocalBest() { try { localStorage.setItem('word_best_score', String(bestScore)); } catch (e) {} }
-
-    function buildHint(w) {
-        var first = w.en[0][0], rest = '';
-        for (var i = 1; i < w.en[0].length; i++) rest += '_ ';
-        return first + ' ' + rest.trim();
-    }
-
-    function newRound() {
-        locked = false;
-        var rem = words.filter(function (w) { return w !== current; });
-        current = rem[Math.floor(Math.random() * rem.length)];
-        wordCnEl.textContent = current.cn;
-        wordHintEl.textContent = buildHint(current);
-        answerInput.value = '';
-        answerInput.className = 'answer-input';
-        feedbackEl.textContent = ''; feedbackEl.className = 'feedback';
-        answerInput.focus();
-    }
-
-    function check() {
-        if (!running || locked) return;
-        var val = answerInput.value.trim().toLowerCase();
-        if (!val) { answerInput.focus(); return; }
-        locked = true;
-        var ok = current.en.indexOf(val) >= 0;
-        if (ok) {
-            combo++;
-            var gain = 10 + Math.min(combo - 1, 10) * 2;
-            score += gain;
-            CasualGame.Sound.correct();
-            answerInput.className = 'answer-input good';
-            feedbackEl.textContent = '✅ 正确！' + current.cn + ' = ' + current.en[0] + (combo > 1 ? ' · 连对 ×' + combo : '');
-            feedbackEl.className = 'feedback good';
-        } else {
-            combo = 0;
-            CasualGame.Sound.wrong();
-            answerInput.className = 'answer-input bad';
-            feedbackEl.textContent = '❌ 正确答案：' + current.en.join(' / ');
-            feedbackEl.className = 'feedback bad';
+// ============ 音效（解压反馈） ============
+var AC = null;
+function snd(type){
+    try{
+        if(!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); }
+        if(AC.state === 'suspended') AC.resume();
+        var t = AC.currentTime;
+        if(type === 'correct'){
+            var o=AC.createOscillator(), g=AC.createGain();
+            o.type='triangle'; o.frequency.setValueAtTime(660,t); o.frequency.setValueAtTime(880,t+0.08);
+            o.connect(g); g.connect(AC.destination);
+            g.gain.setValueAtTime(0.2,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+            o.start(t); o.stop(t+0.32);
+        } else if(type === 'wrong'){
+            var o2=AC.createOscillator(), g2=AC.createGain();
+            o2.type='sawtooth'; o2.frequency.setValueAtTime(210,t); o2.frequency.exponentialRampToValueAtTime(120,t+0.2);
+            o2.connect(g2); g2.connect(AC.destination);
+            g2.gain.setValueAtTime(0.14,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.26);
+            o2.start(t); o2.stop(t+0.3);
+        } else if(type === 'level'){
+            [523,659,784,1047].forEach(function(f,i){
+                var o3=AC.createOscillator(), g3=AC.createGain();
+                o3.type='triangle'; o3.frequency.value=f;
+                o3.connect(g3); g3.connect(AC.destination);
+                g3.gain.setValueAtTime(0.2,t+i*0.09); g3.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.25);
+                o3.start(t+i*0.09); o3.stop(t+i*0.09+0.3);
+            });
         }
-        scoreEl.textContent = score; comboEl.textContent = combo;
-        setTimeout(newRound, ok ? 700 : 1400);
+    }catch(e){}
+}
+
+// ============ 词库结构：学段 → 词表 ============
+var STAGES = [
+    { id:'primary', name:'小学', books:[
+        { id:'primary-basic', name:'基础词汇', note:'版本/年级/单元词库建设中，暂提供基础词示例', words: primaryWords() }
+    ]},
+    { id:'junior', name:'初中', books:[
+        { id:'zk-1600', name:'中考1600', note:'中考核心词 · 约'+zkCount()+'词', words: zkWords() }
+    ]},
+    { id:'senior', name:'高中', books:[
+        { id:'gk-3500', name:'高考3500', note:'高考/CET4 词汇 · 约'+gkCount()+'词', words: gkWords() }
+    ]}
+];
+
+function gkWords(){ return window.WORD_BANK_GK || seniorWords(); }
+function gkCount(){ return (window.WORD_BANK_GK || []).length; }
+function zkWords(){ return window.WORD_BANK_ZK || WORDS; }
+function zkCount(){ return (window.WORD_BANK_ZK || []).length; }
+
+function primaryWords(){
+    return [
+        {id:9001,en:'apple',ph:'/ˈæpl/',cn:'n. 苹果'},{id:9002,en:'book',ph:'/bʊk/',cn:'n. 书'},
+        {id:9003,en:'cat',ph:'/kæt/',cn:'n. 猫'},{id:9004,en:'dog',ph:'/dɒɡ/',cn:'n. 狗'},
+        {id:9005,en:'pen',ph:'/pen/',cn:'n. 钢笔'},{id:9006,en:'red',ph:'/red/',cn:'adj. 红色的'},
+        {id:9007,en:'big',ph:'/bɪɡ/',cn:'adj. 大的'},{id:9008,en:'small',ph:'/smɔːl/',cn:'adj. 小的'},
+        {id:9009,en:'run',ph:'/rʌn/',cn:'v. 跑'},{id:9010,en:'jump',ph:'/dʒʌmp/',cn:'v. 跳'},
+        {id:9011,en:'mother',ph:'/ˈmʌðə(r)/',cn:'n. 母亲'},{id:9012,en:'father',ph:'/ˈfɑːðə(r)/',cn:'n. 父亲'},
+        {id:9013,en:'school',ph:'/skuːl/',cn:'n. 学校'},{id:9014,en:'teacher',ph:'/ˈtiːtʃə(r)/',cn:'n. 老师'},
+        {id:9015,en:'blue',ph:'/bluː/',cn:'adj. 蓝色的'},{id:9016,en:'green',ph:'/ɡriːn/',cn:'adj. 绿色的'},
+        {id:9017,en:'yellow',ph:'/ˈjeləʊ/',cn:'adj. 黄色的'},{id:9018,en:'water',ph:'/ˈwɔːtə(r)/',cn:'n. 水'},
+        {id:9019,en:'milk',ph:'/mɪlk/',cn:'n. 牛奶'},{id:9020,en:'bread',ph:'/bred/',cn:'n. 面包'},
+        {id:9021,en:'egg',ph:'/eɡ/',cn:'n. 鸡蛋'},{id:9022,en:'rice',ph:'/raɪs/',cn:'n. 米饭'},
+        {id:9023,en:'hand',ph:'/hænd/',cn:'n. 手'},{id:9024,en:'head',ph:'/hed/',cn:'n. 头'},
+        {id:9025,en:'eye',ph:'/aɪ/',cn:'n. 眼睛'},{id:9026,en:'ear',ph:'/ɪə(r)/',cn:'n. 耳朵'},
+        {id:9027,en:'nose',ph:'/nəʊz/',cn:'n. 鼻子'},{id:9028,en:'mouth',ph:'/maʊθ/',cn:'n. 嘴'},
+        {id:9029,en:'sit',ph:'/sɪt/',cn:'v. 坐'},{id:9030,en:'stand',ph:'/stænd/',cn:'v. 站'}
+    ];
+}
+function seniorWords(){
+    return [
+        {id:9101,en:'abandon',ph:'/əˈbændən/',cn:'v. 放弃;抛弃'},{id:9102,en:'absorb',ph:'/əbˈzɔːb/',cn:'v. 吸收;吸引'},
+        {id:9103,en:'academic',ph:'/ˌækəˈdemɪk/',cn:'adj. 学术的'},{id:9104,en:'accommodate',ph:'/əˈkɒmədeɪt/',cn:'v. 容纳;适应'},
+        {id:9105,en:'accompany',ph:'/əˈkʌmpəni/',cn:'v. 陪伴;伴随'},{id:9106,en:'accomplish',ph:'/əˈkʌmplɪʃ/',cn:'v. 完成;实现'},
+        {id:9107,en:'accurate',ph:'/ˈækjərət/',cn:'adj. 精确的'},{id:9108,en:'acknowledge',ph:'/əkˈnɒlɪdʒ/',cn:'v. 承认;致谢'},
+        {id:9109,en:'acquire',ph:'/əˈkwaɪə(r)/',cn:'v. 获得;习得'},{id:9110,en:'adequate',ph:'/ˈædɪkwət/',cn:'adj. 充足的;适当的'},
+        {id:9111,en:'advocate',ph:'/ˈædvəkeɪt/',cn:'v. 提倡;拥护'},{id:9112,en:'aggressive',ph:'/əˈɡresɪv/',cn:'adj. 侵略的;好斗的'},
+        {id:9113,en:'allocate',ph:'/ˈæləkeɪt/',cn:'v. 分配;拨给'},{id:9114,en:'ambiguous',ph:'/æmˈbɪɡjuəs/',cn:'adj. 模棱两可的'},
+        {id:9115,en:'anticipate',ph:'/ænˈtɪsɪpeɪt/',cn:'v. 预期;期望'},{id:9116,en:'apparent',ph:'/əˈpærənt/',cn:'adj. 明显的;表面上的'},
+        {id:9117,en:'appreciate',ph:'/əˈpriːʃieɪt/',cn:'v. 欣赏;感激'},{id:9118,en:'appropriate',ph:'/əˈprəʊpriət/',cn:'adj. 适当的'},
+        {id:9119,en:'approximate',ph:'/əˈprɒksɪmət/',cn:'adj. 大约的'},{id:9120,en:'arbitrary',ph:'/ˈɑːbɪtrəri/',cn:'adj. 任意的;武断的'},
+        {id:9121,en:'assess',ph:'/əˈses/',cn:'v. 评估;评定'},{id:9122,en:'assume',ph:'/əˈsjuːm/',cn:'v. 假定;承担'},
+        {id:9123,en:'available',ph:'/əˈveɪləbl/',cn:'adj. 可获得的'},{id:9124,en:'beneficial',ph:'/ˌbenɪˈfɪʃl/',cn:'adj. 有益的'},
+        {id:9125,en:'circumstance',ph:'/ˈsɜːkəmstəns/',cn:'n. 环境;情况'},{id:9126,en:'commitment',ph:'/kəˈmɪtmənt/',cn:'n. 承诺;投入'},
+        {id:9127,en:'consequence',ph:'/ˈkɒnsɪkwəns/',cn:'n. 结果;后果'},{id:9128,en:'contribute',ph:'/kənˈtrɪbjuːt/',cn:'v. 贡献;促成'},
+        {id:9129,en:'controversial',ph:'/ˌkɒntrəˈvɜːʃl/',cn:'adj. 有争议的'},{id:9130,en:'demonstrate',ph:'/ˈdemənstreɪt/',cn:'v. 证明;展示'}
+    ];
+}
+
+// ============ 状态 ============
+var state = {
+    stageId: 'junior', bookId: 'zk-1600',
+    mode: 'chinese',
+    words: [],
+    level: 0, levelCount: 6,
+    questions: [], index: 0, correctCount: 0, streak: 0,
+    wrongWords: [],
+    isLevelMode: localStorage.getItem('word_isLevelMode') !== 'false',
+    unlockedLevel: parseInt(localStorage.getItem('word_unlockedLevel') || '1'),
+    mistakeBook: JSON.parse(localStorage.getItem('word_mistakeBook') || '[]'),
+    currentIsTest: false
+};
+
+// ============ 工具 ============
+function $(id){ return document.getElementById(id); }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');},1800); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+// ============ 学段/词表渲染 ============
+function getCustomBooks(){ try{ return JSON.parse(localStorage.getItem('word_customBooks') || '[]'); }catch(e){ return []; } }
+function saveCustomBooks(list){ localStorage.setItem('word_customBooks', JSON.stringify(list)); }
+function allStages(){
+    var stages = STAGES.slice();
+    var pep = window.WORD_BANK_PEP || [];
+    if(pep.length > 0){
+        stages.push({ id:'pep', name:'人教版', books: pep.map(function(b,i){
+            return { id:'pep-'+i, name:b.name.replace('人教版 ',''), note:(b.words?b.words.length:0)+' 词', words:b.words || [] };
+        })});
     }
-
-    document.getElementById('submitBtn').addEventListener('click', function () { CasualGame.Sound.click(); check(); });
-    answerInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
-
-    function tick() {
-        remaining--;
-        timeEl.textContent = remaining;
-        if (remaining <= 10) CasualGame.Sound.tick();
-        if (remaining <= 0) endGame();
+    var wys = window.WORD_BANK_WYS || [];
+    if(wys.length > 0){
+        stages.push({ id:'wys', name:'外研社', books: wys.map(function(b,i){
+            return { id:'wys-'+i, name:b.name.replace('外研社 ',''), note:(b.words?b.words.length:0)+' 词', words:b.words || [] };
+        })});
     }
-
-    function startGame() {
-        score = 0; combo = 0; remaining = gameSeconds;
-        scoreEl.textContent = '0'; comboEl.textContent = '0'; timeEl.textContent = remaining;
-        startWrap.style.display = 'none'; gameArea.style.display = 'block';
-        resultEl.classList.remove('show'); running = true;
-        newRound();
-        timerHandle = setInterval(tick, 1000);
+    var pepu = window.WORD_BANK_PEP_UNIT || [];
+    if(pepu.length > 0){
+        stages.push({ id:'pep-unit', name:'单元闯关', books: pepu.map(function(b,i){
+            return { id:'pepu-'+i, name:b.name.replace('人教版 ',''), note:'精确到单元', units: b.units || [] };
+        })});
     }
-
-    function endGame() {
-        if (!running) return;
-        running = false;
-        if (timerHandle) clearInterval(timerHandle);
-        gameArea.style.display = 'none'; resultEl.classList.add('show');
-        if (score > bestScore) { bestScore = score; saveLocalBest(); CasualGame.Sound.win(); }
-        else CasualGame.Sound.lose();
-        bestEl.textContent = bestScore;
-        CasualGame.submit(GAME_KEY, score, combo).then(function (r) {
-            var bar = $('myBestBar');
-            if (r && r.ok) {
-                bar.innerHTML = '<span>🏆 本局 <b>' + score + '</b></span>' +
-                    '<span>📈 账号最佳 <b>' + r.bestScore + '</b></span>' +
-                    '<span>🥇 排名 <b>#' + r.rank + '</b></span>';
-            } else bar.innerHTML = '<span>🏆 本局 <b>' + score + '</b></span>';
-            CasualGame.loadLeaderboard(GAME_KEY, $('lb'));
+    var vers = window.WORD_BANK_VERSIONS || [];
+    if(vers.length > 0){
+        var byVer = {};
+        vers.forEach(function(b){
+            var parts = (b.name||'').split(' ');
+            var ver = parts[0] || '其他';
+            if(!byVer[ver]) byVer[ver] = [];
+            byVer[ver].push(b);
+        });
+        Object.keys(byVer).forEach(function(ver){
+            stages.push({ id:'ver-'+ver, name:ver, books: byVer[ver].map(function(b,i){
+                var short = (b.name||'').replace(ver+' ','');
+                return { id:'ver-'+ver+'-'+i, name:short, note:(b.words?b.words.length:0)+' 词', words:b.words || [] };
+            })});
         });
     }
+    var custom = getCustomBooks();
+    if(custom.length > 0){
+        stages.push({ id:'custom', name:'自定义', books: custom.map(function(b,i){
+            return { id:'custom-'+i, name:b.name, note:'已导入 '+b.words.length+' 词', words:b.words };
+        })});
+    }
+    return stages;
+}
+function currentStage(){ return allStages().find(function(s){return s.id===state.stageId;}) || allStages()[1]; }
+function currentBook(){ return currentStage().books.find(function(b){return b.id===state.bookId;}) || currentStage().books[0]; }
 
-    var diffBtns = document.querySelectorAll('#diffBar .diff-btn');
-    diffBtns.forEach(function (b) {
-        b.addEventListener('click', function () {
-            diffBtns.forEach(function (x) { x.classList.remove('active'); });
-            b.classList.add('active');
-            gameSeconds = parseInt(b.getAttribute('data-s'), 10);
-        });
+function renderStageBar(){
+    var html='';
+    allStages().forEach(function(s){
+        html += '<button class="stage-btn'+(s.id===state.stageId?' active':'')+'" onclick="selectStage(\''+s.id+'\')">'+s.name+'</button>';
     });
+    $('stageBar').innerHTML=html;
+}
+function renderBookBar(){
+    var html='';
+    currentStage().books.forEach(function(b){
+        html += '<button class="book-btn'+(b.id===state.bookId?' active':'')+'" onclick="selectBook(\''+b.id+'\')">'+b.name+'</button>';
+    });
+    var note = currentBook().note || '';
+    html += '<div class="book-note">'+note+'</div>';
+    $('bookBar').innerHTML=html;
+}
+function selectStage(id){ state.stageId=id; state.bookId=currentStage().books[0].id; renderStageBar(); renderBookBar(); renderLevels(); }
+function selectBook(id){ state.bookId=id; renderBookBar(); renderLevels(); }
 
-    $('startBtn').addEventListener('click', startGame);
-    $('againBtn').addEventListener('click', startGame);
+// ============ 关卡渲染 ============
+function bookWords(book){ if(book && book.units){ var a=[]; book.units.forEach(function(u){ a=a.concat(u.words||[]); }); return a; } return (book && book.words) || []; }
+function renderLevels(){
+    var book = currentBook();
+    if(book && book.units){
+        var uh='';
+        book.units.forEach(function(u, i){
+            uh += '<div class="card level-card" onclick="startUnit('+i+')">'+
+                '<div class="lvl-emoji">📖</div><div class="lvl-name">'+u.unit+'</div>'+
+                '<div class="lvl-desc">'+u.words.length+' 词</div>'+
+                '<div class="lvl-status">▶ 点击闯关</div></div>';
+        });
+        $('levelGrid').innerHTML=uh;
+        return;
+    }
+    var words = bookWords(book);
+    var levelCount = Math.max(1, Math.ceil(words.length / 70));
+    state.levelCount = levelCount;
+    var html='';
+    for(var i=1;i<=levelCount;i++){
+        var start=(i-1)*70+1, end=Math.min(i*70, words.length);
+        var locked = state.isLevelMode && i > state.unlockedLevel;
+        html += '<div class="card level-card'+(locked?' locked':'')+'" onclick="startLevel('+i+')">'+
+            '<div class="lvl-emoji">'+levelEmoji(i)+'</div>'+
+            '<div class="lvl-name">第 '+i+' 关</div>'+
+            '<div class="lvl-desc">单词 '+start+' - '+end+'</div>'+
+            '<div class="lvl-status">'+(locked?'🔒 需解锁':'▶ 点击开始')+'</div>'+
+        '</div>';
+    }
+    // 总复习
+    if(words.length>0){
+        var allLocked = state.isLevelMode && levelCount > state.unlockedLevel;
+        html += '<div class="card level-card test'+(allLocked?' locked':'')+'" onclick="startTotalReview()">'+
+            '<div class="lvl-emoji">🏆</div><div class="lvl-name">总复习</div>'+
+            '<div class="lvl-desc">全部 '+words.length+' 词随机抽测</div>'+
+            '<div class="lvl-status">'+(allLocked?'🔒 需通关':'▶ 点击挑战')+'</div></div>';
+    }
+    // 阶段大测试（覆盖全库 15%，通关后开放）
+    if(words.length>0){
+        var testLocked = state.isLevelMode && state.unlockedLevel <= levelCount;
+        html += '<div class="card level-card test'+(testLocked?' locked':'')+'" onclick="startStageTest(1)">'+
+            '<div class="lvl-emoji">📜</div><div class="lvl-name">阶段大测试 · 一</div>'+
+            '<div class="lvl-desc">前 60% 词随机抽测</div>'+
+            '<div class="lvl-status">'+(testLocked?'🔒 需全通关':'▶ 点击挑战')+'</div></div>';
+        html += '<div class="card level-card test'+(testLocked?' locked':'')+'" onclick="startStageTest(2)">'+
+            '<div class="lvl-emoji">🏁</div><div class="lvl-name">阶段大测试 · 二</div>'+
+            '<div class="lvl-desc">后 40% 词随机抽测</div>'+
+            '<div class="lvl-status">'+(testLocked?'🔒 需全通关':'▶ 点击挑战')+'</div></div>';
+    }
+    $('levelGrid').innerHTML=html;
+}
+function levelEmoji(i){ return ['🌱','🌿','🌳','🌲','⛰️','🏔️','🌄','🌟','💎','👑'][(i-1)%10] || '⭐'; }
 
-    loadLocalBest();
-    bestEl.textContent = bestScore;
-    CasualGame.loadLeaderboard(GAME_KEY, $('lb'));
+// ============ 开始游戏 ============
+function startLevel(level){
+    if(state.isLevelMode && level > state.unlockedLevel){ toast('🔒 请先通过前面的关卡'); return; }
+    var words = bookWords(currentBook());
+    var start=(level-1)*70, end=Math.min(level*70, words.length);
+    state.words = words.slice(start, end);
+    state.level = level;
+    state.currentIsTest = false;
+    state.questions = shuffle(state.words.slice());
+    state.index=0; state.correctCount=0; state.streak=0; state.wrongWords=[];
+    beginGame();
+}
+function startTotalReview(){
+    state.words = bookWords(currentBook());
+    state.level = 0; state.currentIsTest = true;
+    state.questions = shuffle(state.words.slice());
+    state.index=0; state.correctCount=0; state.streak=0; state.wrongWords=[];
+    beginGame();
+}
+function startUnit(i){
+    var book = currentBook();
+    var u = book && book.units && book.units[i];
+    if(!u) return;
+    state.words = (u.words || []).slice();
+    state.level = i+1; state.currentIsTest = false;
+    state.questions = shuffle(state.words.slice());
+    state.index=0; state.correctCount=0; state.streak=0; state.wrongWords=[];
+    beginGame();
+    $('gTitle').textContent = u.unit || ('单元 '+(i+1));
+}
+function startStageTest(n){
+    if(state.isLevelMode && state.unlockedLevel <= state.levelCount){ toast('🔒 请先通过全部关卡'); return; }
+    var all = bookWords(currentBook());
+    var total = Math.floor(all.length * 0.15);
+    var half = Math.floor(all.length * 0.6);
+    var range = n===1 ? all.slice(0, half) : all.slice(half);
+    state.words = range;
+    state.level = 0; state.currentIsTest = true;
+    state.questions = shuffle(range.slice()).slice(0, total);
+    state.index=0; state.correctCount=0; state.streak=0; state.wrongWords=[];
+    beginGame();
+    $('gTitle').textContent = '阶段大测试 · '+n;
+}
+function beginGame(){
+    $('introPage').classList.add('hidden');
+    $('mistakePage').classList.add('hidden');
+    $('resultPage').classList.add('hidden');
+    $('gamePage').classList.remove('hidden');
+    $('gTitle').textContent = state.level>0 ? ('第 '+state.level+' 关') : '总复习';
+    if(state.mode==='dictation') $('audioBtn').classList.remove('hidden'); else $('audioBtn').classList.add('hidden');
+    showQuestion();
+}
+
+// ============ 题目 ============
+function showQuestion(){
+    var q = state.questions[state.index];
+    $('gProg').textContent = (state.index+1)+'/'+state.questions.length;
+    var m = q.cn.match(/^[a-z\.& ]+/i);
+    $('qPos').textContent = m ? m[0].trim() : '';
+    $('qCn').textContent = m ? q.cn.replace(m[0],'').trim() : q.cn;
+    $('qPh').textContent = q.ph || '';
+    $('qLen').textContent = q.en.length+' 个字母';
+    $('qInput').value=''; $('qInput').className='q-input'; $('qInput').disabled=false; $('qInput').focus();
+}
+function speakCurrent(){ speak(state.questions[state.index].en); }
+function speak(text){
+    try{
+        if(!window.speechSynthesis) return;
+        var u = new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){}
+}
+function showHint(){
+    var q = state.questions[state.index];
+    var input = $('qInput');
+    var cur = input.value.toLowerCase();
+    for(var i=0;i<q.en.length;i++){
+        if(cur[i] !== q.en[i]){ input.value = cur + q.en[i]; toast('💡 已提示一个字母'); return; }
+    }
+    toast('💡 已完整');
+}
+
+// ============ 判题 ============
+function checkAnswer(){
+    var q = state.questions[state.index];
+    var input = $('qInput').value.trim().toLowerCase();
+    var correct = q.en.toLowerCase();
+    var ok = input === correct;
+    if(ok){ state.correctCount++; state.streak++; snd('correct'); $('qInput').className='q-input correct'; toast(state.streak>=3 ? ('✅ 正确！连对 ×'+state.streak) : '✅ 正确！'); }
+    else { state.streak=0; snd('wrong'); $('qInput').className='q-input wrong'; state.wrongWords.push({word:q, user:input}); updateMistakeBook(q, input, false); toast('❌ 正确答案：'+correct); }
+    setTimeout(nextQuestion, ok?650:1600);
+}
+function nextQuestion(){
+    state.index++;
+    if(state.index >= state.questions.length){ showResult(); return; }
+    showQuestion();
+}
+
+// ============ 结果 ============
+function showResult(){
+    $('gamePage').classList.add('hidden');
+    $('resultPage').classList.remove('hidden');
+    var rate = Math.round(state.correctCount/state.questions.length*100);
+    $('resultRate').textContent = rate+'%';
+    $('resultDetail').textContent = '共 '+state.questions.length+' 题，答对 '+state.correctCount+' 题';
+    $('retryWrongBtn').classList.toggle('hidden', state.wrongWords.length===0);
+    if(rate>=80 && state.level>0 && state.level===state.unlockedLevel){
+        state.unlockedLevel++; localStorage.setItem('word_unlockedLevel', state.unlockedLevel);
+        snd('level');
+        $('resultIcon').textContent='🔓'; $('resultTitle').textContent='通关！已解锁下一关';
+        $('nextLevelBtn').classList.remove('hidden');
+    } else if(rate>=80){
+        $('resultIcon').textContent='🎉'; $('resultTitle').textContent='完成！'; $('nextLevelBtn').classList.add('hidden');
+    } else {
+        $('resultIcon').textContent='💪'; $('resultTitle').textContent='再练练！'; $('nextLevelBtn').classList.add('hidden');
+    }
+}
+function retryWrongWords(){
+    if(state.wrongWords.length===0) return;
+    state.questions = state.wrongWords.map(function(w){return w.word;});
+    state.wrongWords=[]; state.index=0; state.correctCount=0;
+    $('resultPage').classList.add('hidden');
+    $('gamePage').classList.remove('hidden');
+    showQuestion();
+}
+function startNextLevel(){ startLevel(state.level+1); }
+
+// ============ 错题本 ============
+function updateMistakeBook(word, wrongInput, isCorrect){
+    var book = state.mistakeBook;
+    var idx = book.findIndex(function(it){return it.id===word.id;});
+    if(idx<0){
+        book.push({id:word.id, en:word.en, ph:word.ph, cn:word.cn, wrong:1, correct:0, lastWrong:wrongInput});
+    } else {
+        if(isCorrect) book[idx].correct++; else { book[idx].wrong++; book[idx].lastWrong=wrongInput; }
+    }
+    localStorage.setItem('word_mistakeBook', JSON.stringify(book));
+}
+function showMistakeBook(){
+    $('introPage').classList.add('hidden');
+    $('gamePage').classList.add('hidden');
+    $('resultPage').classList.add('hidden');
+    $('mistakePage').classList.remove('hidden');
+    renderMistakeList();
+}
+function renderMistakeList(){
+    var html='';
+    state.mistakeBook.forEach(function(it){
+        html += '<tr>'+
+            '<td><input type="checkbox" class="word-checkbox" value="'+it.id+'"></td>'+
+            '<td><b>'+it.en+'</b></td><td>'+it.ph+'</td><td>'+it.cn+'</td>'+
+            '<td style="color:#dc2626;">'+it.wrong+'</td><td style="color:#16a34a;">'+it.correct+'</td></tr>';
+    });
+    $('mistakeList').innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:2rem;">暂无错题 🎉</td></tr>';
+}
+function toggleSelectAll(){ var c=$('selectAll').checked; document.querySelectorAll('.word-checkbox').forEach(function(cb){cb.checked=c;}); }
+function practiceSelected(){
+    var ids = Array.from(document.querySelectorAll('.word-checkbox:checked')).map(function(cb){return parseInt(cb.value);});
+    if(ids.length===0){ toast('⚠️ 请先勾选单词'); return; }
+    state.questions = state.mistakeBook.filter(function(it){return ids.indexOf(it.id)>=0;}).map(function(it){return {id:it.id,en:it.en,ph:it.ph,cn:it.cn};});
+    state.index=0; state.correctCount=0; state.wrongWords=[]; state.level=0; state.currentIsTest=true;
+    $('mistakePage').classList.add('hidden');
+    $('gamePage').classList.remove('hidden');
+    showQuestion();
+}
+function exportMistakes(){
+    var lines=['导出日期:'+new Date().toLocaleDateString()];
+    state.mistakeBook.forEach(function(it){ lines.push([it.en,it.lastWrong||'',it.ph,it.cn,it.wrong,it.correct].join(',')); });
+    download(lines.join('\n'), '错题本.txt');
+}
+
+// ============ 进度 ============
+function exportProgress(){
+    var data={unlockedLevel:state.unlockedLevel, isLevelMode:state.isLevelMode, mistakeBook:state.mistakeBook};
+    download(JSON.stringify(data), '单词闯关进度.json');
+}
+function importProgress(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+        try{
+            var d=JSON.parse(r.result);
+            if(d.unlockedLevel) localStorage.setItem('word_unlockedLevel', d.unlockedLevel);
+            if(d.isLevelMode!==undefined) localStorage.setItem('word_isLevelMode', String(d.isLevelMode));
+            if(d.mistakeBook) localStorage.setItem('word_mistakeBook', JSON.stringify(d.mistakeBook));
+            location.reload();
+        }catch(err){ toast('❌ 导入失败'); }
+    };
+    r.readAsText(f);
+}
+function download(text, name){
+    var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+}
+
+// ============ 管理员 ============
+function openAdmin(){ $('adminModal').classList.remove('hidden'); }
+function closeAdmin(){ $('adminModal').classList.add('hidden'); }
+function loginAdmin(){ if($('adminPwd').value==='cs2024'){ $('adminLogin').classList.add('hidden'); $('adminControls').classList.remove('hidden'); $('levelModeToggle').checked=state.isLevelMode; } else toast('❌ 密码错误'); }
+function toggleLevelMode(){ state.isLevelMode=$('levelModeToggle').checked; localStorage.setItem('word_isLevelMode', String(state.isLevelMode)); renderLevels(); }
+function clearAllMistakes(){ state.mistakeBook=[]; localStorage.setItem('word_mistakeBook','[]'); renderMistakeList(); toast('已清空错题本'); }
+
+// ============ 导入词表 ============
+function openWordImport(){ $('wordImportModal').classList.remove('hidden'); }
+function closeWordImport(){ $('wordImportModal').classList.add('hidden'); }
+function parseWordText(text){
+    text = text.trim();
+    var words = [];
+    if(text[0]==='['){
+        try{
+            var arr = JSON.parse(text);
+            arr.forEach(function(it,i){ if(it && it.en) words.push({id:Date.now()+i, en:String(it.en).trim(), ph:it.ph||'', cn:it.cn||''}); });
+        }catch(e){ toast('❌ JSON 格式错误'); return null; }
+    } else {
+        var lines = text.split(/\r?\n/);
+        lines.forEach(function(line,i){
+            line = line.trim(); if(!line) return;
+            var parts = line.split(/[,，\t]/);
+            if(!parts[0]) return;
+            var en = parts[0].trim();
+            var ph = parts[1] ? parts[1].trim() : '';
+            var cn = parts.slice(2).join(',').trim();
+            if(en) words.push({id:Date.now()+i, en:en, ph:ph, cn:cn});
+        });
+    }
+    return words;
+}
+function importWordList(){
+    var name = $('wordImportName').value.trim();
+    var text = $('wordImportText').value.trim();
+    if(!name){ toast('⚠️ 请输入词表名称'); return; }
+    var words = parseWordText(text);
+    if(words===null) return;
+    if(words.length===0){ toast('⚠️ 未解析到单词'); return; }
+    var books = getCustomBooks();
+    var idx = books.findIndex(function(b){return b.name===name;});
+    if(idx>=0){ books[idx].words = words; toast('已覆盖「'+name+'」'); }
+    else { books.push({name:name, words:words}); toast('✅ 已导入「'+name+'」共 '+words.length+' 词'); }
+    saveCustomBooks(books);
+    closeWordImport();
+    $('wordImportName').value=''; $('wordImportText').value='';
+    state.stageId='custom';
+    renderStageBar(); renderBookBar(); renderLevels();
+}
+function importWordFile(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+        $('wordImportText').value = String(r.result);
+        if(!$('wordImportName').value){ $('wordImportName').value = (f.name||'').replace(/\.(csv|json|txt)$/i,''); }
+    };
+    r.readAsText(f);
+}
+
+// ============ 模式 ============
+function setGameMode(mode){
+    state.mode=mode;
+    $('modeChinese').classList.toggle('active', mode==='chinese');
+    $('modeDictation').classList.toggle('active', mode==='dictation');
+}
+function backToIntro(){
+    $('gamePage').classList.add('hidden'); $('resultPage').classList.add('hidden'); $('mistakePage').classList.add('hidden');
+    $('introPage').classList.remove('hidden'); renderLevels();
+}
+
+// 暴露给 onclick
+window.selectStage=selectStage; window.selectBook=selectBook;
+window.startLevel=startLevel; window.startTotalReview=startTotalReview; window.startStageTest=startStageTest; window.startUnit=startUnit;
+window.checkAnswer=checkAnswer; window.showHint=showHint; window.speakCurrent=speakCurrent;
+window.retryWrongWords=retryWrongWords; window.startNextLevel=startNextLevel;
+window.backToIntro=backToIntro; window.setGameMode=setGameMode;
+window.showMistakeBook=showMistakeBook; window.toggleSelectAll=toggleSelectAll; window.practiceSelected=practiceSelected; window.exportMistakes=exportMistakes;
+window.exportProgress=exportProgress; window.importProgress=importProgress;
+window.openAdmin=openAdmin; window.closeAdmin=closeAdmin; window.loginAdmin=loginAdmin; window.toggleLevelMode=toggleLevelMode; window.clearAllMistakes=clearAllMistakes;
+window.openWordImport=openWordImport; window.closeWordImport=closeWordImport; window.importWordList=importWordList; window.importWordFile=importWordFile;
+
+// 初始化
+renderStageBar(); renderBookBar(); renderLevels();
 })();
 </script>
+</body>
+</html>
