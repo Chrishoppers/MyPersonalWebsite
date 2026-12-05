@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    回响档案 · localStorage 管理
    文件：wwwroot/hxda/js/storage.js
    加载顺序：1
@@ -96,6 +96,7 @@
         pm_first_open_time: 0,
         pm_last_active: 0,
         pm_messages: [],
+        pm_pending_admin: [],
         pm_shared_info: {},
         pm_asked_yourenma: false,
         pm_archived: false,
@@ -221,6 +222,27 @@
     setInterval(function () {
         Store.set('stay_seconds', Store.get('stay_seconds', 0) + 1);
     }, 1000);
+
+    /* ============================================================
+       全局外观：主题 / 字体（让所有页面保持一致）
+       ============================================================ */
+    function applyGlobalSettings() {
+        try {
+            if (Store.get('dark_mode', false)) {
+                document.body.classList.add('dark-mode');
+            }
+            var fs = Store.get('font_size', 'medium');
+            document.documentElement.style.fontSize =
+                fs === 'small' ? '12px' :
+                    fs === 'large' ? '16px' : '14px';
+        } catch (e) { }
+    }
+
+    if (document.body) {
+        applyGlobalSettings();
+    } else {
+        document.addEventListener('DOMContentLoaded', applyGlobalSettings);
+    }
 
     window.StoreUtils = {
         getName: function () { return Store.get('visitor_name', ''); },

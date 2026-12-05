@@ -1809,6 +1809,7 @@
             loading.remove();
             if (data && data.success && data.content) {
                 appendFollowup(msg, data.content);
+                renderFollowupChips();
                 $('followupInput').value = '';
                 refreshStatus();
             } else if (data && data.message) {
@@ -1821,6 +1822,8 @@
     }
 
     function appendFollowup(userMsg, aiContent) {
+        var parts = splitAiQuestions(aiContent);
+        AI_QUESTIONS = parts.questions;
         var body = $('readingBody');
         var box = document.createElement('div');
         box.className = 'followup-box';
@@ -1829,7 +1832,7 @@
         body.appendChild(box);
 
         var inner = document.createElement('div');
-        inner.innerHTML = mdToHtml(aiContent);
+        inner.innerHTML = mdToHtml(parts.main);
         fuAi.appendChild(inner);
         var blocks = inner.querySelectorAll('h2, h3, p, ul, .reading-summary-box');
         for (var i = 0; i < blocks.length; i++) blocks[i].classList.add('rv-block');
@@ -2116,7 +2119,7 @@
     function refreshStatus() {
         fetch('/api/tarot/status')
             .then(function (r) { return r.json(); })
-            .then(function (data) { STATUS = data; applyStatusUI(); })
+            .then(function (data) { STATUS = data; applyStatusUI(); updateFollowupHint(); })
             .catch(function () {});
     }
 

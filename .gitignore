@@ -11,6 +11,11 @@
 *.sln.docstates
 *.env
 
+# 本地密钥文件（绝不能提交到 Git）
+.env
+.env.*
+!.env.example
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

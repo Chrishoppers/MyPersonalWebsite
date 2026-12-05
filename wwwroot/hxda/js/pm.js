@@ -825,6 +825,33 @@
         }
     });
 
+    /* ============================================================
+       管理员干预 · 接管林默
+       供 report.js 的 lin_message / lin_image 指令调用
+       ============================================================ */
+    window.PmController = {
+        addLinMessage: function (text) {
+            if (text == null || text === '') return;
+            addMessage('lin', String(text));
+        },
+        addLinImage: function (src) {
+            if (!src) return;
+            addImageMessage('lin', String(src), '[图片]');
+        },
+        showTyping: showTyping,
+        hideTyping: hideTyping
+    };
+
+    /* 读取管理员在其它页面留下的待发消息 */
+    (function drainPendingAdminMessages() {
+        var pend = Store.get('pm_pending_admin', []);
+        if (!pend || !pend.length) return;
+        Store.set('pm_pending_admin', []);
+        pend.forEach(function (t) {
+            if (t) addMessage('lin', t);
+        });
+    })();
+
     renderMessages();
 
 })();

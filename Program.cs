@@ -13,6 +13,10 @@ using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ⭐ 本地开发：加载 .env（已被 .gitignore 忽略）里的密钥到环境变量。
+//    生产环境（Railway）请用面板里的环境变量，不要依赖 .env。
+MyPersonalWebsite.Helpers.DotEnv.Load(builder.Environment.ContentRootPath);
+
 // ⭐ 只保留控制台日志：禁用 EventLog 提供程序
 //    （否则非管理员环境写事件日志 source ".NET Runtime" 会因"拒绝访问"而崩溃，并掩盖真实错误）
 builder.Logging.ClearProviders();

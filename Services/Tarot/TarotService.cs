@@ -156,6 +156,8 @@ public sealed class TarotService
         sb.AppendLine($"用户的追问 / 补充说明：{message}");
         sb.AppendLine();
         sb.AppendLine("请针对这次追问或补充，结合原牌阵与牌面，给出有针对性的补充解读与答复（Markdown 格式，温暖、清晰）。");
+        sb.AppendLine();
+        sb.AppendLine("最后，若还需进一步了解，请在结尾用「## AI 追问」列出 2-3 个你最想继续了解的问题（每行以「- 」开头）；若无需追问，只写「- 无」。");
 
         string? errorDetail = null;
         try

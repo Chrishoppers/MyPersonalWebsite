@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    回响档案 · 2009 中文论坛视觉系统 v2
    参考：Discuz! 6.1 / 7.0 默认皮肤
    特点：1px 边框拼接 / 纯色渐变条 / 12px 宋体 / 2px outset 按钮
@@ -905,6 +905,94 @@ body.dark-mode {
         body.dark-mode .old-btn:hover {
             background: #222;
         }
+
+    /* 深色模式 · 私信（pm.html）与设置页自定义卡片 */
+    body.dark-mode .pm-window {
+        background: #0a0a0a;
+        border-color: #333;
+    }
+
+    body.dark-mode .pm-title {
+        background: #1a0000;
+        background-image: linear-gradient(to bottom, #3a0a0a 0%, #1a0000 100%);
+        border-color: #0d0000;
+    }
+
+    body.dark-mode .pm-header {
+        background: #0f0f0f;
+        color: #666;
+        border-color: #222;
+    }
+
+    body.dark-mode .pm-body {
+        background: #0d0d0d;
+        color: #888;
+    }
+
+    body.dark-mode .pm-msg .who {
+        color: #6a6;
+    }
+
+    body.dark-mode .pm-msg.from-lin .who {
+        color: #a33;
+    }
+
+    body.dark-mode .pm-msg.from-me .txt {
+        background: #131a22;
+    }
+
+    body.dark-mode .pm-msg.from-lin .txt {
+        background: #221111;
+    }
+
+    body.dark-mode .pm-input {
+        background: #0a0a0a;
+        border-color: #222;
+    }
+
+    body.dark-mode .pm-input input {
+        background: #111;
+        color: #888;
+        border-color: #444;
+    }
+
+    body.dark-mode .pm-typing {
+        color: #555;
+    }
+
+    body.dark-mode .settings-box {
+        background: #0a0a0a;
+        border-color: #333;
+    }
+
+    body.dark-mode .settings-title {
+        background: #1a0000;
+        background-image: linear-gradient(to bottom, #3a0a0a 0%, #1a0000 100%);
+        border-color: #0d0000;
+    }
+
+    body.dark-mode .settings-body {
+        color: #888;
+    }
+
+    body.dark-mode .settings-row .lbl {
+        color: #6a6;
+    }
+
+    body.dark-mode .settings-row {
+        border-color: #1a1a1a;
+    }
+
+    body.dark-mode .settings-row input[type="text"] {
+        background: #111;
+        color: #888;
+        border-color: #444;
+    }
+
+    body.dark-mode .settings-actions {
+        background: #0f0f0f;
+        border-color: #222;
+    }
 
 /* ============================================================
    15. 恐怖氛围

@@ -1,4 +1,4 @@
-﻿@model MyPersonalWebsite.Models.HxdaPlayer
+@model MyPersonalWebsite.Models.HxdaPlayer
 
 @{
     ViewData["Title"] = "人工干预";
@@ -8,7 +8,7 @@
 
 <style>
     .ctrl-container {
-        max-width: 900px;
+        max-width: 1000px;
         margin: 0 auto;
         padding: 2rem 1.5rem;
     }
@@ -18,6 +18,8 @@
         justify-content: space-between;
         align-items: center;
         margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.8rem;
     }
 
         .ctrl-header h1 {
@@ -56,12 +58,12 @@
 
     .cmd-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
-        gap: 0.8rem;
+        grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+        gap: 0.6rem;
     }
 
     .cmd-btn {
-        padding: 0.8rem 1rem;
+        padding: 0.7rem 0.8rem;
         border: 1px solid rgba(255,255,255,0.06);
         border-radius: 12px;
         background: rgba(255,255,255,0.02);
@@ -69,7 +71,7 @@
         cursor: pointer;
         transition: all 0.3s;
         font-family: inherit;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         text-align: left;
     }
 
@@ -80,15 +82,49 @@
         }
 
         .cmd-btn .icon {
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             display: block;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.25rem;
         }
 
         .cmd-btn .desc {
             color: rgba(255,255,255,0.3);
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             margin-top: 0.2rem;
+        }
+
+        .cmd-btn.danger {
+            border-color: rgba(220,53,69,0.18);
+            background: rgba(220,53,69,0.05);
+        }
+
+        .cmd-btn.extreme {
+            border-color: rgba(160,0,0,0.35);
+            background: rgba(160,0,0,0.08);
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+        gap: 0.6rem;
+    }
+
+    .info-item {
+        padding: 0.5rem 0.7rem;
+        background: rgba(255,255,255,0.02);
+        border-radius: 10px;
+        font-size: 0.8rem;
+    }
+
+        .info-item .k {
+            color: rgba(255,255,255,0.35);
+            font-size: 0.7rem;
+            display: block;
+        }
+
+        .info-item .v {
+            color: rgba(255,255,255,0.85);
+            word-break: break-all;
         }
 
     .toast {
@@ -103,13 +139,8 @@
         display: none;
     }
 
-        .toast.success {
-            background: rgba(40,167,69,0.9);
-        }
-
-        .toast.error {
-            background: rgba(220,53,69,0.9);
-        }
+        .toast.success { background: rgba(40,167,69,0.9); }
+        .toast.error { background: rgba(220,53,69,0.9); }
 </style>
 
 <div class="ctrl-container">
@@ -118,6 +149,91 @@
         <div>
             <a href="/AdminHxda/PlayerDetail?id=@Model.Id" class="btn-glass">👁️ 详情</a>
             <a href="/AdminHxda/Players" class="btn-glass" style="margin-left:0.5rem;">← 返回列表</a>
+        </div>
+    </div>
+
+    <div class="ctrl-card">
+        <h3>📋 玩家信息</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="k">玩家 ID</span><span class="v" style="font-family:monospace;font-size:0.7rem;">@Model.Id</span></div>
+            <div class="info-item"><span class="k">昵称</span><span class="v">@(string.IsNullOrEmpty(Model.VisitorName) ? "无名" : Model.VisitorName)</span></div>
+            <div class="info-item"><span class="k">真实名字</span><span class="v">@(string.IsNullOrEmpty(Model.RealName) ? "—" : Model.RealName)</span></div>
+            <div class="info-item"><span class="k">当前页面</span><span class="v" style="font-family:monospace;font-size:0.7rem;">@Model.CurrentPage</span></div>
+            <div class="info-item"><span class="k">注意值</span><span class="v" style="color:#ffc107;font-weight:bold;">@Model.Attention</span></div>
+            <div class="info-item"><span class="k">已读节点</span><span class="v">@(Model.NodeReadList.Count == 0 ? "无" : string.Join(", ", Model.NodeReadList))</span></div>
+            <div class="info-item"><span class="k">已触发结局</span><span class="v">@(Model.EndingsSeenList.Count == 0 ? "无" : string.Join(", ", Model.EndingsSeenList))</span></div>
+            <div class="info-item"><span class="k">私信条数</span><span class="v">@Model.PmMessagesList.Count</span></div>
+            <div class="info-item"><span class="k">状态</span><span class="v">@(Model.IsOnlineNow ? "🟢 在线" : "⚫ 离线")</span></div>
+        </div>
+    </div>
+
+    <div class="ctrl-card">
+        <h3>💥 突脸 / 跳吓（Jumpscare）</h3>
+        <div class="cmd-grid">
+            <button class="cmd-btn danger" onclick="send('jumpscare','random')"><span class="icon">👹</span>随机突脸<span class="desc">全屏恐怖图 + 尖叫 + 抖动</span></button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','face1.png')"><span class="icon">👤</span>突脸·脸1</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','face2.png')"><span class="icon">👤</span>突脸·脸2</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','face3.png')"><span class="icon">👤</span>突脸·脸3</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','skull.png')"><span class="icon">💀</span>突脸·骷髅</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','demon.png')"><span class="icon">😈</span>突脸·恶魔</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','blood_eyes.png')"><span class="icon">👁️</span>突脸·血眼</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','scream.png')"><span class="icon">😱</span>突脸·尖叫</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','wisp.svg')"><span class="icon">👻</span>突脸·幽灵</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','smile.svg')"><span class="icon">😬</span>突脸·咧嘴</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','hollow.svg')"><span class="icon">🕳️</span>突脸·空洞眼</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','/hxda/img/glitch_face.jpg')"><span class="icon">🧟</span>突脸·故障脸</button>
+            <button class="cmd-btn danger" onclick="send('jumpscare','/hxda/img/look_back.jpg')"><span class="icon">↩️</span>突脸·回头</button>
+        </div>
+    </div>
+
+    <div class="ctrl-card">
+        <h3>📶 吓人等级（Scare Level）</h3>
+        <div class="cmd-grid">
+            <button class="cmd-btn" onclick="send('scare','1')"><span class="icon">🌫️</span>等级 1 · 轻微<span class="desc">低语 + 改标题 + 反色闪</span></button>
+            <button class="cmd-btn danger" onclick="send('scare','2')"><span class="icon">💥</span>等级 2 · 突脸<span class="desc">一次全屏突脸 + 尖叫</span></button>
+            <button class="cmd-btn extreme" onclick="send('scare','3')"><span class="icon">☠️</span>等级 3 · 极恐<span class="desc">连环突脸 + 血 + 蓝屏 + 乱码</span></button>
+        </div>
+    </div>
+
+    <div class="ctrl-card">
+        <h3>🎭 接管林默（Lin Mo Takeover）</h3>
+        <div class="cmd-grid">
+            <button class="cmd-btn" onclick="promptSend('lin_message','林默要说什么：','你 在 看 什 么')"><span class="icon">💬</span>以林默身份发言<span class="desc">在私信里注入一条消息</span></button>
+            <button class="cmd-btn" onclick="promptSend('lin_image','图片地址：','/images/horror/face1.png')"><span class="icon">🖼️</span>以林默身份发图</button>
+            <button class="cmd-btn" onclick="promptSend('manipulate','操控文字（留空=随机）：','')"><span class="icon">🕹️</span>暗中操控页面内容<span class="desc">偷偷改正文 + 浮字 + 改标题</span></button>
+        </div>
+    </div>
+
+    <div class="ctrl-card">
+        <h3>🌀 恐怖效果</h3>
+        <div class="cmd-grid">
+            <button class="cmd-btn" onclick="send('fake_camera')"><span class="icon">📹</span>假摄像头<span class="desc">黑画面里一个模糊人影</span></button>
+            <button class="cmd-btn danger" onclick="send('blood')"><span class="icon">🩸</span>血往下流</button>
+            <button class="cmd-btn danger" onclick="send('scream_sound')"><span class="icon">😱</span>尖叫</button>
+            <button class="cmd-btn danger" onclick="send('shriek')"><span class="icon">🔊</span>高频尖啸</button>
+            <button class="cmd-btn" onclick="send('signal')"><span class="icon">📺</span>信号中断</button>
+            <button class="cmd-btn" onclick="send('negative')"><span class="icon">🎞️</span>反色闪</button>
+            <button class="cmd-btn" onclick="send('erase_text')"><span class="icon">⌫</span>文字抹除</button>
+            <button class="cmd-btn" onclick="send('glitch_text')"><span class="icon">🔤</span>文字乱码</button>
+            <button class="cmd-btn" onclick="send('self_type')"><span class="icon">⌨️</span>输入框自动打字</button>
+            <button class="cmd-btn extreme" onclick="send('fake_crash')"><span class="icon">💻</span>假蓝屏</button>
+            <button class="cmd-btn" onclick="send('glitch')"><span class="icon">⚡</span>整页故障</button>
+            <button class="cmd-btn" onclick="send('static')"><span class="icon">📡</span>雪花噪点</button>
+        </div>
+    </div>
+
+    <div class="ctrl-card">
+        <h3>✍️ 其它干预</h3>
+        <div class="cmd-grid">
+            <button class="cmd-btn" onclick="promptSend('whisper','低语内容：','你 在 看 什 么')"><span class="icon">🌫️</span>低语</button>
+            <button class="cmd-btn" onclick="promptSend('title','改标题：','回来了')"><span class="icon">🔖</span>改标题</button>
+            <button class="cmd-btn" onclick="promptSend('redirect','跳转地址：','/hxda/page43.html')"><span class="icon">➡️</span>跳转</button>
+            <button class="cmd-btn" onclick="promptSend('alert','弹窗内容：','有人吗。')"><span class="icon">🚨</span>弹窗</button>
+            <button class="cmd-btn" onclick="promptSend('rename','临时名字：','')"><span class="icon">🏷️</span>改名</button>
+            <button class="cmd-btn" onclick="promptSend('audio','音频路径：','/hxda/audio/knock.mp3')"><span class="icon">🔊</span>播放音频</button>
+            <button class="cmd-btn" onclick="promptSend('attention_set','设置注意值：','26')"><span class="icon">🎯</span>注意值</button>
+            <button class="cmd-btn" onclick="promptSend('lock','锁定毫秒：','3000')"><span class="icon">🔒</span>锁定</button>
+            <button class="cmd-btn danger" onclick="promptSend('scare','吓人等级(1/2/3)：','3')"><span class="icon">📶</span>自定义等级</button>
         </div>
     </div>
 
@@ -179,19 +295,16 @@
         })
             .then(r => r.json())
             .then(d => {
-                if (d.success) showToast('✅ 已发送', 'success');
+                if (d.success) showToast('✅ 已发送 ' + type, 'success');
                 else showToast('❌ 发送失败', 'error');
             })
             .catch(() => showToast('❌ 网络错误', 'error'));
     }
 
-    function sendWhisper() { var t = prompt('低语内容：', '你 在 看 什 么'); if (t !== null) send('whisper', t); }
-    function sendRedirect() { var t = prompt('跳转地址：', '/hxda/page43.html'); if (t !== null) send('redirect', t); }
-    function sendAlert() { var t = prompt('弹窗内容：', '有人吗。'); if (t !== null) send('alert', t); }
-    function sendRename() { var t = prompt('临时名字：', ''); if (t !== null) send('rename', t); }
-    function sendAudio() { var t = prompt('音频路径：', '/hxda/audio/knock.mp3'); if (t !== null) send('audio', t); }
-    function sendAttention() { var t = prompt('注意值：', '26'); if (t !== null) send('attention_set', t); }
-    function sendLock() { var t = prompt('锁定毫秒：', '3000'); if (t !== null) send('lock', t); }
+    function promptSend(type, promptText, defaultVal) {
+        var t = prompt(promptText, defaultVal || '');
+        if (t !== null) send(type, t);
+    }
 
     loadHistory();
     setInterval(loadHistory, 5000);

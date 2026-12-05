@@ -401,14 +401,21 @@
     }
 
     function injectJumpScare() {
-        var scareImages = ['ghost.png', 'face1.png', 'face2.png', 'face3.png', 'skull.png', 'demon.png', 'scream.png', 'blood_eyes.png'];
+        var scareImages = [
+            '/images/horror/face1.png', '/images/horror/face2.png', '/images/horror/face3.png',
+            '/images/horror/skull.png', '/images/horror/demon.png', '/images/horror/scream.png',
+            '/images/horror/blood_eyes.png', '/images/horror/wisp.svg', '/images/horror/smile.svg',
+            '/images/horror/hollow.svg',
+            '/hxda/img/glitch_face.jpg', '/hxda/img/look_back.jpg', '/hxda/img/remembered.jpg',
+            '/hxda/img/page43.jpg', '/hxda/img/404_bg.jpg', '/hxda/img/hand_2.png'
+        ];
         function scare() {
             var a = Store.get('attention', 0);
             if (a < 21) return;
             var overlay = document.createElement('div');
             overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;';
             var img = document.createElement('img');
-            img.src = '/images/horror/' + scareImages[Math.floor(Math.random() * scareImages.length)];
+            img.src = scareImages[Math.floor(Math.random() * scareImages.length)];
             img.style.cssText = 'width:100vw;height:100vh;object-fit:cover;filter:contrast(1.35) brightness(0.65) saturate(1.2);';
             img.onerror = function () { this.style.display = 'none'; };
             overlay.appendChild(img);
@@ -429,43 +436,7 @@
     }
 
     /* ============================================================
-       15. 眼睛跟着鼠标（注意值 11+ 时右下角出现，瞳孔追踪）
-       ============================================================ */
-    function injectEyes() {
-        var c = document.createElement('canvas');
-        c.id = 'horrorEyes';
-        c.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:9991;pointer-events:none;opacity:0;transition:opacity 1.5s;';
-        document.body.appendChild(c);
-        var ctx = c.getContext('2d');
-        c.width = 120; c.height = 56;
-
-        function draw() {
-            var a = Store.get('attention', 0);
-            c.style.opacity = a >= 11 ? '1' : '0';
-            ctx.clearRect(0, 0, 120, 56);
-            if (a < 11) { requestAnimationFrame(draw); return; }
-            var ex = window.innerWidth - 78, ey = window.innerHeight - 46;
-            var dx = H.mouseX - ex, dy = H.mouseY - ey;
-            var ang = Math.atan2(dy, dx);
-            var px = Math.cos(ang) * 6, py = Math.sin(ang) * 4;
-            var red = a >= 21;
-            var blink = (Date.now() % 4000) < 90;
-            for (var i = 0; i < 2; i++) {
-                var ox = 30 + i * 60;
-                ctx.fillStyle = red ? 'rgba(190,25,25,0.55)' : 'rgba(255,255,255,0.35)';
-                ctx.beginPath(); ctx.ellipse(ox, 28, 22, blink ? 3 : 20, 0, 0, Math.PI * 2); ctx.fill();
-                if (!blink) {
-                    ctx.fillStyle = red ? '#a00' : '#000';
-                    ctx.beginPath(); ctx.arc(ox + px, 28 + py, 8, 0, Math.PI * 2); ctx.fill();
-                }
-            }
-            requestAnimationFrame(draw);
-        }
-        draw();
-    }
-
-    /* ============================================================
-       16. 假系统提示（摄像头/麦克风/位置）
+       15. 假系统提示（摄像头/麦克风/位置）
        ============================================================ */
     function injectCameraParanoia() {
         var msgs = [
@@ -974,7 +945,6 @@
         injectLeaks();
         injectCursorGlitch();
         injectJumpScare();
-        injectEyes();
         injectCameraParanoia();
         injectWhisper();
         injectFakeCrash();

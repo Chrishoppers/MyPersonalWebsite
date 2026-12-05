@@ -12,7 +12,7 @@ namespace MyPersonalWebsite.Services
         private readonly string _smtpHost = Environment.GetEnvironmentVariable("SMTP_HOST") ?? "smtp.qq.com";
         private readonly int _smtpPort = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? "587");
         private readonly string _senderEmail = Environment.GetEnvironmentVariable("SMTP_EMAIL") ?? "chris_hopper@qq.com";
-        private readonly string _senderPassword = "bbxpjraxosmtdfaj";
+        private readonly string _senderPassword = Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "";
         private readonly string _adminEmail = "2908685235@qq.com";
 
         // ============================================================

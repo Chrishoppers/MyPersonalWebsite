@@ -527,10 +527,12 @@ function endingTrue() {
             }, 4000);
         }, 5000);
     }
-    /* ============================================================
+}
+
+/* ============================================================
    结局 8：阅读者
    ============================================================ */
-    function endingReader() {
+function endingReader() {
         Store.set('ending_reader', true);
         endingPush('reader');
         endingTypewriter(
@@ -600,4 +602,3 @@ function endingTrue() {
             }
         );
     }
-}

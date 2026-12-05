@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -25,8 +25,8 @@ namespace MyPersonalWebsite.Services
             _http = httpFactory.CreateClient();
             _logger = logger;
 
-            var url = config["Turso:Url"] ?? "";
-            _token = config["Turso:Token"] ?? "";
+            var url = Environment.GetEnvironmentVariable("TURSO_DATABASE_URL") ?? config["Turso:Url"] ?? "";
+            _token = Environment.GetEnvironmentVariable("TURSO_AUTH_TOKEN") ?? config["Turso:Token"] ?? "";
 
             if (string.IsNullOrEmpty(url))
             {
