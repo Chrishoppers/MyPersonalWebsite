@@ -245,6 +245,7 @@
 <script src="~/js/word-bank-pep.js"></script>
 <script src="~/js/word-bank-wys.js"></script>
 <script src="~/js/word-bank-pep-unit.js"></script>
+<script src="~/js/word-bank-pep-gk-unit.js"></script>
 <script src="~/js/word-bank-versions.js"></script>
 <script>
 (function(){
@@ -375,7 +376,9 @@ function allStages(){
             return { id:'wys-'+i, name:b.name.replace('外研社 ',''), note:(b.words?b.words.length:0)+' 词', words:b.words || [] };
         })});
     }
-    var pepu = window.WORD_BANK_PEP_UNIT || [];
+    var pepu = [];
+    (window.WORD_BANK_PEP_UNIT || []).forEach(function(b){ pepu.push(b); });
+    (window.WORD_BANK_PEP_GK_UNIT || []).forEach(function(b){ pepu.push(b); });
     if(pepu.length > 0){
         stages.push({ id:'pep-unit', name:'单元闯关', books: pepu.map(function(b,i){
             return { id:'pepu-'+i, name:b.name.replace('人教版 ',''), note:'精确到单元', units: b.units || [] };
