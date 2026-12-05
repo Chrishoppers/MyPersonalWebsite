@@ -954,6 +954,7 @@
     var spread = null;
     var drawn = [];
     var reading = false;
+    var drawing = false; // 抽牌飞行动画进行中锁，避免动画期间重复点击导致数据错乱
     var STATUS = null;
     var CARD_MODE = 'simple'; // 'simple'（系统简易版）| 'original'（原版图片）
     var FOLLOWUP_CTX = null;
@@ -1336,8 +1337,11 @@
 
     function drawCard(deckIndex, originEl) {
         if (reading) return;
+        if (drawing) return; // 动画进行中，忽略点击，避免重复/多抽
         if (!spread || drawn.length >= spread.cardCount) return;
         for (var i = 0; i < drawn.length; i++) if (drawn[i].deckIndex === deckIndex) { toast('这张牌已被抽过'); return; }
+
+        drawing = true;
 
         var pos = spread.positions[drawn.length];
         var card = DECK[deckIndex];
@@ -1354,6 +1358,7 @@
             fillSlot(slot, card, reversed);
             drawn.push({ deckIndex: deckIndex, card: card, reversed: reversed, pos: pos });
             updateProgress();
+            drawing = false;
         });
     }
 
@@ -1882,6 +1887,7 @@
 
     function resetAll() {
         reading = false;
+        drawing = false;
         drawn = [];
         order = [];
         $('board').innerHTML = '';

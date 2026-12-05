@@ -1,0 +1,16 @@
+# 密钥文件：绝不进入 Docker 构建上下文（否则会被上传到 Render 的构建服务）
+.env
+.env.*
+
+# 版本控制 / 本地缓存
+.git
+.vs
+
+# 构建产物（会在镜像内重新生成，无需上传）
+bin
+obj
+
+# 部署与工具文件（无需进入镜像）
+Dockerfile
+.dockerignore
+railway.json
