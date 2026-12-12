@@ -408,6 +408,26 @@
                     triggerScreenShake(intensity || 'medium');
                 });
 
+                connection.on('JumpScareEvent', function(message) {
+                    triggerJumpScare(message || '');
+                });
+
+                connection.on('BloodEvent', function(message) {
+                    triggerBloodRain(message || '');
+                });
+
+                connection.on('EyesEvent', function(message) {
+                    triggerEyes(message || '');
+                });
+
+                connection.on('WhisperEvent', function(message) {
+                    triggerWhisper(message || '我 看 见 你 了 ...');
+                });
+
+                connection.on('DarknessEvent', function(message) {
+                    triggerDarkness(message || '');
+                });
+
                 window.addEventListener('beforeunload', function() {
                     connection.stop();
                 });
@@ -787,6 +807,171 @@
                 container.style.transform = '';
                 container.style.backgroundColor = '';
             }, duration + 100);
+        }
+
+        // ============================================================
+        // 💀 更多恐怖效果（按需注入样式）
+        // ============================================================
+        function ensureHorrorStyles() {
+            if (document.getElementById('horrorDynamicStyles')) return;
+            var style = document.createElement('style');
+            style.id = 'horrorDynamicStyles';
+            style.textContent = [
+                '.blood-drop { position:fixed; top:-60px; z-index:99998; pointer-events:none; animation:bloodFall linear forwards; }',
+                '@@keyframes bloodFall { 0% { transform:translateY(0); opacity:0; } 8% { opacity:1; } 100% { transform:translateY(105vh); opacity:1; } }',
+                '.horror-eye { position:fixed; z-index:99998; pointer-events:none; filter:drop-shadow(0 0 12px rgba(255,0,0,0.6)); animation:eyeBlink 3s infinite; }',
+                '@@keyframes eyeBlink { 0%,88%,100% { transform:scaleY(1); } 94% { transform:scaleY(0.08); } }',
+                '.horror-whisper { position:fixed; z-index:99998; pointer-events:none; color:rgba(255,255,255,0.14); font-family:"Courier New",monospace; letter-spacing:3px; animation:whisperFade 2.4s ease forwards; }',
+                '@@keyframes whisperFade { 0% { opacity:0; transform:scale(0.6); } 20% { opacity:1; transform:scale(1); } 80% { opacity:0.7; } 100% { opacity:0; transform:scale(1.3) translateY(-40px); } }',
+                '.darkness-overlay { position:fixed; inset:0; z-index:99997; pointer-events:none; background:radial-gradient(ellipse at center, transparent 0%, transparent 35%, rgba(0,0,0,0.96) 100%); animation:darknessBreath 3.2s ease-in-out forwards; }',
+                '@@keyframes darknessBreath { 0% { opacity:0; } 50% { opacity:1; } 100% { opacity:0; } }'
+            ].join('');
+            document.head.appendChild(style);
+        }
+
+        function whisperText(message, color) {
+            ensureHorrorStyles();
+            var t = document.createElement('div');
+            t.className = 'horror-whisper';
+            t.style.top = (8 + Math.random() * 55) + 'vh';
+            t.style.left = (6 + Math.random() * 70) + 'vw';
+            t.style.fontSize = (1 + Math.random() * 1.6) + 'rem';
+            if (color) t.style.color = color;
+            t.textContent = message;
+            document.body.appendChild(t);
+            setTimeout(function() { t.remove(); }, 2600);
+        }
+
+        // ⭐ 突发惊吓
+        function triggerJumpScare(message) {
+            playHorrorSound();
+            try { if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(function() {}); } } catch (e) {}
+
+            var overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;user-select:none;overflow:hidden;';
+            document.body.appendChild(overlay);
+
+            var images = ['face1.png', 'face2.png', 'face3.png', 'demon.png', 'scream.png', 'blood_eyes.png', 'skull.png', 'ghost.png'];
+            var img = document.createElement('img');
+            img.src = '/images/horror/' + images[Math.floor(Math.random() * images.length)];
+            img.style.cssText = 'max-width:95vw;max-height:85vh;filter:drop-shadow(0 0 120px rgba(255,0,0,0.4));';
+            img.onerror = function() {
+                this.style.display = 'none';
+                var f = document.createElement('div');
+                f.style.cssText = 'font-size:14rem;';
+                f.textContent = '💀';
+                overlay.insertBefore(f, overlay.firstChild);
+            };
+            overlay.appendChild(img);
+
+            var txt = document.createElement('div');
+            txt.style.cssText = 'color:#ff0000;font-size:2.6rem;font-family:Courier New,monospace;font-weight:900;text-shadow:0 0 80px rgba(255,0,0,0.6);letter-spacing:6px;margin-top:1rem;text-align:center;padding:0 1rem;';
+            txt.textContent = message || '💀 它 在 你 身 后 ！ ！ ！';
+            overlay.appendChild(txt);
+
+            var start = Date.now();
+            var shake = setInterval(function() {
+                var dx = (Math.random() - 0.5) * 40;
+                var dy = (Math.random() - 0.5) * 40;
+                var dr = (Math.random() - 0.5) * 12;
+                overlay.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dr + 'deg)';
+                overlay.style.background = Math.random() > 0.4 ? 'rgba(140,0,0,' + (0.2 + Math.random() * 0.5) + ')' : 'rgba(0,0,0,0.96)';
+                if (Date.now() - start >= 1500) {
+                    clearInterval(shake);
+                    overlay.remove();
+                    if (document.fullscreenElement) { document.exitFullscreen().catch(function() {}); }
+                }
+            }, 40);
+        }
+
+        // ⭐ 血雨
+        function triggerBloodRain(message) {
+            ensureHorrorStyles();
+            var count = 120;
+            var created = 0;
+            var interval = setInterval(function() {
+                if (created >= count) { clearInterval(interval); return; }
+                for (var i = 0; i < 6 && created < count; i++) {
+                    var drop = document.createElement('div');
+                    drop.className = 'blood-drop';
+                    var glyphs = ['🩸', '🩸', '🩸', '🔴', '💧'];
+                    drop.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+                    drop.style.left = (Math.random() * 100) + 'vw';
+                    drop.style.fontSize = (1 + Math.random() * 2.2) + 'rem';
+                    drop.style.animationDuration = (1.4 + Math.random() * 2.4) + 's';
+                    drop.style.opacity = (0.4 + Math.random() * 0.6);
+                    document.body.appendChild(drop);
+                    (function(d) { setTimeout(function() { d.remove(); }, 4000); })(drop);
+                    created++;
+                }
+            }, 60);
+            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
+        }
+
+        // ⭐ 凝视之眼
+        function triggerEyes(message) {
+            ensureHorrorStyles();
+            var eyes = [];
+            for (var i = 0; i < 16; i++) {
+                var e = document.createElement('div');
+                e.className = 'horror-eye';
+                e.textContent = '👁️';
+                e.style.left = (4 + Math.random() * 92) + 'vw';
+                e.style.top = (4 + Math.random() * 90) + 'vh';
+                e.style.fontSize = (1.3 + Math.random() * 2.6) + 'rem';
+                e.style.animationDuration = (2 + Math.random() * 3) + 's';
+                document.body.appendChild(e);
+                eyes.push(e);
+            }
+            var moveTimer = setInterval(function() {
+                eyes.forEach(function(el) {
+                    if (Math.random() > 0.7) {
+                        el.style.left = (4 + Math.random() * 92) + 'vw';
+                        el.style.top = (4 + Math.random() * 90) + 'vh';
+                    }
+                });
+            }, 800);
+            setTimeout(function() {
+                clearInterval(moveTimer);
+                eyes.forEach(function(el) { el.remove(); });
+            }, 6500);
+            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
+        }
+
+        // ⭐ 低语
+        function triggerWhisper(message) {
+            playHorrorSound();
+            var phrases = message ? [message] : ['我 看 见 你 了 ...', '你 听 到 了 吗 ？', '别 出 声 ...', '它 在 你 耳 边 ...', '嘘 ... 快 跑 ...'];
+            var count = 0;
+            var timer = setInterval(function() {
+                if (count >= 8) { clearInterval(timer); return; }
+                var p = phrases[Math.floor(Math.random() * phrases.length)];
+                whisperText(p, 'rgba(255,255,255,0.16)');
+                count++;
+            }, 450);
+        }
+
+        // ⭐ 黑暗降临
+        function triggerDarkness(message) {
+            ensureHorrorStyles();
+            playHorrorSound();
+            var o = document.createElement('div');
+            o.className = 'darkness-overlay';
+            document.body.appendChild(o);
+            var start = Date.now();
+            var heartbeat = setInterval(function() {
+                var t = (Date.now() - start) / 1000;
+                var pulse = Math.abs(Math.sin(t * 2.2));
+                document.body.style.transform = 'scale(' + (1 + pulse * 0.004) + ')';
+                document.body.style.filter = 'brightness(' + (0.72 + pulse * 0.28) + ')';
+                if (Date.now() - start > 3200) {
+                    clearInterval(heartbeat);
+                    document.body.style.transform = '';
+                    document.body.style.filter = '';
+                    o.remove();
+                }
+            }, 50);
+            if (message) whisperText(message, 'rgba(180,0,0,0.4)');
         }
 
         document.addEventListener('click', function(e) {

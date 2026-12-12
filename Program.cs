@@ -486,7 +486,7 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
     {
         { "GameSuggestions", @"CREATE TABLE IF NOT EXISTS GameSuggestions (Id INTEGER PRIMARY KEY, UserId INTEGER NOT NULL, GameName TEXT NOT NULL, Description TEXT, Votes INTEGER DEFAULT 0)" },
         { "GameSuggestionVotes", @"CREATE TABLE IF NOT EXISTS GameSuggestionVotes (Id INTEGER PRIMARY KEY, SuggestionId INTEGER NOT NULL, UserId INTEGER NOT NULL, VotedAt TEXT, UNIQUE(SuggestionId, UserId))" },
-        { "Users", @"CREATE TABLE IF NOT EXISTS Users (Id INTEGER PRIMARY KEY, Username TEXT NOT NULL, Email TEXT NOT NULL, PasswordHash TEXT NOT NULL, IsEmailVerified INTEGER DEFAULT 0, IsAdmin INTEGER DEFAULT 0, CreatedAt TEXT, LastLoginAt TEXT, IsBanned INTEGER DEFAULT 0, BanExpiry TEXT, BanReason TEXT, IsDeleted INTEGER DEFAULT 0, DeletedAt TEXT, DeleteReason TEXT, DeleteNote TEXT, AvatarUrl TEXT, IsAvatarApproved INTEGER DEFAULT 0, AvatarSubmittedAt TEXT, PendingEmail TEXT, PendingUsername TEXT, IsEmailChangeApproved INTEGER DEFAULT 0, IsUsernameChangeApproved INTEGER DEFAULT 0, VerificationCode TEXT, VerificationCodeExpiry TEXT, IsApproved INTEGER DEFAULT 0, LoginToken TEXT, LoginTokenExpiry TEXT, IsRestricted INTEGER DEFAULT 0, RestrictionReason TEXT)" },
+        { "Users", @"CREATE TABLE IF NOT EXISTS Users (Id INTEGER PRIMARY KEY, Username TEXT NOT NULL, Email TEXT NOT NULL, PasswordHash TEXT NOT NULL, IsEmailVerified INTEGER DEFAULT 0, IsAdmin INTEGER DEFAULT 0, CreatedAt TEXT, LastLoginAt TEXT, IsBanned INTEGER DEFAULT 0, BanExpiry TEXT, BanReason TEXT, IsDeleted INTEGER DEFAULT 0, DeletedAt TEXT, DeleteReason TEXT, DeleteNote TEXT, AvatarUrl TEXT, IsAvatarApproved INTEGER DEFAULT 0, AvatarSubmittedAt TEXT, PendingEmail TEXT, PendingUsername TEXT, IsEmailChangeApproved INTEGER DEFAULT 0, IsUsernameChangeApproved INTEGER DEFAULT 0, VerificationCode TEXT, VerificationCodeExpiry TEXT, IsApproved INTEGER DEFAULT 0, LoginToken TEXT, LoginTokenExpiry TEXT, IsRestricted INTEGER DEFAULT 0, RestrictionReason TEXT, RealName TEXT, Tag TEXT, AdminNote TEXT)" },
         { "Blogs", @"CREATE TABLE IF NOT EXISTS Blogs (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL, Content TEXT NOT NULL, Summary TEXT, PublishDate TEXT, CoverImageUrl TEXT, LikeCount INTEGER DEFAULT 0)" },
         { "Messages", @"CREATE TABLE IF NOT EXISTS Messages (Id INTEGER PRIMARY KEY, UserId INTEGER, VisitorName TEXT, Email TEXT, Content TEXT, CreateTime TEXT, IsApproved INTEGER DEFAULT 0)" },
         { "Projects", @"CREATE TABLE IF NOT EXISTS Projects (Id INTEGER PRIMARY KEY, Name TEXT, Description TEXT, ImageUrl TEXT, ProjectUrl TEXT, TechStack TEXT)" },
@@ -540,6 +540,11 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE TarotReadings ADD COLUMN IsDaily INTEGER DEFAULT 0"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE TarotReadings ADD COLUMN PromptTokens INTEGER DEFAULT 0"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE TarotReadings ADD COLUMN CompletionTokens INTEGER DEFAULT 0"); } catch { }
+
+    // 管理员备注：真名 / 标签 / 备注（幂等）
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Users ADD COLUMN RealName TEXT"); } catch { }
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Users ADD COLUMN Tag TEXT"); } catch { }
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Users ADD COLUMN AdminNote TEXT"); } catch { }
 
     Console.WriteLine($"📊 Turso 表检查完成: 成功 {successCount}");
 }

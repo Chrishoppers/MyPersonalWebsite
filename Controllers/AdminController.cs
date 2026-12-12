@@ -441,34 +441,130 @@ namespace MyPersonalWebsite.Controllers
         }
 
         // ============================================================
-        // 💀 恐怖效果释放（广播到所有在线用户）
+        // 💀 恐怖效果释放（可广播到所有在线用户 / 指定单个用户）
         // ============================================================
         [HttpPost]
-        public async Task<IActionResult> BroadcastHorror(string type, string message)
+        public async Task<IActionResult> BroadcastHorror(string type, string message, int targetUserId = 0)
         {
             if ((HttpContext.Session.GetInt32("IsAdmin") ?? 0) != 1)
                 return Unauthorized();
 
             try
             {
+                string eventName;
+                string payload;
+
                 switch (type)
                 {
+                    case "invasion":
+                        eventName = "HorrorInvasion";
+                        payload = string.IsNullOrEmpty(message) ? "💀 你逃不掉的..." : message;
+                        break;
                     case "ghost":
-                        await _messageHub.Clients.All.SendAsync("GhostEvent", string.IsNullOrEmpty(message) ? "👻 幽灵出没！" : message);
+                        eventName = "GhostEvent";
+                        payload = string.IsNullOrEmpty(message) ? "👻 幽灵出没！" : message;
                         break;
                     case "shake":
-                        await _messageHub.Clients.All.SendAsync("ShakeEvent", string.IsNullOrEmpty(message) ? "hard" : message);
+                        eventName = "ShakeEvent";
+                        payload = string.IsNullOrEmpty(message) ? "hard" : message;
+                        break;
+                    case "jumpscare":
+                        eventName = "JumpScareEvent";
+                        payload = string.IsNullOrEmpty(message) ? "💀 它 在 你 身 后 ！ ！ ！" : message;
+                        break;
+                    case "blood":
+                        eventName = "BloodEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "eyes":
+                        eventName = "EyesEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "whisper":
+                        eventName = "WhisperEvent";
+                        payload = string.IsNullOrEmpty(message) ? "我 看 见 你 了 ..." : message;
+                        break;
+                    case "darkness":
+                        eventName = "DarknessEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
                         break;
                     default:
-                        await _messageHub.Clients.All.SendAsync("HorrorInvasion", string.IsNullOrEmpty(message) ? "💀 你逃不掉的..." : message);
+                        eventName = "HorrorInvasion";
+                        payload = string.IsNullOrEmpty(message) ? "💀 你逃不掉的..." : message;
                         break;
                 }
+
+                // 指定单个用户
+                if (targetUserId > 0)
+                {
+                    var connId = MessageHub.GetConnectionId(targetUserId);
+                    if (string.IsNullOrEmpty(connId))
+                        return Json(new { success = false, error = "目标用户不在线" });
+                    await _messageHub.Clients.Client(connId).SendAsync(eventName, payload);
+                }
+                else
+                {
+                    await _messageHub.Clients.All.SendAsync(eventName, payload);
+                }
+
                 return Json(new { success = true });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, error = ex.Message });
             }
+        }
+
+        // ============================================================
+        // 🟢 获取当前在线用户（实时，仅管理员）
+        // ============================================================
+        [HttpGet]
+        public async Task<IActionResult> GetOnlineUsers()
+        {
+            if ((HttpContext.Session.GetInt32("IsAdmin") ?? 0) != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            var onlineIds = MessageHub.GetOnlineUserIds();
+            var result = new List<object>();
+
+            foreach (var id in onlineIds)
+            {
+                var user = await _dataSync.GetUserByIdAsync(id);
+                if (user == null || user.IsDeleted)
+                    continue;
+
+                result.Add(new
+                {
+                    id = user.Id,
+                    username = user.Username,
+                    realName = user.RealName ?? "",
+                    tag = user.Tag ?? ""
+                });
+            }
+
+            return Json(new { success = true, users = result });
+        }
+
+        // ============================================================
+        // 📝 管理员备注（真名 / 标签 / 备注，仅管理员可见）
+        // ============================================================
+        [HttpPost]
+        public async Task<IActionResult> UpdateUserNote(int userId, string realName, string tag, string adminNote)
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            var user = await _dataSync.GetUserByIdAsync(userId);
+            if (user == null)
+                return Json(new { success = false, message = "用户不存在" });
+
+            user.RealName = string.IsNullOrWhiteSpace(realName) ? null : realName.Trim();
+            user.Tag = string.IsNullOrWhiteSpace(tag) ? null : tag.Trim();
+            user.AdminNote = string.IsNullOrWhiteSpace(adminNote) ? null : adminNote.Trim();
+
+            await _dataSync.UpdateUserAsync(user);
+            return Json(new { success = true, message = "备注已保存" });
         }
 
         // ============================================================

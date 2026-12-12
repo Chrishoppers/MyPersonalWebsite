@@ -49,6 +49,11 @@ public int VerifyGameMaxCombo { get; set; } = 0;   // 最高连击
     public string? BannedBy { get; set; }
     public int BanCount { get; set; } = 0;
 
+    // ⭐ 管理员备注（仅管理员可见）：真名 / 标签 / 备注
+    public string? RealName { get; set; }
+    public string? Tag { get; set; }
+    public string? AdminNote { get; set; }
+
 
         public ICollection<Message>? Messages { get; set; }
     }

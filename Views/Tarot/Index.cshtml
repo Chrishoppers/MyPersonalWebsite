@@ -391,6 +391,8 @@
     .followup-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 0.8rem; }
     .followup-chips-label { width: 100%; text-align: center; color: rgba(255,255,255,0.4); font-size: 0.76rem; margin-bottom: 0.2rem; }
     .followup-chip { padding: 0.35rem 0.8rem; font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit; color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 50px; transition: all 0.18s ease; }
+    .followup-chip.selected { color: #1a1408; background: linear-gradient(135deg, #ffe3a3, #f4d07a, #d99a3d); border-color: transparent; box-shadow: 0 4px 14px rgba(244,208,122,0.35); }
+    .followup-selected { width: 100%; text-align: center; color: var(--gold); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem; }
     .followup-chip:hover { color: #fff; border-color: rgba(244,208,122,0.45); background: rgba(244,208,122,0.08); transform: translateY(-2px); }
     .followup-input-row { display: flex; gap: 0.6rem; align-items: stretch; }
     .followup-input { flex: 1; min-height: 60px; resize: vertical; padding: 0.7rem 0.9rem; font-size: 0.9rem; font-family: inherit; color: #fff; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; line-height: 1.6; }
@@ -788,9 +790,9 @@
 <div class="intro-splash" id="introSplash">
     <div class="intro-inner">
         <div class="intro-icon">🔮</div>
-        <div class="intro-line l1">✨ 资深塔罗占卜师 · 深度联想解读</div>
-        <div class="intro-line l2">🧠 融合伟特牌义 · 正逆位 · 牌阵位置</div>
-        <div class="intro-line l3">🌙 专业 · 温和 · 富有洞察力的 AI 指引</div>
+        <div class="intro-line l1">🌙 穿越迷雾 · 聆听牌灵的启示</div>
+        <div class="intro-line l2">🔮 伟特牌义 · 正逆位 · 星辰排列之秘</div>
+        <div class="intro-line l3">✨ AI 占卜师以深度联想，为你揭示命运的脉络</div>
         <button class="intro-btn" id="introClose">开始占卜</button>
     </div>
 </div>
@@ -959,6 +961,8 @@
     var CARD_MODE = 'simple'; // 'simple'（系统简易版）| 'original'（原版图片）
     var FOLLOWUP_CTX = null;
     var AI_QUESTIONS = [];
+    var CURRENT_FOLLOWUP_ITEMS = [];
+    var SELECTED_QUESTION_IDXS = [];
     var FOLLOWUP_SUGGESTIONS = [
         '能针对我的情况给出更具体的行动建议吗？',
         '这个结果里我需要特别注意什么？',
@@ -1174,11 +1178,16 @@
         var ctx = canvas.getContext('2d');
         var stars = [];
         var meteor = null;
+        var runes = [];
+        var RUNE_GLYPHS = ['✦', '☽', '☾', '✧', '♆', '⋆', '♄', '☿', '♃'];
         function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         resize(); window.addEventListener('resize', resize);
         var count = Math.min(160, Math.floor(window.innerWidth * window.innerHeight / 9000));
         for (var i = 0; i < count; i++) {
             stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.4 + 0.3, tw: Math.random() * Math.PI * 2, sp: 0.02 + Math.random() * 0.05 });
+        }
+        for (var j = 0; j < 12; j++) {
+            runes.push({ g: RUNE_GLYPHS[Math.floor(Math.random() * RUNE_GLYPHS.length)], x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: 11 + Math.random() * 16, sp: 0.12 + Math.random() * 0.3, tw: Math.random() * Math.PI * 2 });
         }
         function spawnMeteor() {
             meteor = {
@@ -1196,6 +1205,16 @@
                 var a = 0.3 + Math.abs(Math.sin(s.tw)) * 0.7;
                 ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.fill();
+            }
+            // 神秘符文漂浮
+            for (var k = 0; k < runes.length; k++) {
+                var rn = runes[k];
+                rn.y -= rn.sp; rn.tw += 0.02;
+                if (rn.y < -30) { rn.y = canvas.height + 30; rn.x = Math.random() * canvas.width; }
+                var ra = 0.05 + Math.abs(Math.sin(rn.tw)) * 0.12;
+                ctx.font = rn.size + 'px serif';
+                ctx.fillStyle = 'rgba(244,208,122,' + ra + ')';
+                ctx.fillText(rn.g, rn.x, rn.y);
             }
             if (!meteor && Math.random() < 0.01) spawnMeteor();
             if (meteor) {
@@ -1758,28 +1777,60 @@
 
     function updateFollowupHint() {
         var remaining = (STATUS && typeof STATUS.remaining === 'number') ? STATUS.remaining : '—';
-        $('followupHint').innerHTML = '💡 追问 / 补充说明会额外消耗 <b>1 次</b> 占卜次数（今日剩余 <b>' + remaining + '</b> 次）';
+        $('followupHint').innerHTML = '💡 追问 / 补充说明会额外消耗 <b>1 次</b> 占卜次数（今日剩余 <b>' + remaining + '</b> 次）<br>' +
+            '<span style="color:rgba(255,255,255,0.35);font-size:0.72rem;">👇 AI 的问题可多选；不选问题、直接在输入框填写内容，则视为补充说明。</span>';
     }
 
     function renderFollowupChips() {
         var el = $('followupChips');
         var items = AI_QUESTIONS.length ? AI_QUESTIONS : FOLLOWUP_SUGGESTIONS;
-        var label = AI_QUESTIONS.length ? '🤖 AI 想进一步了解你：' : '💡 追问建议：';
+        CURRENT_FOLLOWUP_ITEMS = items;
+        SELECTED_QUESTION_IDXS = [];
+        var label = (AI_QUESTIONS.length ? '🤖 AI 想进一步了解你（可多选）' : '💡 追问建议（可多选）');
         el.innerHTML = '<div class="followup-chips-label">' + label + '</div>' +
+            '<div class="followup-selected" id="followupSelected" style="display:none;"></div>' +
             items.map(function (s, i) {
                 return '<button class="followup-chip" data-idx="' + i + '">' + escapeHtml(s) + '</button>';
             }).join('');
         el.querySelectorAll('.followup-chip').forEach(function (c) {
             c.addEventListener('click', function () {
-                $('followupInput').value = items[parseInt(c.dataset.idx, 10)];
-                $('followupInput').focus();
+                var idx = parseInt(c.dataset.idx, 10);
+                c.classList.toggle('selected');
+                if (c.classList.contains('selected')) {
+                    if (SELECTED_QUESTION_IDXS.indexOf(idx) < 0) SELECTED_QUESTION_IDXS.push(idx);
+                } else {
+                    SELECTED_QUESTION_IDXS = SELECTED_QUESTION_IDXS.filter(function (x) { return x !== idx; });
+                }
+                updateSelectedLabel();
             });
         });
     }
 
+    function updateSelectedLabel() {
+        var el = $('followupSelected');
+        if (!el) return;
+        if (SELECTED_QUESTION_IDXS.length) {
+            el.style.display = 'block';
+            el.innerHTML = '✅ 已选 ' + SELECTED_QUESTION_IDXS.length + ' 个问题';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+
     function sendFollowup() {
-        var msg = ($('followupInput').value || '').trim();
-        if (!msg) { toast('请输入追问或补充说明'); return; }
+        var manual = ($('followupInput').value || '').trim();
+        var selected = SELECTED_QUESTION_IDXS.map(function (i) { return CURRENT_FOLLOWUP_ITEMS[i]; }).filter(Boolean);
+        if (!selected.length && !manual) {
+            toast('请选择问题，或直接输入补充说明');
+            return;
+        }
+        var msg = '';
+        if (selected.length) {
+            msg = '我想进一步了解以下问题：\n' + selected.map(function (q, i) { return (i + 1) + '. ' + q; }).join('\n');
+        }
+        if (manual) {
+            msg = msg ? (msg + '\n\n（补充说明）' + manual) : ('（补充说明）' + manual);
+        }
         if (!FOLLOWUP_CTX) return;
         if (STATUS && typeof STATUS.remaining === 'number' && STATUS.remaining <= 0) {
             toast('今日占卜次数已用完，无法追问');

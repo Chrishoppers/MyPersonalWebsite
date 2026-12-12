@@ -47,7 +47,8 @@ namespace MyPersonalWebsite.Services
                 PendingEmail, PendingUsername, IsEmailChangeApproved, IsUsernameChangeApproved,
                 VerificationCode, VerificationCodeExpiry, IsApproved,
                 LoginToken, LoginTokenExpiry,
-                IsRestricted, RestrictionReason
+                IsRestricted, RestrictionReason,
+                RealName, Tag, AdminNote
             ) VALUES (
                 {user.Id}, '{EscapeSql(user.Username)}', '{EscapeSql(user.Email)}',
                 '{EscapeSql(user.PasswordHash)}', {(user.IsEmailVerified ? 1 : 0)},
@@ -73,7 +74,10 @@ namespace MyPersonalWebsite.Services
                 {(string.IsNullOrEmpty(user.LoginToken) ? "NULL" : $"'{EscapeSql(user.LoginToken)}'")},
                 {(user.LoginTokenExpiry.HasValue ? $"'{user.LoginTokenExpiry.Value:yyyy-MM-dd HH:mm:ss}'" : "NULL")},
                 {(user.IsRestricted ? 1 : 0)},
-                {(string.IsNullOrEmpty(user.RestrictionReason) ? "NULL" : $"'{EscapeSql(user.RestrictionReason)}'")}
+                {(string.IsNullOrEmpty(user.RestrictionReason) ? "NULL" : $"'{EscapeSql(user.RestrictionReason)}'")},
+                {(string.IsNullOrEmpty(user.RealName) ? "NULL" : $"'{EscapeSql(user.RealName)}'")},
+                {(string.IsNullOrEmpty(user.Tag) ? "NULL" : $"'{EscapeSql(user.Tag)}'")},
+                {(string.IsNullOrEmpty(user.AdminNote) ? "NULL" : $"'{EscapeSql(user.AdminNote)}'")}
             )";
 
             await _tursoService.ExecuteSqlAsync(sql);
@@ -150,7 +154,10 @@ namespace MyPersonalWebsite.Services
                 LoginToken = {(string.IsNullOrEmpty(user.LoginToken) ? "NULL" : $"'{EscapeSql(user.LoginToken)}'")},
                 LoginTokenExpiry = {(user.LoginTokenExpiry.HasValue ? $"'{user.LoginTokenExpiry.Value:yyyy-MM-dd HH:mm:ss}'" : "NULL")},
                 IsRestricted = {(user.IsRestricted ? 1 : 0)},
-                RestrictionReason = {(string.IsNullOrEmpty(user.RestrictionReason) ? "NULL" : $"'{EscapeSql(user.RestrictionReason)}'")}
+                RestrictionReason = {(string.IsNullOrEmpty(user.RestrictionReason) ? "NULL" : $"'{EscapeSql(user.RestrictionReason)}'")},
+                RealName = {(string.IsNullOrEmpty(user.RealName) ? "NULL" : $"'{EscapeSql(user.RealName)}'")},
+                Tag = {(string.IsNullOrEmpty(user.Tag) ? "NULL" : $"'{EscapeSql(user.Tag)}'")},
+                AdminNote = {(string.IsNullOrEmpty(user.AdminNote) ? "NULL" : $"'{EscapeSql(user.AdminNote)}'")}
             WHERE Id = {user.Id}";
 
             await _tursoService.ExecuteSqlAsync(sql);
@@ -1166,6 +1173,9 @@ namespace MyPersonalWebsite.Services
                                     case "LoginTokenExpiry": user.LoginTokenExpiry = GetDateTimeFromRow(element); break;
                                     case "IsRestricted": user.IsRestricted = GetBoolFromRow(element); break;
                                     case "RestrictionReason": user.RestrictionReason = GetStringOrNullFromRow(element); break;
+                                    case "RealName": user.RealName = GetStringOrNullFromRow(element); break;
+                                    case "Tag": user.Tag = GetStringOrNullFromRow(element); break;
+                                    case "AdminNote": user.AdminNote = GetStringOrNullFromRow(element); break;
                                 }
                             }
                             return user;
@@ -1244,6 +1254,9 @@ namespace MyPersonalWebsite.Services
                                         case "LoginTokenExpiry": user.LoginTokenExpiry = GetDateTimeFromRow(element); break;
                                         case "IsRestricted": user.IsRestricted = GetBoolFromRow(element); break;
                                         case "RestrictionReason": user.RestrictionReason = GetStringOrNullFromRow(element); break;
+                                        case "RealName": user.RealName = GetStringOrNullFromRow(element); break;
+                                        case "Tag": user.Tag = GetStringOrNullFromRow(element); break;
+                                        case "AdminNote": user.AdminNote = GetStringOrNullFromRow(element); break;
                                     }
                                 }
                                 users.Add(user);

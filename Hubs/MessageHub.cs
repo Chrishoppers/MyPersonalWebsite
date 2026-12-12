@@ -44,6 +44,17 @@ namespace MyPersonalWebsite.Hubs
             return _userConnections.Keys.ToList();
         }
 
+        // ⭐ 供控制器读取在线状态（静态）
+        public static List<int> GetOnlineUserIds()
+        {
+            return _userConnections.Keys.ToList();
+        }
+
+        public static string? GetConnectionId(int userId)
+        {
+            return _userConnections.TryGetValue(userId, out var connId) ? connId : null;
+        }
+
         private async Task BroadcastOnlineUsers()
         {
             var onlineUserIds = _userConnections.Keys.ToList();

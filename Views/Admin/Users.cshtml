@@ -528,6 +528,7 @@
                     <th>邮箱验证</th>
                     <th>状态</th>
                     <th>受限</th>
+                    <th>管理员备注</th>
                     <th>注册时间</th>
                     <th>操作</th>
                 </tr>
@@ -597,6 +598,28 @@
                                     <span class="badge badge-normal">✅ 正常</span>
                                 }
                             </td>
+                            <td>
+                                <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:120px;">
+                                    @if (!string.IsNullOrEmpty(user.RealName))
+                                    {
+                                        <span class="badge" style="background:rgba(79,172,254,0.12);color:#4facfe;border:1px solid rgba(79,172,254,0.06);">👤 @user.RealName</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(user.Tag))
+                                    {
+                                        <span class="badge" style="background:rgba(255,193,7,0.12);color:#ffc107;border:1px solid rgba(255,193,7,0.06);">🏷️ @user.Tag</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(user.AdminNote))
+                                    {
+                                        <span style="font-size:0.65rem;color:rgba(255,255,255,0.3);line-height:1.3;word-break:break-word;">📝 @user.AdminNote</span>
+                                    }
+                                    <button class="btn-action primary" onclick="openNoteModal(this)"
+                                            data-userid="@user.Id"
+                                            data-username="@user.Username"
+                                            data-realname="@user.RealName"
+                                            data-tag="@user.Tag"
+                                            data-adminnote="@user.AdminNote">✏️ 备注</button>
+                                </div>
+                            </td>
                             <td style="font-size:0.75rem;color:rgba(255,255,255,0.25);">@user.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
                             <td>
                                 @if (user.IsDeleted)
@@ -647,7 +670,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="9">
+                        <td colspan="10">
                             <div class="empty-state">📭 暂无用户</div>
                         </td>
                     </tr>
@@ -1074,6 +1097,90 @@
                     confirmButtonText: '知道了',
                 });
             });
+        }
+
+        // ============================================================
+        // 管理员备注（真名 / 标签 / 备注，仅管理员可见）
+        // ============================================================
+        function openNoteModal(el) {
+            var userId = el.dataset.userid;
+            var username = el.dataset.username || '';
+            var realName = el.dataset.realname || '';
+            var tag = el.dataset.tag || '';
+            var adminNote = el.dataset.adminnote || '';
+
+            Swal.fire({
+                title: '📝 管理员备注 · ' + username,
+                html: `
+                    <div style="text-align:left;padding:0.2rem 0;">
+                        <div style="display:flex;align-items:center;gap:0.8rem;padding:0.8rem 1rem;background:rgba(79,172,254,0.04);border-radius:12px;border:1px solid rgba(79,172,254,0.06);margin-bottom:1.2rem;">
+                            <div style="font-size:1.5rem;">🔒</div>
+                            <div style="color:rgba(255,255,255,0.2);font-size:0.75rem;">该内容仅管理员可见，不会展示给用户本人或其他用户。</div>
+                        </div>
+
+                        <div style="margin-bottom:0.8rem;">
+                            <label style="display:block;color:rgba(255,255,255,0.4);font-size:0.8rem;font-weight:500;margin-bottom:0.3rem;">👤 真名</label>
+                            <input id="noteRealName" class="swal2-input" placeholder="使用者的真实姓名" maxlength="50" value="${realName}" style="width:100%;padding:0.7rem 1rem;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:#fff;font-size:0.9rem;outline:none;">
+                        </div>
+
+                        <div style="margin-bottom:0.8rem;">
+                            <label style="display:block;color:rgba(255,255,255,0.4);font-size:0.8rem;font-weight:500;margin-bottom:0.3rem;">🏷️ 标签</label>
+                            <input id="noteTag" class="swal2-input" placeholder="例如：同学 / 好友 / 群友 ..." maxlength="50" value="${tag}" style="width:100%;padding:0.7rem 1rem;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:#fff;font-size:0.9rem;outline:none;">
+                        </div>
+
+                        <div style="margin-bottom:0.8rem;">
+                            <label style="display:block;color:rgba(255,255,255,0.4);font-size:0.8rem;font-weight:500;margin-bottom:0.3rem;">📝 备注</label>
+                            <textarea id="noteAdminNote" class="swal2-textarea" placeholder="其他备注信息..." maxlength="500" style="width:100%;padding:0.7rem 1rem;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:#fff;font-size:0.9rem;outline:none;resize:vertical;min-height:80px;font-family:inherit;">${adminNote}</textarea>
+                        </div>
+                    </div>
+                `,
+                confirmButtonText: '💾 保存备注',
+                cancelButtonText: '取消',
+                showCancelButton: true,
+                background: '#1a1a2e',
+                color: '#e0e0e0',
+                confirmButtonColor: '#4facfe',
+                cancelButtonColor: '#2a2a3e',
+                focusConfirm: false,
+                width: 520,
+                padding: '1.8rem',
+                preConfirm: () => {
+                    return {
+                        realName: document.getElementById('noteRealName').value.trim(),
+                        tag: document.getElementById('noteTag').value.trim(),
+                        adminNote: document.getElementById('noteAdminNote').value.trim()
+                    };
+                }
+            }).then((result) => {
+                if (result.isConfirmed && result.value) {
+                    saveUserNote(userId, result.value.realName, result.value.tag, result.value.adminNote);
+                }
+            });
+        }
+
+        function saveUserNote(userId, realName, tag, adminNote) {
+            const token = getToken();
+            fetch('/Admin/UpdateUserNote', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': token
+                },
+                body: 'userId=' + userId
+                    + '&realName=' + encodeURIComponent(realName)
+                    + '&tag=' + encodeURIComponent(tag)
+                    + '&adminNote=' + encodeURIComponent(adminNote)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('✅ ' + (data.message || '备注已保存'), 'success');
+                    setTimeout(() => location.reload(), 700);
+                } else {
+                    showToast(data.message || '保存失败', 'error');
+                }
+            })
+            .catch(() => showToast('保存失败，请重试', 'error'));
         }
 
         // ============================================================
