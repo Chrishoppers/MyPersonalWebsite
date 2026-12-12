@@ -538,6 +538,76 @@ namespace MyPersonalWebsite.Services
         }
 
         // ============================================================
+        // 网站版本 / 更新日志相关
+        // ============================================================
+
+        public async Task AddSiteVersionAsync(SiteVersion version)
+        {
+            if (!_tursoAvailable) return;
+
+            var maxIdResult = await _tursoService.QueryAsync("SELECT MAX(Id) as MaxId FROM SiteVersions");
+            var maxId = ParseMaxId(maxIdResult);
+            version.Id = maxId + 1;
+
+            var sql = $@"INSERT INTO SiteVersions (
+                Id, Version, Title, Notes, NotifyStatus, ReleaseDate, NotifiedAt, CreatedAt
+            ) VALUES (
+                {version.Id}, '{EscapeSql(version.Version)}', '{EscapeSql(version.Title)}',
+                '{EscapeSql(version.Notes)}', '{EscapeSql(version.NotifyStatus)}',
+                '{version.ReleaseDate:yyyy-MM-dd HH:mm:ss}',
+                {(version.NotifiedAt.HasValue ? $"'{version.NotifiedAt.Value:yyyy-MM-dd HH:mm:ss}'" : "NULL")},
+                '{version.CreatedAt:yyyy-MM-dd HH:mm:ss}'
+            )";
+
+            await _tursoService.ExecuteSqlAsync(sql);
+            Console.WriteLine($"✅ 版本 {version.Version} 已写入 Turso");
+        }
+
+        public async Task<List<SiteVersion>> GetSiteVersionsAsync()
+        {
+            if (!_tursoAvailable) return new List<SiteVersion>();
+            var result = await _tursoService.QueryAsync("SELECT * FROM SiteVersions ORDER BY ReleaseDate DESC, Id DESC");
+            return ParseSiteVersionList(result);
+        }
+
+        public async Task<SiteVersion?> GetSiteVersionByIdAsync(int id)
+        {
+            if (!_tursoAvailable) return null;
+            var result = await _tursoService.QueryAsync($"SELECT * FROM SiteVersions WHERE Id = {id}");
+            return ParseSiteVersion(result);
+        }
+
+        public async Task<SiteVersion?> GetLatestSiteVersionAsync()
+        {
+            var list = await GetSiteVersionsAsync();
+            return list.FirstOrDefault();
+        }
+
+        public async Task UpdateSiteVersionAsync(SiteVersion version)
+        {
+            if (!_tursoAvailable) return;
+
+            var sql = $@"UPDATE SiteVersions SET
+                Version = '{EscapeSql(version.Version)}',
+                Title = '{EscapeSql(version.Title)}',
+                Notes = '{EscapeSql(version.Notes)}',
+                NotifyStatus = '{EscapeSql(version.NotifyStatus)}',
+                ReleaseDate = '{version.ReleaseDate:yyyy-MM-dd HH:mm:ss}',
+                NotifiedAt = {(version.NotifiedAt.HasValue ? $"'{version.NotifiedAt.Value:yyyy-MM-dd HH:mm:ss}'" : "NULL")}
+            WHERE Id = {version.Id}";
+
+            await _tursoService.ExecuteSqlAsync(sql);
+            Console.WriteLine($"✅ 版本 {version.Version} 已更新");
+        }
+
+        public async Task DeleteSiteVersionAsync(int id)
+        {
+            if (!_tursoAvailable) return;
+            await _tursoService.ExecuteSqlAsync($"DELETE FROM SiteVersions WHERE Id = {id}");
+            Console.WriteLine($"✅ 版本 {id} 已删除");
+        }
+
+        // ============================================================
         // 题库管理（保持不变）
         // ============================================================
 
@@ -968,6 +1038,157 @@ namespace MyPersonalWebsite.Services
 
             await _tursoService.ExecuteSqlAsync(sql);
             Console.WriteLine($"✅ 支付已确认: #{requestId}, 管理员: {adminName}");
+        }
+
+        // ============================================================
+        // 网站反馈 / 异常记录相关
+        // ============================================================
+
+        public async Task AddFeedbackReportAsync(FeedbackReport report)
+        {
+            if (!_tursoAvailable) return;
+
+            var maxIdResult = await _tursoService.QueryAsync("SELECT MAX(Id) as MaxId FROM FeedbackReports");
+            var maxId = ParseMaxId(maxIdResult);
+            report.Id = maxId + 1;
+
+            var sql = $@"INSERT INTO FeedbackReports (
+                Id, Type, Source, Message, StackTrace, UserAgent,
+                UserId, Username, Status, AdminNote, CreatedAt, ResolvedAt
+            ) VALUES (
+                {report.Id}, '{EscapeSql(report.Type)}', '{EscapeSql(report.Source)}',
+                '{EscapeSql(report.Message)}', '{EscapeSql(report.StackTrace)}',
+                '{EscapeSql(report.UserAgent)}',
+                {(report.UserId.HasValue ? report.UserId.Value.ToString() : "NULL")},
+                '{EscapeSql(report.Username)}', '{EscapeSql(report.Status)}',
+                '{EscapeSql(report.AdminNote)}', '{report.CreatedAt:yyyy-MM-dd HH:mm:ss}',
+                {(report.ResolvedAt.HasValue ? $"'{report.ResolvedAt.Value:yyyy-MM-dd HH:mm:ss}'" : "NULL")}
+            )";
+
+            await _tursoService.ExecuteSqlAsync(sql);
+            Console.WriteLine($"✅ 反馈已写入 Turso: #{report.Id} ({report.Type})");
+        }
+
+        public async Task<List<FeedbackReport>> GetFeedbackReportsAsync()
+        {
+            if (!_tursoAvailable) return new List<FeedbackReport>();
+            var result = await _tursoService.QueryAsync("SELECT * FROM FeedbackReports ORDER BY Id DESC");
+            return ParseFeedbackListFromJson(result);
+        }
+
+        public async Task<FeedbackReport?> GetFeedbackReportByIdAsync(int id)
+        {
+            if (!_tursoAvailable) return null;
+            var result = await _tursoService.QueryAsync($"SELECT * FROM FeedbackReports WHERE Id = {id}");
+            return ParseFeedbackFromJson(result);
+        }
+
+        public async Task UpdateFeedbackReportAsync(FeedbackReport report)
+        {
+            if (!_tursoAvailable) return;
+
+            var sql = $@"UPDATE FeedbackReports SET
+                Status = '{EscapeSql(report.Status)}',
+                AdminNote = '{EscapeSql(report.AdminNote)}',
+                ResolvedAt = {(report.ResolvedAt.HasValue ? $"'{report.ResolvedAt.Value:yyyy-MM-dd HH:mm:ss}'" : "NULL")}
+            WHERE Id = {report.Id}";
+
+            await _tursoService.ExecuteSqlAsync(sql);
+            Console.WriteLine($"✅ 反馈 #{report.Id} 状态已更新为 {report.Status}");
+        }
+
+        public async Task DeleteFeedbackReportAsync(int id)
+        {
+            if (!_tursoAvailable) return;
+            await _tursoService.ExecuteSqlAsync($"DELETE FROM FeedbackReports WHERE Id = {id}");
+            Console.WriteLine($"✅ 反馈 {id} 已删除");
+        }
+
+        private FeedbackReport? ParseFeedbackFromJson(string json)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (!root.TryGetProperty("results", out var results) || results.GetArrayLength() == 0) return null;
+                var firstResult = results[0];
+                if (!firstResult.TryGetProperty("response", out var response) || !response.TryGetProperty("result", out var result)) return null;
+                if (!result.TryGetProperty("rows", out var rows) || rows.GetArrayLength() == 0) return null;
+
+                var row = rows[0];
+                var cols = result.GetProperty("cols");
+                if (row.ValueKind != JsonValueKind.Array) return null;
+
+                var report = new FeedbackReport();
+                for (int i = 0; i < cols.GetArrayLength(); i++)
+                {
+                    var colName = cols[i].GetProperty("name").GetString();
+                    var element = row[i];
+                    switch (colName)
+                    {
+                        case "Id": report.Id = GetIntFromRow(element); break;
+                        case "Type": report.Type = GetStringFromRow(element); break;
+                        case "Source": report.Source = GetStringFromRow(element); break;
+                        case "Message": report.Message = GetStringFromRow(element); break;
+                        case "StackTrace": report.StackTrace = GetStringFromRow(element); break;
+                        case "UserAgent": report.UserAgent = GetStringFromRow(element); break;
+                        case "UserId": report.UserId = GetIntFromRow(element); if (report.UserId == 0) report.UserId = null; break;
+                        case "Username": report.Username = GetStringFromRow(element); break;
+                        case "Status": report.Status = GetStringFromRow(element); break;
+                        case "AdminNote": report.AdminNote = GetStringFromRow(element); break;
+                        case "CreatedAt": report.CreatedAt = GetDateTimeFromRow(element) ?? DateTime.Now; break;
+                        case "ResolvedAt": report.ResolvedAt = GetDateTimeFromRow(element); break;
+                    }
+                }
+                return report;
+            }
+            catch { return null; }
+        }
+
+        private List<FeedbackReport> ParseFeedbackListFromJson(string json)
+        {
+            var list = new List<FeedbackReport>();
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (!root.TryGetProperty("results", out var results) || results.GetArrayLength() == 0) return list;
+                var firstResult = results[0];
+                if (!firstResult.TryGetProperty("response", out var response) || !response.TryGetProperty("result", out var result)) return list;
+                if (!result.TryGetProperty("rows", out var rows) || rows.GetArrayLength() == 0) return list;
+
+                var cols = result.GetProperty("cols");
+                for (int r = 0; r < rows.GetArrayLength(); r++)
+                {
+                    var row = rows[r];
+                    if (row.ValueKind != JsonValueKind.Array) continue;
+
+                    var report = new FeedbackReport();
+                    for (int i = 0; i < cols.GetArrayLength(); i++)
+                    {
+                        var colName = cols[i].GetProperty("name").GetString();
+                        var element = row[i];
+                        switch (colName)
+                        {
+                            case "Id": report.Id = GetIntFromRow(element); break;
+                            case "Type": report.Type = GetStringFromRow(element); break;
+                            case "Source": report.Source = GetStringFromRow(element); break;
+                            case "Message": report.Message = GetStringFromRow(element); break;
+                            case "StackTrace": report.StackTrace = GetStringFromRow(element); break;
+                            case "UserAgent": report.UserAgent = GetStringFromRow(element); break;
+                            case "UserId": report.UserId = GetIntFromRow(element); if (report.UserId == 0) report.UserId = null; break;
+                            case "Username": report.Username = GetStringFromRow(element); break;
+                            case "Status": report.Status = GetStringFromRow(element); break;
+                            case "AdminNote": report.AdminNote = GetStringFromRow(element); break;
+                            case "CreatedAt": report.CreatedAt = GetDateTimeFromRow(element) ?? DateTime.Now; break;
+                            case "ResolvedAt": report.ResolvedAt = GetDateTimeFromRow(element); break;
+                        }
+                    }
+                    list.Add(report);
+                }
+            }
+            catch { }
+            return list;
         }
 
         // ============================================================
@@ -1585,6 +1806,66 @@ namespace MyPersonalWebsite.Services
                 Console.WriteLine($"⚠️ 解析通知列表 JSON 失败: {ex.Message}");
             }
             return notifications;
+        }
+
+        private SiteVersion? ParseSiteVersion(string json)
+        {
+            var list = ParseSiteVersionList(json);
+            return list.FirstOrDefault();
+        }
+
+        private List<SiteVersion> ParseSiteVersionList(string json)
+        {
+            var list = new List<SiteVersion>();
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                if (root.TryGetProperty("results", out var results) && results.GetArrayLength() > 0)
+                {
+                    var firstResult = results[0];
+                    if (firstResult.TryGetProperty("response", out var response) &&
+                        response.TryGetProperty("result", out var result))
+                    {
+                        if (result.TryGetProperty("rows", out var rows) && rows.GetArrayLength() > 0)
+                        {
+                            var cols = result.GetProperty("cols");
+
+                            for (int r = 0; r < rows.GetArrayLength(); r++)
+                            {
+                                var row = rows[r];
+                                if (row.ValueKind != JsonValueKind.Array) continue;
+
+                                var v = new SiteVersion();
+                                for (int i = 0; i < cols.GetArrayLength(); i++)
+                                {
+                                    var colName = cols[i].GetProperty("name").GetString();
+                                    var element = row[i];
+
+                                    switch (colName)
+                                    {
+                                        case "Id": v.Id = GetIntFromRow(element); break;
+                                        case "Version": v.Version = GetStringFromRow(element); break;
+                                        case "Title": v.Title = GetStringFromRow(element); break;
+                                        case "Notes": v.Notes = GetStringFromRow(element); break;
+                                        case "NotifyStatus": v.NotifyStatus = GetStringFromRow(element); break;
+                                        case "ReleaseDate": v.ReleaseDate = GetDateTimeFromRow(element) ?? DateTime.Now; break;
+                                        case "NotifiedAt": v.NotifiedAt = GetDateTimeFromRow(element); break;
+                                        case "CreatedAt": v.CreatedAt = GetDateTimeFromRow(element) ?? DateTime.Now; break;
+                                    }
+                                }
+                                list.Add(v);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ 解析版本列表 JSON 失败: {ex.Message}");
+            }
+            return list;
         }
 
         private List<BankQuestion> ParseBankQuestionList(string json)

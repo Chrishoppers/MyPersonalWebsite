@@ -1,0 +1,204 @@
+@model List<MyPersonalWebsite.Models.FeedbackReport>
+@{
+    ViewData["Title"] = "反馈管理";
+    var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
+    if (isAdmin != 1)
+    {
+        Context.Response.Redirect("/Auth/Login");
+        return;
+    }
+    var list = Model ?? new List<MyPersonalWebsite.Models.FeedbackReport>();
+    var total = list.Count;
+    var pending = list.Count(x => x.Status == "pending");
+    var resolved = list.Count(x => x.Status == "resolved");
+    var ignored = list.Count(x => x.Status == "ignored");
+    var errCount = list.Count(x => x.Type == "error");
+    var bugCount = list.Count(x => x.Type == "bug");
+    var sugCount = list.Count(x => x.Type == "suggestion");
+    var fbCount = list.Count(x => x.Type == "feedback");
+}
+
+<style>
+    body { background:#0b0e1a; color:#e0e0e0; font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif; }
+    .fb-wrap { max-width:1400px; margin:0 auto; padding:2rem 1.5rem; }
+    .fb-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
+    .fb-head h1 { margin:0; font-size:1.7rem; font-weight:700; background:linear-gradient(135deg,#f093fb,#f5576c 50%,#4facfe); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .fb-head .sub { color:rgba(255,255,255,.35); font-size:.85rem; }
+    .back-btn { color:#8b5cf6; text-decoration:none; font-size:.9rem; }
+
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.8rem; margin-bottom:1.5rem; }
+    .stat-card { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:.9rem; padding:1rem 1.1rem; }
+    .stat-card .num { font-size:1.7rem; font-weight:800; }
+    .stat-card .lbl { font-size:.8rem; color:rgba(255,255,255,.45); margin-top:.15rem; }
+    .stat-card.pending .num { color:#fbbf24; }
+    .stat-card.resolved .num { color:#34d399; }
+    .stat-card.ignored .num { color:#94a3b8; }
+    .stat-card.error .num { color:#f87171; }
+    .stat-card.total .num { color:#a78bfa; }
+
+    .filter-bar { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+    .filter-btn { padding:.4rem 1rem; border-radius:9999px; border:1px solid rgba(255,255,255,.12); background:transparent; color:#cbd5e1; cursor:pointer; font-size:.85rem; transition:all .15s; }
+    .filter-btn.active { background:#8b5cf6; border-color:#8b5cf6; color:#fff; }
+
+    .fb-list { display:flex; flex-direction:column; gap:.7rem; }
+    .fb-item { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:.9rem; padding:1rem 1.2rem; }
+    .fb-item.resolved { opacity:.55; }
+    .fb-item.ignored { opacity:.4; }
+    .fb-item-head { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:.4rem; }
+    .badge { font-size:.72rem; padding:.2rem .6rem; border-radius:9999px; font-weight:600; }
+    .badge.error { background:rgba(248,113,113,.15); color:#f87171; }
+    .badge.bug { background:rgba(251,146,60,.15); color:#fb923c; }
+    .badge.suggestion { background:rgba(96,165,250,.15); color:#60a5fa; }
+    .badge.feedback { background:rgba(167,139,250,.15); color:#a78bfa; }
+    .badge.pending { background:rgba(251,191,36,.15); color:#fbbf24; }
+    .badge.resolved { background:rgba(52,211,153,.15); color:#34d399; }
+    .badge.ignored { background:rgba(148,163,184,.15); color:#94a3b8; }
+    .fb-time { color:rgba(255,255,255,.35); font-size:.78rem; margin-left:auto; }
+    .fb-user { color:rgba(255,255,255,.4); font-size:.78rem; }
+    .fb-msg { font-size:.92rem; color:#e5e7eb; white-space:pre-wrap; word-break:break-word; }
+    .fb-src { font-size:.78rem; color:rgba(255,255,255,.4); margin-top:.3rem; word-break:break-all; }
+    .fb-stack { font-size:.75rem; color:rgba(255,255,255,.35); background:rgba(0,0,0,.25); border-radius:.5rem; padding:.5rem .7rem; margin-top:.5rem; max-height:150px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,Consolas,monospace; }
+    .fb-actions { display:flex; gap:.5rem; margin-top:.6rem; flex-wrap:wrap; align-items:center; }
+    .fb-btn { padding:.35rem .9rem; border-radius:.5rem; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#cbd5e1; cursor:pointer; font-size:.82rem; transition:all .15s; }
+    .fb-btn.resolve { color:#34d399; border-color:rgba(52,211,153,.3); }
+    .fb-btn.resolve:hover { background:rgba(52,211,153,.12); }
+    .fb-btn.ignore { color:#94a3b8; }
+    .fb-btn.ignore:hover { background:rgba(148,163,184,.12); }
+    .fb-btn.del { color:#f87171; }
+    .fb-btn.del:hover { background:rgba(248,113,113,.12); }
+    .fb-note-input { flex:1; min-width:180px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.12); border-radius:.5rem; padding:.35rem .7rem; color:#e5e7eb; font-size:.82rem; }
+    .fb-empty { text-align:center; color:rgba(255,255,255,.35); padding:3rem 0; }
+    .toast { position:fixed; left:50%; top:5%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:.6rem 1.3rem; border-radius:9999px; font-size:.9rem; z-index:200; opacity:0; transition:opacity .25s; pointer-events:none; }
+    .toast.show { opacity:1; }
+</style>
+
+<div class="fb-wrap">
+    <div class="fb-head">
+        <div>
+            <h1>🛠️ 网站反馈管理</h1>
+            <div class="sub">自动异常上报 + 用户反馈 · 共 {0} 条</div>
+        </div>
+        <a class="back-btn" href="/Admin/Dashboard">← 返回后台</a>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card total"><div class="num">@total</div><div class="lbl">总记录</div></div>
+        <div class="stat-card pending"><div class="num">@pending</div><div class="lbl">待处理</div></div>
+        <div class="stat-card resolved"><div class="num">@resolved</div><div class="lbl">已解决</div></div>
+        <div class="stat-card ignored"><div class="num">@ignored</div><div class="lbl">已忽略</div></div>
+        <div class="stat-card error"><div class="num">@errCount</div><div class="lbl">异常</div></div>
+        <div class="stat-card"><div class="num">@bugCount</div><div class="lbl">功能问题</div></div>
+        <div class="stat-card"><div class="num">@sugCount</div><div class="lbl">建议</div></div>
+        <div class="stat-card"><div class="num">@fbCount</div><div class="lbl">一般反馈</div></div>
+    </div>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">全部</button>
+        <button class="filter-btn" data-filter="pending" onclick="setFilter('pending', this)">待处理</button>
+        <button class="filter-btn" data-filter="resolved" onclick="setFilter('resolved', this)">已解决</button>
+        <button class="filter-btn" data-filter="ignored" onclick="setFilter('ignored', this)">已忽略</button>
+        <button class="filter-btn" data-filter="error" onclick="setFilter('error', this)">🔴 异常</button>
+        <button class="filter-btn" data-filter="bug" onclick="setFilter('bug', this)">🐛 功能问题</button>
+        <button class="filter-btn" data-filter="suggestion" onclick="setFilter('suggestion', this)">💡 建议</button>
+        <button class="filter-btn" data-filter="feedback" onclick="setFilter('feedback', this)">💬 反馈</button>
+    </div>
+
+    <div class="fb-list" id="fbList">
+        @if (!list.Any())
+        {
+            <div class="fb-empty">暂无反馈记录 🎉</div>
+        }
+        @foreach (var f in list)
+        {
+            <div class="fb-item @f.Status" data-status="@f.Status" data-type="@f.Type">
+                <div class="fb-item-head">
+                    <span class="badge @f.Type">@TypeLabel(f.Type)</span>
+                    <span class="badge @f.Status">@StatusLabel(f.Status)</span>
+                    <span class="fb-user">@(f.UserId.HasValue ? ("👤 " + f.Username) : "👻 游客")</span>
+                    <span class="fb-time">#@f.Id · @f.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                </div>
+                <div class="fb-msg">@f.Message</div>
+                @if (!string.IsNullOrEmpty(f.Source))
+                {
+                    <div class="fb-src">📍 @f.Source</div>
+                }
+                @if (!string.IsNullOrEmpty(f.StackTrace))
+                {
+                    <details><summary style="font-size:.78rem;color:rgba(255,255,255,.4);cursor:pointer;margin-top:.4rem;">查看堆栈</summary><div class="fb-stack">@f.StackTrace</div></details>
+                }
+                @if (!string.IsNullOrEmpty(f.UserAgent))
+                {
+                    <div class="fb-src" style="opacity:.6;">🖥️ @f.UserAgent</div>
+                }
+                <div class="fb-actions">
+                    <button class="fb-btn resolve" onclick="updateStatus(@f.Id, 'resolved', @f.Id)">✅ 解决</button>
+                    <button class="fb-btn ignore" onclick="updateStatus(@f.Id, 'ignored', @f.Id)">⏭️ 忽略</button>
+                    <button class="fb-btn" onclick="updateStatus(@f.Id, 'pending', @f.Id)">↩️ 重新打开</button>
+                    <input type="text" class="fb-note-input" id="note-@f.Id" placeholder="管理员备注…" value="@f.AdminNote">
+                    <button class="fb-btn del" onclick="delReport(@f.Id)">🗑️ 删除</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+@functions {
+    string TypeLabel(string t) => t switch
+    {
+        "error" => "🔴 异常",
+        "bug" => "🐛 功能问题",
+        "suggestion" => "💡 建议",
+        _ => "💬 反馈",
+    };
+    string StatusLabel(string s) => s switch
+    {
+        "resolved" => "🟢 已解决",
+        "ignored" => "⚪ 已忽略",
+        _ => "🟡 待处理",
+    };
+}
+
+<script>
+    var curFilter = 'all';
+    function setFilter(f, btn) {
+        curFilter = f;
+        document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        applyFilter();
+    }
+    function applyFilter() {
+        document.querySelectorAll('.fb-item').forEach(function(it){
+            var ok = curFilter === 'all' || it.dataset.status === curFilter || it.dataset.type === curFilter;
+            it.style.display = ok ? '' : 'none';
+        });
+    }
+    function toast(msg) {
+        var t = document.getElementById('toast');
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+    }
+    function updateStatus(id, status, noteId) {
+        var note = document.getElementById('note-' + noteId).value;
+        fetch('/Feedback/UpdateStatus', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + id + '&status=' + status + '&adminNote=' + encodeURIComponent(note)
+        }).then(function(r){ return r.json(); }).then(function(d){
+            if (d.success) { toast('已更新'); location.reload(); }
+            else { toast(d.message || '更新失败'); }
+        }).catch(function(){ toast('更新失败'); });
+    }
+    function delReport(id) {
+        if (!confirm('确定删除这条反馈？')) return;
+        fetch('/Feedback/Delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + id
+        }).then(function(r){ return r.json(); }).then(function(d){
+            if (d.success) { toast('已删除'); location.reload(); }
+            else { toast(d.message || '删除失败'); }
+        }).catch(function(){ toast('删除失败'); });
+    }
+</script>

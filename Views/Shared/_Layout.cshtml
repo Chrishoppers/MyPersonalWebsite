@@ -167,6 +167,7 @@
                             @if (isAdmin == 1)
                             {
                                 <li class="nav-item"><a class="nav-link" href="/Admin/Dashboard" style="color:#8B5CF6;"><i class="bi bi-speedometer2"></i> 管理</a></li>
+                                <li class="nav-item"><a class="nav-link" href="/Feedback"><i class="bi bi-bug"></i> 反馈</a></li>
                             }
 
                             <!-- ⭐ 通知 -->
@@ -292,6 +293,11 @@
         @RenderBody()
     </main>
 
+@{
+    string siteVersion = "";
+    try { siteVersion = (await DataSync.GetLatestSiteVersionAsync())?.Version ?? ""; } catch { }
+}
+
     <footer style="border-top:1px solid rgba(255,255,255,0.03);padding:2rem 0;margin-top:2rem;">
         <div class="container text-center">
             <p style="color:rgba(255,255,255,0.3);font-size:0.85rem;">
@@ -305,6 +311,13 @@
                 }
                 <br>
                 <span style="font-size:0.75rem;color:rgba(255,255,255,0.15);">用 <i class="bi bi-heart-fill" style="color:#EC4899;"></i> 和 ASP.NET Core 10.0 构建</span>
+                @if (!string.IsNullOrEmpty(siteVersion))
+                {
+                    <br>
+                    <a href="/Home/Changelog" style="font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem;transition:color 0.3s ease;">
+                        <i class="bi bi-tag"></i> @siteVersion · 更新日志
+                    </a>
+                }
             </p>
         </div>
     </footer>
@@ -396,36 +409,84 @@
                     }
                 });
 
-                connection.on('HorrorInvasion', function(message) {
-                    triggerHorrorInvasion(message || '💀 你逃不掉的...');
+                connection.on('HorrorInvasion', function(p) {
+                    var o = normPayload(p);
+                    triggerHorrorInvasion(o.message || '💀 你逃不掉的...', o.intensity, o.duration);
                 });
 
-                connection.on('GhostEvent', function(message) {
-                    showGhost(message || '👻 幽灵出没！');
+                connection.on('GhostEvent', function(p) {
+                    var o = normPayload(p);
+                    showGhost(o.message || '👻 幽灵出没！', o.intensity, o.duration);
                 });
 
-                connection.on('ShakeEvent', function(intensity) {
-                    triggerScreenShake(intensity || 'medium');
+                connection.on('ShakeEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerScreenShake(o.intensity, o.duration);
                 });
 
-                connection.on('JumpScareEvent', function(message) {
-                    triggerJumpScare(message || '');
+                connection.on('JumpScareEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerJumpScare(o.message || '', o.intensity, o.duration);
                 });
 
-                connection.on('BloodEvent', function(message) {
-                    triggerBloodRain(message || '');
+                connection.on('BloodEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerBloodRain(o.message || '', o.intensity, o.duration);
                 });
 
-                connection.on('EyesEvent', function(message) {
-                    triggerEyes(message || '');
+                connection.on('EyesEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerEyes(o.message || '', o.intensity, o.duration);
                 });
 
-                connection.on('WhisperEvent', function(message) {
-                    triggerWhisper(message || '我 看 见 你 了 ...');
+                connection.on('WhisperEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerWhisper(o.message || '我 看 见 你 了 ...', o.intensity, o.duration);
                 });
 
-                connection.on('DarknessEvent', function(message) {
-                    triggerDarkness(message || '');
+                connection.on('DarknessEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerDarkness(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('CreepyFaceEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerCreepyFace(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('CursedEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerCursedText(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('CrawlEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerCrawl(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('InvertEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerInvert(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('KnockEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerKnock(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('FakePopupEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerFakePopup(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('CursorChaosEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerCursorChaos(o.message || '', o.intensity, o.duration);
+                });
+
+                connection.on('PageCollapseEvent', function(p) {
+                    var o = normPayload(p);
+                    triggerPageCollapse(o.message || '', o.intensity, o.duration);
                 });
 
                 window.addEventListener('beforeunload', function() {
@@ -481,7 +542,8 @@
         // ============================================================
         // ⭐ 恐怖入侵
         // ============================================================
-        function triggerHorrorInvasion(message) {
+        function triggerHorrorInvasion(message, intensity, durationSec) {
+            var power = hIntensity(intensity);
             if (document.documentElement.requestFullscreen) {
                 document.documentElement.requestFullscreen().catch(function() {});
             }
@@ -539,12 +601,12 @@
             var glitchChars = String.fromCharCode(33,35,36,37,94,38,42,40,41,95,43,45,61,60,62,63,47,91,93,123,125,124,59,58,44,46,34,39,92,126);
             var bloodChars = '🩸💀☠️👁️🔪⚰️🕷️🦇👹🔥';
             var startTime = Date.now();
-            var duration = 12000;
+            var duration = hDuration(12000, durationSec);
 
             var distortionInterval = setInterval(function() {
                 var elapsed = Date.now() - startTime;
                 var progress = Math.min(elapsed / duration, 1);
-                var intensity = progress * 15;
+                var intensity = progress * 15 * power;
 
                 var skewX = Math.sin(elapsed / 200) * intensity * 0.6;
                 var skewY = Math.cos(elapsed / 250 + 1) * intensity * 0.4;
@@ -755,16 +817,17 @@
         // ============================================================
         // ⭐ 幽灵飘过
         // ============================================================
-        function showGhost(message) {
+        function showGhost(message, intensity, durationSec) {
             var ghost = document.createElement('div');
             ghost.style.cssText = 'position:fixed;top:50%;left:-200px;transform:translateY(-50%);font-size:10rem;z-index:99999;pointer-events:none;';
             ghost.textContent = '👻';
             document.body.appendChild(ghost);
 
+            var durSec = durationSec > 0 ? durationSec : 4;
             var startTime = Date.now();
             var ghostInterval = setInterval(function() {
                 var elapsed = (Date.now() - startTime) / 1000;
-                var progress = elapsed / 4;
+                var progress = elapsed / durSec;
                 if (progress >= 1) {
                     clearInterval(ghostInterval);
                     ghost.remove();
@@ -779,9 +842,9 @@
         // ============================================================
         // ⭐ 屏幕震动
         // ============================================================
-        function triggerScreenShake(intensity) {
-            var duration = intensity === 'hard' ? 800 : intensity === 'medium' ? 500 : 300;
-            var strength = intensity === 'hard' ? 25 : intensity === 'medium' ? 12 : 6;
+        function triggerScreenShake(intensity, durationSec) {
+            var strength = Math.min(40, 12 * hIntensity(intensity));
+            var duration = hDuration(600, durationSec);
 
             var container = document.body;
             var startTime = Date.now();
@@ -842,8 +905,36 @@
             setTimeout(function() { t.remove(); }, 2600);
         }
 
+        // ============================================================
+        // 💀 载荷与参数解析（强度/时长可调）
+        // ============================================================
+        function normPayload(p) {
+            if (p && typeof p === 'object') {
+                return {
+                    message: p.message || '',
+                    intensity: (p.intensity === undefined || p.intensity === null) ? 0 : (Number(p.intensity) || 0),
+                    duration: (p.duration === undefined || p.duration === null) ? 0 : (Number(p.duration) || 0)
+                };
+            }
+            return { message: (typeof p === 'string' ? p : ''), intensity: 0, duration: 0 };
+        }
+
+        // 强度：0=默认；>0 映射为 0.25 ~ 3.0 倍
+        function hIntensity(intensity) {
+            if (!intensity || intensity <= 0) return 1;
+            return 0.25 + (intensity / 100) * 3.0;
+        }
+
+        // 时长：0=默认；>0 返回指定秒数对应的毫秒
+        function hDuration(defaultMs, durationSec) {
+            if (!durationSec || durationSec <= 0) return defaultMs;
+            return durationSec * 1000;
+        }
+
         // ⭐ 突发惊吓
-        function triggerJumpScare(message) {
+        function triggerJumpScare(message, intensity, durationSec) {
+            var power = hIntensity(intensity);
+            var showMs = hDuration(1500, durationSec);
             playHorrorSound();
             try { if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(function() {}); } } catch (e) {}
 
@@ -871,12 +962,12 @@
 
             var start = Date.now();
             var shake = setInterval(function() {
-                var dx = (Math.random() - 0.5) * 40;
-                var dy = (Math.random() - 0.5) * 40;
-                var dr = (Math.random() - 0.5) * 12;
+                var dx = (Math.random() - 0.5) * 40 * power;
+                var dy = (Math.random() - 0.5) * 40 * power;
+                var dr = (Math.random() - 0.5) * 12 * power;
                 overlay.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dr + 'deg)';
                 overlay.style.background = Math.random() > 0.4 ? 'rgba(140,0,0,' + (0.2 + Math.random() * 0.5) + ')' : 'rgba(0,0,0,0.96)';
-                if (Date.now() - start >= 1500) {
+                if (Date.now() - start >= showMs) {
                     clearInterval(shake);
                     overlay.remove();
                     if (document.fullscreenElement) { document.exitFullscreen().catch(function() {}); }
@@ -885,12 +976,13 @@
         }
 
         // ⭐ 血雨
-        function triggerBloodRain(message) {
+        function triggerBloodRain(message, intensity, durationSec) {
             ensureHorrorStyles();
-            var count = 120;
+            var count = Math.round(120 * hIntensity(intensity));
+            var endAt = Date.now() + hDuration(4000, durationSec);
             var created = 0;
             var interval = setInterval(function() {
-                if (created >= count) { clearInterval(interval); return; }
+                if (created >= count || Date.now() > endAt) { clearInterval(interval); return; }
                 for (var i = 0; i < 6 && created < count; i++) {
                     var drop = document.createElement('div');
                     drop.className = 'blood-drop';
@@ -909,10 +1001,11 @@
         }
 
         // ⭐ 凝视之眼
-        function triggerEyes(message) {
+        function triggerEyes(message, intensity, durationSec) {
             ensureHorrorStyles();
             var eyes = [];
-            for (var i = 0; i < 16; i++) {
+            var eyeCount = Math.round(16 * hIntensity(intensity));
+            for (var i = 0; i < eyeCount; i++) {
                 var e = document.createElement('div');
                 e.className = 'horror-eye';
                 e.textContent = '👁️';
@@ -934,17 +1027,19 @@
             setTimeout(function() {
                 clearInterval(moveTimer);
                 eyes.forEach(function(el) { el.remove(); });
-            }, 6500);
+            }, hDuration(6500, durationSec));
             if (message) whisperText(message, 'rgba(255,0,0,0.5)');
         }
 
         // ⭐ 低语
-        function triggerWhisper(message) {
+        function triggerWhisper(message, intensity, durationSec) {
             playHorrorSound();
             var phrases = message ? [message] : ['我 看 见 你 了 ...', '你 听 到 了 吗 ？', '别 出 声 ...', '它 在 你 耳 边 ...', '嘘 ... 快 跑 ...'];
             var count = 0;
+            var limit = Math.round(8 * hIntensity(intensity));
+            var endAt = Date.now() + hDuration(4000, durationSec);
             var timer = setInterval(function() {
-                if (count >= 8) { clearInterval(timer); return; }
+                if (count >= limit || Date.now() > endAt) { clearInterval(timer); return; }
                 var p = phrases[Math.floor(Math.random() * phrases.length)];
                 whisperText(p, 'rgba(255,255,255,0.16)');
                 count++;
@@ -952,9 +1047,11 @@
         }
 
         // ⭐ 黑暗降临
-        function triggerDarkness(message) {
+        function triggerDarkness(message, intensity, durationSec) {
             ensureHorrorStyles();
             playHorrorSound();
+            var depth = Math.min(0.6, 0.28 * hIntensity(intensity));
+            var durMs = hDuration(3200, durationSec);
             var o = document.createElement('div');
             o.className = 'darkness-overlay';
             document.body.appendChild(o);
@@ -963,8 +1060,8 @@
                 var t = (Date.now() - start) / 1000;
                 var pulse = Math.abs(Math.sin(t * 2.2));
                 document.body.style.transform = 'scale(' + (1 + pulse * 0.004) + ')';
-                document.body.style.filter = 'brightness(' + (0.72 + pulse * 0.28) + ')';
-                if (Date.now() - start > 3200) {
+                document.body.style.filter = 'brightness(' + (1 - depth + pulse * depth) + ')';
+                if (Date.now() - start > durMs) {
                     clearInterval(heartbeat);
                     document.body.style.transform = '';
                     document.body.style.filter = '';
@@ -972,6 +1069,316 @@
                 }
             }, 50);
             if (message) whisperText(message, 'rgba(180,0,0,0.4)');
+        }
+
+        // ⭐ 鬼脸闪现
+        function triggerCreepyFace(message, intensity, durationSec) {
+            playHorrorSound();
+            var images = ['face1.png', 'face2.png', 'face3.png', 'demon.png', 'scream.png', 'blood_eyes.png', 'skull.png', 'ghost.png'];
+            var count = Math.round(9 * hIntensity(intensity));
+            var endAt = Date.now() + hDuration(4500, durationSec);
+            var i = 0;
+            var timer = setInterval(function() {
+                if (i >= count || Date.now() > endAt) { clearInterval(timer); return; }
+                var img = document.createElement('img');
+                img.src = '/images/horror/' + images[Math.floor(Math.random() * images.length)];
+                img.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;left:' + (Math.random() * 78) + 'vw;top:' + (Math.random() * 78) + 'vh;width:' + (10 + Math.random() * 22) + 'vw;filter:drop-shadow(0 0 40px rgba(255,0,0,0.5));';
+                img.onerror = function() { this.style.display = 'none'; };
+                document.body.appendChild(img);
+                setTimeout(function() { img.remove(); }, 350);
+
+                var f = document.createElement('div');
+                f.style.cssText = 'position:fixed;inset:0;background:rgba(255,0,0,' + (0.08 + Math.random() * 0.16) + ');z-index:99998;pointer-events:none;';
+                document.body.appendChild(f);
+                setTimeout(function() { f.remove(); }, 130);
+
+                i++;
+            }, 500);
+        }
+
+        // ⭐ 诅咒文字（页面文字被血字/乱码侵蚀）
+        function triggerCursedText(message, intensity, durationSec) {
+            playHorrorSound();
+            var textNodes = [];
+            var walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT,
+                {
+                    acceptNode: function(node) {
+                        var p = node.parentElement;
+                        if (p && !p.closest('script') && !p.closest('style') && node.textContent.trim().length > 0) {
+                            return NodeFilter.FILTER_ACCEPT;
+                        }
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                }
+            );
+            var node;
+            while (node = walker.nextNode()) { textNodes.push({ node: node, original: node.textContent }); }
+
+            var glitchChars = String.fromCharCode(33, 35, 36, 37, 94, 38, 42, 40, 41, 95, 43, 45, 61, 60, 62, 63, 47, 91, 93, 123, 125, 124, 59, 58, 44, 46, 34, 39, 92, 126);
+            var bloodChars = '☠👁🩸🔪⚰🕷🦇🖤';
+            var start = Date.now();
+            var duration = hDuration(5000, durationSec);
+
+            var vignette = document.createElement('div');
+            vignette.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at center, transparent 0%, rgba(120,0,0,0.55) 100%);z-index:99997;pointer-events:none;';
+            document.body.appendChild(vignette);
+
+            var interval = setInterval(function() {
+                var progress = (Date.now() - start) / duration;
+                textNodes.forEach(function(item) {
+                    var orig = item.original;
+                    var out = '';
+                    for (var k = 0; k < orig.length; k++) {
+                        var c = orig[k];
+                        if (c === ' ' || c === '\n') { out += c; continue; }
+                        var r = Math.random();
+                        if (r < 0.28 * progress) {
+                            out += glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                        } else if (r < 0.34 * progress) {
+                            out += bloodChars[Math.floor(Math.random() * bloodChars.length)];
+                        } else {
+                            out += c;
+                        }
+                    }
+                    item.node.textContent = out;
+                });
+
+                if (progress >= 1) {
+                    clearInterval(interval);
+                    textNodes.forEach(function(item) { item.node.textContent = item.original; });
+                    vignette.remove();
+                }
+            }, 60);
+        }
+
+        // ⭐ 爬行之物
+        function triggerCrawl(message, intensity, durationSec) {
+            playHorrorSound();
+            var critters = ['🕷️', '🕸️', '🦂', '👁️', '🩸'];
+            var c = document.createElement('div');
+            c.textContent = critters[Math.floor(Math.random() * critters.length)];
+            c.style.cssText = 'position:fixed;bottom:8vh;left:-12vw;font-size:6rem;z-index:99998;pointer-events:none;filter:drop-shadow(0 0 22px rgba(255,0,0,0.5));';
+            document.body.appendChild(c);
+            var start = Date.now();
+            var dur = hDuration(4200, durationSec);
+            var interval = setInterval(function() {
+                var p = (Date.now() - start) / dur;
+                if (p >= 1) { clearInterval(interval); c.remove(); return; }
+                c.style.left = (-12 + p * 128) + 'vw';
+                c.style.transform = 'translateY(' + (Math.sin(p * Math.PI * 6) * 10) + 'px) scale(' + (1 + Math.sin(p * 22) * 0.06) + ')';
+            }, 30);
+        }
+
+        // ⭐ 反色颠倒
+        function triggerInvert(message, intensity, durationSec) {
+            playHorrorSound();
+            var start = Date.now();
+            var dur = hDuration(4200, durationSec);
+            var interval = setInterval(function() {
+                var p = (Date.now() - start) / dur;
+                if (p >= 1) {
+                    clearInterval(interval);
+                    document.body.style.filter = '';
+                    document.body.style.transform = '';
+                    return;
+                }
+                var inv = Math.random() > 0.3 ? 1 : 0;
+                var hue = Math.random() * 360;
+                document.body.style.filter = 'invert(' + inv + ') hue-rotate(' + hue + 'deg) contrast(1.5)';
+                document.body.style.transform = 'scaleY(' + (Math.random() > 0.5 ? -1 : 1) + ')';
+            }, 80);
+            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
+        }
+
+        // ⭐ 深夜敲门
+        function playKnockSound() {
+            try {
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                [0, 0.5, 1.0].forEach(function(t) {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(90, ctx.currentTime + t);
+                    osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + t + 0.2);
+                    gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+                    gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + t);
+                    osc.stop(ctx.currentTime + t + 0.35);
+                });
+            } catch (e) {}
+        }
+
+        function triggerKnock(message, intensity, durationSec) {
+            playKnockSound();
+            var power = hIntensity(intensity);
+            var start = Date.now();
+            var interval = setInterval(function() {
+                var t = (Date.now() - start) / 1000;
+                var shake = 0;
+                if (t >= 0 && t < 0.2) shake = 8 * power;
+                else if (t >= 0.5 && t < 0.7) shake = 12 * power;
+                else if (t >= 1.0 && t < 1.2) shake = 16 * power;
+                var dx = (Math.random() - 0.5) * shake;
+                var dy = (Math.random() - 0.5) * shake;
+                document.body.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+                if (t >= 1.6) {
+                    clearInterval(interval);
+                    document.body.style.transform = '';
+                }
+            }, 30);
+            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
+        }
+
+        // ⭐ 虚假弹窗
+        function triggerFakePopup(message, intensity, durationSec) {
+            playHorrorSound();
+            var titles = ['系统警告', '安全警报', '⚠️ 检测到威胁', '浏览器异常', '隐私泄露'];
+            var bodies = [
+                '检测到您的设备已被入侵！',
+                '您的摄像头已被远程开启…',
+                '正在上传您的文件… 47%',
+                '已获取您的浏览记录与保存的密码。',
+                '对方正在实时查看您的屏幕…',
+                '建议立即关闭本页面 —— 但关闭也没有用。'
+            ];
+            var count = 0;
+            var max = Math.round(6 * hIntensity(intensity));
+            var timer = setInterval(function() {
+                if (count >= max) { clearInterval(timer); return; }
+                count++;
+
+                var dlg = document.createElement('div');
+                dlg.style.cssText = 'position:fixed;z-index:100000;top:' + (8 + Math.random() * 45) + 'vh;left:' + (8 + Math.random() * 45) + 'vw;width:340px;background:#1e1e2e;border:1px solid #444;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.7),0 0 40px rgba(255,0,0,0.25);font-family:Arial,sans-serif;color:#e0e0e0;';
+
+                var titleBar = document.createElement('div');
+                titleBar.style.cssText = 'display:flex;align-items:center;padding:8px 12px;background:#2a2a3e;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;color:#ff8f8f;';
+                titleBar.textContent = '⚠️ ' + titles[Math.floor(Math.random() * titles.length)];
+                dlg.appendChild(titleBar);
+
+                var body = document.createElement('div');
+                body.style.cssText = 'padding:16px 14px;font-size:13px;line-height:1.6;color:#ddd;';
+                body.textContent = bodies[Math.floor(Math.random() * bodies.length)];
+                dlg.appendChild(body);
+
+                var btns = document.createElement('div');
+                btns.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;padding:0 14px 12px;';
+                var ok = document.createElement('button');
+                ok.textContent = '确定';
+                ok.style.cssText = 'padding:4px 18px;background:#b33;color:#fff;border:none;border-radius:4px;cursor:pointer;';
+                var cancel = document.createElement('button');
+                cancel.textContent = '取消';
+                cancel.style.cssText = 'padding:4px 18px;background:#333;color:#ccc;border:none;border-radius:4px;cursor:pointer;';
+                var close = function() { dlg.remove(); };
+                ok.onclick = close;
+                cancel.onclick = close;
+                btns.appendChild(ok);
+                btns.appendChild(cancel);
+                dlg.appendChild(btns);
+
+                document.body.appendChild(dlg);
+                setTimeout(function() { if (dlg.parentNode) dlg.remove(); }, 1800);
+            }, 900);
+        }
+
+        // ⭐ 光标失控
+        function triggerCursorChaos(message, intensity, durationSec) {
+            playHorrorSound();
+            var style = document.createElement('style');
+            style.id = 'cursorChaosHide';
+            style.textContent = '* { cursor: none !important; }';
+            document.head.appendChild(style);
+
+            var fake = document.createElement('div');
+            fake.textContent = '🖱️';
+            fake.style.cssText = 'position:fixed;z-index:100001;pointer-events:none;font-size:1.8rem;filter:drop-shadow(0 0 8px rgba(255,0,0,0.7));';
+            document.body.appendChild(fake);
+
+            var realX = window.innerWidth / 2;
+            var realY = window.innerHeight / 2;
+            var x = realX, y = realY, vx = 0, vy = 0;
+
+            function onMove(e) { realX = e.clientX; realY = e.clientY; }
+            document.addEventListener('mousemove', onMove);
+
+            var start = Date.now();
+            var dur = hDuration(6500, durationSec);
+            var interval = setInterval(function() {
+                var t = (Date.now() - start) / 1000;
+                if (t >= dur / 1000) {
+                    clearInterval(interval);
+                    document.removeEventListener('mousemove', onMove);
+                    fake.remove();
+                    if (style.parentNode) style.remove();
+                    return;
+                }
+
+                if (Math.random() < 0.05) {
+                    x = Math.random() * window.innerWidth;
+                    y = Math.random() * window.innerHeight;
+                }
+
+                // 排斥真实光标，制造「抓不住」的失控感
+                var dx = x - realX;
+                var dy = y - realY;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist > 0 && dist < 300) {
+                    vx += (dx / dist) * 12;
+                    vy += (dy / dist) * 12;
+                }
+
+                vx += (Math.random() - 0.5) * 30;
+                vy += (Math.random() - 0.5) * 30;
+                vx *= 0.92;
+                vy *= 0.92;
+                x += vx;
+                y += vy;
+                x = Math.max(0, Math.min(window.innerWidth, x));
+                y = Math.max(0, Math.min(window.innerHeight, y));
+
+                fake.style.left = (x + Math.sin(t * 20) * 4) + 'px';
+                fake.style.top = (y + Math.cos(t * 17) * 4) + 'px';
+                fake.style.transform = 'rotate(' + (Math.sin(t * 13) * 45) + 'deg)';
+            }, 30);
+
+            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
+        }
+
+        // ⭐ 页面塌陷
+        function triggerPageCollapse(message, intensity, durationSec) {
+            playHorrorSound();
+            var power = hIntensity(intensity);
+            var durMs = hDuration(5000, durationSec);
+
+            var vignette = document.createElement('div');
+            vignette.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at center, transparent 0%, rgba(120,0,0,0.5) 100%);z-index:99997;pointer-events:none;';
+            document.body.appendChild(vignette);
+
+            var start = Date.now();
+            var interval = setInterval(function() {
+                var p = (Date.now() - start) / durMs;
+                if (p >= 1) {
+                    clearInterval(interval);
+                    document.body.style.transform = '';
+                    document.body.style.filter = '';
+                    document.body.style.transformOrigin = '';
+                    vignette.remove();
+                    return;
+                }
+                var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                var angle = ease * 8 * power;
+                var scaleY = 1 - ease * 0.55 * Math.min(power, 1.5);
+                var ty = ease * 320 * power;
+                document.body.style.transformOrigin = 'top center';
+                document.body.style.transform = 'rotate(' + angle + 'deg) scaleY(' + scaleY + ') translateY(' + ty + 'px)';
+                document.body.style.filter = 'brightness(' + (1 - ease * 0.3) + ') saturate(' + (1 - ease * 0.4) + ')';
+            }, 30);
+
+            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
         }
 
         document.addEventListener('click', function(e) {
@@ -986,6 +1393,109 @@
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- ============================================================
+         网站反馈：浮动按钮 + 弹窗 + 全局异常自动上报
+    ============================================================ -->
+    <style>
+        .fb-float { position:fixed; right:18px; bottom:18px; z-index:9990; width:52px; height:52px; border-radius:50%; border:none; background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; font-size:1.4rem; cursor:pointer; box-shadow:0 8px 24px rgba(139,92,246,.45); transition:transform .15s; }
+        .fb-float:hover { transform:scale(1.1); }
+        .fb-mask { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:1rem; }
+        .fb-box { background:#141830; border:1px solid rgba(255,255,255,.1); border-radius:1.2rem; padding:1.4rem; width:100%; max-width:420px; box-shadow:0 24px 60px rgba(0,0,0,.5); color:#e5e7eb; }
+        .fb-box h3 { margin:0 0 .3rem; font-size:1.15rem; }
+        .fb-box .desc { color:rgba(255,255,255,.45); font-size:.82rem; margin-bottom:1rem; }
+        .fb-type-row { display:flex; gap:.5rem; margin-bottom:.8rem; flex-wrap:wrap; }
+        .fb-type { flex:1; min-width:90px; padding:.5rem .4rem; border-radius:.6rem; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); color:#cbd5e1; cursor:pointer; text-align:center; font-size:.82rem; transition:all .15s; }
+        .fb-type.active { background:rgba(139,92,246,.2); border-color:#8b5cf6; color:#fff; }
+        .fb-textarea { width:100%; min-height:110px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.12); border-radius:.7rem; padding:.7rem; color:#e5e7eb; font-size:.9rem; resize:vertical; font-family:inherit; }
+        .fb-actions { display:flex; gap:.6rem; margin-top:.8rem; }
+        .fb-submit { flex:1; padding:.65rem; border-radius:.7rem; border:none; background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; font-weight:600; cursor:pointer; }
+        .fb-cancel { padding:.65rem 1.1rem; border-radius:.7rem; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#cbd5e1; cursor:pointer; }
+        .fb-hide { display:none !important; }
+    </style>
+
+    <button class="fb-float" onclick="openFeedback()" title="反馈 / 报告问题">💬</button>
+
+    <div class="fb-mask fb-hide" id="fbMask" onclick="if(event.target===this)closeFeedback()">
+        <div class="fb-box">
+            <h3>💬 反馈 / 报告问题</h3>
+            <div class="desc">遇到 Bug、异常或想提建议？告诉我们，管理员会尽快处理。</div>
+            <div class="fb-type-row">
+                <button class="fb-type" data-type="bug" onclick="pickFbType(this)">🐛 功能问题</button>
+                <button class="fb-type active" data-type="feedback" onclick="pickFbType(this)">💬 反馈</button>
+                <button class="fb-type" data-type="suggestion" onclick="pickFbType(this)">💡 建议</button>
+            </div>
+            <textarea class="fb-textarea" id="fbMessage" placeholder="请描述你遇到的问题或建议…（可附上操作步骤）"></textarea>
+            <div class="fb-actions">
+                <button class="fb-cancel" onclick="closeFeedback()">取消</button>
+                <button class="fb-submit" onclick="submitFeedback()">提交反馈</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 反馈弹窗 =====
+        var fbType = 'feedback';
+        function openFeedback(){ document.getElementById('fbMask').classList.remove('fb-hide'); document.getElementById('fbMessage').focus(); }
+        function closeFeedback(){ document.getElementById('fbMask').classList.add('fb-hide'); }
+        function pickFbType(btn){
+            fbType = btn.dataset.type;
+            document.querySelectorAll('.fb-type').forEach(function(b){ b.classList.remove('active'); });
+            btn.classList.add('active');
+        }
+        function submitFeedback(){
+            var msg = document.getElementById('fbMessage').value.trim();
+            if(!msg){ alert('请填写反馈内容'); return; }
+            fetch('/Feedback/Report', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({ type: fbType, message: msg, source: location.href, stackTrace: '' })
+            }).then(function(r){ return r.json(); }).then(function(d){
+                if(d.success){ document.getElementById('fbMessage').value=''; closeFeedback(); alert('✅ 反馈已提交，感谢你的帮助！'); }
+                else { alert('提交失败，请稍后重试'); }
+            }).catch(function(){ alert('提交失败，请检查网络'); });
+        }
+
+        // ===== 全局异常自动上报 =====
+        (function(){
+            var reported = {};
+            function sendReport(data){
+                try {
+                    fetch('/Feedback/Report', {
+                        method:'POST',
+                        headers:{'Content-Type':'application/json'},
+                        body: JSON.stringify(data),
+                        keepalive: true
+                    }).catch(function(){});
+                } catch(e){}
+            }
+            window.addEventListener('error', function(e){
+                if(!e || !e.message) return;
+                var key = (e.message||'') + '|' + (e.filename||'') + '|' + (e.lineno||0);
+                if(reported[key]) return;
+                reported[key] = true;
+                sendReport({
+                    type:'error',
+                    message: (e.message||'未知错误'),
+                    source: location.href,
+                    stackTrace: (e.error && e.error.stack) ? e.error.stack : ((e.filename||'') + ':' + (e.lineno||0) + ':' + (e.colno||0))
+                });
+            });
+            window.addEventListener('unhandledrejection', function(e){
+                var reason = '';
+                try { reason = (e.reason && e.reason.stack) ? e.reason.stack : String(e.reason || ''); } catch(err){ reason = ''; }
+                if(!reason) return;
+                if(reported[reason]) return;
+                reported[reason] = true;
+                sendReport({
+                    type:'error',
+                    message:'未处理的 Promise 异常',
+                    source: location.href,
+                    stackTrace: reason
+                });
+            });
+        })();
+    </script>
 
 </body>
 </html>

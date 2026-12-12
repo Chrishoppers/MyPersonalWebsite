@@ -444,7 +444,7 @@ namespace MyPersonalWebsite.Controllers
         // 💀 恐怖效果释放（可广播到所有在线用户 / 指定单个用户）
         // ============================================================
         [HttpPost]
-        public async Task<IActionResult> BroadcastHorror(string type, string message, int targetUserId = 0)
+        public async Task<IActionResult> BroadcastHorror(string type, string message, int targetUserId = 0, int intensity = 0, int duration = 0)
         {
             if ((HttpContext.Session.GetInt32("IsAdmin") ?? 0) != 1)
                 return Unauthorized();
@@ -466,7 +466,7 @@ namespace MyPersonalWebsite.Controllers
                         break;
                     case "shake":
                         eventName = "ShakeEvent";
-                        payload = string.IsNullOrEmpty(message) ? "hard" : message;
+                        payload = "";
                         break;
                     case "jumpscare":
                         eventName = "JumpScareEvent";
@@ -488,11 +488,50 @@ namespace MyPersonalWebsite.Controllers
                         eventName = "DarknessEvent";
                         payload = string.IsNullOrEmpty(message) ? "" : message;
                         break;
+                    case "creepyface":
+                        eventName = "CreepyFaceEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "cursed":
+                        eventName = "CursedEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "crawl":
+                        eventName = "CrawlEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "invert":
+                        eventName = "InvertEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "knock":
+                        eventName = "KnockEvent";
+                        payload = string.IsNullOrEmpty(message) ? "谁 在 敲 门 ..." : message;
+                        break;
+                    case "fakepopup":
+                        eventName = "FakePopupEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "cursorchaos":
+                        eventName = "CursorChaosEvent";
+                        payload = string.IsNullOrEmpty(message) ? "" : message;
+                        break;
+                    case "pagecollapse":
+                        eventName = "PageCollapseEvent";
+                        payload = string.IsNullOrEmpty(message) ? "你 的 页 面 要 塌 了 ..." : message;
+                        break;
                     default:
                         eventName = "HorrorInvasion";
                         payload = string.IsNullOrEmpty(message) ? "💀 你逃不掉的..." : message;
                         break;
                 }
+
+                var payloadObj = new
+                {
+                    message = payload,
+                    intensity = Math.Max(0, Math.Min(100, intensity)),
+                    duration = Math.Max(0, Math.Min(60, duration))
+                };
 
                 // 指定单个用户
                 if (targetUserId > 0)
@@ -500,11 +539,11 @@ namespace MyPersonalWebsite.Controllers
                     var connId = MessageHub.GetConnectionId(targetUserId);
                     if (string.IsNullOrEmpty(connId))
                         return Json(new { success = false, error = "目标用户不在线" });
-                    await _messageHub.Clients.Client(connId).SendAsync(eventName, payload);
+                    await _messageHub.Clients.Client(connId).SendAsync(eventName, payloadObj);
                 }
                 else
                 {
-                    await _messageHub.Clients.All.SendAsync(eventName, payload);
+                    await _messageHub.Clients.All.SendAsync(eventName, payloadObj);
                 }
 
                 return Json(new { success = true });
@@ -1575,6 +1614,215 @@ namespace MyPersonalWebsite.Controllers
             }
 
             return Json(new { success = true, message = $"✅ 通知已发送给 {user.Username}" });
+        }
+
+        // ============================================================
+        // 🏷️ 网站版本 / 更新日志管理
+        // ============================================================
+
+        public async Task<IActionResult> Versions()
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return RedirectToAction("Login", "Auth");
+
+            var versions = await _dataSync.GetSiteVersionsAsync();
+            ViewBag.PendingCount = versions.Count(v => v.NotifyStatus == "pending");
+            ViewBag.SentCount = versions.Count(v => v.NotifyStatus == "sent");
+            return View(versions);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateVersion(string version, string title, string notes, string notifyChoice)
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            if (string.IsNullOrWhiteSpace(version))
+                return Json(new { success = false, message = "请填写版本号" });
+
+            var normalizedStatus = notifyChoice == "send" ? "sent"
+                : notifyChoice == "pending" ? "pending"
+                : "none";
+
+            var siteVersion = new SiteVersion
+            {
+                Version = version.Trim(),
+                Title = (title ?? "").Trim(),
+                Notes = (notes ?? "").Trim(),
+                NotifyStatus = normalizedStatus,
+                ReleaseDate = DateTime.Now,
+                CreatedAt = DateTime.Now
+            };
+
+            await _dataSync.AddSiteVersionAsync(siteVersion);
+
+            string extraMsg = "";
+            if (notifyChoice == "send")
+            {
+                var (ok, fail) = await BroadcastVersionNotificationAsync(new[] { siteVersion });
+                siteVersion.NotifyStatus = "sent";
+                siteVersion.NotifiedAt = DateTime.Now;
+                await _dataSync.UpdateSiteVersionAsync(siteVersion);
+                extraMsg = $" ✅ 已通知 {ok} 位用户" + (fail > 0 ? $"，{fail} 位失败" : "");
+            }
+
+            return Json(new { success = true, message = $"✅ 版本 {siteVersion.Version} 已发布" + extraMsg });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SendVersionNotification(int id)
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            var v = await _dataSync.GetSiteVersionByIdAsync(id);
+            if (v == null)
+                return Json(new { success = false, message = "版本不存在" });
+
+            var (ok, fail) = await BroadcastVersionNotificationAsync(new[] { v });
+            v.NotifyStatus = "sent";
+            v.NotifiedAt = DateTime.Now;
+            await _dataSync.UpdateSiteVersionAsync(v);
+
+            return Json(new { success = true, message = $"✅ 已发送更新通知给 {ok} 位用户" + (fail > 0 ? $"，{fail} 位失败" : "") });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SendVersionNotifications([FromBody] List<int> ids)
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            if (ids == null || !ids.Any())
+                return Json(new { success = false, message = "请选择要合并发送的版本" });
+
+            var versions = await _dataSync.GetSiteVersionsAsync();
+            var selected = versions.Where(v => ids.Contains(v.Id) && v.NotifyStatus == "pending")
+                                   .OrderBy(v => v.ReleaseDate)
+                                   .ToList();
+
+            if (!selected.Any())
+                return Json(new { success = false, message = "所选版本中没有「留存」状态的记录" });
+
+            var (ok, fail) = await BroadcastVersionNotificationAsync(selected);
+            var now = DateTime.Now;
+            foreach (var v in selected)
+            {
+                v.NotifyStatus = "sent";
+                v.NotifiedAt = now;
+                await _dataSync.UpdateSiteVersionAsync(v);
+            }
+
+            return Json(new { success = true, message = $"✅ 已合并发送 {selected.Count} 个版本的更新通知给 {ok} 位用户" + (fail > 0 ? $"，{fail} 位失败" : "") });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> MarkVersionNoNotify(int id)
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            var v = await _dataSync.GetSiteVersionByIdAsync(id);
+            if (v == null)
+                return Json(new { success = false, message = "版本不存在" });
+
+            v.NotifyStatus = "none";
+            await _dataSync.UpdateSiteVersionAsync(v);
+            return Json(new { success = true, message = "✅ 已改为「不发送通知」" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteVersion(int id)
+        {
+            var isAdmin = HttpContext.Session.GetInt32("IsAdmin") ?? 0;
+            if (isAdmin != 1)
+                return Json(new { success = false, message = "权限不足" });
+
+            await _dataSync.DeleteSiteVersionAsync(id);
+            return Json(new { success = true, message = "🗑️ 版本已删除" });
+        }
+
+        private async Task<(int ok, int fail)> BroadcastVersionNotificationAsync(IEnumerable<SiteVersion> versions)
+        {
+            var list = versions.ToList();
+            var users = await _dataSync.GetAllUsersAsync();
+            var targets = users.Where(u => !u.IsDeleted).ToList();
+
+            var title = list.Count == 1
+                ? $"🆕 网站更新 {list[0].Version}"
+                : $"🆕 网站更新（合并 {list.Count} 个版本）";
+
+            var message = BuildVersionMessage(list);
+            int ok = 0;
+            int fail = 0;
+
+            foreach (var user in targets)
+            {
+                try
+                {
+                    var notification = new Notification
+                    {
+                        UserId = user.Id,
+                        Title = title,
+                        Message = message,
+                        Type = "info",
+                        IsRead = false,
+                        CreatedAt = DateTime.Now
+                    };
+                    await _dataSync.AddNotificationAsync(notification);
+                    ok++;
+                }
+                catch
+                {
+                    fail++;
+                }
+
+                // 尽力而为地发送邮件（失败不阻断站内通知）
+                try
+                {
+                    var emailHtml = BuildVersionEmailHtml(title, list);
+                    await _emailService.SendEmailAsync(user.Email, $"{title} - Chris hopper 个人网站", emailHtml);
+                }
+                catch { /* 忽略邮件异常 */ }
+            }
+
+            return (ok, fail);
+        }
+
+        private string BuildVersionMessage(List<SiteVersion> list)
+        {
+            var lines = new List<string>();
+            foreach (var v in list)
+            {
+                var note = string.IsNullOrWhiteSpace(v.Notes) ? "本次更新带来一些改进和修复。" : v.Notes;
+                lines.Add($"📌 {v.Version}{(string.IsNullOrWhiteSpace(v.Title) ? "" : $" · {v.Title}")}\n{note}");
+            }
+            return string.Join("\n\n", lines);
+        }
+
+        private string BuildVersionEmailHtml(string title, List<SiteVersion> list)
+        {
+            var items = string.Join("", list.Select(v => $@"
+                <div style='background:#1a1a2e;padding:15px;border-radius:8px;margin:10px 0;border:1px solid #2a2a3e;'>
+                    <p style='margin:0;color:#8B5CF6;font-weight:700;'>{v.Version}{(string.IsNullOrWhiteSpace(v.Title) ? "" : $" · {v.Title}")}</p>
+                    <p style='margin:6px 0 0;color:#ccc;white-space:pre-line;'>{v.Notes}</p>
+                </div>"));
+
+            return $@"
+                <div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #2a2a3e;border-radius:16px;background:#0a0a0f;color:#e0e0e0;'>
+                    <h2 style='color:#8B5CF6;'>{title}</h2>
+                    {items}
+                    <div style='margin:20px 0;text-align:center;'>
+                        <a href='https://chris-hopper.org/Home/Changelog' style='display:inline-block;padding:14px 48px;background:linear-gradient(135deg,#8B5CF6,#EC4899);color:white;text-decoration:none;border-radius:40px;font-weight:600;'>📜 查看更新日志</a>
+                    </div>
+                    <hr style='border:none;border-top:1px solid #2a2a3e;'>
+                    <p style='color:#555;font-size:12px;'>💌 系统自动发送，不用回复。</p>
+                </div>";
         }
 
         // ============================================================

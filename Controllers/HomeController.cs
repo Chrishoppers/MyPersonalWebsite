@@ -42,6 +42,15 @@ namespace MyPersonalWebsite.Controllers
     return View(notifications);
 }
 
+        // ============================================================
+        // 网站更新日志（公开页面）
+        // ============================================================
+        public async Task<IActionResult> Changelog()
+        {
+            var versions = await _dataSync.GetSiteVersionsAsync();
+            return View(versions);
+        }
+
         public async Task<IActionResult> About()
         {
             var sections = await _dataSync.GetAboutMeAsync();

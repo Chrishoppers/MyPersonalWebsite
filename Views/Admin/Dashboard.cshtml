@@ -511,6 +511,20 @@
             <input id="horrorMsg" placeholder="自定义恐怖文案（可留空，将使用默认）" style="flex:1;min-width:220px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:40px;padding:0.55rem 1.2rem;color:#fff;font-family:inherit;" />
         </div>
 
+        <!-- 强度 / 时长 -->
+        <div style="display:flex;flex-wrap:wrap;gap:1.6rem;align-items:center;margin-bottom:0.8rem;padding:0.7rem 1rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:14px;">
+            <label style="display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;color:rgba(255,255,255,0.55);">
+                💪 强度
+                <input type="range" id="horrorIntensity" min="0" max="100" value="0" style="width:160px;accent-color:#dc3545;" oninput="document.getElementById('horrorIntensityVal').textContent = (this.value == 0 ? '默认' : this.value);" />
+                <span id="horrorIntensityVal" style="color:#ff8f8f;min-width:2.6rem;">默认</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;color:rgba(255,255,255,0.55);">
+                ⏱️ 时长（秒）
+                <input type="range" id="horrorDuration" min="0" max="30" value="0" style="width:160px;accent-color:#dc3545;" oninput="document.getElementById('horrorDurationVal').textContent = (this.value == 0 ? '默认' : this.value + 's');" />
+                <span id="horrorDurationVal" style="color:#ff8f8f;min-width:2.6rem;">默认</span>
+            </label>
+        </div>
+
         <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
             <button class="btn-glass" style="background:rgba(220,53,69,0.15);color:#ff6b6b;border-color:rgba(220,53,69,0.2);" onclick="broadcastHorror('invasion')">🔴 全屏入侵</button>
             <button class="btn-glass" style="background:rgba(220,53,69,0.25);color:#ff3b3b;border-color:rgba(220,53,69,0.3);" onclick="broadcastHorror('jumpscare')">😱 突发惊吓</button>
@@ -520,6 +534,14 @@
             <button class="btn-glass" style="background:rgba(255,0,0,0.12);color:#ff8080;border-color:rgba(255,0,0,0.2);" onclick="broadcastHorror('eyes')">👁️ 凝视之眼</button>
             <button class="btn-glass" style="background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.1);" onclick="broadcastHorror('whisper')">🗣️ 低语</button>
             <button class="btn-glass" style="background:rgba(0,0,0,0.3);color:#bbbbbb;border-color:rgba(255,255,255,0.08);" onclick="broadcastHorror('darkness')">🌑 黑暗降临</button>
+            <button class="btn-glass" style="background:rgba(160,0,0,0.25);color:#ff9a9a;border-color:rgba(160,0,0,0.3);" onclick="broadcastHorror('creepyface')">👺 鬼脸闪现</button>
+            <button class="btn-glass" style="background:rgba(120,0,60,0.25);color:#ff6bb5;border-color:rgba(120,0,60,0.3);" onclick="broadcastHorror('cursed')">🩸 诅咒文字</button>
+            <button class="btn-glass" style="background:rgba(40,40,40,0.3);color:#ffb3b3;border-color:rgba(255,255,255,0.08);" onclick="broadcastHorror('crawl')">🕷️ 爬行之物</button>
+            <button class="btn-glass" style="background:rgba(80,0,120,0.2);color:#d7a8ff;border-color:rgba(80,0,120,0.3);" onclick="broadcastHorror('invert')">🔁 反色颠倒</button>
+            <button class="btn-glass" style="background:rgba(60,60,60,0.25);color:#e0c7a0;border-color:rgba(255,255,255,0.1);" onclick="broadcastHorror('knock')">🚪 深夜敲门</button>
+            <button class="btn-glass" style="background:rgba(200,0,0,0.2);color:#ff9a9a;border-color:rgba(200,0,0,0.3);" onclick="broadcastHorror('fakepopup')">🪟 虚假弹窗</button>
+            <button class="btn-glass" style="background:rgba(0,80,120,0.2);color:#8fd8ff;border-color:rgba(0,80,120,0.3);" onclick="broadcastHorror('cursorchaos')">🖱️ 光标失控</button>
+            <button class="btn-glass" style="background:rgba(100,40,0,0.25);color:#ffc9a8;border-color:rgba(100,40,0,0.3);" onclick="broadcastHorror('pagecollapse')">🏚️ 页面塌陷</button>
         </div>
     </div>
     <script>
@@ -577,10 +599,16 @@
         function broadcastHorror(type) {
             var msg = document.getElementById('horrorMsg').value;
             var target = document.getElementById('horrorTarget').value;
+            var intensity = document.getElementById('horrorIntensity').value;
+            var duration = document.getElementById('horrorDuration').value;
             fetch('/Admin/BroadcastHorror', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'type=' + encodeURIComponent(type) + '&message=' + encodeURIComponent(msg) + '&targetUserId=' + encodeURIComponent(target)
+                body: 'type=' + encodeURIComponent(type)
+                    + '&message=' + encodeURIComponent(msg)
+                    + '&targetUserId=' + encodeURIComponent(target)
+                    + '&intensity=' + encodeURIComponent(intensity)
+                    + '&duration=' + encodeURIComponent(duration)
             })
             .then(function(r) { return r.json(); })
             .then(function(d) {
@@ -853,6 +881,13 @@
             <div class="card-title">题目安排</div>
             <div class="card-desc">查看未来7天题目安排</div>
             <span class="card-badge count">🗓️ 智能排期</span>
+        </a>
+
+        <a href="/Admin/Versions" class="card-item">
+            <span class="card-icon">🏷️</span>
+            <div class="card-title">版本管理</div>
+            <div class="card-desc">发布版本 · 更新日志 · 发送通知</div>
+            <span class="card-badge count">📜 更新日志</span>
         </a>
 
         <a href="/Tarot/Admin" class="card-item">

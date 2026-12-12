@@ -1,0 +1,201 @@
+@model List<MyPersonalWebsite.Models.SiteVersion>
+
+@{
+    ViewData["Title"] = "更新日志";
+}
+
+<style>
+    .changelog-page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 1rem 1rem 2rem;
+    }
+
+    .changelog-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .changelog-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0 0 0.4rem;
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .changelog-header .subtitle {
+        color: rgba(255,255,255,0.3);
+        font-size: 0.85rem;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        background: linear-gradient(180deg, rgba(139,92,246,0.4), rgba(236,72,153,0.2));
+    }
+
+    .version-item {
+        position: relative;
+        margin-bottom: 1.6rem;
+        padding: 1.1rem 1.4rem;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.04);
+        border-radius: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .version-item:hover {
+        background: rgba(255,255,255,0.04);
+        border-color: rgba(255,255,255,0.07);
+    }
+
+    .version-item::before {
+        content: '';
+        position: absolute;
+        left: -2rem;
+        top: 1.3rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #8B5CF6;
+        border: 3px solid #0A0A0F;
+        box-shadow: 0 0 0 3px rgba(139,92,246,0.25);
+    }
+
+    .version-item.latest::before {
+        background: #EC4899;
+        box-shadow: 0 0 0 3px rgba(236,72,153,0.25);
+    }
+
+    .version-top {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .version-tag {
+        font-weight: 700;
+        color: #fff;
+        background: rgba(139,92,246,0.14);
+        border: 1px solid rgba(139,92,246,0.12);
+        padding: 0.15rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+    }
+
+    .latest .version-tag {
+        background: rgba(236,72,153,0.14);
+        border-color: rgba(236,72,153,0.12);
+    }
+
+    .latest-badge {
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: #EC4899;
+        background: rgba(236,72,153,0.1);
+        padding: 0.1rem 0.5rem;
+        border-radius: 20px;
+    }
+
+    .version-title {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .version-date {
+        margin-left: auto;
+        color: rgba(255,255,255,0.25);
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+
+    .version-notes {
+        color: rgba(255,255,255,0.55);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        white-space: pre-line;
+        margin: 0;
+    }
+
+    .btn-back {
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: 0.5rem 1.5rem;
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 40px;
+        background: rgba(255,255,255,0.02);
+        color: rgba(255,255,255,0.35);
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-back:hover { background: rgba(255,255,255,0.05); color: #fff; }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: rgba(255,255,255,0.15);
+    }
+
+    .empty-state .icon { font-size: 4rem; opacity: 0.3; margin-bottom: 0.5rem; }
+</style>
+
+<div class="changelog-page">
+    <div class="changelog-header">
+        <h1>📜 更新日志</h1>
+        <div class="subtitle">Chris hopper · 网站的每一次成长</div>
+    </div>
+
+    <a href="/" class="btn-back">← 返回首页</a>
+
+    @if (Model.Any())
+    {
+        <div class="timeline">
+            @{
+                var first = Model.First();
+            }
+            @foreach (var v in Model)
+            {
+                var isLatest = v.Id == first.Id;
+                <div class="version-item @(isLatest ? "latest" : "")">
+                    <div class="version-top">
+                        <span class="version-tag">@v.Version</span>
+                        @if (isLatest)
+                        {
+                            <span class="latest-badge">最新</span>
+                        }
+                        @if (!string.IsNullOrEmpty(v.Title))
+                        {
+                            <span class="version-title">@v.Title</span>
+                        }
+                        <span class="version-date">@v.ReleaseDate.ToString("yyyy-MM-dd")</span>
+                    </div>
+                    <p class="version-notes">@v.Notes</p>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="icon">🏷️</div>
+            <p>暂无更新记录</p>
+        </div>
+    }
+</div>

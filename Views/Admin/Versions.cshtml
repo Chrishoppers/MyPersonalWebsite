@@ -1,0 +1,570 @@
+@model List<MyPersonalWebsite.Models.SiteVersion>
+
+@{
+    ViewData["Title"] = "版本管理 · 更新日志";
+    var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
+    if (isAdmin != 1)
+    {
+        Context.Response.Redirect("/Auth/Login");
+        return;
+    }
+
+    var total = Model.Count;
+    var pendingCount = ViewBag.PendingCount ?? 0;
+    var sentCount = ViewBag.SentCount ?? 0;
+    var noneCount = total - pendingCount - sentCount;
+}
+
+<style>
+    .admin-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.8rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .admin-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+    }
+
+    .btn-glass {
+        padding: 0.5rem 1.5rem;
+        border-radius: 40px;
+        border: 1px solid rgba(255,255,255,0.06);
+        background: rgba(255,255,255,0.04);
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: inline-block;
+    }
+
+    .btn-glass:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+    .create-card {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.04);
+        border-radius: 16px;
+        padding: 1.4rem 1.6rem;
+        margin-bottom: 1.8rem;
+    }
+
+    .create-card h3 {
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 0 0 1rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .form-grid input,
+    .create-card textarea {
+        width: 100%;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        color: #fff;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .create-card textarea {
+        min-height: 90px;
+        resize: vertical;
+        margin-bottom: 0.8rem;
+        font-family: inherit;
+        line-height: 1.6;
+    }
+
+    .form-grid input:focus,
+    .create-card textarea:focus { border-color: rgba(139,92,246,0.5); }
+
+    .notify-choice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .notify-choice label {
+        flex: 1;
+        min-width: 160px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 12px;
+        padding: 0.7rem 1rem;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .notify-choice label:hover { border-color: rgba(139,92,246,0.4); }
+    .notify-choice input { accent-color: #8B5CF6; }
+
+    .btn-primary {
+        padding: 0.7rem 2rem;
+        border: none;
+        border-radius: 40px;
+        background: linear-gradient(135deg, #8B5CF6, #EC4899);
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: opacity 0.3s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.85; }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,0.03);
+        border-radius: 16px;
+        padding: 1rem 1.2rem;
+        border: 1px solid rgba(255,255,255,0.04);
+        text-align: center;
+    }
+
+    .stat-card .number { font-size: 1.8rem; font-weight: 700; color: #fff; }
+    .stat-card .label { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+    .stat-card.total .number { color: #4facfe; }
+    .stat-card.sent .number { color: #28a745; }
+    .stat-card.pending .number { color: #ffc107; }
+    .stat-card.none .number { color: rgba(255,255,255,0.4); }
+
+    .batch-bar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 1.5rem;
+        background: rgba(255,193,7,0.04);
+        border-radius: 16px;
+        border: 1px solid rgba(255,193,7,0.08);
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .batch-bar .btn-batch {
+        padding: 0.4rem 1.5rem;
+        border: none;
+        border-radius: 40px;
+        background: linear-gradient(135deg, #F59E0B, #EC4899);
+        color: #fff;
+        font-weight: 500;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: opacity 0.3s ease;
+    }
+
+    .batch-bar .btn-batch:hover { opacity: 0.85; }
+    .batch-bar .btn-batch:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .table-wrapper {
+        background: rgba(255,255,255,0.02);
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.04);
+        overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 760px; }
+
+    th {
+        text-align: left;
+        padding: 0.8rem 1rem;
+        background: rgba(255,255,255,0.03);
+        color: rgba(255,255,255,0.4);
+        font-weight: 500;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 0.7rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        color: rgba(255,255,255,0.8);
+        vertical-align: middle;
+    }
+
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .version-tag {
+        font-weight: 700;
+        color: #fff;
+        background: rgba(139,92,246,0.12);
+        border: 1px solid rgba(139,92,246,0.1);
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+
+    .badge {
+        font-size: 0.65rem;
+        padding: 0.15rem 0.7rem;
+        border-radius: 20px;
+        font-weight: 500;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .badge-sent { background: rgba(40,167,69,0.12); color: #28a745; border: 1px solid rgba(40,167,69,0.06); }
+    .badge-pending { background: rgba(255,193,7,0.12); color: #ffc107; border: 1px solid rgba(255,193,7,0.06); }
+    .badge-none { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.05); }
+
+    .btn-sm {
+        padding: 0.22rem 0.7rem;
+        border: none;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-sm.send { background: rgba(40,167,69,0.1); color: #28a745; }
+    .btn-sm.send:hover { background: rgba(40,167,69,0.18); }
+    .btn-sm.warn { background: rgba(255,193,7,0.1); color: #ffc107; }
+    .btn-sm.warn:hover { background: rgba(255,193,7,0.18); }
+    .btn-sm.danger { background: rgba(220,53,69,0.08); color: #dc3545; }
+    .btn-sm.danger:hover { background: rgba(220,53,69,0.15); }
+
+    .notes-preview {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.8rem;
+        max-width: 360px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .empty-state { text-align: center; padding: 3rem 2rem; color: rgba(255,255,255,0.15); }
+
+    .toast-container {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-end;
+    }
+
+    .toast-msg {
+        padding: 0.8rem 1.8rem;
+        border-radius: 40px;
+        color: #fff;
+        font-weight: 500;
+        animation: slideUp 0.4s ease;
+        font-size: 0.9rem;
+        background: rgba(0,0,0,0.6);
+        border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .toast-msg.success { background: rgba(40,167,69,0.8); }
+    .toast-msg.error { background: rgba(220,53,69,0.8); }
+    .toast-msg.info { background: rgba(79,172,254,0.8); }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @@media (max-width: 768px) {
+        .admin-header h1 { font-size: 1.3rem; }
+        .form-grid { grid-template-columns: 1fr; }
+        td, th { padding: 0.4rem 0.5rem; font-size: 0.75rem; }
+    }
+</style>
+
+<div class="admin-container">
+
+    <div class="admin-header">
+        <h1>🏷️ 版本管理 · 更新日志</h1>
+        <div>
+            <a href="/Admin/Dashboard" class="btn-glass">← 返回后台</a>
+            <a href="/Home/Changelog" class="btn-glass" target="_blank" style="margin-left:0.5rem;">👁️ 查看公开页面</a>
+        </div>
+    </div>
+
+    <!-- 发布新版本 -->
+    <div class="create-card">
+        <h3>🚀 发布新版本</h3>
+        <div class="form-grid">
+            <input id="version" placeholder="版本号，如 v1.2.0（必填）" />
+            <input id="title" placeholder="更新标题（可选）" />
+        </div>
+        <textarea id="notes" placeholder="更新内容（每行一条，将原样展示给用户）"></textarea>
+        <div class="notify-choice">
+            <label><input type="radio" name="notifyChoice" value="none" checked /> 🔕 不发送通知</label>
+            <label><input type="radio" name="notifyChoice" value="pending" /> 🕓 留存（下次合并发送）</label>
+            <label><input type="radio" name="notifyChoice" value="send" /> 📢 立即发送给所有用户</label>
+        </div>
+        <button class="btn-primary" onclick="createVersion()">发布版本</button>
+    </div>
+
+    <!-- 统计 -->
+    <div class="stats-grid">
+        <div class="stat-card total"><div class="number">@total</div><div class="label">🏷️ 版本总数</div></div>
+        <div class="stat-card sent"><div class="number">@sentCount</div><div class="label">📢 已通知</div></div>
+        <div class="stat-card pending"><div class="number">@pendingCount</div><div class="label">🕓 留存待发送</div></div>
+        <div class="stat-card none"><div class="number">@noneCount</div><div class="label">🔕 不发送</div></div>
+    </div>
+
+    <!-- 批量合并发送 -->
+    @if (pendingCount > 0)
+    {
+        <div class="batch-bar">
+            <span style="color:rgba(255,255,255,0.6);font-size:0.85rem;">🕓 有 @pendingCount 个「留存」版本待发送</span>
+            <button class="btn-batch" id="batchBtn" onclick="sendBatch()" disabled>📦 合并发送选中的留存版本</button>
+            <span style="color:rgba(255,255,255,0.3);font-size:0.75rem;">勾选下方复选框后合并成一条通知</span>
+        </div>
+    }
+
+    <!-- 版本列表 -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    @if (pendingCount > 0)
+                    {
+                        <th style="width:30px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()" /></th>
+                    }
+                    <th>版本号</th>
+                    <th>更新内容</th>
+                    <th>发布时间</th>
+                    <th>通知状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var v in Model)
+                    {
+                        <tr>
+                            @if (pendingCount > 0)
+                            {
+                                <td>
+                                    @if (v.NotifyStatus == "pending")
+                                    {
+                                        <input type="checkbox" class="version-check" value="@v.Id" onchange="updateBatchBtn()" />
+                                    }
+                                </td>
+                            }
+                            <td><span class="version-tag">@v.Version</span>@if (!string.IsNullOrEmpty(v.Title)) { <span style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin-left:0.4rem;">@v.Title</span> }</td>
+                            <td><div class="notes-preview" title="@v.Notes">@v.Notes</div></td>
+                            <td style="font-size:0.75rem;color:rgba(255,255,255,0.35);white-space:nowrap;">@v.ReleaseDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                @switch (v.NotifyStatus)
+                                {
+                                    case "sent":
+                                        <span class="badge badge-sent">📢 已发送</span>
+                                        break;
+                                    case "pending":
+                                        <span class="badge badge-pending">🕓 留存待发送</span>
+                                        break;
+                                    default:
+                                        <span class="badge badge-none">🔕 不发送</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                                    @if (v.NotifyStatus == "pending")
+                                    {
+                                        <button class="btn-sm send" onclick="sendVersion(@v.Id)">📢 立即发送</button>
+                                        <button class="btn-sm warn" onclick="markNoNotify(@v.Id)">🔕 不发送</button>
+                                    }
+                                    else if (v.NotifyStatus == "none")
+                                    {
+                                        <button class="btn-sm send" onclick="sendVersion(@v.Id)">📢 补发通知</button>
+                                    }
+                                    <button class="btn-sm danger" onclick="deleteVersion(@v.Id)">🗑️ 删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6"><div class="empty-state">🏷️ 暂无版本记录，发布第一个版本吧</div></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+@section Scripts {
+    <script>
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast-msg ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function postForm(url, params) {
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(params).toString()
+            }).then(r => r.json());
+        }
+
+        function createVersion() {
+            const version = document.getElementById('version').value.trim();
+            const title = document.getElementById('title').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+            const notifyChoice = document.querySelector('input[name="notifyChoice"]:checked')?.value || 'none';
+
+            if (!version) {
+                showToast('请填写版本号', 'error');
+                return;
+            }
+
+            postForm('/Admin/CreateVersion', { version, title, notes, notifyChoice })
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(data.message || '发布失败', 'error');
+                    }
+                })
+                .catch(() => showToast('操作失败，请重试', 'error'));
+        }
+
+        function sendVersion(id) {
+            if (!confirm('确认向所有用户发送该版本的更新通知吗？')) return;
+            postForm('/Admin/SendVersionNotification', { id })
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(data.message || '发送失败', 'error');
+                    }
+                })
+                .catch(() => showToast('操作失败，请重试', 'error'));
+        }
+
+        function markNoNotify(id) {
+            if (!confirm('确认将该版本改为「不发送通知」吗？')) return;
+            postForm('/Admin/MarkVersionNoNotify', { id })
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 800);
+                    } else {
+                        showToast(data.message || '操作失败', 'error');
+                    }
+                })
+                .catch(() => showToast('操作失败，请重试', 'error'));
+        }
+
+        function deleteVersion(id) {
+            if (!confirm('确定删除该版本记录吗？此操作不可恢复。')) return;
+            postForm('/Admin/DeleteVersion', { id })
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => location.reload(), 800);
+                    } else {
+                        showToast(data.message || '删除失败', 'error');
+                    }
+                })
+                .catch(() => showToast('操作失败，请重试', 'error'));
+        }
+
+        function getCheckedIds() {
+            return Array.from(document.querySelectorAll('.version-check:checked')).map(c => parseInt(c.value));
+        }
+
+        function updateBatchBtn() {
+            const btn = document.getElementById('batchBtn');
+            if (btn) btn.disabled = getCheckedIds().length === 0;
+        }
+
+        function toggleSelectAll() {
+            const all = document.getElementById('selectAll');
+            document.querySelectorAll('.version-check').forEach(c => c.checked = all.checked);
+            updateBatchBtn();
+        }
+
+        function sendBatch() {
+            const ids = getCheckedIds();
+            if (!ids.length) {
+                showToast('请先勾选要合并发送的版本', 'error');
+                return;
+            }
+            if (!confirm(`确认将 ${ids.length} 个版本的更新合并为一条通知发送给所有用户吗？`)) return;
+
+            fetch('/Admin/SendVersionNotifications', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1200);
+                } else {
+                    showToast(data.message || '发送失败', 'error');
+                }
+            })
+            .catch(() => showToast('操作失败，请重试', 'error'));
+        }
+    </script>
+}
