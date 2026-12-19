@@ -106,7 +106,7 @@
 | --- | --- |
 | `GET /Mbti` | 着陆页 / 宣传页；登录后显示配额、星钥状态、进行中测评、最新报告；开始前弹出确认层（时长、同意） |
 | `GET /Mbti/Test/{publicId}` | 沉浸式答题页（仅本人；管理员访问会转控制台） |
-| `GET /Mbti/Report/{publicId}` | 完整报告（仅本人或管理员；支持打印/PDF 与分享文案复制） |
+| `GET /Mbti/Report/{publicId}` | 完整报告（仅本人或管理员；支持打印/PDF 与分享文案复制，文案包含主域名入口 `https://chris-hopper.org/Mbti`） |
 | `GET /Mbti/Terminated/{publicId}` | AI 风控终止说明页（仅本人或管理员；含判定摘要、次数扣除后果、复核邮箱与规则说明） |
 | `GET /Mbti/Me` | 我的星图：头衔、可见范围、历史、配额、数据导出/删除 |
 | `GET /Mbti/Spectrum` | 公开成员光谱；支持按四维字母筛选与搜索 |
@@ -395,10 +395,10 @@ dotnet run --project MyPersonalWebsite.csproj
 ### 11.2 全站级氛围（MBTI 相关页面）
 
 - **极光帷幕**：4 团缓慢漂移的紫/青/金/玫红光晕（`fx-aurora`），叠加在深空背景与内容之间；每个页面按自身层级安全嵌入（报告/着陆为负层，首页/测试/管理台独立控制）。
-- **星轨星座粒子**：独立 Canvas `fx-constellation`（非替代原有星空）：粒子上浮/漂移/呼吸闪烁、近距连线、向鼠标聚拢、与指针连线并带柔光；周期性划过流星；报告页只覆盖首屏 hero，列表页/首页/答题/管理台为固定全屏层。
+- **星轨星座粒子**：独立 Canvas `fx-constellation`（非替代原有星空）：粒子上浮/漂移/呼吸闪烁、近距连线、向鼠标聚拢、与指针连线并带柔光；周期性划过流星；报告页只覆盖首屏 hero，列表页/首页/管理台为固定全屏层。答题页不重复挂载第二层全屏粒子，只保留自有 `#testStars` 星空 + 极光/颗粒（见 11.6）。
 - **景深视差**（`initParallax`）：鼠标在 hero 或首页展示区内移动时，主视觉图、悬浮类型卡、标题、首页类型卡与粒子层以不同幅度漂移；鼠标移出即平滑回正。
-- **星尘光标**：固定暖金柔光 + 细环；进入链接/卡片/选项/按钮时放大；按下时收缩；不替换系统光标。
-- **点击星屑**：在非后台/非法律页点击时，指尖迸发 7–10 颗金/紫/青微粒（测试选项还会额外出现扩散涟漪）。
+- **星尘光标**：固定暖金柔光 + 细环；进入链接/卡片/选项/按钮时放大；按下时收缩；不替换系统光标。**答题页不启用**；交卷进入报告页及其他页面后恢复（见 11.6）。
+- **点击星屑**：在非后台/非法律页点击时，指尖迸发 7–10 颗金/紫/青微粒（测试选项还会额外出现扩散涟漪）。**答题页不启用**点击星屑/涟漪，避免作答时卡顿与干扰。
 - **入场编排**：首次进入时一道深空幕帘 + 中央星芒 + 竖向光丝在 0.95 秒内退场；后台控制台不加入场遮罩，保证即开即用。
 - **滚动流光**：页面顶部 2px 金→紫→青渐变进度条，随滚动实时延伸。
 - **胶片颗粒**：极轻的 SVG 颗粒噪点（opacity ≈ 0.055）缓慢跳动，增加材质感，不夺内容。
@@ -410,7 +410,7 @@ dotnet run --project MyPersonalWebsite.csproj
 | --- | --- |
 | **着陆页** | 标题模糊聚焦 + 上浮入场；hero 主视觉缓慢扫光、外圈旋转 conic 光环与呼吸光核；打字机标签栏悬停暂停；三张版本卡 / 16 张头衔卡 / 六体系卡 / 信任卡 / 预览墙卡 **3D 倾斜 + 鼠标追光**；头衔卡流光扫过与印章旋转；序号与标题微交互；旅程节点、信任图标、FAQ 展开动效；最终 CTA 卡片旋转极光与聚光。 |
 | **首页宣传区** | 极光 + 星轨粒子；主视觉扫光、轨道环呼吸、核心星芒脉冲；标题字流光；三枚悬浮类型卡与文案随鼠标视差；成员光谱卡 3D 倾斜/追光/悬浮；统计数字滚动（1 / 5 / 6 / 1）。 |
-| **答题页** | 全新极光 + 星轨粒子、卡片鼠标聚光；题目卡「模糊→清晰」与上浮入场；5 个选项按 40ms 间隔错峰浮现；选项点击涟漪 + 点击星屑；进度条流动高光 + 彗星脉冲环；倒计时告警呼吸；生成过渡页加入漂移极光、流光标题、当前步骤脉冲与流式进度。**不改变任何计分/计时/防泄分逻辑**。 |
+| **答题页** | 克制的作答动效：保留极光、`#testStars` 自有星空、颗粒、题目卡「模糊→清晰」与上浮入场、5 个选项 40ms 错峰浮现、进度条流动高光 + 彗星、倒计时告警呼吸、生成过渡页漂移极光/流光标题/步骤脉冲。**不挂载**星尘光标、点击星屑/涟漪、卡片鼠标聚光与第二层全屏星轨粒子，逐题动态渲染也不再触发 FX 补挂（见 11.6）。进度条新增慢进度视觉缓动。**不改变任何计分/计时/防泄分逻辑**。 |
 | **报告页** | hero 内星轨粒子、呼吸光晕与旋转光环；ENTP 星徽采用编辑级衬线并带视差 tilt + 光扫；大标题流光；章节逐节上浮揭示（`IntersectionObserver`，`#portrait` 首屏不参与避免闪动）；四维/天赋/成长/多体系卡 3D 倾斜 + 追光；可信度环呼吸光、数字 0→90 滚动；进度条与多体系条形带流动高光；章节悬停金线 + 图标轻旋 + 背景渐变；分享卡聚光；页脚流光线。 |
 | **成员光谱 / 我的星图** | 光谱卡 3D 倾斜/追光/头像轻缩放/水印视差；修复了悬停时页脚印章误旋转的问题并提升日期可读性；「我的星图」卡片错峰上浮、徽章/头衔行悬停位移、配额环脉冲、历史行流光；页面继续遵守 `mobile/changed` 布局。 |
 | **管理控制台** | 原有星图背景加极光漂移 + 固定视口星轨粒子；网格呼吸；标题渐变流动；10 张 KPI 卡 3D 倾斜 + 追光 + 专属光晕；激活 Tab 下方流光；面板入场渐显；抽屉/弹窗结构与交互不变。 |
@@ -420,7 +420,7 @@ dotnet run --project MyPersonalWebsite.csproj
 
 - **粒子预算**：Canvas 粒子数按面积自适应，最高约 66；以约 30fps 绘制，DPR 上限 2；页面隐藏时停止绘制；`ResizeObserver` 自适应尺寸；触摸设备粒子数量 ×0.62。
 - **动效只用廉价属性**：主要使用 `transform` / `translate` / `opacity` / `background-position`；tilt 与追光仅在指针移动时用 rAF 合并写入 CSS 变量；不会在滚动时强制大范围重排。
-- **`prefers-reduced-motion: reduce`**：JS 不创建星轨 Canvas、光标、点击星屑、入场幕帘、3D 倾斜、数字滚动；CSS 隐藏极光/颗粒/高光；所有 `fx-rise` 立即显示；页面所有动画/过渡缩短至 0.01ms；已实测报告页 sections `opacity=1`、无隐藏内容。
+- **`prefers-reduced-motion: reduce`**：JS 不创建星轨 Canvas、光标、点击星屑、入场幕帘、3D 倾斜、数字滚动；CSS 隐藏极光/颗粒/高光；所有 `fx-rise` 立即显示；页面所有动画/过渡缩短至 0.01ms；已实测报告页 sections `opacity=1`、无隐藏内容。答题页进度条直接显示服务端真实百分比，不运行慢进度缓动。
 - **触摸 / 粗指针**：不创建光标/倾斜/追光；隐藏 hero 侧光环；降低极光模糊半径。移动端 390×844 实测无横向溢出。
 - **打印 / PDF**：`@media print` 隐藏颗粒、进度条、极光、粒子、高光、光标与幕帘，强制所有揭示内容可见、关闭动画，报告保持干净可打印。
 - **渐进增强**：动效脚本无第三方依赖、局部 `try/catch` 包裹；绑定失败时页面仍可正常作答、查看报告与管理后台；无业务数据被改动。
@@ -433,6 +433,23 @@ dotnet run --project MyPersonalWebsite.csproj
 - `prefers-reduced-motion: reduce` 实测：`fx-tilt` 0 个、极光 `display:none`、Canvas 0 个、幕帘 0 个、sections `opacity=1`、无横向溢出；恢复正常后动效重新启用。
 - 后台数据与配额无变化：4 场演示报告、demo 4 枚头衔（ENTP 佩戴中）、admin 1 枚「星图引路人」、demo 本周剩余 1 次；测试产生的临时场次均已通过硬删除清理。
 - 打印模式实测：`@media print` 下颗粒/进度条/极光/粒子/光标全部 `display:none`，7 个报告 section 全部 `opacity=1`、无变换残留，可完整打印/另存 PDF。
+
+### 11.6 答题页专项：克制动效与平滑进度（2026-12-19 夜）
+
+> 依据用户反馈「答题时鼠标追踪光效有点卡、动画掉价；进度条可以做个假一点、慢一点的，减少枯燥」做的作答页单独优化。只改前端表现层，不动接口、计时、计分、配额与防泄分。
+
+- **答题页不再启用鼠标追踪类 FX**：`eidolon-fx.js` 在 `testShell` 下跳过 `initCursor()` / `initSparks()`，不创建 `.fx-cursor-glow` / `.fx-cursor-dot`，点击不生成 `.fx-spark` / `.fx-ripple`；移除 `.test-card` 的 `.fx-glare` 追光；删除答题页的 `mountConstellation()` 调用（不再叠加第二层全屏 Canvas）。答题页保留 `.fx-aurora`、`.fx-grain`、顶部滚动进度和自有 `#testStars`。
+- **动态渲染不再补挂 FX**：`MutationObserver` 仅在 `!testShell` 时启用，逐题替换 DOM 不再反复扫描/挂载 FX 节点。
+- **交卷后恢复**：报告页及其他页面仍是完整 Aether FX；实测进入 `/Mbti/Report/...` 后 `cursorGlow=1`、`cursorGlowOn=1`、`cursorDotOn=1`、`constellation=1`、`glare=15`，星尘光标、追光与星轨粒子恢复。
+- **慢进度条**：`mbti-test.js` 新增 `progressAnim` 与 rAF `progressTick()`。真实题号 label 与 `aria-valuetext` 始终来自服务端；视觉值在每题内按 14 秒 `1-(1-t)^2.4` 缓爬到 `真实进度 + creepCap`（AI 26 题时约 +2.2%，上限 99.4%），切题后以约 430ms 时间常数平滑追赶新目标，约 30ms 写入一次填充/彗星/百分比/`aria-valuenow`；14 秒后自动停止 rAF，不空转。真实进度只增不减，视觉值绝不回退；`prefers-reduced-motion: reduce` 时绕过缓动，直接显示服务端真实百分比。
+- **避免双重滞后**：`.test-progress-wrap.is-progress-smooth .test-progress__fill, .test-progress-wrap.is-progress-smooth .test-progress__comet { transition: none; }`，由 JS 单独驱动视觉进度，防止与原生 CSS transition 叠加。
+- **验证**（`scripts/ego/v110-test-progress-qa.mjs`，admin AI 5min 临时场次，1440×900）：
+  - 答题页 `cursorGlow=0, cursorDot=0, cursorGlowOn=0, sparks=0, ripples=0, glare=0, constellation=0`；`testStars=1, aurora=1, grain=1`，点击空白/选项后仍无星屑/涟漪。
+  - 第 1 题保持静止 16 秒：视觉从 `0.39% → 0.81% → 1.58% → 2.02% → 2.2%`（文案 `0% → 1% → 2%`），题号 label 仍为“第 1 题 / 共 26 题”。
+  - 答第 1 题切到 Q2：视觉值 `2.46% → 2.8% → 3.33% → 3.57% → 4.25% → 5.12%`（文案 `2% → 3% → 4% → 5%`，label 立即变为 Q2 / 26），平滑追赶且无闪烁回退。
+  - `prefers-reduced-motion: reduce` 重载后显示 `4%`，与服务端真实 `state.progress.percent=4` 一致。
+  - 临时场次已硬删除，主库仍 5 条、0 条 voided；报告页 FX 正常恢复；`node --check` 两个脚本均通过。
+- 截图：`scripts/ego-shots/v110-test-progress-creep.png`（Q1 / 2%）、`v110-test-progress-next-question.png`（Q2 / 5%）、`v110-report-cursor-restored.png`（报告页光标与星轨恢复）；已同步入库 `docs/screenshots/59-answer-progress-q1.png`、`60-answer-progress-q2.png`、`61-report-fx-restored.png`。
 
 ---
 

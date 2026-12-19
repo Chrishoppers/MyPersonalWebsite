@@ -13,7 +13,7 @@
     var isAi = r.Mode == MbtiCatalog.ModeAi;
     var sys = r.Systems;
     var hasSystems = sys != null && (sys.BigFive != null || sys.Disc != null || sys.Enneagram != null || sys.Holland != null || sys.Attachment != null);
-    var shareText = $"我在「心象 EIDOLON」测出的人格头衔是「{mbti.Title}」· {mbti.Type}。你并非一种类型，而是一片星云。来开启你的星图：/Mbti";
+    var shareText = $"我在「心象 EIDOLON」测出的人格头衔是「{mbti.Title}」· {mbti.Type}。你并非一种类型，而是一片星云。来开启你的星图：https://chris-hopper.org/Mbti";
     var circumference = 2 * Math.PI * 52;
     var validOffset = circumference * (1 - Math.Clamp(r.Validity.Score, 0, 100) / 100.0);
 }

@@ -21,6 +21,7 @@
         timerLabel: document.getElementById('testTimerLabel'),
         timerClock: document.getElementById('testTimerClock'),
         save: document.getElementById('testSaveState'),
+        progressWrap: document.getElementById('testProgressWrap'),
         progressBar: document.getElementById('testProgressBar'),
         progressFill: document.getElementById('testProgressFill'),
         progressComet: document.getElementById('testProgressComet'),
@@ -72,6 +73,20 @@
         genShownAt: 0,
         cardLoadingTimer: null,
         exitLastFocus: null
+    };
+
+    // 视觉进度：比真实作答进度慢半拍，并在题目停留时轻微向前“爬行”。
+    // 只影响观感——题号、aria-valuetext 始终对应真实答题位置；减少动态偏好下直接显示真实值。
+    var progressAnim = {
+        key: '',
+        target: 0,
+        displayed: 0,
+        minShown: 0,
+        creep: 0,
+        creepCap: 0,
+        startedAt: 0,
+        lastTick: 0,
+        raf: 0
     };
 
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -157,19 +172,84 @@
         tick();
     }
 
+    function paintProgress(value) {
+        var shown = Math.max(0, Math.min(99.4, value));
+        if (el.progressFill) el.progressFill.style.width = shown.toFixed(2) + '%';
+        if (el.progressComet) el.progressComet.style.left = shown.toFixed(2) + '%';
+        var rounded = Math.round(shown);
+        if (el.progressPct) el.progressPct.textContent = rounded + '%';
+        if (el.progressBar) el.progressBar.setAttribute('aria-valuenow', String(rounded));
+    }
+
+    function progressTick(ts) {
+        progressAnim.raf = 0;
+        if (!progressAnim.startedAt) return;
+        var elapsed = Math.max(0, ts - progressAnim.startedAt);
+        var creepT = Math.min(1, elapsed / 14000);
+        progressAnim.creep = progressAnim.creepCap * (1 - Math.pow(1 - creepT, 2.4));
+        var goal = Math.min(99.4, progressAnim.target + progressAnim.creep);
+        if (goal < progressAnim.minShown) goal = progressAnim.minShown;
+        var prev = progressAnim.lastTick || (progressAnim.startedAt - 16);
+        if (ts - prev >= 30 || elapsed >= 14000) {
+            var dt = Math.min(100, ts - prev);
+            progressAnim.lastTick = ts;
+            var k = 1 - Math.exp(-dt / 430);
+            progressAnim.displayed += (goal - progressAnim.displayed) * k;
+            if (Math.abs(goal - progressAnim.displayed) < 0.015) progressAnim.displayed = goal;
+            if (progressAnim.displayed < progressAnim.minShown) progressAnim.displayed = progressAnim.minShown;
+            progressAnim.minShown = progressAnim.displayed;
+            paintProgress(progressAnim.displayed);
+        }
+        // 爬行结束后停下 rAF，不空转耗电；下一题 applyProgress 会重新启动。
+        if (elapsed >= 14000 && Math.abs(goal - progressAnim.displayed) <= 0.02) {
+            progressAnim.displayed = goal;
+            progressAnim.minShown = goal;
+            paintProgress(goal);
+            return;
+        }
+        progressAnim.raf = window.requestAnimationFrame(progressTick);
+    }
+
+    function startProgressAnim() {
+        if (progressAnim.raf || reducedMotion) return;
+        progressAnim.lastTick = progressAnim.startedAt - 16;
+        progressAnim.raf = window.requestAnimationFrame(progressTick);
+    }
+
     function applyProgress(progress, question) {
         if (!progress) return;
         state.progress = progress;
         var pct = Math.max(0, Math.min(100, Number(progress.percent) || 0));
-        if (el.progressFill) el.progressFill.style.width = pct + '%';
-        if (el.progressComet) el.progressComet.style.left = pct + '%';
-        if (el.progressBar) el.progressBar.setAttribute('aria-valuenow', String(pct));
-        if (el.progressPct) el.progressPct.textContent = pct + '%';
         var idx = question && question.index ? question.index : progress.index;
-        if (el.progressLabel && idx && progress.planned) el.progressLabel.textContent = '第 ' + idx + ' 题 / 共 ' + progress.planned + ' 题';
+        var planned = Number(progress.planned) || 0;
+        if (el.progressWrap && el.progressWrap.classList) el.progressWrap.classList.add('is-progress-smooth');
+        if (el.progressLabel && idx && planned) el.progressLabel.textContent = '第 ' + idx + ' 题 / 共 ' + planned + ' 题';
         if (el.progressCaption) el.progressCaption.textContent = (question && question.isFollowUp) ? 'AI 想更懂你一点 · 正在确认一处边界，而非增加分数' : '每一次选择，都是一颗被点亮的星';
+        if (el.progressBar && idx && planned) el.progressBar.setAttribute('aria-valuetext', '第 ' + idx + ' 题，共 ' + planned + ' 题');
         if (el.early) el.early.hidden = !(mode === 'ai' && progress.canEarlyFinish && !state.done && !state.generating);
         syncTimeBase(progress);
+
+        if (reducedMotion) {
+            progressAnim.key = pct + '|' + planned + '|' + (idx || '');
+            progressAnim.target = pct;
+            progressAnim.displayed = pct;
+            progressAnim.minShown = pct;
+            paintProgress(pct);
+            return;
+        }
+
+        var key = pct + '|' + planned + '|' + (idx || '');
+        if (key !== progressAnim.key) {
+            progressAnim.key = key;
+            progressAnim.target = Math.max(progressAnim.target, pct);
+            progressAnim.startedAt = performance.now();
+            // 每题最多“预支”下一题进度的约 60%（封顶 2.2%），不会越过下一题的真实目标。
+            progressAnim.creepCap = Math.max(0.9, Math.min(2.2, (100 / Math.max(1, planned || 40)) * 0.6));
+            progressAnim.creep = 0;
+        }
+        if (!progressAnim.startedAt) progressAnim.startedAt = performance.now();
+        paintProgress(progressAnim.displayed);
+        startProgressAnim();
     }
 
     function formatClock(totalSec) {

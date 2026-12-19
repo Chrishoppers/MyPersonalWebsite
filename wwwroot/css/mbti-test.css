@@ -371,6 +371,10 @@ button { font-family: inherit; }
     z-index: 2;
 }
 
+/* 进度条由 mbti-test.js 逐帧缓动（带轻微爬行）；关闭 CSS transition 避免双重滞后。 */
+.test-progress-wrap.is-progress-smooth .test-progress__fill,
+.test-progress-wrap.is-progress-smooth .test-progress__comet { transition: none; }
+
 .test-progress__ticks {
     position: absolute;
     left: 0;

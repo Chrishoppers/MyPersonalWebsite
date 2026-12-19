@@ -308,7 +308,8 @@
         }
     }
     if (home) mountConstellation(home, false, 1);
-    if (testShell) mountConstellation(testShell, true, 0.8);
+    // 答题页已有独立的 testStars 星空画布；这里不再叠第二层全屏粒子，
+    // 把帧时间留给题目切换、计时与输入反馈。
     if (admin) mountConstellation(admin, true, 0.85);
 
     /* ---------------------------------------------------------
@@ -409,8 +410,12 @@
         }, true);
     }
 
-    initCursor();
-    initSparks();
+    // 答题过程保持专注与流畅：不挂载鼠标追踪光斑、点击星屑、选项水波纹。
+    // 交卷后进入报告页（新页面）会重新初始化 FX，鼠标光效与星图自然恢复。
+    if (!testShell) {
+        initCursor();
+        initSparks();
+    }
 
     /* ---------------------------------------------------------
      * 3b. 首屏景深视差（鼠标移动时的轻微漂移）
@@ -559,7 +564,7 @@
             strength = 2.6;
         }
         if (home) tiltSel = tiltSel.concat([".e-wall-card"]);
-        if (testShell) spotSel = spotSel.concat([".test-card"]);
+        // 答题卡不做跟随鼠标的高光（受 testShell 保护，答题页不挂载指针光效）。
         if (admin) tiltSel = tiltSel.concat([".mbta-kpi"]);
 
         try {
@@ -661,7 +666,7 @@
     /* ---------------------------------------------------------
      * 7. 动态内容（Me / Admin / 登录状态）自动补挂
      * --------------------------------------------------------- */
-    if ("MutationObserver" in window) {
+    if (!testShell && "MutationObserver" in window) {
         var scheduled = false;
         var mo = new window.MutationObserver(function (mutations) {
             var relevant = false;
