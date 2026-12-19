@@ -209,6 +209,9 @@ namespace MyPersonalWebsite.Services.Mbti
                 if (!consent)
                     return new { success = false, code = "consent_required", message = "请先阅读并同意《隐私声明》与《免责声明》后再开始" };
 
+                // 超过 1 小时未完成的进行中测评先自动撤回，释放次数/星钥后再继续开新测评。
+                var autoWithdrawn = await WithdrawExpiredSessionsAsync(userId);
+
                 // 有未完成测评时，直接续测，不重复消耗次数。
                 var active = await _db.MbtiSessions
                     .Where(s => s.UserId == userId && s.Status == "in_progress" && !s.IsVoided)
@@ -326,6 +329,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 {
                     success = true,
                     resumed = false,
+                    autoWithdrawn = autoWithdrawn > 0,
                     publicId = session.PublicId,
                     mode = session.Mode,
                     modeLabel = MbtiCatalog.ModeLabel(session.Mode),
@@ -906,6 +910,9 @@ namespace MyPersonalWebsite.Services.Mbti
                 if (session == null) return new { success = false, code = "not_found", message = "未找到这场探索" };
                 if (session.UserId != userId && !isAdmin) return new { success = false, code = "forbidden", message = "无权访问这场探索" };
 
+                var withdrawal = await BuildWithdrawalResponseIfNeededAsync(session, now);
+                if (withdrawal != null) return withdrawal;
+
                 if (session.Status == "terminated")
                     return await BuildTerminatedResponseAsync(session, now);
 
@@ -981,6 +988,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 var session = await _db.MbtiSessions.FirstOrDefaultAsync(s => s.PublicId == publicId);
                 if (session == null) return new { success = false, code = "not_found", message = "未找到这场探索" };
                 if (session.UserId != userId && !isAdmin) return new { success = false, code = "forbidden", message = "无权操作这场探索" };
+                var withdrawal = await BuildWithdrawalResponseIfNeededAsync(session, now);
+                if (withdrawal != null) return withdrawal;
                 if (session.Status == "terminated")
                     return await BuildTerminatedResponseAsync(session, now);
                 if (session.Status == "completed")
@@ -1082,6 +1091,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 var session = await _db.MbtiSessions.FirstOrDefaultAsync(s => s.PublicId == publicId);
                 if (session == null) return new { success = false, code = "not_found", message = "未找到这场探索" };
                 if (session.UserId != userId && !isAdmin) return new { success = false, code = "forbidden", message = "无权操作这场探索" };
+                var withdrawal = await BuildWithdrawalResponseIfNeededAsync(session, now);
+                if (withdrawal != null) return withdrawal;
                 if (session.Status == "terminated")
                     return await BuildTerminatedResponseAsync(session, now);
                 if (session.Status == "completed")
@@ -1341,10 +1352,28 @@ namespace MyPersonalWebsite.Services.Mbti
 
             var userPrompt = $"请基于以下结构化测评事实，写一份专属深度解读。\n\n【结构化事实】\n{MbtiJson.Serialize(facts)}\n\n【输出要求】\n- 只输出一个 JSON 对象，字段严格遵循下方结构；不要二创分数，不要更改头衔。\n- 四章分别聚焦：内在宇宙（核心机制与张力）、天赋锋芒（具体优势如何显现）、阴影低语（温柔而诚实的盲点/代价）、进化航线（可落地的成长实验）。\n- 语气高级、有洞察、有留白；第二人称；避免堆砌形容词和陈词滥调；避免“测试显示/根据数据”这种生硬措辞。\n- 若 systems 为 null（标准版/完整版），systemInsights 可省略或输出空对象。\n- 若 systems 存在（AI 智能体版），五个 systemInsights 都要写，且与各自分数一致，不改变体系结论；这些体系均为倾向参考，不可写成临床诊断。\n- 信任度较低时，提醒读者把结果当作不稳定的初步参照，但不要指责用户。\n- 不要提“AI 模型”“提示词”“评分规则”等元信息。\n\n【JSON 结构】\n{schema}";
 
-            var maxTokens = int.TryParse(_config["Mbti:AiReportMaxTokens"], out var mt) ? Math.Clamp(mt, 1200, 5000) : 3000;
+            // DeepSeek V4 的思考 token 与正文共用 max_tokens。报告解读体量很大：
+            // 默认给 12000（范围 2000–32000），并把推理强度降到 low；
+            // 若仍撞上 length 上限，再关闭思考重试一次。
+            var maxTokens = int.TryParse(_config["Mbti:AiReportMaxTokens"], out var mt) ? Math.Clamp(mt, 2000, 32000) : 12000;
             // AI 解读输出明显长于单题出题；单独使用更长的等待上限（默认 150s，最大 300s）。
             var reportTimeoutSec = _ai.GetReportTimeoutSeconds();
-            var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.82, timeoutSeconds: reportTimeoutSec);
+            var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.82, timeoutSeconds: reportTimeoutSec, reasoningEffort: "low");
+            if (r.FinishReason == "length")
+            {
+                _logger.LogWarning("AI 报告解读被截断（max_tokens={MaxTokens}），改用非思考模式重试", maxTokens);
+                var retry = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, Math.Max(maxTokens, 6000), 0.82, timeoutSeconds: reportTimeoutSec, disableThinking: true);
+                // 两次调用都真实消耗了额度：合并 token、费用与延迟后再记账。
+                retry.PromptTokens += r.PromptTokens;
+                retry.CompletionTokens += r.CompletionTokens;
+                retry.Cost += r.Cost;
+                retry.LatencyMs += r.LatencyMs;
+                if (!retry.Success && retry.FinishReason == "length")
+                    retry.Error = "首次输出被截断；非思考重试仍被截断：" + retry.Error;
+                else if (!retry.Success && !string.IsNullOrWhiteSpace(r.Error))
+                    retry.Error = "首次输出被截断；非思考重试失败：" + retry.Error;
+                r = retry;
+            }
             var applied = false;
             string? error = r.Error;
 

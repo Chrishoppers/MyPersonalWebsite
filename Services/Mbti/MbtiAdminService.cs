@@ -28,6 +28,7 @@ namespace MyPersonalWebsite.Services.Mbti
         private readonly MbtiAiClient _ai;
         private readonly MbtiLocalAuthService _localAuth;
         private readonly DataSyncService _dataSync;
+        private readonly MbtiService _mbti;
         private readonly ILogger<MbtiAdminService> _logger;
 
         public MbtiAdminService(
@@ -36,6 +37,7 @@ namespace MyPersonalWebsite.Services.Mbti
             MbtiAiClient ai,
             MbtiLocalAuthService localAuth,
             DataSyncService dataSync,
+            MbtiService mbti,
             ILogger<MbtiAdminService> logger)
         {
             _db = db;
@@ -43,6 +45,7 @@ namespace MyPersonalWebsite.Services.Mbti
             _ai = ai;
             _localAuth = localAuth;
             _dataSync = dataSync;
+            _mbti = mbti;
             _logger = logger;
         }
 
@@ -152,6 +155,7 @@ namespace MyPersonalWebsite.Services.Mbti
 
         public async Task<object> GetDashboardAsync()
         {
+            await _mbti.WithdrawExpiredSessionsAsync();
             var settings = await _db.MbtiSettings.AsNoTracking().FirstOrDefaultAsync() ?? new MbtiSettings();
             var now = MbtiClock.UtcNow;
             var weekStart = MbtiClock.WeekStartUtc(now);
@@ -370,6 +374,7 @@ namespace MyPersonalWebsite.Services.Mbti
 
         public async Task<object> GetSessionsAsync(string? search, string? mode, string? status, int page = 1, int pageSize = 20, int? userId = null)
         {
+            await _mbti.WithdrawExpiredSessionsAsync();
             var settings = await _db.MbtiSettings.AsNoTracking().FirstOrDefaultAsync() ?? new MbtiSettings();
             var sessions = await _db.MbtiSessions.AsNoTracking().OrderByDescending(s => s.StartedAtUtc).ToListAsync();
             var users = await GetKnownUsersAsync(sessions);
@@ -410,6 +415,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 targetMinutes = s.TargetMinutes,
                 status = s.Status,
                 isVoided = s.IsVoided,
+                voidedAt = MbtiClock.ToIsoChina(s.VoidedAtUtc),
+                voidSource = s.VoidSource,
                 mbtiType = s.MbtiType,
                 title = s.Title,
                 rarity = s.TitleRarity,
@@ -470,6 +477,7 @@ namespace MyPersonalWebsite.Services.Mbti
 
         public async Task<object> GetSessionDetailAsync(string publicId)
         {
+            await _mbti.WithdrawExpiredSessionsAsync();
             var s = await _db.MbtiSessions.AsNoTracking().FirstOrDefaultAsync(x => x.PublicId == publicId);
             if (s == null) return new { success = false, message = "记录不存在" };
             var users = await GetKnownUsersAsync(new List<MbtiSession> { s });
@@ -508,6 +516,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     modeLabel = MbtiCatalog.ModeLabel(s.Mode),
                     status = s.Status,
                     isVoided = s.IsVoided,
+                    voidedAt = MbtiClock.ToIsoChina(s.VoidedAtUtc),
+                    voidSource = s.VoidSource,
                     targetMinutes = s.TargetMinutes,
                     stage = s.Stage,
                     coreTarget = s.CoreTarget,
@@ -696,7 +706,51 @@ namespace MyPersonalWebsite.Services.Mbti
         {
             var s = await _db.MbtiSessions.FirstOrDefaultAsync(x => x.PublicId == publicId);
             if (s == null) return new { success = false, message = "记录不存在" };
-            s.IsVoided = voided;
+            var now = MbtiClock.UtcNow;
+            var wasVoided = s.IsVoided;
+            var wasTimeout = string.Equals(s.VoidSource, "timeout", StringComparison.OrdinalIgnoreCase);
+            var clockRestarted = false;
+            if (voided)
+            {
+                if (!s.IsVoided)
+                {
+                    s.IsVoided = true;
+                    s.VoidSource = "admin";
+                    s.VoidedAtUtc = now;
+                }
+            }
+            else if (s.IsVoided)
+            {
+                // 超时撤回会返还 AI 星钥；管理员恢复时应重新占用该星钥，避免同一枚星钥被重复使用。
+                if (wasTimeout && s.Mode == MbtiCatalog.ModeAi && !s.IsAdminBypass)
+                {
+                    var baseSession = s.UnlockSourceSessionId.HasValue
+                        ? await _db.MbtiSessions.FirstOrDefaultAsync(b => b.Id == s.UnlockSourceSessionId.Value && b.UserId == s.UserId)
+                        : null;
+                    baseSession ??= await _db.MbtiSessions.FirstOrDefaultAsync(b =>
+                        b.UserId == s.UserId && b.Mode != MbtiCatalog.ModeAi && b.AiUnlockUsedByPublicId == s.PublicId);
+                    if (baseSession == null || baseSession.AiUnlockExpiresAt == null || baseSession.AiUnlockExpiresAt <= now)
+                        return new { success = false, message = "这场 AI 测评的星钥已过期，无法恢复；请让用户重新完成一次基础测评获得新的星钥。" };
+                    if (baseSession.IsVoided)
+                        return new { success = false, message = "对应的基础版记录已被撤回，星钥不可用；请先恢复基础版记录，再恢复这场 AI 测评。" };
+                    if (!string.IsNullOrEmpty(baseSession.AiUnlockUsedByPublicId) && baseSession.AiUnlockUsedByPublicId != s.PublicId)
+                        return new { success = false, message = "这枚 AI 星钥已被另一场 AI 测评使用，无法恢复本场；请先处理正在使用星钥的那场测评。" };
+                    if (string.IsNullOrEmpty(baseSession.AiUnlockUsedByPublicId))
+                    {
+                        baseSession.AiUnlockUsedByPublicId = s.PublicId;
+                        baseSession.AiUnlockUsedAtUtc = now;
+                    }
+                }
+                s.IsVoided = false;
+                s.VoidSource = null;
+                s.VoidedAtUtc = null;
+                if (s.Status == "in_progress" && now - s.StartedAtUtc >= MbtiService.SessionTimeLimit)
+                {
+                    // 超时撤回后管理员若选择恢复，本场已超过原时限，重新计时 1 小时，避免下一轮扫描立刻再次撤回。
+                    s.StartedAtUtc = now;
+                    clockRestarted = true;
+                }
+            }
             var awards = await _db.MbtiTitleAwards.Where(t => t.SessionId == s.Id).ToListAsync();
             var profile = await _db.MbtiProfiles.FirstOrDefaultAsync(p => p.UserId == s.UserId);
             if (voided)
@@ -726,14 +780,19 @@ namespace MyPersonalWebsite.Services.Mbti
                 ? (voided
                     ? "已撤回该 AI 风控终止记录；本次扣除的本周基础次数已释放，记录仍保留，可随时恢复。"
                     : "已恢复该 AI 风控终止记录；本次扣除的本周基础次数重新生效。")
-                : (voided
-                    ? "已撤回该测评记录；对应头衔已从成员光谱隐藏，本周配额占用已释放"
-                    : "已恢复该测评记录；头衔可在用户「我的星图」中重新佩戴");
+                : s.Mode == MbtiCatalog.ModeAi
+                    ? (voided
+                        ? "已撤回该 AI 测评记录；若为超时撤回，占用的 AI 星钥已释放，记录仍保留，可随时恢复。"
+                        : "已恢复该 AI 测评记录；若原为超时撤回，已重新占用对应 AI 星钥" + (clockRestarted ? "，并重新计时 1 小时" : "") + "，头衔可在用户「我的星图」中重新佩戴。")
+                    : (voided
+                        ? "已撤回该测评记录；对应头衔已从成员光谱隐藏，本周配额占用已释放"
+                        : "已恢复该测评记录；" + (clockRestarted ? "因原时限已过，已重新计时 1 小时；" : "") + "头衔可在用户「我的星图」中重新佩戴");
             return new
             {
                 success = true,
                 message,
-                isVoided = voided
+                isVoided = s.IsVoided,
+                wasVoided
             };
         }
 

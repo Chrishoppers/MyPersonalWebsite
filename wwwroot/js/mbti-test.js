@@ -353,6 +353,18 @@
         location.replace(url);
     }
 
+    function goWithdrawn(res) {
+        state.done = true;
+        state.submitting = false;
+        state.generating = false;
+        state.autoFinishing = false;
+        clearTimeout(state.cardLoadingTimer);
+        clearInterval(state.genTimer);
+        hideGenerating();
+        var url = (res && res.redirectUrl) || '/Mbti?withdrawn=' + ((res && res.autoWithdrawn === false) ? 'admin' : 'timeout');
+        location.replace(url);
+    }
+
     // ---------------- exit modal ----------------
     function openExitModal() {
         if (!el.exitModal || state.generating || state.done) return;
@@ -382,6 +394,7 @@
                 showToast(res.message || '加载题目失败，请刷新重试', 'error');
                 return;
             }
+            if (res.withdrawn) { goWithdrawn(res); return; }
             if (res.terminated) { goTerminated(res); return; }
             if (res.done) { state.done = true; if (res.reportUrl) { showGenerating(false); navigateToReport(res.reportUrl); } return; }
             showCardLoading(false);
@@ -452,6 +465,7 @@
                 if (res.code === 'stale_question') { await loadState(true); }
                 return;
             }
+            if (res.withdrawn) { goWithdrawn(res); return; }
             if (res.terminated) { goTerminated(res); return; }
             if (res.done) {
                 state.done = true;
@@ -502,6 +516,7 @@
         showGenerating(false);
         try {
             var res = await api('/api/mbti/sessions/' + encodeURIComponent(publicId) + '/finish', { method: 'POST', body: '{}' });
+            if (res.success && res.withdrawn) { goWithdrawn(res); return; }
             if (res.success && res.terminated) { goTerminated(res); return; }
             if (res.success && res.done) {
                 state.done = true;

@@ -394,7 +394,7 @@
                 </details>
                 <details class="e-faq e-reveal">
                     <summary><span>02</span> 每周只能测一次吗？AI 版会占用次数吗？<i>+</i></summary>
-            <div class="e-faq__answer"><p>除管理员外，每人每周默认只有 1 次基础测评机会（管理员可在后台调整全局默认或按用户设置，也可以重置本周用量）。完成一次标准版或完整版后会获得 1 枚 AI 星钥（默认 7 天有效）；使用 AI 星钥开启智能体版，正常完成不额外占用下一周的基础次数；若被 AI 行为风控异常终止，本次次数会照常扣除且星钥不返还。若中途离开，继续未完成的测评不会重复消耗机会。</p></div>
+            <div class="e-faq__answer"><p>除管理员外，每人每周默认只有 1 次基础测评机会（管理员可在后台调整全局默认或按用户设置，也可以重置本周用量）。完成一次标准版或完整版后会获得 1 枚 AI 星钥（默认 7 天有效）；使用 AI 星钥开启智能体版，正常完成不额外占用下一周的基础次数；若被 AI 行为风控异常终止，本次次数会照常扣除且星钥不返还。若中途离开，继续未完成的测评不会重复消耗机会。每次测评从开始起限时 1 小时；超过 1 小时仍未完成，系统会自动撤回本次测评并释放占用的次数与星钥，重新开始即可。</p></div>
                 </details>
                 <details class="e-faq e-reveal">
                     <summary><span>03</span> 测试过程中会提前看到分数或倾向吗？<i>+</i></summary>
@@ -457,21 +457,21 @@
             <span class="e-risk-note__icon" aria-hidden="true">!</span>
             <div>
                 <strong>AI 行为风控提示</strong>
-                <p>若在极短时间内出现连续、强烈的选项反差，或与此前有效作答相比出现异常反转，AI 有权立即终止本次测评并扣除本次次数（AI 版同时消耗星钥），且不生成报告。管理员账号除外。<a href="/Mbti/Disclaimer#integrity" target="_blank" rel="noopener">了解规则 →</a></p>
+                <p>若在极短时间内出现连续、强烈的选项反差，或与此前有效作答相比出现异常反转，AI 有权立即终止本次测评并扣除本次次数（AI 版同时消耗星钥），且不生成报告。管理员账号除外。每次测评从开始起限时 1 小时，超时未完成会自动撤回并释放本次占用的次数与星钥。<a href="/Mbti/Disclaimer#integrity" target="_blank" rel="noopener">了解规则 →</a></p>
             </div>
         </div>
 
         <label class="e-consent" for="startConsent">
             <input type="checkbox" id="startConsent" />
             <span class="e-consent__box" aria-hidden="true"></span>
-            <span class="e-consent__text">我已阅读并同意 <a href="/Mbti/Privacy" target="_blank" rel="noopener">《隐私声明》</a> 与 <a href="/Mbti/Disclaimer" target="_blank" rel="noopener">《免责声明》</a>，理解本测评仅用于自我探索、不构成任何诊断或高风险决策依据，并同意为生成报告处理我的作答与用时数据；我已知晓 AI 行为风控规则，理解异常作答可能被立即终止并扣除次数。</span>
+            <span class="e-consent__text">我已阅读并同意 <a href="/Mbti/Privacy" target="_blank" rel="noopener">《隐私声明》</a> 与 <a href="/Mbti/Disclaimer" target="_blank" rel="noopener">《免责声明》</a>，理解本测评仅用于自我探索、不构成任何诊断或高风险决策依据，并同意为生成报告处理我的作答与用时数据；我已知晓 AI 行为风控与 1 小时超时撤回规则，理解异常作答可能被立即终止并扣除次数。</span>
         </label>
         <div class="e-modal__error" id="startError" role="alert"></div>
         <div class="e-modal__actions">
             <button type="button" class="e-btn e-btn--ghost" data-close-modal>再想想</button>
             <button type="button" class="e-btn e-btn--gold" id="startConfirm" disabled>同意并开启星图 <span>→</span></button>
         </div>
-        <div class="e-modal__fineprint">✦ 开始时会记录本次同意的版本与时间；你可以随时在「我的星图」导出或删除全部测评数据。</div>
+        <div class="e-modal__fineprint">✦ 单次测评限时 1 小时，超时自动撤回并释放占用的次数 / AI 星钥；开始时记录同意版本与时间，可随时在「我的星图」导出或删除全部测评数据。</div>
     </div>
 </div>
 

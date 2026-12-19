@@ -32,6 +32,18 @@ namespace MyPersonalWebsite.Controllers
             ViewBag.Notice = TempData["MbtiNotice"] as string;
             try
             {
+                if (userId.HasValue)
+                {
+                    var autoWithdrawn = await _mbti.WithdrawExpiredSessionsAsync(userId.Value);
+                    if (autoWithdrawn > 0)
+                        ViewBag.Notice = MbtiService.TimeoutWithdrawnNotice;
+                    else if (string.IsNullOrEmpty(ViewBag.Notice as string))
+                    {
+                        var reason = Request.Query["withdrawn"].ToString();
+                        if (reason == "timeout") ViewBag.Notice = MbtiService.TimeoutWithdrawnNotice;
+                        else if (reason == "admin") ViewBag.Notice = MbtiService.AdminWithdrawnNotice;
+                    }
+                }
                 ViewBag.TypeLibrary = _bank.Types.Types;
                 ViewBag.Spectrum = await _mbti.GetSpectrumAsync(userId, IsAdmin, 6);
             }
@@ -62,6 +74,14 @@ namespace MyPersonalWebsite.Controllers
             {
                 if (IsAdmin) return Redirect($"/Admin/Mbti?session={publicId}");
                 TempData["MbtiNotice"] = "无权访问他人的测评。";
+                return RedirectToAction("Index");
+            }
+            if (session.Status == "in_progress" && (session.IsVoided || MbtiService.IsSessionExpired(session, MbtiClock.UtcNow)))
+            {
+                var expired = MbtiService.IsSessionExpired(session, MbtiClock.UtcNow);
+                if (expired) await _mbti.WithdrawExpiredSessionsAsync(session.UserId);
+                var isTimeout = expired || string.Equals(session.VoidSource, "timeout", StringComparison.OrdinalIgnoreCase);
+                TempData["MbtiNotice"] = isTimeout ? MbtiService.TimeoutWithdrawnNotice : MbtiService.AdminWithdrawnNotice;
                 return RedirectToAction("Index");
             }
             if (session.Status == "terminated") return Redirect($"/Mbti/Terminated/{publicId}");

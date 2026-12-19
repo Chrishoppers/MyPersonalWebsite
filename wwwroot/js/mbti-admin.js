@@ -256,8 +256,9 @@
         var isVoided = !!(item && item.isVoided);
         var completed = !!(item && item.status === 'completed');
         var terminated = !!(item && item.status === 'terminated');
+        var isTimeoutVoid = isVoided && item.voidSource === 'timeout';
         var tone = isVoided ? 'red' : completed ? 'green' : terminated ? 'red' : 'cyan';
-        var text = isVoided ? '已撤回' : completed ? '已完成' : terminated ? 'AI 风控终止' : '进行中';
+        var text = isVoided ? (isTimeoutVoid ? '超时撤回' : '已撤回') : completed ? '已完成' : terminated ? 'AI 风控终止' : '进行中';
         return '<span class="mbta-status mbta-status-' + tone + '"><span class="mbta-status-dot" aria-hidden="true"></span>' + text + '</span>';
     }
 
@@ -2598,8 +2599,11 @@
             '</div>' +
             '</div>';
 
+        var isTimeoutVoid = isVoided && s.voidSource === 'timeout';
         var voidBanner = isVoided
-            ? '<div class="mbta-void-banner" role="status"><i class="bi bi-slash-circle" aria-hidden="true"></i><div><strong>此记录已撤回</strong><span>对应头衔已从成员光谱隐藏，本周配额占用已释放；记录仍保留，可随时恢复。</span></div></div>'
+            ? (isTimeoutVoid
+                ? '<div class="mbta-void-banner mbta-timeout-banner" role="status"><i class="bi bi-hourglass-split" aria-hidden="true"></i><div><strong>超时自动撤回</strong><span>本场测评开始后超过 1 小时未完成，系统于 ' + esc(fmtFull(s.voidedAt)) + ' 自动撤回；占用的本周基础次数' + (s.mode === 'ai' ? '与本次占用的 AI 星钥' : '') + '已释放，未生成报告或头衔。记录仍保留；如需恢复，需确认' + (s.mode === 'ai' ? '星钥仍可用且未被其他测评占用，' : '') + '恢复后原配额会重新生效。</span></div></div>'
+                : '<div class="mbta-void-banner" role="status"><i class="bi bi-slash-circle" aria-hidden="true"></i><div><strong>此记录已撤回</strong><span>对应头衔已从成员光谱隐藏，本周配额占用已释放；记录仍保留，可随时恢复。</span></div></div>')
             : '';
         var termBanner = isTerminated && !isVoided
             ? '<div class="mbta-void-banner mbta-term-banner" role="status"><i class="bi bi-shield-exclamation" aria-hidden="true"></i><div><strong>AI 行为风控已终止本次测评</strong><span>玩家端会看到专属终止说明页；本次基础次数已扣除' + (s.mode === 'ai' ? '，AI 星钥已消耗' : '') + '，未生成报告/头衔/星钥。可在下方查看判定证据；如需返还次数，请撤回记录。</span></div></div>'
@@ -3025,6 +3029,19 @@
                 icon: 'bi-slash-circle'
             });
             if (!ok) return;
+            if (!state.drawer.open || state.drawer.publicId !== pid) return;
+        } else if (s.mode === 'ai' && s.voidSource === 'timeout') {
+            var okRestore = await askConfirm({
+                title: '确认恢复这条超时撤回的 AI 记录？',
+                lines: [
+                    '恢复后该场会重新变为“进行中”，需要重新占用原先那枚 AI 星钥；若星钥已过期或已被新的 AI 测评使用，将无法恢复。',
+                    '恢复只会重新占用原配额，不会额外扣除次数；用户可回到「我的星图」继续作答。'
+                ],
+                confirmLabel: '确认恢复',
+                tone: 'primary',
+                icon: 'bi-arrow-counterclockwise'
+            });
+            if (!okRestore) return;
             if (!state.drawer.open || state.drawer.publicId !== pid) return;
         }
         var currentBtn = byId('mbtaVoidBtn') || btn;

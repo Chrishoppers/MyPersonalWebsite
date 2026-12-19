@@ -116,7 +116,8 @@ namespace MyPersonalWebsite.Services.Mbti
             double temperature = 0.75,
             CancellationToken ct = default,
             bool disableThinking = false,
-            int? timeoutSeconds = null)
+            int? timeoutSeconds = null,
+            string? reasoningEffort = null)
         {
             var sw = Stopwatch.StartNew();
             var result = new MbtiAiCallResult
@@ -154,11 +155,15 @@ namespace MyPersonalWebsite.Services.Mbti
                     ["stream"] = false,
                     ["response_format"] = new { type = "json_object" }
                 };
-                // DeepSeek V4 默认开启思考模式，且思考 token 也计入 max_tokens。
+                // DeepSeek V4 默认开启思考模式（high），且思考 token 与正文一起计入 max_tokens。
                 // 出题 / 追问只需要一句 JSON 陈述句：关闭思考可避免额度被推理耗尽，
-                // 同时把延迟从数秒降到亚秒级。报告解读仍保留思考（不传该字段）。
+                // 同时把延迟从数秒降到亚秒级。
+                // 报告解读体量大：保留思考但降低到 low，并配合更大的 max_tokens；
+                // 若仍被截断，上层会用 disableThinking:true 做一次非思考重试。
                 if (disableThinking)
                     payload["thinking"] = new { type = "disabled" };
+                else if (!string.IsNullOrWhiteSpace(reasoningEffort))
+                    payload["reasoning_effort"] = reasoningEffort;
                 using var req = new HttpRequestMessage(HttpMethod.Post, _apiUrl);
                 req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
                 req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
@@ -205,12 +210,20 @@ namespace MyPersonalWebsite.Services.Mbti
 
                 content = StripCodeFence(content).Trim();
                 result.Content = content;
+                if (result.FinishReason == "length")
+                {
+                    result.Success = false;
+                    result.Error = string.IsNullOrWhiteSpace(content)
+                        ? $"模型输出被截断（finish_reason=length，max_tokens={maxTokens}），未生成正文"
+                        : $"模型输出被截断（finish_reason=length，max_tokens={maxTokens}），JSON 不完整";
+                    return result;
+                }
                 if (string.IsNullOrWhiteSpace(content))
                 {
                     result.Success = false;
-                    result.Error = result.FinishReason == "length"
-                        ? $"模型输出被截断（finish_reason=length，max_tokens={maxTokens}），未生成正文"
-                        : "模型返回空内容";
+                    result.Error = string.IsNullOrWhiteSpace(result.FinishReason)
+                        ? "模型返回空内容"
+                        : $"模型返回空内容（finish_reason={result.FinishReason}）";
                     return result;
                 }
                 result.Success = true;

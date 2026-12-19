@@ -27,6 +27,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 return publicPayload;
 
             var uid = userId.Value;
+            await WithdrawExpiredSessionsAsync(uid);
             var quota = await ComputeQuotaAsync(uid, isAdmin, settings, now);
             var unlock = await FindUnlockAsync(uid, isAdmin, settings, now);
             var active = await _db.MbtiSessions.AsNoTracking()

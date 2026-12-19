@@ -112,9 +112,10 @@ class Handler(BaseHTTPRequestHandler):
         fail = FAIL_FLAG.exists()
         thinking = req.get("thinking")
         thinking_type = thinking.get("type") if isinstance(thinking, dict) else None
+        reasoning_effort = req.get("reasoning_effort")
         try:
             with LOG.open("a", encoding="utf-8") as f:
-                f.write(json.dumps({"ts": time.time(), "kind": kind, "fail": fail, "model": model, "systemLen": len(system), "userLen": len(user), "maxTokens": req.get("max_tokens"), "thinking": thinking_type, "responseFormat": (req.get("response_format") or {}).get("type") if isinstance(req.get("response_format"), dict) else None}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({"ts": time.time(), "kind": kind, "fail": fail, "model": model, "systemLen": len(system), "userLen": len(user), "maxTokens": req.get("max_tokens"), "thinking": thinking_type, "reasoningEffort": reasoning_effort, "responseFormat": (req.get("response_format") or {}).get("type") if isinstance(req.get("response_format"), dict) else None}, ensure_ascii=False) + "\n")
         except Exception:
             pass
         if fail:
@@ -129,6 +130,22 @@ class Handler(BaseHTTPRequestHandler):
             report_delay = 0.0
         if kind == "report" and report_delay > 0:
             time.sleep(report_delay)
+
+        # Optional: reproduce the "reasoning ate the whole completion budget" failure.
+        # While thinking is enabled the mock returns finish_reason=length + empty content;
+        # an automatic non-thinking retry then receives the normal report JSON.
+        truncate_thinking_report = os.environ.get("MOCK_AI_REPORT_TRUNCATE_THINKING", "") == "1"
+        if kind == "report" and truncate_thinking_report and thinking_type != "disabled":
+            max_t = int(req.get("max_tokens") or 3000)
+            self._send(200, {
+                "id": "chatcmpl-mock-" + str(int(time.time() * 1000)),
+                "object": "chat.completion",
+                "created": int(time.time()),
+                "model": model,
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": ""}, "finish_reason": "length"}],
+                "usage": {"prompt_tokens": 1680, "completion_tokens": max_t, "total_tokens": 1680 + max_t},
+            })
+            return
 
         if kind == "report":
             content = json.dumps(build_report_response(user), ensure_ascii=False)

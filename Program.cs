@@ -164,8 +164,9 @@ builder.Services.AddScoped<MbtiScoringService>();
 builder.Services.AddScoped<MbtiReportBuilder>();
 builder.Services.AddScoped<MbtiLocalAuthService>();
 builder.Services.AddScoped<MbtiBootstrapService>();
-builder.Services.AddScoped<MbtiService>();
-builder.Services.AddScoped<MbtiAdminService>();
+        builder.Services.AddScoped<MbtiService>();
+        builder.Services.AddScoped<MbtiAdminService>();
+        builder.Services.AddHostedService<MbtiSessionTimeoutService>();
 builder.Services.AddSingleton<NotificationAttachmentStore>();
 builder.Services.AddScoped<FeatureNotificationService>();
 builder.Services.AddHttpClient<MbtiAiClient>(client =>

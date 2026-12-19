@@ -86,6 +86,10 @@ namespace MyPersonalWebsite.Models
         public DateTime? GeneratedAtUtc { get; set; }
         public string? AdminNote { get; set; }
         public bool IsVoided { get; set; }
+        /// <summary>撤回时间；自动超时撤回与管理员手动撤回都会记录。</summary>
+        public DateTime? VoidedAtUtc { get; set; }
+        /// <summary>admin | timeout；旧版已撤回记录可能为空（按管理员撤回处理）。</summary>
+        public string? VoidSource { get; set; }
 
         /// <summary>AI 行为风控直接终止的时间与判定信息（仅非管理员会话会被终止）。</summary>
         public DateTime? TerminatedAtUtc { get; set; }

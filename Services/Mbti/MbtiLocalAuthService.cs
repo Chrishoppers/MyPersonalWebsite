@@ -131,7 +131,7 @@ namespace MyPersonalWebsite.Services.Mbti
         }
 
         /// <summary>
-        /// EnsureCreated 不会为已存在的 SQLite 数据库补列；这里为 AI 风控终止字段做轻量在线升级。
+        /// EnsureCreated 不会为已存在的 SQLite 数据库补列；这里为 AI 风控终止与超时撤回字段做轻量在线升级。
         /// 新库会由 EF 模型直接包含这些列，此方法对它们是无操作。
         /// </summary>
         private async Task EnsureSessionSchemaAsync()
@@ -154,7 +154,9 @@ namespace MyPersonalWebsite.Services.Mbti
                     ["TerminationCode"] = "TEXT NULL",
                     ["TerminationTitle"] = "TEXT NULL",
                     ["TerminationReason"] = "TEXT NULL",
-                    ["TerminationEvidenceJson"] = "TEXT NULL"
+                    ["TerminationEvidenceJson"] = "TEXT NULL",
+                    ["VoidedAtUtc"] = "TEXT NULL",
+                    ["VoidSource"] = "TEXT NULL"
                 };
                 foreach (var pair in definitions)
                 {

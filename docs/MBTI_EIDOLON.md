@@ -42,7 +42,7 @@
 | AI 智能体 · 超维共创 | 5 分钟 **26 题**（8 MBTI + 14 交叉体系 + 4 校验）；10 分钟 **34 题**（10 + 20 + 4）；15 分钟 **42 题**（12 + 26 + 4）；另最多 2 道边界追问 | 5 / 10 / 15 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
 
 - 边界追问不额外消耗机会；单次最多 2 题（后台可调 0–4）。
-- 中途离开会自动保存；再次点击任意模式会回到未完成的同一场测评，不重复消耗次数（同一用户同时只能有一场进行中的测评）。
+- 中途离开会自动保存；再次点击任意模式会回到未完成的同一场测评，不重复消耗次数（同一用户同时只能有一场进行中的测评）。**单场测评自开始起超过 1 小时未完成会被自动撤回**（详见第 17 节）：记录保留、不生成报告/头衔，占用的配额与 AI 星钥释放。
 - AI 模式答满最低题数（5 分钟档 8 题、10 分钟档 12 题、15 分钟档 16 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
 - **过程不泄露**：`GET /api/mbti/sessions/{id}/state` 与答题接口只返回公开题目文本、序号、总题数与进度；不返回维度、方向、得分、边界判断或可信度。题目 key 为随机 GUID；测试过程中界面也不展示任何当前测算数据。此点已由自动化安全测试断言。
 
@@ -148,6 +148,7 @@
 - 完成标准版或完整版时写入 `AiUnlockExpiresAt = now + AiUnlockDays`（默认 7 天，可在后台调 1–90 天）。
 - AI 模式开始时，非管理员必须持有「未使用且未过期」的星钥；开始时立即标记已使用。**正常完成**不占用基础次数；若被 AI 行为风控异常终止，则本次仍会额外扣除 1 次本周基础次数（`CountsTowardQuota=true`），星钥不返还、不生成新的星钥。
 - 撤回记录：头衔立即从光谱隐藏、配额占用释放（含 AI 风控终止记录的扣次）；恢复后头衔不会自动重新佩戴（用户可在「我的星图」重新选择），终止记录恢复后本次扣次重新生效。
+- 超时自动撤回（单场开始满 1 小时仍为进行中）：记录标记 `IsVoided=true`、`VoidSource='timeout'`，不生成报告或头衔，释放占用的本周基础次数；若为 AI 场且原星钥仍在有效期内且未被其他测评占用，则把 `AiUnlockUsedByPublicId` 还原为空，让同一枚星钥可再次使用。管理员可在记录抽屉点「恢复记录」：普通场重新占用配额并重新计时 1 小时；AI 场重新占用星钥、重新计时 1 小时；若 AI 星钥已过期或已被占用则拒绝恢复。
 - 永久删除：连同报告、答案、AI 日志、头衔一起删除，不可恢复；若删除的是当前佩戴头衔，系统会自动回退到剩余可用头衔（或清空佩戴）。
 - 删除我的测评数据（用户侧）会清空配额记录并重置已用次数；管理员对用户的专属覆盖也会被清除。
 - 账号被管理员删除时：`AdminController.DeleteUser` 会调用 `MbtiService.DeleteMyDataAsync` 同步清理 MBTI 数据。
@@ -183,7 +184,7 @@
   - `DeepSeek:ApiUrl` 或 `Mbti:AiApiUrl`（默认 `https://api.deepseek.com/chat/completions`）
   - `DeepSeek:Model` 或 `Mbti:AiModel`
   - `DeepSeek:InputPricePerMillion` / `OutputPricePerMillion`（用于估算成本，默认 2 / 8 元每百万 tokens）
-  - 可选：`Mbti:AiQuestionMaxTokens`（出题/追问上限，默认 **800**，范围 800–2000；即使环境变量仍写旧值 320 也按 800 计）、`Mbti:AiReportMaxTokens`（默认 3000）、`Mbti:AiTimeoutSeconds`（出题/追问等待上限，默认 75 秒，允许 10–150）、`Mbti:AiReportTimeoutSeconds`（AI 解读等待上限，可选；不填时自动取 `AiTimeoutSeconds × 2`，默认 150 秒、最大 300 秒）、`Mbti:AiProvider=local`（强制本地）
+  - 可选：`Mbti:AiQuestionMaxTokens`（出题/追问上限，默认 **800**，范围 800–2000；即使环境变量仍写旧值 320 也按 800 计）、`Mbti:AiReportMaxTokens`（AI 解读上限，默认 **12000**，范围 2000–32000；保留 `reasoning_effort=low` 思考，仍被截断会自动关闭思考重试）、`Mbti:AiTimeoutSeconds`（出题/追问等待上限，默认 75 秒，允许 10–150）、`Mbti:AiReportTimeoutSeconds`（AI 解读等待上限，可选；不填时自动取 `AiTimeoutSeconds × 2`，默认 150 秒、最大 300 秒）、`Mbti:AiProvider=local`（强制本地）
 - 无 Key 或 `Mbti:AiProvider=local` 时：`MbtiAiClient.IsLiveEnabled=false`，不会发起网络请求；报告由本地心象推演引擎生成；AI 模式下题目从本地题库按目标/方向/未用面向自适应抽取。
 - 有 Key 时：
   - **AI 模式出题**：每道 AI 内容题按目标、建议面向、当前作答线索与已问题目实时生成 JSON 陈述；严格校验，不通过则回退该题到本地题库。
@@ -207,12 +208,40 @@
 **修复**（不改分数、报告结构、费用口径；token 与成本仍如实记账）：
 
 - 出题 / 追问：`MbtiAiClient.CompleteJsonAsync(..., disableThinking: true)` 会发送 `thinking: {"type":"disabled"}`，关闭 DeepSeek V4 思考模式；`max_tokens` 默认 800（配置低于 800 时按 800 计，最高 2000）。单题/追问延迟应从数秒降至亚秒级，费用也显著下降。
-- 报告解读：保持思考模式（不传 `thinking`）、`max_tokens=3000` 与 150 秒（最大 300 秒）等待上限不变；这一路在线上已经成功。
+- 报告解读（第一次修复时）：保持思考模式（不传 `thinking`）、`max_tokens=3000` 与 150 秒（最大 300 秒）等待上限不变；随后线上在长报告上出现思考 token 耗尽 3000 额度的问题，见下文「AI 报告解读被截断修复」。
 - 出题校验：系统提示新增「陈述句必须为 12–86 个字符、只写一句、不要换行」，降低长度超限/换行导致的校验失败。
 - 诊断增强：客户端记录 `finish_reason`；当正文为空且 `finish_reason=length` 时，错误明确写为「模型输出被截断（finish_reason=length，max_tokens=N）」；出题调用若被截断也会在后台日志中显示具体原因，而不是笼统的「未通过校验」。
 - 配置：`appsettings.json` 的 `Mbti:AiQuestionMaxTokens` 从 320 改为 **800**；`.env.example` 同步。已有的历史失败日志保留；已生成的旧报告仍为本地解读，修复后新开的 AI 场次会实时生效。
 
-**验证**（2026-12-19 晚，隔离库 `App_Data/mbti-ai-question-test.db` + mock）：`scripts/test_ai_question_fix.py` 先跑通 5 分钟 AI 模式（27 次作答：22 出题 + 1 追问 + 1 报告），随后完整复刻线上 15 分钟场景（44 次作答：38 出题 + 2 追问 + 1 报告增强，共 **41 次 AI 调用**）。两次结果均：出题/追问 **40/40 成功、0 失败**（5 分钟场为 23/23）；mock 收到的出题请求均为 `thinking=disabled`、`max_tokens=800`、`response_format=json_object`；报告请求保持 `thinking=null`（思考开启）、`max_tokens=3000`；最终报告 `engine=deepseek`、`engineLabel=DeepSeek 深度共创`，五体系解读与 mock 标题成功合并。线上修复前同一 15 分钟场景为 **40 失败 / 1 成功**。
+**验证**（2026-12-19 晚，隔离库 `App_Data/mbti-ai-question-test.db` + mock）：`scripts/test_ai_question_fix.py` 先跑通 5 分钟 AI 模式（27 次作答：22 出题 + 1 追问 + 1 报告），随后完整复刻线上 15 分钟场景（44 次作答：38 出题 + 2 追问 + 1 报告增强，共 **41 次 AI 调用**）。两次结果均：出题/追问 **40/40 成功、0 失败**（5 分钟场为 23/23）；mock 收到的出题请求均为 `thinking=disabled`、`max_tokens=800`、`response_format=json_object`；报告请求当时保持 `thinking=null`（思考开启）、`max_tokens=3000`；最终报告 `engine=deepseek`、`engineLabel=DeepSeek 深度共创`，五体系解读与 mock 标题成功合并。线上修复前同一 15 分钟场景为 **40 失败 / 1 成功**。
+
+### AI 报告解读被思考 token 截断修复（2026-12-19 深夜）
+
+**线上现象**：用户在 21:09 的 `Amber 报告解读` 调用中看到失败：`deepseek-v4-pro`、Tokens `4,544`（prompt `1,544` → completion `3,000`）、延迟 `32.6 s`，错误为「模型输出被截断（finish_reason=length，max_tokens=3000），未生成正文」。
+
+**根因**：DeepSeek V4 Pro 在未显式指定 `thinking` / `reasoning_effort` 时默认开启**高强度思考**，且官方文档明确「思考 token 与正文共用 `max_tokens`」；同时 `temperature` 在思考模式下不生效。报告解读的 prompt（结构化事实 + 字数要求 + JSON schema）本身很长，旧预算 `3000` 全部被推理 token 吃光，正文为空，报告只能回退本地。此前出题/追问已关闭思考并成功，但报告路径仍保留默认 high 思考，属于这次长报告失败的直接原因。
+
+**修复**（不改分数、类型、头衔与报告字段校验，失败仍安全回退本地）：
+
+1. `MbtiAiClient.CompleteJsonAsync` 新增可选 `reasoningEffort` 参数，可向请求写入 `reasoning_effort`；报告解读首次调用传 `reasoning_effort: "low"`（`thinking` 不传）。出题/追问继续用 `thinking: {"type":"disabled"}`。
+2. 报告预算默认 `Mbti:AiReportMaxTokens` 从 **3000 → 12000**（`Math.Clamp(2000, 32000)`；仍可由环境变量覆盖）。`appsettings.json` 与 `.env.example` 同步。
+3. 客户端把任何 `finish_reason=length` 都视作失败并写明错误：正文为空 →「未生成正文」，正文非空 →「JSON 不完整」，不再把截断的半截 JSON 当成功。
+4. 若报告首次调用仍返回 `finish_reason=length`，服务端自动做一次**关闭思考的重试**（`thinking: disabled`，`max_tokens = max(配置值, 6000)`）；两次调用都会真实计费，审计日志合并记录两次的 prompt/completion tokens、费用与延迟；报告仅成功合并一次。
+5. 未改变 `Mbti:AiReportTimeoutSeconds`（默认 150s，最大 300s）与 `HttpClient.Timeout=330s`，报告仍可用 `reasoning_effort=low` 在长超时内完成。
+
+**验证**（隔离库 `App_Data/mbti-reportfix-test.db` + `scripts/mock_ai_server.py`）：
+
+| 场景 | 配置 | mock 行为 | 结果 |
+|---|---|---|---|
+| 正常新默认（推荐上线配置） | 不覆盖 `AiReportMaxTokens` | 正常返回报告 JSON | 一次调用成功。mock 记录 `kind=report, maxTokens=12000, thinking=null, reasoningEffort=low`；报告 `engine=deepseek`/`DeepSeek 深度共创`，管理员日志 `success=true`，Tokens `1680 → 1280` |
+| 旧环境仍显式配置 3000 + 思考耗尽 | `Mbti__AiReportMaxTokens=3000` | `MOCK_AI_REPORT_TRUNCATE_THINKING=1`：思考开启时返回 `finish_reason=length`、空正文 | 首次 `maxTokens=3000, reasoningEffort=low` 失败 → 自动 `maxTokens=6000, thinking=disabled` 重试成功；mock 记录 2 次报告调用；最终报告 `engine=deepseek`；管理员日志 `success=true`，合并 Tokens `prompt=3360, completion=4280, total=7640`（1680+1680 / 3000+1280），用户侧无失败回退 |
+
+**边界与上线说明**：
+
+- 现有历史的失败报告不会自动重生成；修复只影响新完成的报告 `report` 阶段。
+- 若首次和非思考重试都失败，仍回退本地报告，不阻塞交卷；日志会写「首次输出被截断；非思考重试…」便于管理员排查。
+- 线上请确认环境变量未把 `Mbti__AiReportMaxTokens` 固定成旧值 3000；即使固定，自动重试也能成功，但建议改为 `12000` 或直接移除覆盖，让新默认生效。
+- 重新部署 ASP.NET 应用后生效；`appsettings.json` 的修改随构建发布。无需数据库迁移。
 
 ### 已完成的实时 AI 验证
 
@@ -640,3 +669,54 @@ dotnet run --project MyPersonalWebsite.csproj
 - 部署为单实例假设；启动恢复以云端最新快照覆盖本地库，若同时运行多个实例可能互相覆盖。
 - 需要生产环境已正确配置 Turso（`Turso:Url`/`Turso:Token` 或 `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`）；未配置且无持久盘时，容器重启仍会丢本地数据。
 - 建议上线后：用第二个真实账号完成一场简短测评，再手动重启/触发一次部署，确认 `/Admin/Mbti` 仍可见该记录；并查看服务器日志中「人格星图云快照恢复成功」/「人格星图云快照已上传」记录。
+
+## 17. 单场测评 1 小时超时自动撤回（2026-12-19）
+
+### 17.1 规则
+
+- 计时基准是**服务端** `MbtiSessions.StartedAtUtc`；从开始起满 **1 小时**（`MbtiService.SessionTimeLimit = TimeSpan.FromHours(1)`）仍处于 `in_progress` 的场次，视为超时。
+- 适用于所有模式（标准版 / 完整版 / AI 智能体）和所有账号，包括管理员；计时按墙上时钟，不因暂停、关闭页面或服务器时区变化而暂停。
+- 触发路径有三层，任何一条先到都会生效：
+  1. **前台请求守卫**：`GET state`、`POST answer`、`POST finish`、开始新测评、概览等入口先调用 `WithdrawExpiredSessionsAsync()` 并返回 `withdrawn=true`（或直接重定向），避免用户继续作答；
+  2. **后台托管服务**：`MbtiSessionTimeoutService`（`BackgroundService`）启动约 4 秒后开始，此后每 **30 秒** 扫描一次，无需任何用户访问也能撤回；
+  3. **管理端读取**：管理后台加载总览 / 记录 / 详情前也会先扫描一次，保证管理员看到的状态不滞后。
+- 撤回结果：`Status` 仍为 `in_progress`（用于保留「未完成」语义），`IsVoided=true`、`VoidedAtUtc=now`、`VoidSource='timeout'`；作答、AI 日志保留；**不生成报告、不授予头衔**。
+- 配额：标准/完整版只释放周配额；AI 版不占基础次数，但会释放在基础版完成时得到的那枚星钥（当 `AiUnlockExpiresAt > now` 且 `AiUnlockUsedByPublicId` 指向本场时，将其置空），让用户可以在有效期内用同一枚星钥重新开始。
+- 用户体验：超时后在 Test 页的下一次提交 / 状态读取会返回 withdrawn，并被重定向到 `/Mbti?withdrawn=timeout`，页面顶部显示金色提示「本次测评已超过 1 小时未完成，系统已自动撤回；占用的每周次数与 AI 星钥已释放，可重新开始。」；若用户直接回到着陆页或「我的星图」，后台扫描已将其撤回，该场次不再出现在个人历史（个人历史仅列已完成 / 已终止且未撤回的场次），配额已恢复可用；管理员端仍保留记录并显示「超时撤回」。
+- 管理员可**恢复**超时撤回记录：
+  - 普通 / AI 风控终止的进行中场次：清除 `Voided` 字段，重新占用配额，`StartedAtUtc=now`，重新获得 1 小时；
+  - 超时撤回的 AI 场：要求星钥仍存在、未过期且未被其他记录占用，恢复时重新占用 `AiUnlockUsedByPublicId`，并重新计时；
+  - 恢复提示与按钮在记录抽屉中展示；撤销恢复即重新进入已撤回状态（不改写 `VoidSource`）。
+- 不可撤回已完成/已终止的记录；管理员仍可「永久删除」任意记录。
+
+### 17.2 主要文件
+
+- `Services/Mbti/MbtiSessionTimeoutService.cs`：后台定时扫描托管服务（`AddHostedService`）。
+- `Services/Mbti/MbtiService.Timeout.cs`：`WithdrawExpiredSessionsAsync`、`BuildWithdrawalResponseIfNeededAsync`、`IsSessionExpired`、`WithdrawExpiredSessionCoreAsync`（配额/星钥释放）。
+- `Services/Mbti/MbtiAdminService.cs`：列表/详情补齐 `voidSource`、`voidedAt`；恢复超时场次时 `StartedAtUtc` 重置、AI 星钥重新占用；后台读取前扫描。
+- `MbtiService.cs` / `MbtiAdminService.cs`：各入口守卫；状态 JSON 增加 `withdrawn` / `redirectUrl` / `autoWithdrawn`。
+- `Controllers/MbtiController.cs`、`Views/Mbti/Index.cshtml`、`Views/Mbti/Test.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`：重定向、提示与会话有效期文案。
+- `wwwroot/js/mbti-test.js`：处理 `withdrawn`（`goWithdrawn`）并跳转 `/Mbti?withdrawn=timeout`。
+- `wwwroot/js/mbti-admin.js`、`wwwroot/css/mbti-admin.css`：`超时撤回` 状态徽章、红色 `mbta-timeout-banner` 提示、`恢复记录` 操作与确认文案（超时 AI 场重新占用星钥）。
+- `MbtiService` 另对 AI 报告的 `AiReportTimeoutSeconds` 与出题 `AiTimeoutSeconds` 分离（见第 6 节）。
+
+### 17.3 验收记录（2026-12-19）
+
+- 自动化：`scripts/test_mbti_timeout.py`（独立测试实例 5092，隔离测试库）最终 `ALL PASS`：
+  - 打开旧场 test 页 → 302 到 `/Mbti` 并显示 `e-notice`；`state` 返回 `withdrawn=true`；answer / finish 均被拒绝并返回 withdrawn。
+  - 不访问任何 API，后台托管服务约 11 秒后完成扫描并撤回（`isVoided=1, source=timeout`），配额释放、概览无 active。
+  - 管理列表 / 详情含 `isVoided`、`voidSource=timeout`、`voidedAt`；状态筛选「已撤回」可见。
+  - 管理员恢复：清空 void 字段、`StartedAtUtc` 重置、恢复后不会立刻被再次撤回、配额重新占用；AI 场恢复时星钥重新占用，超时撤回时星钥释放。
+  - `/Mbti?withdrawn=timeout` 渲染提示；最终清理后原始 5 场记录、0 条残留、0 条 voided。
+- 浏览器 QA（`scripts/ego/timeout-qa.mjs`，1440×900 与 390×844）：
+  - 将 `StartedAtUtc` 调早 61 分钟后，在 Test 页点击选项 → 自动跳 `/Mbti?withdrawn=timeout`，提示条显示；首页状态卡显示配额恢复 1 次可用。
+  - 管理台「测评记录」出现 `超时撤回` 徽章行（`配额已释放`）；抽屉显示红色「超时自动撤回」说明与「恢复记录」按钮；390 宽下卡片正常、无横向溢出。
+  - 测试场次已通过管理员接口永久删除；验收截图见 `docs/screenshots/55-*` 至 `58-*`。
+- 主实例：`dotnet build` 0 errors；后台运行于 `http://127.0.0.1:5088`，数据库恢复为 5 条初始记录、0 条 voided。
+
+### 17.4 边界
+
+- 目前固定为 **1 小时**，未提供后台可调项；如需改时长，修改 `MbtiService.SessionTimeLimit` 并重新构建。
+- 超时判定使用服务器 UTC 时间（`MbtiClock.UtcNow`）；若服务在超时期间停机，重启后下一次请求或首轮后台扫描会补做撤回（不会恢复配额以外的其他东西，例如已写答案保留但不产生报告）。
+- 管理员恢复超时 AI 场时若星钥已过期或被其他场占用，会明确提示无法恢复；此时可撤回/删除记录或让用户重新完成基础版获取新星钥。
+- 超时撤回释放的是**配额与星钥占用**；用作废的 `PublicId` 仍保留在数据库与后台记录中，直至管理员永久删除。
