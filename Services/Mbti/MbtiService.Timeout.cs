@@ -11,10 +11,12 @@ namespace MyPersonalWebsite.Services.Mbti
 
         public const string TimeoutWithdrawnNotice = "本次测评已超过 1 小时未完成，系统已自动撤回；占用的每周次数与 AI 星钥已释放，可重新开始。";
         public const string AdminWithdrawnNotice = "本次测评已被撤回，无法继续作答。";
+        public const string UserDeletedNotice = "你已删除这场测评的数据，原记录不可恢复。本周已用次数不会重置；管理员仍会为安全审计保留记录。";
 
         public static bool IsSessionExpired(MbtiSession session, DateTime nowUtc)
             => !session.IsVoided
                && session.Status == "in_progress"
+               && session.UserDeletedAtUtc == null
                && nowUtc - session.StartedAtUtc >= SessionTimeLimit;
 
         /// <summary>
@@ -34,6 +36,7 @@ namespace MyPersonalWebsite.Services.Mbti
                             && b.Mode != MbtiCatalog.ModeAi
                             && b.Status == "completed"
                             && !b.IsVoided
+                            && b.UserDeletedAtUtc == null
                             && b.AiUnlockExpiresAt != null
                             && b.AiUnlockExpiresAt > nowUtc
                             && b.AiUnlockUsedByPublicId == session.PublicId)
@@ -92,7 +95,7 @@ namespace MyPersonalWebsite.Services.Mbti
             var now = MbtiClock.UtcNow;
             var cutoff = now - SessionTimeLimit;
             var query = _db.MbtiSessions.AsNoTracking()
-                .Where(s => s.Status == "in_progress" && !s.IsVoided && s.StartedAtUtc <= cutoff);
+                .Where(s => s.Status == "in_progress" && !s.IsVoided && s.UserDeletedAtUtc == null && s.StartedAtUtc <= cutoff);
             if (userId.HasValue)
                 query = query.Where(s => s.UserId == userId.Value);
             var publicIds = await query.Select(s => s.PublicId).ToListAsync();

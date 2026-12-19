@@ -156,7 +156,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     ["TerminationReason"] = "TEXT NULL",
                     ["TerminationEvidenceJson"] = "TEXT NULL",
                     ["VoidedAtUtc"] = "TEXT NULL",
-                    ["VoidSource"] = "TEXT NULL"
+                    ["VoidSource"] = "TEXT NULL",
+                    ["UserDeletedAtUtc"] = "TEXT NULL"
                 };
                 foreach (var pair in definitions)
                 {
@@ -165,6 +166,21 @@ namespace MyPersonalWebsite.Services.Mbti
                     alter.CommandText = $"ALTER TABLE \"MbtiSessions\" ADD COLUMN \"{pair.Key}\" {pair.Value}";
                     await alter.ExecuteNonQueryAsync();
                     _logger.LogInformation("Mbti 数据库升级：已添加 MbtiSessions.{Column}", pair.Key);
+                }
+
+                var awardColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "PRAGMA table_info('MbtiTitleAwards')";
+                    using var reader = await cmd.ExecuteReaderAsync();
+                    while (await reader.ReadAsync()) awardColumns.Add(reader.GetString(1));
+                }
+                if (!awardColumns.Contains("UserDeletedAtUtc"))
+                {
+                    using var alter = conn.CreateCommand();
+                    alter.CommandText = "ALTER TABLE \"MbtiTitleAwards\" ADD COLUMN \"UserDeletedAtUtc\" TEXT NULL";
+                    await alter.ExecuteNonQueryAsync();
+                    _logger.LogInformation("Mbti 数据库升级：已添加 MbtiTitleAwards.UserDeletedAtUtc");
                 }
             }
             finally

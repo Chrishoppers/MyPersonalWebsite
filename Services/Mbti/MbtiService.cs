@@ -106,6 +106,7 @@ namespace MyPersonalWebsite.Services.Mbti
         {
             var baseSession = await _db.MbtiSessions.AsNoTracking()
                 .Where(s => s.UserId == userId && s.Mode != MbtiCatalog.ModeAi && s.Status == "completed" && !s.IsVoided
+                            && s.UserDeletedAtUtc == null
                             && s.AiUnlockExpiresAt != null && s.AiUnlockExpiresAt > nowUtc
                             && s.AiUnlockUsedByPublicId == null)
                 .OrderByDescending(s => s.CompletedAtUtc)
@@ -134,12 +135,14 @@ namespace MyPersonalWebsite.Services.Mbti
             }
 
             var completedAny = await _db.MbtiSessions.AsNoTracking()
-                .AnyAsync(s => s.UserId == userId && s.Mode != MbtiCatalog.ModeAi && s.Status == "completed" && !s.IsVoided);
+                .AnyAsync(s => s.UserId == userId && s.Mode != MbtiCatalog.ModeAi && s.Status == "completed" && !s.IsVoided && s.UserDeletedAtUtc == null);
             var usedBefore = await _db.MbtiSessions.AsNoTracking()
                 .AnyAsync(s => s.UserId == userId && s.Mode != MbtiCatalog.ModeAi && s.Status == "completed" && !s.IsVoided
+                               && s.UserDeletedAtUtc == null
                                && s.AiUnlockUsedByPublicId != null);
             var expiredBefore = await _db.MbtiSessions.AsNoTracking()
                 .AnyAsync(s => s.UserId == userId && s.Mode != MbtiCatalog.ModeAi && s.Status == "completed" && !s.IsVoided
+                               && s.UserDeletedAtUtc == null
                                && s.AiUnlockExpiresAt != null && s.AiUnlockExpiresAt <= nowUtc
                                && s.AiUnlockUsedByPublicId == null);
 
@@ -214,7 +217,7 @@ namespace MyPersonalWebsite.Services.Mbti
 
                 // 有未完成测评时，直接续测，不重复消耗次数。
                 var active = await _db.MbtiSessions
-                    .Where(s => s.UserId == userId && s.Status == "in_progress" && !s.IsVoided)
+                    .Where(s => s.UserId == userId && s.Status == "in_progress" && !s.IsVoided && s.UserDeletedAtUtc == null)
                     .OrderByDescending(s => s.LastActivityAtUtc)
                     .FirstOrDefaultAsync();
                 if (active != null)
@@ -909,6 +912,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 var session = await _db.MbtiSessions.FirstOrDefaultAsync(s => s.PublicId == publicId);
                 if (session == null) return new { success = false, code = "not_found", message = "未找到这场探索" };
                 if (session.UserId != userId && !isAdmin) return new { success = false, code = "forbidden", message = "无权访问这场探索" };
+                if (session.UserDeletedAtUtc != null)
+                    return new { success = false, code = "deleted", message = "你已删除这场测评的数据，原记录不可恢复。", redirectUrl = "/Mbti?deleted=1" };
 
                 var withdrawal = await BuildWithdrawalResponseIfNeededAsync(session, now);
                 if (withdrawal != null) return withdrawal;
@@ -988,6 +993,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 var session = await _db.MbtiSessions.FirstOrDefaultAsync(s => s.PublicId == publicId);
                 if (session == null) return new { success = false, code = "not_found", message = "未找到这场探索" };
                 if (session.UserId != userId && !isAdmin) return new { success = false, code = "forbidden", message = "无权操作这场探索" };
+                if (session.UserDeletedAtUtc != null)
+                    return new { success = false, code = "deleted", message = "你已删除这场测评的数据，原记录不可恢复。", redirectUrl = "/Mbti?deleted=1" };
                 var withdrawal = await BuildWithdrawalResponseIfNeededAsync(session, now);
                 if (withdrawal != null) return withdrawal;
                 if (session.Status == "terminated")
@@ -1091,6 +1098,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 var session = await _db.MbtiSessions.FirstOrDefaultAsync(s => s.PublicId == publicId);
                 if (session == null) return new { success = false, code = "not_found", message = "未找到这场探索" };
                 if (session.UserId != userId && !isAdmin) return new { success = false, code = "forbidden", message = "无权操作这场探索" };
+                if (session.UserDeletedAtUtc != null)
+                    return new { success = false, code = "deleted", message = "你已删除这场测评的数据，原记录不可恢复。", redirectUrl = "/Mbti?deleted=1" };
                 var withdrawal = await BuildWithdrawalResponseIfNeededAsync(session, now);
                 if (withdrawal != null) return withdrawal;
                 if (session.Status == "terminated")

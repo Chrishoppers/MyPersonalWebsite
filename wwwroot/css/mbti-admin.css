@@ -2037,3 +2037,31 @@ body.mbta-body-lock { overflow: hidden !important; }
 @media (min-width: 721px) {
     .mbta-toolbar .mbta-toolbar-select-user { flex: 0 1 224px; width: 224px; min-width: 224px; }
 }
+
+/* 用户已删除：管理员审计仍可见 */
+.mbta-user-deleted-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 190, 110, .32);
+    background: rgba(255, 180, 90, .12);
+    color: #ffd49a;
+    font-size: 9.5px;
+    line-height: 1.65;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.mbta-user-deleted-pill i { font-size: 9px; }
+.mbta-void-banner.mbta-user-deleted-banner {
+    background: rgba(255, 180, 90, .07);
+    border-color: rgba(255, 190, 110, .28);
+}
+.mbta-void-banner.mbta-user-deleted-banner > i { color: #ffc27a; }
+.mbta-void-banner.mbta-user-deleted-banner strong { color: #ffe0b8; }
+.mbta-void-banner.mbta-user-deleted-banner span { color: #e9cfa9; }
+.mbta-session-card .mbta-user-deleted-pill { margin-left: 0; }
+.mbta-sc-badges .mbta-user-deleted-pill { font-size: 9px; }

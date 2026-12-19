@@ -445,6 +445,17 @@
         location.replace(url);
     }
 
+    function goDeleted(res) {
+        state.done = true;
+        state.submitting = false;
+        state.generating = false;
+        state.autoFinishing = false;
+        clearTimeout(state.cardLoadingTimer);
+        clearInterval(state.genTimer);
+        hideGenerating();
+        location.replace((res && res.redirectUrl) || '/Mbti?deleted=1');
+    }
+
     // ---------------- exit modal ----------------
     function openExitModal() {
         if (!el.exitModal || state.generating || state.done) return;
@@ -470,6 +481,7 @@
             if (!res.success) {
                 showCardLoading(false);
                 if (res.code === 'login_required') { location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname); return; }
+                if (res.code === 'deleted') { goDeleted(res); return; }
                 if (res.code === 'not_found' || res.code === 'forbidden') { location.href = '/Mbti'; return; }
                 showToast(res.message || '加载题目失败，请刷新重试', 'error');
                 return;
@@ -541,6 +553,7 @@
                 setSaving(false);
                 if (el.card) el.card.setAttribute('aria-busy', 'false');
                 if (res.code === 'login_required') { location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname); return; }
+                if (res.code === 'deleted') { goDeleted(res); return; }
                 showToast(res.message || '提交失败，请重试', 'error');
                 if (res.code === 'stale_question') { await loadState(true); }
                 return;
@@ -598,6 +611,7 @@
             var res = await api('/api/mbti/sessions/' + encodeURIComponent(publicId) + '/finish', { method: 'POST', body: '{}' });
             if (res.success && res.withdrawn) { goWithdrawn(res); return; }
             if (res.success && res.terminated) { goTerminated(res); return; }
+            if (res.code === 'deleted') { goDeleted(res); return; }
             if (res.success && res.done) {
                 state.done = true;
                 state.submitting = false;

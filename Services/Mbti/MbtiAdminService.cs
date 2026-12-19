@@ -269,10 +269,12 @@ namespace MyPersonalWebsite.Services.Mbti
                 publicId = s.PublicId,
                 userId = s.UserId,
                 username = userMap.GetValueOrDefault(s.UserId, s.Username),
-                mode = s.Mode,
-                modeLabel = MbtiCatalog.ModeShort(s.Mode),
-                status = s.Status,
-                mbtiType = s.MbtiType,
+                    mode = s.Mode,
+                    modeLabel = MbtiCatalog.ModeShort(s.Mode),
+                    status = s.Status,
+                    userDeleted = s.UserDeletedAtUtc != null,
+                    userDeletedAt = MbtiClock.ToIsoChina(s.UserDeletedAtUtc),
+                    mbtiType = s.MbtiType,
                 title = s.Title,
                 validityScore = s.ValidityScore,
                 validityLabel = s.ValidityLabel,
@@ -396,7 +398,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 q = q.Where(s => s.Mode == mode);
             if (!string.IsNullOrWhiteSpace(status))
             {
-                if (status == "voided") q = q.Where(s => s.IsVoided);
+                if (status == "user_deleted") q = q.Where(s => s.UserDeletedAtUtc != null);
+                else if (status == "voided") q = q.Where(s => s.IsVoided);
                 else if (status == "valid") q = q.Where(s => !s.IsVoided);
                 else q = q.Where(s => !s.IsVoided && s.Status == status);
             }
@@ -417,6 +420,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 isVoided = s.IsVoided,
                 voidedAt = MbtiClock.ToIsoChina(s.VoidedAtUtc),
                 voidSource = s.VoidSource,
+                userDeleted = s.UserDeletedAtUtc != null,
+                userDeletedAt = MbtiClock.ToIsoChina(s.UserDeletedAtUtc),
                 mbtiType = s.MbtiType,
                 title = s.Title,
                 rarity = s.TitleRarity,
@@ -518,6 +523,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     isVoided = s.IsVoided,
                     voidedAt = MbtiClock.ToIsoChina(s.VoidedAtUtc),
                     voidSource = s.VoidSource,
+                    userDeleted = s.UserDeletedAtUtc != null,
+                    userDeletedAt = MbtiClock.ToIsoChina(s.UserDeletedAtUtc),
                     targetMinutes = s.TargetMinutes,
                     stage = s.Stage,
                     coreTarget = s.CoreTarget,
@@ -909,7 +916,7 @@ namespace MyPersonalWebsite.Services.Mbti
             var sessions = await _db.MbtiSessions.AsNoTracking().OrderByDescending(s => s.StartedAtUtc).ToListAsync();
             var users = (await GetKnownUsersAsync(sessions)).ToDictionary(u => u.Id, u => u.Username);
             var sb = new StringBuilder();
-            sb.AppendLine("记录ID,用户ID,用户名,版本,状态,是否撤回,MBTI,头衔,稀有度,可信度分,可信度等级,开始时间(北京时间),完成时间(北京时间),AI引擎,模型,输入Tokens,输出Tokens,总Tokens,估算成本(元),AI调用次数,累计AI耗时ms,管理员备注,终止时间(北京时间),终止代码,终止判定,终止原因,是否扣除本周次数,是否消耗AI星钥");
+            sb.AppendLine("记录ID,用户ID,用户名,版本,状态,是否撤回,MBTI,头衔,稀有度,可信度分,可信度等级,开始时间(北京时间),完成时间(北京时间),AI引擎,模型,输入Tokens,输出Tokens,总Tokens,估算成本(元),AI调用次数,累计AI耗时ms,管理员备注,终止时间(北京时间),终止代码,终止判定,终止原因,是否扣除本周次数,是否消耗AI星钥,用户已删除");
             foreach (var s in sessions)
             {
                 var status = s.IsVoided ? "已撤回" : (s.Status == "completed" ? "已完成" : (s.Status == "terminated" ? "AI风控终止" : "进行中"));
@@ -921,7 +928,7 @@ namespace MyPersonalWebsite.Services.Mbti
                     Csv(s.Engine), Csv(s.ModelName), s.PromptTokens.ToString(), s.CompletionTokens.ToString(), (s.PromptTokens + s.CompletionTokens).ToString(),
                     s.EstimatedCost.ToString("F6", CultureInfo.InvariantCulture), s.AiCalls.ToString(), s.AiLatencyMs.ToString(), Csv(s.AdminNote),
                     Csv(MbtiClock.FormatChina(s.TerminatedAtUtc, "yyyy-MM-dd HH:mm:ss")), Csv(s.TerminationCode), Csv(s.TerminationTitle), Csv(s.TerminationReason),
-                    s.CountsTowardQuota ? "是" : "否", s.Mode == MbtiCatalog.ModeAi ? "是" : "否"
+                    s.CountsTowardQuota ? "是" : "否", s.Mode == MbtiCatalog.ModeAi ? "是" : "否", s.UserDeletedAtUtc != null ? "是" : "否"
                 };
                 sb.AppendLine(string.Join(",", row));
             }

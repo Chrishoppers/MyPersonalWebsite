@@ -23,7 +23,7 @@
 | AI 星钥 | 完成标准版或完整版后解锁 1 枚 AI 星钥（默认 7 天内有效）；AI 模式正常完成不额外占用基础次数；若被 AI 行为风控异常终止，本次次数仍扣除且星钥不返还 |
 | AI 行为风控 | 短时速答中出现连续极端反差，或与历史有效测评相比出现异常反转并伴随反常摆动 → AI 立即终止本次测评；不生成报告/头衔/星钥，扣除次数；**管理员账号除外** |
 | 公开成员光谱 | `/Mbti/Spectrum` 与首页展示区；只展示用户选择公开的用户名、头衔、类型、稀有度、标语与点亮日期 |
-| 用户数据权利 | `/Mbti/Me`：佩戴/切换头衔、设置可见范围、导出全部测评数据（JSON）、一键删除全部测评数据 |
+| 用户数据权利 | `/Mbti/Me`：佩戴/切换头衔、设置可见范围、导出全部测评数据（JSON）、一键删除全部测评数据（**本人端即时不可恢复，不重置本周已用次数；管理员为安全审计保留受限记录**，见第 18 节） |
 | 隐私与免责 | `/Mbti/Privacy`、`/Mbti/Disclaimer`：完整隐私声明与免责声明，开始测评前必须阅读并勾选同意 |
 | 管理员控制台 | `/Admin/Mbti`：总览、记录检索与详情抽屉、逐题作答、AI 日志原文、Token/成本、配额、全局设置、CSV 导出、管理员授予头衔、备注、撤回/恢复、永久删除 |
 | 首页宣传 | 首页新增带动画的 EIDOLON 宣传区与实时成员光谱预览；导航与页脚加入入口 |
@@ -125,7 +125,7 @@
 - `GET sessions/{publicId}/report` — 报告 JSON（仅本人或管理员）；终止记录返回 `code=terminated` 与 `terminatedUrl`，不含报告
 - `POST me/profile` — `{ equippedTitleId?, visibility? }`
 - `GET me/export` — 导出本人全部测评数据（JSON 附件）
-- `DELETE me/data` — 删除本人全部测评数据（报告、答案、AI 日志、头衔、同意、配额、展示设置），不删除站点账号
+- `DELETE me/data` — 从本人端永久删除全部测评数据（会话/报告/头衔软删除、同意与展示设置清除；逐题答案、AI 日志与配额行保留给管理员审计）；**不重置本周已用次数**，不删除站点账号
 
 ### 管理 API（`/api/mbti/admin`，全部要求管理员会话）
 
@@ -142,7 +142,7 @@
 
 - 周期：**北京时间自然周**（周一 00:00 至下周一 00:00），由 `MbtiClock.WeekStartUtc` 计算。
 - 有效上限：`MbtiUserQuotas.WeeklyLimitOverride ?? MbtiSettings.WeeklyLimit`；管理员不受限（`unlimited=true`）。
-- 已用次数：本周开始或管理员最近一次「重置本周」之后创建的、`CountsTowardQuota=true`、未撤回的测评；被 AI 风控终止的非管理员场次同样计入（AI 版在终止时补扣 1 次）。
+- 已用次数：本周开始或管理员最近一次「重置本周」之后创建的、`CountsTowardQuota=true`、未撤回且未被用户删除的测评；被 AI 风控终止的非管理员场次同样计入（AI 版在终止时补扣 1 次）。用户自行删除测评数据不会释放次数。
 - 管理员可设置全局默认 `WeeklyLimit`（0–100），也可对单个用户设置覆盖值（0–1000，留空=继承）。`0` 表示暂停基础机会（管理员仍不受限）。
 - 重置本周：给该用户写入 `LastResetAtUtc=now`；从此之后新开始的基础测评才计数，历史报告/头衔保留。
 - 完成标准版或完整版时写入 `AiUnlockExpiresAt = now + AiUnlockDays`（默认 7 天，可在后台调 1–90 天）。
@@ -150,8 +150,8 @@
 - 撤回记录：头衔立即从光谱隐藏、配额占用释放（含 AI 风控终止记录的扣次）；恢复后头衔不会自动重新佩戴（用户可在「我的星图」重新选择），终止记录恢复后本次扣次重新生效。
 - 超时自动撤回（单场开始满 1 小时仍为进行中）：记录标记 `IsVoided=true`、`VoidSource='timeout'`，不生成报告或头衔，释放占用的本周基础次数；若为 AI 场且原星钥仍在有效期内且未被其他测评占用，则把 `AiUnlockUsedByPublicId` 还原为空，让同一枚星钥可再次使用。管理员可在记录抽屉点「恢复记录」：普通场重新占用配额并重新计时 1 小时；AI 场重新占用星钥、重新计时 1 小时；若 AI 星钥已过期或已被占用则拒绝恢复。
 - 永久删除：连同报告、答案、AI 日志、头衔一起删除，不可恢复；若删除的是当前佩戴头衔，系统会自动回退到剩余可用头衔（或清空佩戴）。
-- 删除我的测评数据（用户侧）会清空配额记录并重置已用次数；管理员对用户的专属覆盖也会被清除。
-- 账号被管理员删除时：`AdminController.DeleteUser` 会调用 `MbtiService.DeleteMyDataAsync` 同步清理 MBTI 数据。
+- 删除我的测评数据（用户侧）是**不可恢复的用户端隐藏**：给会话与头衔写入 `UserDeletedAtUtc`、取消佩戴、删除展示设置与同意记录；逐题答案、AI 日志、头衔记录与配额行不物理删除，管理员仍可查看审计；本周已用次数不重置，管理员对用户的专属覆盖也保留。详见第 18 节。
+- 账号被管理员删除时：`AdminController.DeleteUser` 会调用 `MbtiService.DeleteMyDataAsync`，从本人端移除测评数据；管理员侧的审计记录仍保留。
 - 管理员账号自带 `IsAdminBypass=true`，其测评不占配额、AI 模式不需要星钥，且**完全不适用 AI 行为风控终止规则**；管理员仍会产生报告/头衔，可用于运营演示或自测。
 
 ---
@@ -163,7 +163,7 @@
 - **生产云快照（2026-12-19 新增，解决容器重启丢数据）**：`MbtiTursoSnapshotStore` 在每次 MBTI 数据库 `SaveChangesAsync` 成功后，把 SQLite 整库（含所有用户的作答、报告、头衔、AI 日志、同意与配额）做 gzip 压缩并以 base64 分块写入站点 Turso 的专用表 `MbtiDbSnapshotMeta` / `MbtiDbSnapshotChunks`（最长保留最新一个版本）；应用启动时先调用 `RestoreAsync`，若云端存在快照则校验 gzip + SQLite 文件头后覆盖本地 `App_Data/mbti.db`，再执行 bootstrap。云快照失败只记录 `ILogger` 警告，不阻塞本地作答与写入。
 - 首次启动会 `EnsureCreated` 并种入默认设置；`MbtiBootstrapService` 初始化。
 - 题目/文案数据文件：`Data/mbti-core-bank.json`（80 主轴 + **16 注意力校验** + 8 追问）、`Data/mbti-cross-bank.json`（26 题）、`Data/mbti-types.json`（16 型头衔与四章解读）。这些文件通过 `MyPersonalWebsite.csproj` 的 Content 项随发布复制，运行期从 `ContentRoot/Data` 读取。若手动改题/改文案，请保持结构并通过 `scripts/validate_mbti_*.py` 校验。
-- 用户可见：`/Mbti/Me` 可导出 JSON、删除全部测评数据；`/Mbti/Privacy` 完整说明数据类别、AI 处理、公开字段、留存、权利等。
+- 用户可见：`/Mbti/Me` 可导出 JSON、删除全部测评数据（删除后本人端即不可恢复且不重置本周次数）；`/Mbti/Privacy` 完整说明数据类别、AI 处理、公开字段、留存、权利与管理员审计保留等。
 - 公开光谱只展示用户选择可见的头衔与基础资料；完整报告、逐题答案、得分、可信度明细、AI 对话始终仅本人与管理员可见。
 - 管理员操作：可查看详情、添加备注、撤回/恢复或永久删除记录、授予自定义头衔、调整配额/星钥规则、查看 Token/费用与 AI 原文日志。关键管理操作由 `ILogger` 记录到服务器日志。
 - 日志/留存：`DataRetentionDays` 为隐私说明的参考天数，**不会自动删除历史数据**（后台界面与隐私声明均明确注明）；管理员可依规删除记录。
@@ -372,10 +372,10 @@ dotnet run --project MyPersonalWebsite.csproj
 
 - 当前工作区未配置真实 DeepSeek Key，因此默认运行使用本地心象推演引擎（后台会明确标注「本地兜底、Token 消耗为 0」）；配置 Key 后自动切换实时路径。实时路径已用本地 mock 验证，但真实模型的输出质量/延迟/价格以实际服务为准。
 - `DataRetentionDays` 仅作隐私说明参考，未实现自动清理后台任务；隐私声明与后台界面均明确说明这一点，如需强制自动到期删除可后续加托管清理任务。
-- `AiLogs` 中的请求/响应原文会包含题目与结构化分数，属于管理员可见的运营审计数据；用户删除测评数据时会一并删除。若部署在共享数据库环境，请限制数据库文件权限。
+- `AiLogs` 中的请求/响应原文会包含题目与结构化分数，属于管理员可见的运营审计数据；用户删除测评数据后，这些日志仍作为受限审计副本保留给管理员（本人端不再可见/导出）。若部署在共享数据库环境，请限制数据库文件权限。
 - 多体系结果中大五采用交叉映射，九型/霍兰德/依恋为轻量采样或启发式推演，非临床/标准全量表；报告与免责声明已反复标注。
 - 本地演示登录仅用于未配置 Turso 的 Development 环境；生产环境不会出现演示密码框或演示账号，使用真实站点账号。
-- 管理员删除用户时的 MBTI 数据清理依赖 `AdminController.DeleteUser`（已接入）；若未来新增其他注销入口，请记得同样调用 `MbtiService.DeleteMyDataAsync(userId)` 或 `MbtiAdminService.DeleteSessionAsync`。
+- 管理员删除用户时的 MBTI 数据隐藏依赖 `AdminController.DeleteUser`（已接入 `MbtiService.DeleteMyDataAsync(userId)`）；若未来新增其他注销入口，请记得同样调用，或使用 `MbtiAdminService.DeleteSessionAsync` 做真正的硬删除。
 - 头衔展示范围对「自己」始终可见（包括私有档案）；公开访客与未登录用户只看到 `public`，登录用户可看到 `members`。这是设计预期。
 - **AI 行为风控是确定性本地规则引擎**（`eidolon-integrity-v1`），不调用大模型逐题判案，因此不产生额外 Token/延迟，也不会因模型随机性漂移；它只判断“短时速答 + 多重异常证据”的统计模式，可能误判或漏判。阈值写死在 `MbtiIntegrityGuard`，管理员账号永久豁免，当前没有后台开关；如需调整或增加白名单，可改常量后重新构建。被终止玩家可邮件申诉，管理员可核对量化证据后撤回记录（释放扣次）或永久删除。AI 版终止时已用次数可能超过上限，这是“额外扣 1 次”的直接结果，下次周重置清零。
 - Aether FX 全部为渐进增强与纯前端效果：不改变接口、分数、配额、存储或权限；若脚本/字体/Canvas 不可用，页面内容与流程仍可正常使用。具体动效、性能预算与降级规则见第 11 章。
@@ -737,3 +737,36 @@ dotnet run --project MyPersonalWebsite.csproj
 - 超时判定使用服务器 UTC 时间（`MbtiClock.UtcNow`）；若服务在超时期间停机，重启后下一次请求或首轮后台扫描会补做撤回（不会恢复配额以外的其他东西，例如已写答案保留但不产生报告）。
 - 管理员恢复超时 AI 场时若星钥已过期或被其他场占用，会明确提示无法恢复；此时可撤回/删除记录或让用户重新完成基础版获取新星钥。
 - 超时撤回释放的是**配额与星钥占用**；用作废的 `PublicId` 仍保留在数据库与后台记录中，直至管理员永久删除。
+
+---
+
+## 18. 用户删除全部测评数据：用户端不可恢复 + 管理员审计保留（2026-12-19）
+
+### 18.1 规则
+
+- 用户点击「删除我的全部测评数据」后，**本人端立即且不可恢复地看不到任何旧测评**：历史列表、报告、答题页、头衔/佩戴、最近一次点亮、AI 星钥解锁资格、导出内容都不再包含;再访问旧报告/答题链接会回到 `/Mbti` 并显示提示。
+- **本周已用次数不重置**：删除不会释放配额，也不会返还已消耗的 AI 星钥；`MbtiUserQuotas` 行与管理员按用户设置的周上限覆盖全部保留。其它账号/其它周的数据不受影响。
+- **管理员仍可查看完整记录**：记录列表仍显示该用户的会话、结果、逐题作答、AI 日志、头衔记录与备注；并新增「用户已删除」徽标、状态筛选「用户已删除」及详情抽屉的审计提示横幅。该访问用于安全审计、防滥用与争议处理。
+- 管理员此前已做的「撤回记录 / 恢复记录 / 永久删除」语义不变；本变更仅针对**用户自主删除**。真正的硬删除仍只有管理员的「永久删除」。
+
+### 18.2 实现
+
+- 数据字段：`MbtiSession.UserDeletedAtUtc`、`MbtiTitleAward.UserDeletedAtUtc`（`TEXT NULL`）；`MbtiDbContext` 启动时自动建列，`MbtiLocalAuthService` 对旧库做 `ALTER TABLE` 升级。
+- `MbtiService.Profile.cs::DeleteMyDataAsync`：给该用户所有未删除的会话写 `UserDeletedAtUtc`、给头衔写 `UserDeletedAtUtc` 并 `IsEquipped=false`，删除 `MbtiProfiles` 与 `MbtiConsents`；**不删除** `MbtiAnswers`、`MbtiAiLogs`、`MbtiUserQuotas`，也不改 `LastResetAtUtc`/配额覆盖。返回 `{ success, message, deletedSessions, deletedAnswers:0, deletedTitles }`。
+- 用户侧过滤：`GetOverviewAsync`（历史/最近报告/最近终止/佩戴/星钥/配额）、`GetStateAsync`/`SubmitAnswerAsync`/`FinishEarlyAsync`（`UserDeletedAtUtc != null` 时返回 `{ success:false, code:"deleted", message:"你已删除这场测评的数据，原记录不可恢复。", redirectUrl:"/Mbti?deleted=1" }`）、`GetReportViewDataAsync`（`CanView = isAdmin || (IsOwner && UserDeletedAtUtc == null)`）、`ExportMyDataAsync`、`FindUnlockAsync`/`FindUsableUnlockAsync`、成员光谱/首页展示、AI 风控历史基线、AI 出题上下文、`MbtiTimeoutService` 自动撤回扫描都排除已删除会话；已删除头衔不进入光谱/佩戴/公开档案。
+- `MbtiController`：Test/Report 命中已删除会话时 302 回 `/Mbti` 并写 `TempData["MbtiNotice"]`（提示「你已删除这场测评的数据，原记录不可恢复。本周已用次数不会重置；管理员仍会为安全审计保留记录。」），`MbtiController.Index` 已渲染 `ViewBag.Notice`。
+- 管理端（`MbtiAdminService` / `MbtiAdminApiController` / `wwwroot/js/mbti-admin.js` / `wwwroot/css/mbti-admin.css`）：`GetSessionsAsync` 支持 `status=user_deleted`（同时保留 `all/active/completed/terminated/voided`）；列表项新增 `userDeleted`、`userDeletedAt`；详情新增 `userDeleted`、`userDeletedAt` 与「用户已删除全部测评数据」说明横幅；CSV 导出增加「用户已删除」列；记录列表行出现「用户已删除」pill（与「已完成」状态徽标并存），移动端卡片同样显示；详情抽屉仍有全部逐题答案、AI 日志、管理员备注、撤回/恢复/永久删除操作。
+- 隐私说明 `Views/Mbti/Privacy.cshtml` 已同步为「本人端永久移除且不可恢复；管理员为安全审计保留受限记录；不重置本周已用次数」；`Views/Mbti/Me.cshtml` 与 `wwwroot/js/mbti.js` 的删除确认弹窗明确提示「不可恢复、本周次数不重置、管理员仍保留审计记录、AI 星钥解锁资格失效」。
+
+### 18.3 验收记录（2026-12-19）
+
+- `dotnet build` 0 errors / 45 warnings。
+- 自动化：`scripts/test_delete_semantics.py`（独立实例 5092，隔离测试库 `App_Data/mbti-delete-test.db`）最终 `ALL DELETE-SEMANTICS CHECKS PASSED`：删除前后 `used=1` 不变；管理员仍能读取 1 场 tester 会话与 46 条答案；`user_deleted` 筛选命中；tester 的 overview 历史/头衔/星钥为空；旧报告/Test 页面重定向并提示；其它用户数据与其他周不受影响；删除后导出不再含旧测评；管理员备注与审计字段仍可读。
+- 浏览器 QA（`scripts/ego/v112-delete-qa*.mjs`，1440×900 + 390×844）：管理列表 5 条，tester 行含「已完成 · 用户已删除」；筛选只剩 tester；抽屉显示审计横幅与完整答案；tester 登录后 `/Mbti/Me` 0 条历史、0 枚头衔、无旧报告链接，仍显示 `本周已用 1 / 1 次`；访问旧 Report/Test 链接 302 回 `/Mbti` 并提示；移动端管理卡片含「用户已删除」且无横向溢出。截图：`docs/screenshots/62-*` 至 `66-*`。
+- 主库 `App_Data/mbti.db` 恢复为 5 条初始会话（demo 4 条 + tester 1 条，0 条用户已删除），tester 仍可正常查看自己的「月海吟游者」报告；测试库、测试日志与临时探针已清理；主站运行于 `http://127.0.0.1:5088`。
+
+### 18.4 边界与注意
+
+- 该语义是产品决策：用户端「不可恢复」与管理员审计保留并存；若未来需要真正物理删除（例如法律强制删除请求），请使用管理员「永久删除」或后台清理，并注意它将释放配额占用并让本周已用次数下降。
+- 管理员在记录抽屉看到的「用户已删除」仅为审计提示，不代表该记录被撤回：它仍占用用户本周配额；管理员「撤回记录」会释放配额，但不会恢复用户端可见性（`UserDeletedAtUtc` 不会被清空）。若管理员希望彻底移除，请使用「永久删除」。
+- 已删除的 AI 星钥解锁资格不会因管理员「撤回记录」或「恢复记录」而自动回来；用户需重新完成标准版/完整版获取新星钥（与现有星钥规则一致）。

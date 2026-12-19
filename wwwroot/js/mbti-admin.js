@@ -259,7 +259,9 @@
         var isTimeoutVoid = isVoided && item.voidSource === 'timeout';
         var tone = isVoided ? 'red' : completed ? 'green' : terminated ? 'red' : 'cyan';
         var text = isVoided ? (isTimeoutVoid ? '超时撤回' : '已撤回') : completed ? '已完成' : terminated ? 'AI 风控终止' : '进行中';
-        return '<span class="mbta-status mbta-status-' + tone + '"><span class="mbta-status-dot" aria-hidden="true"></span>' + text + '</span>';
+        var deleted = !!(item && item.userDeleted);
+        return '<span class="mbta-status mbta-status-' + tone + '"><span class="mbta-status-dot" aria-hidden="true"></span>' + text + '</span>' +
+            (deleted ? '<span class="mbta-user-deleted-pill" title="用户已从本人账户删除该场数据"><i class="bi bi-person-dash" aria-hidden="true"></i>用户已删除</span>' : '');
     }
 
     function sourceBadge(source) {
@@ -1211,7 +1213,7 @@
             mkOption('', '全部版本', st.mode) + mkOption('standard', '标准版', st.mode) + mkOption('full', '完整版', st.mode) + mkOption('ai', 'AI 智能体', st.mode) +
             '</select>' +
             '<select class="mbta-select mbta-toolbar-select" id="mbtaSessionsStatus" aria-label="按状态筛选">' +
-            mkOption('', '全部状态', st.status) + mkOption('completed', '已完成', st.status) + mkOption('in_progress', '进行中', st.status) + mkOption('terminated', 'AI 风控终止', st.status) + mkOption('voided', '已撤回', st.status) +
+            mkOption('', '全部状态', st.status) + mkOption('completed', '已完成', st.status) + mkOption('in_progress', '进行中', st.status) + mkOption('terminated', 'AI 风控终止', st.status) + mkOption('voided', '已撤回', st.status) + mkOption('user_deleted', '用户已删除', st.status) +
             '</select>' +
             '<select class="mbta-select mbta-toolbar-select mbta-toolbar-select-sm" id="mbtaSessionsPageSize" aria-label="每页条数">' +
             mkOption('10', '每页 10 条', st.pageSize) + mkOption('20', '每页 20 条', st.pageSize) + mkOption('50', '每页 50 条', st.pageSize) +
@@ -2557,6 +2559,7 @@
         var uid = toNum(s.userId);
         var isVoided = !!s.isVoided;
         var isTerminated = s.status === 'terminated';
+        var isUserDeleted = !!s.userDeleted;
         var mbtiType = rMbti.type || s.mbtiType || '';
         var typeName = rMbti.typeName || '';
         var titleText = rMbti.title || s.title || '';
@@ -2608,6 +2611,9 @@
         var termBanner = isTerminated && !isVoided
             ? '<div class="mbta-void-banner mbta-term-banner" role="status"><i class="bi bi-shield-exclamation" aria-hidden="true"></i><div><strong>AI 行为风控已终止本次测评</strong><span>玩家端会看到专属终止说明页；本次基础次数已扣除' + (s.mode === 'ai' ? '，AI 星钥已消耗' : '') + '，未生成报告/头衔/星钥。可在下方查看判定证据；如需返还次数，请撤回记录。</span></div></div>'
             : '';
+        var userDeletedBanner = isUserDeleted
+            ? '<div class="mbta-void-banner mbta-user-deleted-banner" role="status"><i class="bi bi-person-dash" aria-hidden="true"></i><div><strong>用户已删除全部测评数据</strong><span>该用户于 ' + esc(fmtFull(s.userDeletedAt)) + ' 在「我的星图」删除了自己的测评数据：用户端已不可恢复、不再显示，头衔也已从光谱移除；但管理员审计仍保留本场记录、逐题答案、AI 日志与头衔记录，且<b>本周已用次数未重置</b>。</span></div></div>'
+            : '';
 
         var hero = '<section class="mbta-detail-hero" aria-label="记录概览">' +
             '<div class="mbta-detail-hero-glow" aria-hidden="true"></div>' +
@@ -2650,7 +2656,7 @@
 
         return header +
             '<div class="mbta-drawer-scroll" id="mbtaDrawerScroll">' +
-            voidBanner + termBanner + hero + nav + sectionsHtml +
+            voidBanner + termBanner + userDeletedBanner + hero + nav + sectionsHtml +
             '<div class="mbta-drawer-end"><span class="mbta-drawer-end-line" aria-hidden="true"></span><span>EIDOLON · RECORD END</span><span class="mbta-drawer-end-line" aria-hidden="true"></span></div>' +
             '</div>';
     }

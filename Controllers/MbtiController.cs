@@ -42,6 +42,7 @@ namespace MyPersonalWebsite.Controllers
                         var reason = Request.Query["withdrawn"].ToString();
                         if (reason == "timeout") ViewBag.Notice = MbtiService.TimeoutWithdrawnNotice;
                         else if (reason == "admin") ViewBag.Notice = MbtiService.AdminWithdrawnNotice;
+                        else if (Request.Query["deleted"].ToString() == "1") ViewBag.Notice = MbtiService.UserDeletedNotice;
                     }
                 }
                 ViewBag.TypeLibrary = _bank.Types.Types;
@@ -76,6 +77,12 @@ namespace MyPersonalWebsite.Controllers
                 TempData["MbtiNotice"] = "无权访问他人的测评。";
                 return RedirectToAction("Index");
             }
+            if (session.UserDeletedAtUtc != null)
+            {
+                if (IsAdmin) return Redirect($"/Admin/Mbti?session={publicId}");
+                TempData["MbtiNotice"] = MbtiService.UserDeletedNotice;
+                return RedirectToAction("Index");
+            }
             if (session.Status == "in_progress" && (session.IsVoided || MbtiService.IsSessionExpired(session, MbtiClock.UtcNow)))
             {
                 var expired = MbtiService.IsSessionExpired(session, MbtiClock.UtcNow);
@@ -105,7 +112,9 @@ namespace MyPersonalWebsite.Controllers
             {
                 if (!userId.HasValue)
                     return RedirectToAction("Login", "Auth", new { returnUrl = $"/Mbti/Report/{publicId}" });
-                TempData["MbtiNotice"] = "这份报告不存在，或你没有查看权限。";
+                TempData["MbtiNotice"] = data.Found && data.IsOwner
+                    ? MbtiService.UserDeletedNotice
+                    : "这份报告不存在，或你没有查看权限。";
                 return RedirectToAction("Index");
             }
             if (data.Session!.Status == "terminated")
@@ -133,7 +142,9 @@ namespace MyPersonalWebsite.Controllers
             var data = await _mbti.GetTerminationViewDataAsync(publicId, userId, IsAdmin);
             if (!data.Found || !data.CanView)
             {
-                TempData["MbtiNotice"] = "这份终止记录不存在，或你没有查看权限。";
+                TempData["MbtiNotice"] = data.Found && data.IsOwner
+                    ? MbtiService.UserDeletedNotice
+                    : "这份终止记录不存在，或你没有查看权限。";
                 return RedirectToAction("Index");
             }
             if (data.Session!.Status != "terminated")

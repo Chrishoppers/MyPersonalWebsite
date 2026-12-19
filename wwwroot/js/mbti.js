@@ -832,7 +832,7 @@
                     '<div class="e-privacy-row"><span>免责声明</span><a href="/Mbti/Disclaimer">查看 →</a></div>' +
                     '<div class="e-privacy-row"><span>AI 解读与可信度说明</span><a href="/Mbti/Disclaimer#ai">查看 →</a></div>' +
                     '<div class="e-me-danger-zone"><button type="button" class="e-btn e-btn--danger" data-me-delete>删除我的全部测评数据</button></div>' +
-                    '<p class="e-me-hint">删除会清空你的所有报告、逐题答案、头衔（并从成员光谱移除）、AI 日志与同意记录，并重置本周已用次数；不会删除你的站点账号。此操作不可恢复。</p>';
+                '<p class="e-me-hint">删除后，你的所有报告、逐题答案、头衔（并从成员光谱移除）、AI 日志与同意记录都将从你的账户中永久移除，无法恢复；<b>本周已用次数不会重置</b>，AI 星钥解锁资格也会失效。为安全审计与防滥用，管理员仍会保留相关记录；不会删除你的站点账号。</p>';
             }
         }
 

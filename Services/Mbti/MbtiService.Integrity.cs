@@ -22,8 +22,8 @@ namespace MyPersonalWebsite.Services.Mbti
             if (answers.Count(a => !a.IsAttention && !a.IsFollowUp && a.System == "MBTI") < MbtiIntegrityGuard.MinMbtiAnswers) return null;
 
             var baseline = await _db.MbtiSessions.AsNoTracking()
-                .Where(s => s.UserId == session.UserId && s.Id != session.Id
-                            && s.Status == "completed" && !s.IsVoided
+            .Where(s => s.UserId == session.UserId && s.Id != session.Id
+                && s.Status == "completed" && !s.IsVoided && s.UserDeletedAtUtc == null
                             && s.ValidityScore >= 70 && s.MbtiType != null && s.MbtiType != "")
                 .OrderByDescending(s => s.CompletedAtUtc)
                 .FirstOrDefaultAsync();
@@ -135,7 +135,7 @@ namespace MyPersonalWebsite.Services.Mbti
             data.Found = true;
             data.IsOwner = viewerId.HasValue && session.UserId == viewerId.Value;
             data.IsAdminViewer = isAdmin && !data.IsOwner;
-            data.CanView = data.IsOwner || isAdmin;
+            data.CanView = isAdmin || (data.IsOwner && session.UserDeletedAtUtc == null);
             data.Session = session;
             if (!data.CanView) return data;
 

@@ -90,6 +90,8 @@ namespace MyPersonalWebsite.Models
         public DateTime? VoidedAtUtc { get; set; }
         /// <summary>admin | timeout；旧版已撤回记录可能为空（按管理员撤回处理）。</summary>
         public string? VoidSource { get; set; }
+        /// <summary>用户本人执行「删除我的全部测评数据」的时间。用户端不可再查看/继续；管理员审计记录保留，本周已用次数不重置。</summary>
+        public DateTime? UserDeletedAtUtc { get; set; }
 
         /// <summary>AI 行为风控直接终止的时间与判定信息（仅非管理员会话会被终止）。</summary>
         public DateTime? TerminatedAtUtc { get; set; }
@@ -163,6 +165,8 @@ namespace MyPersonalWebsite.Models
         public bool IsEquipped { get; set; }
         public string? Note { get; set; }
         public DateTime AwardedAtUtc { get; set; } = DateTime.UtcNow;
+        /// <summary>用户删除全部测评数据时隐藏该头衔（管理员审计仍保留）；管理员重新授予/新测评会清除该标记。</summary>
+        public DateTime? UserDeletedAtUtc { get; set; }
     }
 
     public class MbtiUserQuota

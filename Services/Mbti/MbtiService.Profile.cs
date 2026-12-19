@@ -31,12 +31,12 @@ namespace MyPersonalWebsite.Services.Mbti
             var quota = await ComputeQuotaAsync(uid, isAdmin, settings, now);
             var unlock = await FindUnlockAsync(uid, isAdmin, settings, now);
             var active = await _db.MbtiSessions.AsNoTracking()
-                .Where(s => s.UserId == uid && s.Status == "in_progress" && !s.IsVoided)
+                .Where(s => s.UserId == uid && s.Status == "in_progress" && !s.IsVoided && s.UserDeletedAtUtc == null)
                 .OrderByDescending(s => s.LastActivityAtUtc)
                 .FirstOrDefaultAsync();
 
             var historyRaw = await _db.MbtiSessions.AsNoTracking()
-                .Where(s => s.UserId == uid && (s.Status == "completed" || s.Status == "terminated") && !s.IsVoided)
+                .Where(s => s.UserId == uid && (s.Status == "completed" || s.Status == "terminated") && !s.IsVoided && s.UserDeletedAtUtc == null)
                 .OrderByDescending(s => s.LastActivityAtUtc)
                 .Take(20)
                 .ToListAsync();
@@ -44,7 +44,7 @@ namespace MyPersonalWebsite.Services.Mbti
             var latestTerminationRaw = historyRaw.FirstOrDefault(s => s.Status == "terminated");
 
             var titles = await _db.MbtiTitleAwards.AsNoTracking()
-                .Where(t => t.UserId == uid)
+                .Where(t => t.UserId == uid && t.UserDeletedAtUtc == null)
                 .OrderByDescending(t => t.AwardedAtUtc)
                 .ToListAsync();
             var voidedIds = await _db.MbtiSessions.AsNoTracking().Where(s => s.UserId == uid && s.IsVoided).Select(s => s.Id).ToHashSetAsync();
@@ -229,7 +229,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 var settings = await GetSettingsAsync();
                 var now = MbtiClock.UtcNow;
                 var profile = await _db.MbtiProfiles.FirstOrDefaultAsync(p => p.UserId == userId);
-                var awards = await _db.MbtiTitleAwards.Where(t => t.UserId == userId).ToListAsync();
+                var awards = await _db.MbtiTitleAwards.Where(t => t.UserId == userId && t.UserDeletedAtUtc == null).ToListAsync();
 
                 MbtiTitleAward? chosen = null;
                 if (equippedTitleId.HasValue)
@@ -303,14 +303,14 @@ namespace MyPersonalWebsite.Services.Mbti
 
             var voidedIds = await _db.MbtiSessions.AsNoTracking().Where(s => s.IsVoided).Select(s => s.Id).ToHashSetAsync();
             var completed = await _db.MbtiSessions.AsNoTracking()
-                .Where(s => s.Status == "completed" && !s.IsVoided)
+                .Where(s => s.Status == "completed" && !s.IsVoided && s.UserDeletedAtUtc == null)
                 .Select(s => new { s.UserId, s.Id, s.CompletedAtUtc })
                 .ToListAsync();
             result.TotalAssessments = completed.Count;
             result.TotalExplorers = completed.Select(s => s.UserId).Distinct().Count();
 
             var allAwards = await _db.MbtiTitleAwards.AsNoTracking().ToListAsync();
-            var validAwards = allAwards.Where(a => a.Source == "admin" || !a.SessionId.HasValue || !voidedIds.Contains(a.SessionId.Value)).ToList();
+            var validAwards = allAwards.Where(a => a.UserDeletedAtUtc == null && (a.Source == "admin" || !a.SessionId.HasValue || !voidedIds.Contains(a.SessionId.Value))).ToList();
             result.TotalTitles = validAwards.Count;
 
             var profiles = await _db.MbtiProfiles.AsNoTracking().ToListAsync();
@@ -399,7 +399,8 @@ namespace MyPersonalWebsite.Services.Mbti
             data.Found = true;
             data.IsOwner = viewerId.HasValue && session.UserId == viewerId.Value;
             data.IsAdminViewer = isAdmin && !data.IsOwner;
-            data.CanView = data.IsOwner || isAdmin;
+            // 用户自行删除全部测评数据后，本人端永久不可再查看；管理员仍可查看完整审计记录。
+            data.CanView = isAdmin || (data.IsOwner && session.UserDeletedAtUtc == null);
             data.Session = session;
             if (!data.CanView) return data;
 
@@ -408,7 +409,7 @@ namespace MyPersonalWebsite.Services.Mbti
             data.Visibility = profile?.Visibility ?? settings.DefaultVisibility;
             data.WallEnabled = settings.PublicWallEnabled;
             data.Titles = await _db.MbtiTitleAwards.AsNoTracking()
-                .Where(t => t.UserId == session.UserId)
+                .Where(t => t.UserId == session.UserId && (isAdmin || t.UserDeletedAtUtc == null))
                 .OrderByDescending(t => t.AwardedAtUtc).ToListAsync();
             data.EquippedTitle = data.Titles.FirstOrDefault(t => t.IsEquipped)
                                  ?? data.Titles.FirstOrDefault(t => t.Id == profile?.EquippedTitleId);
@@ -424,30 +425,37 @@ namespace MyPersonalWebsite.Services.Mbti
         {
             try
             {
+                var now = MbtiClock.UtcNow;
                 var sessions = await _db.MbtiSessions.Where(s => s.UserId == userId).ToListAsync();
-                var ids = sessions.Select(s => s.Id).ToList();
-                var answers = await _db.MbtiAnswers.Where(a => a.UserId == userId || ids.Contains(a.SessionId)).ToListAsync();
-                var logs = await _db.MbtiAiLogs.Where(l => l.UserId == userId || ids.Contains(l.SessionId)).ToListAsync();
                 var titles = await _db.MbtiTitleAwards.Where(t => t.UserId == userId).ToListAsync();
                 var consents = await _db.MbtiConsents.Where(c => c.UserId == userId).ToListAsync();
-                var quotas = await _db.MbtiUserQuotas.Where(q => q.UserId == userId).ToListAsync();
                 var profiles = await _db.MbtiProfiles.Where(p => p.UserId == userId).ToListAsync();
 
-                _db.MbtiAnswers.RemoveRange(answers);
-                _db.MbtiAiLogs.RemoveRange(logs);
-                _db.MbtiTitleAwards.RemoveRange(titles);
+                // 用户端「删除」= 不可恢复地从用户视野中移除。会话、逐题答案、AI 日志与配额行不物理删除：
+                // 管理员审计仍需可见，且本周已用次数不能因删除而重置。
+                var newlyDeletedSessions = 0;
+                foreach (var s in sessions.Where(s => s.UserDeletedAtUtc == null))
+                {
+                    s.UserDeletedAtUtc = now;
+                    newlyDeletedSessions++;
+                }
+                var newlyDeletedTitles = 0;
+                foreach (var t in titles.Where(t => t.UserDeletedAtUtc == null))
+                {
+                    t.UserDeletedAtUtc = now;
+                    t.IsEquipped = false;
+                    newlyDeletedTitles++;
+                }
                 _db.MbtiConsents.RemoveRange(consents);
-                _db.MbtiUserQuotas.RemoveRange(quotas);
                 _db.MbtiProfiles.RemoveRange(profiles);
-                _db.MbtiSessions.RemoveRange(sessions);
                 await _db.SaveChangesAsync();
 
                 return new
                 {
                     success = true,
-                    message = "你的全部人格测评数据已删除，本周已用次数同步清零，头衔也会从成员光谱中移除。",
+                    message = "你的全部人格测评数据已从你的账户中永久移除，无法恢复。本周已用次数不会重置；管理员仍会为安全审计保留记录。",
                     deletedSessions = sessions.Count,
-                    deletedAnswers = answers.Count,
+                    deletedAnswers = 0,
                     deletedTitles = titles.Count
                 };
             }
@@ -460,11 +468,11 @@ namespace MyPersonalWebsite.Services.Mbti
 
         public async Task<object> ExportMyDataAsync(int userId)
         {
-            var sessions = await _db.MbtiSessions.AsNoTracking().Where(s => s.UserId == userId).OrderByDescending(s => s.StartedAtUtc).ToListAsync();
+            var sessions = await _db.MbtiSessions.AsNoTracking().Where(s => s.UserId == userId && s.UserDeletedAtUtc == null).OrderByDescending(s => s.StartedAtUtc).ToListAsync();
             var ids = sessions.Select(s => s.Id).ToList();
-            var answers = await _db.MbtiAnswers.AsNoTracking().Where(a => a.UserId == userId || ids.Contains(a.SessionId)).OrderBy(a => a.SessionId).ThenBy(a => a.Sequence).ToListAsync();
-            var logs = await _db.MbtiAiLogs.AsNoTracking().Where(l => l.UserId == userId || ids.Contains(l.SessionId)).OrderBy(l => l.CreatedAtUtc).ToListAsync();
-            var titles = await _db.MbtiTitleAwards.AsNoTracking().Where(t => t.UserId == userId).OrderByDescending(t => t.AwardedAtUtc).ToListAsync();
+            var answers = await _db.MbtiAnswers.AsNoTracking().Where(a => ids.Contains(a.SessionId)).OrderBy(a => a.SessionId).ThenBy(a => a.Sequence).ToListAsync();
+            var logs = await _db.MbtiAiLogs.AsNoTracking().Where(l => ids.Contains(l.SessionId)).OrderBy(l => l.CreatedAtUtc).ToListAsync();
+            var titles = await _db.MbtiTitleAwards.AsNoTracking().Where(t => t.UserId == userId && t.UserDeletedAtUtc == null).OrderByDescending(t => t.AwardedAtUtc).ToListAsync();
             var consents = await _db.MbtiConsents.AsNoTracking().Where(c => c.UserId == userId).OrderByDescending(c => c.AcceptedAtUtc).ToListAsync();
             var profile = await _db.MbtiProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId);
             var quota = await _db.MbtiUserQuotas.AsNoTracking().FirstOrDefaultAsync(q => q.UserId == userId);

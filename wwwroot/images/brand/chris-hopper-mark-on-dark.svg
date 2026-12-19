@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="ch-mark-title ch-mark-desc">
+  <title id="ch-mark-title">Chris hopper — mark for dark backgrounds</title>
+  <desc id="ch-mark-desc">A rounded letter C with a single dot leaping out at its upper right.</desc>
+  <path d="M75.93 88.75 A31 31 0 1 1 75.93 41.25" fill="none" stroke="#F4F0E6" stroke-width="13.5" stroke-linecap="round"/>
+  <circle cx="100" cy="35" r="10" fill="#F4C97B"/>
+</svg>
