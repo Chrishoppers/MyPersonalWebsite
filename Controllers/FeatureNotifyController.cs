@@ -18,6 +18,7 @@ namespace MyPersonalWebsite.Controllers
         public int CurrentUserId { get; set; }
         public string CurrentUserName { get; set; } = "";
         public bool IsLocalMode { get; set; }
+        public bool EmailConfigured { get; set; }
     }
 
     public class FeatureNotifyHistoryItem
@@ -106,7 +107,8 @@ namespace MyPersonalWebsite.Controllers
                 History = featureHistory,
                 CurrentUserId = HttpContext.Session.GetInt32("UserId") ?? 0,
                 CurrentUserName = HttpContext.Session.GetString("Username") ?? "admin",
-                IsLocalMode = _localAuth.IsEnabled
+                IsLocalMode = _localAuth.IsEnabled,
+                EmailConfigured = _featureNotify.IsEmailConfigured
             };
             ViewData["Title"] = "新功能通知";
             return View("~/Views/Admin/FeatureNotify.cshtml", vm);
@@ -131,7 +133,16 @@ namespace MyPersonalWebsite.Controllers
                 HttpContext.Session.GetInt32("UserId") ?? 0,
                 HttpContext.Session.GetString("Username") ?? "admin",
                 request.Files);
-            return Json(new { success = result.Success, message = result.Message, count = result.Count });
+            return Json(new
+            {
+                success = result.Success,
+                message = result.Message,
+                count = result.Count,
+                emailSent = result.EmailSent,
+                emailFailed = result.EmailFailed,
+                emailSkipped = result.EmailSkipped,
+                emailConfigured = _featureNotify.IsEmailConfigured
+            });
         }
 
         // 旧版“通知管理”入口：现在补上 action，并在发布按钮旁提供“新功能通知”工作台入口。

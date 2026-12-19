@@ -175,6 +175,10 @@ builder.Services.AddHttpClient<MbtiAiClient>(client =>
 });
 
 // ⭐ 平台验证服务（新增）
+builder.Services.AddHttpClient<MbtiTursoSnapshotStore>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddScoped<PlatformVerifyService>();
 
 // ⭐ HttpClient 配置
@@ -245,6 +249,17 @@ using (var scope = app.Services.CreateScope())
         await EnsureAboutMeDataAsync(dataSync);
         await SeedDailyQuestionBankAsync(dataSync);
         Console.WriteLine("✅ 每日一问题库已就绪");
+
+        // Restore the EIDOLON SQLite snapshot from Turso before EF / seeding opens the file.
+        try
+        {
+            var snapshotStore = scope.ServiceProvider.GetRequiredService<MbtiTursoSnapshotStore>();
+            await snapshotStore.RestoreAsync(mbtiDbPath);
+        }
+        catch (Exception snapshotEx)
+        {
+            Console.WriteLine($"WARN: EIDOLON cloud snapshot restore failed: {snapshotEx.Message}");
+        }
 
         try
         {

@@ -66,7 +66,9 @@ namespace MyPersonalWebsite.Controllers
     var userId = HttpContext.Session.GetInt32("UserId");
     if (!userId.HasValue)
     {
-        return RedirectToAction("Login", "Auth");
+        // 从邮件里的“查看这封通知”点进来时，登录后要回到通知中心，而不是首页。
+        return Redirect("/Auth/Login?returnUrl=" +
+            Uri.EscapeDataString(Request.Path + Request.QueryString));
     }
 
     var notifications = await _dataSync.GetNotificationsByUserIdAsync(userId.Value);

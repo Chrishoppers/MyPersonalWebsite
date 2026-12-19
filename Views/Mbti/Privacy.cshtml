@@ -3080,7 +3080,7 @@ body:has(.mbti-legal) main {
                             <span class="ml-flow-no">02</span>
                             <i class="bi bi-server ml-flow-ico" aria-hidden="true"></i>
                             <strong>站点服务器</strong>
-                            <span class="ml-flow-desc">计分、可信度与结果；存入 SQLite 数据库</span>
+                            <span class="ml-flow-desc">计分、可信度与结果；存入 SQLite 并快照至云数据库</span>
                         </div>
                         <i class="bi bi-arrow-right ml-flow-arrow" aria-hidden="true"></i>
                         <div class="ml-flow-node ml-flow-node--ai">
@@ -3109,7 +3109,7 @@ body:has(.mbti-legal) main {
                     </div>
 
                     <h3 class="ml-sub"><i class="bi bi-hdd-rack" aria-hidden="true"></i> 站点与基础设施服务商（受托处理）</h3>
-                    <p>MBTI 功能数据存储在站点服务器上的 SQLite 数据库文件中；站点既有账号、博客等数据按原站点机制，可能存储在 Turso（LibSQL）云数据库。站点托管、服务器、数据库与邮件等基础设施服务商，可能为提供必要服务而处理相关数据。我们会以受托处理的方式要求其仅按我们的指示、出于约定目的处理，并采取必要的保护措施。</p>
+                    <p>MBTI 功能数据首先写入站点服务器上的 SQLite 数据库文件；为防止容器重启、重新部署后数据丢失，系统会在每次写入后把整库快照（gzip 压缩，未另行加密；访问依赖 Turso 凭据与 HTTPS）上传到站点使用的 Turso（LibSQL）云数据库专用表（<code>MbtiDbSnapshotMeta</code> / <code>MbtiDbSnapshotChunks</code>）。该云快照与站点既有账号、博客等数据同属原站点的 Turso 云数据库。站点托管、服务器、数据库与邮件等基础设施服务商，可能为提供必要服务而处理相关数据。我们会以受托处理的方式要求其仅按我们的指示、出于约定目的处理，并采取必要的保护措施。</p>
 
                     <h3 class="ml-sub"><i class="bi bi-cpu" aria-hidden="true"></i> AI 模型服务提供者</h3>
                     <p>配置模型密钥时，AI 智能体版会调用 DeepSeek 兼容的大模型 API 生成自适应题目、边界追问与解读；标准版与完整版的解读报告也可能由模型服务增强。我们会将必要的题目、作答摘要、得分结构、结构化测评结果与提示词发送给模型服务。我们不会主动在提示词中加入你的登录密码、会话 Cookie 或防伪令牌。未配置密钥时，系统使用本地规则推演引擎，不向第三方发送；AI 服务失败或返回内容未通过校验时，也会回退至本地结果（失败的调用仍可能已向模型服务发送请求并留下日志）。AI 服务商可能位于境内或境外；涉及跨境时按第 11 章处理，第三方对其处理的个人信息适用其自身的隐私政策。</p>
@@ -3172,7 +3172,7 @@ body:has(.mbti-legal) main {
                     <p class="ml-lead">你的数据存放在哪里、会保留多久、我们如何保护它——这三个问题，我们逐一回答，也把做不到的部分如实说明。</p>
 
                     <h3 class="ml-sub"><i class="bi bi-geo-alt" aria-hidden="true"></i> 存储地点</h3>
-                    <p>MBTI 功能数据（作答、结果、头衔、可信度指标、AI 调用日志、同意记录与展示设置等）存储在站点服务器上的 SQLite 数据库文件中。站点既有账号、博客等数据按原站点机制，可能存储在 Turso（LibSQL）云数据库。配置模型密钥时，必要信息会发送给模型服务提供者（详见第 06 章）。站点服务器、云服务与模型服务可能位于中华人民共和国境内或境外；如涉及跨境传输，按第 11 章处理。</p>
+                    <p>MBTI 功能数据（作答、结果、头衔、可信度指标、AI 调用日志、同意记录与展示设置等）主要写入站点服务器上的 SQLite 数据库文件，并同步保存一份整库快照到站点使用的 Turso（LibSQL）云数据库（专用表 <code>MbtiDbSnapshotMeta</code> / <code>MbtiDbSnapshotChunks</code>；gzip 压缩，未另行加密），以便在容器重启或重新部署后恢复记录。站点既有账号、博客等数据也按原站点机制存储在 Turso 云数据库。配置模型密钥时，必要信息会发送给模型服务提供者（详见第 06 章）。站点服务器、云服务与模型服务可能位于中华人民共和国境内或境外；如涉及跨境传输，按第 11 章处理。</p>
 
                     <h3 class="ml-sub"><i class="bi bi-hourglass-split" aria-hidden="true"></i> 保存期限</h3>
                     <p>我们只在实现目的所必需的最短期间内保留你的信息。具体规则如下：</p>

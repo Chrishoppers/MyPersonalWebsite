@@ -12,12 +12,19 @@ namespace MyPersonalWebsite.Services
     {
         private readonly HttpClient _httpClient;
         private readonly string _apiKey;
+        private readonly string _apiUrl;
         private readonly string _adminEmail = "chris_hopper@qq.com";
+
+        /// <summary>服务端是否已配置 Brevo API Key；未配置时通知仍会保存站内信，但会明确标记邮件未发出。</summary>
+        public bool IsConfigured => !string.IsNullOrWhiteSpace(_apiKey);
 
         public BrevoEmailService(HttpClient httpClient)
         {
             _httpClient = httpClient;
             _apiKey = Environment.GetEnvironmentVariable("BREVO_API_KEY") ?? "";
+            // 默认走 Brevo 正式端点；BREVO_API_URL 仅用于本地联调/集成测试时指向 mock。
+            _apiUrl = (Environment.GetEnvironmentVariable("BREVO_API_URL") ?? "https://api.brevo.com/v3/smtp/email").Trim();
+            if (string.IsNullOrWhiteSpace(_apiUrl)) _apiUrl = "https://api.brevo.com/v3/smtp/email";
         }
 
         // ============================================================
@@ -68,7 +75,7 @@ namespace MyPersonalWebsite.Services
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("api-key", _apiKey);
 
-                var response = await _httpClient.PostAsync("https://api.brevo.com/v3/smtp/email", content);
+                var response = await _httpClient.PostAsync(_apiUrl, content);
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -823,7 +830,7 @@ namespace MyPersonalWebsite.Services
         _httpClient.DefaultRequestHeaders.Clear();
         _httpClient.DefaultRequestHeaders.Add("api-key", _apiKey);
 
-        var response = await _httpClient.PostAsync("https://api.brevo.com/v3/smtp/email", content);
+        var response = await _httpClient.PostAsync(_apiUrl, content);
         var responseBody = await response.Content.ReadAsStringAsync();
 
         if (response.IsSuccessStatusCode)

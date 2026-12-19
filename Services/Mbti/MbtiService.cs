@@ -576,8 +576,8 @@ namespace MyPersonalWebsite.Services.Mbti
             if (!_ai.IsLiveEnabled) return "";
 
             var systemPrompt = isFollowUp
-                ? "你是「心象 EIDOLON」人格测评的首席边界追问设计师。你每次只写一道中文、第一人称、5 点同意度的陈述句，用来区分用户在两端之间的细微偏好。要求：必须是一个具体、画面感强的单一情境，最好暗含两种反应的自然取舍；单维、无双重否定、无极端词、无社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不得重复已有题目。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。"
-                : "你是「心象 EIDOLON」人格测评的首席出题师。你每次只写一道中文、第一人称、5 点同意度的单维陈述句。要求：具体、日常、自然、有画面感；只测一个倾向；避免双重问题、双重否定、极端词、社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不要暗示哪种选择更好；不得与已问题目重复或只是换词。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。";
+                ? "你是「心象 EIDOLON」人格测评的首席边界追问设计师。你每次只写一道中文、第一人称、5 点同意度的陈述句，用来区分用户在两端之间的细微偏好。陈述句必须为 12–86 个字符、只写一句、不要换行。要求：必须是一个具体、画面感强的单一情境，最好暗含两种反应的自然取舍；单维、无双重否定、无极端词、无社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不得重复已有题目。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。"
+                : "你是「心象 EIDOLON」人格测评的首席出题师。你每次只写一道中文、第一人称、5 点同意度的单维陈述句。陈述句必须为 12–86 个字符、只写一句、不要换行。要求：具体、日常、自然、有画面感；只测一个倾向；避免双重问题、双重否定、极端词、社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不要暗示哪种选择更好；不得与已问题目重复或只是换词。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。";
 
             var recent = answers.OrderByDescending(a => a.Sequence).Take(12).Select(a => "- " + Truncate(a.Prompt, 80)).ToList();
             var adaptive = BuildAdaptiveHint(target, answers);
@@ -598,11 +598,18 @@ namespace MyPersonalWebsite.Services.Mbti
                     ? "请生成一道更有区分度的边界追问。输出 JSON：{\"text\":\"……\"}"
                     : "请生成下一道题。输出 JSON：{\"text\":\"……\"}");
 
-            var maxTokens = int.TryParse(_config["Mbti:AiQuestionMaxTokens"], out var mt) ? Math.Clamp(mt, 120, 500) : 320;
-            var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.92);
+            // 出题 / 追问关闭思考模式（见 MbtiAiClient.disableThinking），
+            // 并给足普通 JSON 输出的余量，避免 deepseek-v4-pro 的推理 token 占满旧 320 上限。
+            var maxTokens = int.TryParse(_config["Mbti:AiQuestionMaxTokens"], out var mt) ? Math.Clamp(mt, 800, 2000) : 800;
+            var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.92, disableThinking: true);
             var text = TryExtractAiQuestion(r);
             var ok = r.Success && !string.IsNullOrEmpty(text);
-            await RecordAiLogAsync(session, isFollowUp ? "followup" : "question", r, ok, ok ? null : (r.Success ? "题目未通过出题校验，回退本地题库" : r.Error));
+            var rejection = r.Success
+                ? (r.FinishReason == "length"
+                    ? $"题目被截断（finish_reason=length，max_tokens={maxTokens}）"
+                    : "题目未通过出题校验，回退本地题库")
+                : r.Error;
+            await RecordAiLogAsync(session, isFollowUp ? "followup" : "question", r, ok, ok ? null : rejection);
             return ok ? text : "";
         }
 

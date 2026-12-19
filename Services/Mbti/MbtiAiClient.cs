@@ -18,6 +18,7 @@ namespace MyPersonalWebsite.Services.Mbti
         public decimal Cost { get; set; }
         public long LatencyMs { get; set; }
         public string Provider { get; set; } = "deepseek";
+        public string FinishReason { get; set; } = string.Empty;
         /// <summary>发送给模型的内容（用于管理员审计日志）。</summary>
         public string RequestText { get; set; } = string.Empty;
     }
@@ -114,6 +115,7 @@ namespace MyPersonalWebsite.Services.Mbti
             int maxTokens,
             double temperature = 0.75,
             CancellationToken ct = default,
+            bool disableThinking = false,
             int? timeoutSeconds = null)
         {
             var sw = Stopwatch.StartNew();
@@ -139,19 +141,24 @@ namespace MyPersonalWebsite.Services.Mbti
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 linked.CancelAfter(TimeSpan.FromSeconds(timeoutSec));
 
-                var payload = new
+                var payload = new Dictionary<string, object?>
                 {
-                    model = _model,
-                    messages = new[]
+                    ["model"] = _model,
+                    ["messages"] = new[]
                     {
                         new { role = "system", content = systemPrompt },
                         new { role = "user", content = userPrompt }
                     },
-                    temperature,
-                    max_tokens = maxTokens,
-                    stream = false,
-                    response_format = new { type = "json_object" }
+                    ["temperature"] = temperature,
+                    ["max_tokens"] = maxTokens,
+                    ["stream"] = false,
+                    ["response_format"] = new { type = "json_object" }
                 };
+                // DeepSeek V4 默认开启思考模式，且思考 token 也计入 max_tokens。
+                // 出题 / 追问只需要一句 JSON 陈述句：关闭思考可避免额度被推理耗尽，
+                // 同时把延迟从数秒降到亚秒级。报告解读仍保留思考（不传该字段）。
+                if (disableThinking)
+                    payload["thinking"] = new { type = "disabled" };
                 using var req = new HttpRequestMessage(HttpMethod.Post, _apiUrl);
                 req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
                 req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
@@ -185,7 +192,9 @@ namespace MyPersonalWebsite.Services.Mbti
                 var content = "";
                 try
                 {
-                    content = root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+                    var choice = root.GetProperty("choices")[0];
+                    content = choice.GetProperty("message").GetProperty("content").GetString() ?? "";
+                    try { result.FinishReason = choice.GetProperty("finish_reason").GetString() ?? ""; } catch { }
                 }
                 catch
                 {
@@ -199,7 +208,9 @@ namespace MyPersonalWebsite.Services.Mbti
                 if (string.IsNullOrWhiteSpace(content))
                 {
                     result.Success = false;
-                    result.Error = "模型返回空内容";
+                    result.Error = result.FinishReason == "length"
+                        ? $"模型输出被截断（finish_reason=length，max_tokens={maxTokens}），未生成正文"
+                        : "模型返回空内容";
                     return result;
                 }
                 result.Success = true;

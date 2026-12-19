@@ -110,9 +110,11 @@ class Handler(BaseHTTPRequestHandler):
         model = req.get("model", "mock-eidolon")
         kind = "report" if "首席人格解读师" in system else ("followup" if "边界追问设计师" in system else "question")
         fail = FAIL_FLAG.exists()
+        thinking = req.get("thinking")
+        thinking_type = thinking.get("type") if isinstance(thinking, dict) else None
         try:
             with LOG.open("a", encoding="utf-8") as f:
-                f.write(json.dumps({"ts": time.time(), "kind": kind, "fail": fail, "model": model, "systemLen": len(system), "userLen": len(user)}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({"ts": time.time(), "kind": kind, "fail": fail, "model": model, "systemLen": len(system), "userLen": len(user), "maxTokens": req.get("max_tokens"), "thinking": thinking_type, "responseFormat": (req.get("response_format") or {}).get("type") if isinstance(req.get("response_format"), dict) else None}, ensure_ascii=False) + "\n")
         except Exception:
             pass
         if fail:

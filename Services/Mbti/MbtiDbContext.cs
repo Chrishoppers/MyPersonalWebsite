@@ -9,7 +9,35 @@ namespace MyPersonalWebsite.Services.Mbti
     /// </summary>
     public class MbtiDbContext : DbContext
     {
-        public MbtiDbContext(DbContextOptions<MbtiDbContext> options) : base(options) { }
+        private readonly MbtiTursoSnapshotStore _snapshotStore;
+
+        public MbtiDbContext(DbContextOptions<MbtiDbContext> options, MbtiTursoSnapshotStore snapshotStore) : base(options)
+        {
+            _snapshotStore = snapshotStore;
+        }
+
+        /// <summary>
+        /// 每次人格星图数据写入成功后，把整个本地 SQLite 压缩快照上传到 Turso。
+        /// 生产环境（Render 容器）本地磁盘是临时的：没有这层备份，重启 / 重新部署后
+        /// 其他用户的测评记录会随容器一起消失，管理员只能看到当前容器生命周期内的记录。
+        /// 上传失败只记录日志，不阻塞 / 回滚本地写入。
+        /// </summary>
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            var changed = await base.SaveChangesAsync(cancellationToken);
+            if (changed > 0 && _snapshotStore.Enabled)
+            {
+                try
+                {
+                    await _snapshotStore.UploadAsync(Database.GetDbConnection().DataSource ?? "", cancellationToken);
+                }
+                catch
+                {
+                    // 云快照是持久化的增强层，任何异常都不应影响用户答题 / 管理员操作。
+                }
+            }
+            return changed;
+        }
 
         public DbSet<MbtiSettings> MbtiSettings { get; set; }
         public DbSet<MbtiSession> MbtiSessions { get; set; }

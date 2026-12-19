@@ -159,6 +159,7 @@
 
 - 使用独立 SQLite 文件：默认 `App_Data/mbti.db`（`Mbti:DatabasePath` 可改），由 `MbtiDbContext` 管理；**不修改**现有 `PersonalSite.db` 与 Turso 表结构。
 - 表：`MbtiSettings`、`MbtiSessions`、`MbtiAnswers`、`MbtiProfiles`、`MbtiTitleAwards`、`MbtiUserQuotas`、`MbtiConsents`、`MbtiAiLogs`、`MbtiLocalAccounts`（仅本地演示登录）。
+- **生产云快照（2026-12-19 新增，解决容器重启丢数据）**：`MbtiTursoSnapshotStore` 在每次 MBTI 数据库 `SaveChangesAsync` 成功后，把 SQLite 整库（含所有用户的作答、报告、头衔、AI 日志、同意与配额）做 gzip 压缩并以 base64 分块写入站点 Turso 的专用表 `MbtiDbSnapshotMeta` / `MbtiDbSnapshotChunks`（最长保留最新一个版本）；应用启动时先调用 `RestoreAsync`，若云端存在快照则校验 gzip + SQLite 文件头后覆盖本地 `App_Data/mbti.db`，再执行 bootstrap。云快照失败只记录 `ILogger` 警告，不阻塞本地作答与写入。
 - 首次启动会 `EnsureCreated` 并种入默认设置；`MbtiBootstrapService` 初始化。
 - 题目/文案数据文件：`Data/mbti-core-bank.json`（80 主轴 + **16 注意力校验** + 8 追问）、`Data/mbti-cross-bank.json`（26 题）、`Data/mbti-types.json`（16 型头衔与四章解读）。这些文件通过 `MyPersonalWebsite.csproj` 的 Content 项随发布复制，运行期从 `ContentRoot/Data` 读取。若手动改题/改文案，请保持结构并通过 `scripts/validate_mbti_*.py` 校验。
 - 用户可见：`/Mbti/Me` 可导出 JSON、删除全部测评数据；`/Mbti/Privacy` 完整说明数据类别、AI 处理、公开字段、留存、权利等。
@@ -169,7 +170,7 @@
 
 ### 部署注意
 
-1. **持久化 `App_Data/`**：生产部署需确保 `App_Data/mbti.db` 位于持久磁盘/卷（或定期备份）。若托管平台容器文件系统为临时盘（如 Render/Railway 默认容器），重启会丢失 MBTI 功能数据；站点既有账号数据仍在 Turso。请根据实际托管配置挂载持久卷或改为持久化数据库。此文件未包含在代码仓库交付中，首次启动自动创建。
+1. **持久化 `App_Data/` 与云快照**：生产环境（非 Development）在检测到 Turso URL + Token 时会**自动启用** MBTI 云快照，无需挂载持久磁盘；启动时从 Turso 恢复，因此 Render 等临时容器重启/重新部署后仍能看到全部用户的历史测评记录。若要显式关闭/开启，可设置 `Mbti:EnableCloudBackup=false|true`；也可用 `Mbti:BackupUrl` / `Mbti:BackupToken` 指定独立的快照库（默认复用 `Mbti:BackupUrl ?? TURSO_DATABASE_URL ?? Turso:Url`，Token 同理）。若生产既无持久盘又未配置 Turso，则仍会退回易失的本地 SQLite，重启会丢数据。此文件未包含在代码仓库交付中，首次启动自动创建。
 2. **DataProtection 密钥**：Windows/开发环境写入 `.dataprotection-keys/`；Linux 生产优先 `/app/keys`，不可写时回退系统临时目录。若使用多实例部署，请确保密钥环共享，否则 Session 不互通。
 3. **Https**：生产环境依赖既有反向代理/平台 HTTPS；Session Cookie 设为 `HttpOnly`、`SameSite=Lax`。
 
@@ -182,7 +183,7 @@
   - `DeepSeek:ApiUrl` 或 `Mbti:AiApiUrl`（默认 `https://api.deepseek.com/chat/completions`）
   - `DeepSeek:Model` 或 `Mbti:AiModel`
   - `DeepSeek:InputPricePerMillion` / `OutputPricePerMillion`（用于估算成本，默认 2 / 8 元每百万 tokens）
-  - 可选：`Mbti:AiQuestionMaxTokens`（默认 320）、`Mbti:AiReportMaxTokens`（默认 3000）、`Mbti:AiTimeoutSeconds`（出题/追问等待上限，默认 75 秒，允许 10–150）、`Mbti:AiReportTimeoutSeconds`（AI 解读等待上限，可选；不填时自动取 `AiTimeoutSeconds × 2`，默认 150 秒、最大 300 秒）、`Mbti:AiProvider=local`（强制本地）
+  - 可选：`Mbti:AiQuestionMaxTokens`（出题/追问上限，默认 **800**，范围 800–2000；即使环境变量仍写旧值 320 也按 800 计）、`Mbti:AiReportMaxTokens`（默认 3000）、`Mbti:AiTimeoutSeconds`（出题/追问等待上限，默认 75 秒，允许 10–150）、`Mbti:AiReportTimeoutSeconds`（AI 解读等待上限，可选；不填时自动取 `AiTimeoutSeconds × 2`，默认 150 秒、最大 300 秒）、`Mbti:AiProvider=local`（强制本地）
 - 无 Key 或 `Mbti:AiProvider=local` 时：`MbtiAiClient.IsLiveEnabled=false`，不会发起网络请求；报告由本地心象推演引擎生成；AI 模式下题目从本地题库按目标/方向/未用面向自适应抽取。
 - 有 Key 时：
   - **AI 模式出题**：每道 AI 内容题按目标、建议面向、当前作答线索与已问题目实时生成 JSON 陈述；严格校验，不通过则回退该题到本地题库。
@@ -196,6 +197,22 @@
 - AI 调用审计：每次实时调用记录 `Step`（question / followup / report）、Provider、Model、prompt/completion tokens、估算成本、延迟、成功/失败、错误信息、请求与响应原文（截断存储）；Token 与成本无论成功与否均如实累计。
 - 成本公式：`promptTokens / 1,000,000 × InputPrice + completionTokens / 1,000,000 × OutputPrice`。本地兜底调用记录 `provider=local`、0 Token。
 - 模型密钥只在服务器配置中；后台仅显示模型名、端点主机与单价，不回显 Key。
+
+### AI 出题/追问 100% 回退修复（2026-12-19 晚）
+
+**线上现象**：一场 AI 智能体 15 分钟测评共 41 次实时调用，40 次「智能出题」失败、仅 1 次成功。失败记录均显示 `deepseek-v4-pro`、延迟 3.5–5.7 秒，Tokens 约 665→911、费用 ¥0.0032–0.0037，且仍消耗额度。
+
+**根因**：DeepSeek V4 默认开启思考模式（未传 `thinking` / `reasoning_effort` 时），且**思考 token 与正文一起计入 `max_tokens`**。旧配置 `Mbti:AiQuestionMaxTokens=320` 被思考过程耗尽，模型未留下合法正文；`MbtiAiClient` 仍把 HTTP 成功计入 tokens/费用，随后出题校验失败并静默回退本地题库。按 2/8 元每百万 tokens 反推，失败调用每次约产出 312–323 个 completion tokens，正好撞上 320 上限；同一场 41 次调用 = 38 道 AI 出题 + 2 道 AI 追问 + 1 次报告增强，报告调用预算 3000 且保留思考模式，所以只有它成功。
+
+**修复**（不改分数、报告结构、费用口径；token 与成本仍如实记账）：
+
+- 出题 / 追问：`MbtiAiClient.CompleteJsonAsync(..., disableThinking: true)` 会发送 `thinking: {"type":"disabled"}`，关闭 DeepSeek V4 思考模式；`max_tokens` 默认 800（配置低于 800 时按 800 计，最高 2000）。单题/追问延迟应从数秒降至亚秒级，费用也显著下降。
+- 报告解读：保持思考模式（不传 `thinking`）、`max_tokens=3000` 与 150 秒（最大 300 秒）等待上限不变；这一路在线上已经成功。
+- 出题校验：系统提示新增「陈述句必须为 12–86 个字符、只写一句、不要换行」，降低长度超限/换行导致的校验失败。
+- 诊断增强：客户端记录 `finish_reason`；当正文为空且 `finish_reason=length` 时，错误明确写为「模型输出被截断（finish_reason=length，max_tokens=N）」；出题调用若被截断也会在后台日志中显示具体原因，而不是笼统的「未通过校验」。
+- 配置：`appsettings.json` 的 `Mbti:AiQuestionMaxTokens` 从 320 改为 **800**；`.env.example` 同步。已有的历史失败日志保留；已生成的旧报告仍为本地解读，修复后新开的 AI 场次会实时生效。
+
+**验证**（2026-12-19 晚，隔离库 `App_Data/mbti-ai-question-test.db` + mock）：`scripts/test_ai_question_fix.py` 先跑通 5 分钟 AI 模式（27 次作答：22 出题 + 1 追问 + 1 报告），随后完整复刻线上 15 分钟场景（44 次作答：38 出题 + 2 追问 + 1 报告增强，共 **41 次 AI 调用**）。两次结果均：出题/追问 **40/40 成功、0 失败**（5 分钟场为 23/23）；mock 收到的出题请求均为 `thinking=disabled`、`max_tokens=800`、`response_format=json_object`；报告请求保持 `thinking=null`（思考开启）、`max_tokens=3000`；最终报告 `engine=deepseek`、`engineLabel=DeepSeek 深度共创`，五体系解读与 mock 标题成功合并。线上修复前同一 15 分钟场景为 **40 失败 / 1 成功**。
 
 ### 已完成的实时 AI 验证
 
@@ -522,7 +539,7 @@ dotnet run --project MyPersonalWebsite.csproj
 
 - 管理员的可见范围是「全部用户的所有测评记录」：包括已完成、进行中、AI 风控终止、已撤回（默认筛选「有效」时不显示已撤回，可切换状态查看）；本轮未修改管理员鉴权或新增读取他人数据的入口，只增强了 UI 与按用户过滤参数。
 - 本地验证用 `tester` 为 Development 演示账号（`MbtiLocalAccounts`），生产环境配置 Turso 后不会启用本地演示登录，也不存在该账号；生产若要验证跨用户可见性，用任意真实第二账号完成一场测评即可在 `/Admin/Mbti` 全量视图看到。
-- 如果生产环境出现管理员确实看不到其他用户记录，请优先检查 `Mbti:DatabasePath` 指向的 SQLite 文件是否在部署实例间共享/持久化，以及是否在同一站点实例内完成测评；本地测试已确认代码路径本身返回全量数据。
+- 如果生产环境出现管理员确实看不到其他用户记录，请优先检查 `Mbti:DatabasePath` 指向的 SQLite 文件是否在部署实例间共享/持久化，以及是否在同一站点实例内完成测评；本地测试已确认代码路径本身返回全量数据。**2026-12-19 19:xx 的线上排查**发现 Render 容器文件系统为临时盘，已通过 Turso 云快照修复（见第 16 章）；部署新版本后，历史记录取决于云快照：若旧容器已销毁且此前无快照，旧数据无法从已销毁容器恢复，但此后的记录会跨重启保留。
 
 ---
 
@@ -589,3 +606,37 @@ dotnet run --project MyPersonalWebsite.csproj
 | ![移动端配额与用户](screenshots/51-v103-admin-users-mobile-full.png) | ![桌面全量视图](screenshots/53-v103-admin-sessions-desktop.png) |
 | **V1.0.3 · 管理员全量视图 + 按用户范围条** |  |
 | ![全量视图与范围条](screenshots/54-v103-all-users-cards.png) |  |
+
+---
+
+## 16. 生产持久化：Turso 云快照（2026-12-19）
+
+### 16.1 根因
+
+- 线上 `https://chris-hopper.org` 运行在 Render 的临时容器文件系统上；MBTI 数据存于容器内 `App_Data/mbti.db`（SQLite），而站点账号保存在 Turso。
+- 容器重启/重新部署后本地 SQLite 被清空，管理员只能看到当前容器生命周期内产生的记录（截图中的 41 次 AI 调用场次即为此类）；这并非管理端查询或鉴权错误——本地 `MbtiAdminService` 的全量查询、按用户筛选与详情读取均已验证可跨用户。
+- 修复方案：把 MBTI 整库快照写入同一站点已有的 Turso（LibSQL）云数据库，启动时自动恢复。
+
+### 16.2 实现
+
+- `Services/Mbti/MbtiTursoSnapshotStore.cs`：`RestoreAsync` / `UploadAsync`。
+  - 云表：`MbtiDbSnapshotMeta(Id INTEGER PRIMARY KEY, Version TEXT, ChunkCount INTEGER, ByteCount INTEGER, UpdatedAt TEXT)`；`MbtiDbSnapshotChunks(Version TEXT, ChunkIndex INTEGER, Data TEXT, PRIMARY KEY(Version, ChunkIndex))`；`CREATE TABLE IF NOT EXISTS` 自动建表。
+  - 上传：整库通过 `SqliteConnection.BackupDatabase` 捕获到同目录临时文件（`Pooling=False`，释放后即可读取；`App_Data` 已知可写）；gzip + 魔数 `MBTISNAP1` 压缩；base64 按 180,000 字符分块；逐块 INSERT → `INSERT OR REPLACE` 元数据 → 删除旧版本分块。失败仅告警，不阻塞答题。
+  - 恢复：启动时拉取 meta + 全部 chunks，校验序号连续、gzip、`SQLite format 3\0` 头；写临时文件后原子替换本地库并清理 `-wal/-shm`；失败则保留本地库继续启动。
+  - 配置：`Mbti:EnableCloudBackup` 显式 true/false；未设置时 = `!IsDevelopment()`。URL 优先级 `Mbti:BackupUrl` → `TURSO_DATABASE_URL` → `Turso:Url`；Token 优先级 `Mbti:BackupToken` → `TURSO_AUTH_TOKEN` → `Turso:Token`。生产通常无需新增环境变量，复用站点已有的 Turso 凭据即可。
+- `MbtiDbContext.SaveChangesAsync`：`base.SaveChangesAsync` 成功后，若快照启用且 `changed > 0` 则调用 `UploadAsync`，异常吞掉仅日志。`Program.cs` 在 bootstrap 前调用 `RestoreAsync`，并注册带 30 秒超时的 `HttpClient<MbtiTursoSnapshotStore>`。
+- 隐私：`/Mbti/Privacy` 第 06/07 章已同步说明 MBTI 数据会以 gzip 快照形式存入 Turso 专用表；快照未另行加密，保护依赖 Turso 凭据与 HTTPS。
+
+### 16.3 本地模拟验证（不触达真实 Turso）
+
+- 使用 `scripts/mock_turso_snapshot.py` 模拟 Turso `/v2/pipeline`（127.0.0.1:5101，内存 SQLite）；独立测试实例 env：`Mbti__DatabasePath=App_Data/mbti-backup-test.db`、`Mbti__EnableCloudBackup=true`、`Mbti__BackupUrl=http://127.0.0.1:5101`、`Mbti__BackupToken=test-token`、`ASPNETCORE_URLS=http://127.0.0.1:5097`，用 `dotnet run --no-build --no-launch-profile`（launchSettings 会覆盖端口）。
+- `scripts/test_snapshot_restore.py a`：demo 完整做完 44+2 题标准版（ENFP / 彗星造梦师，46 答案）；管理员 API 可见 1 场；mock `/stats` 显示 `requests=315, failures=0, chunkRows=1, chunkChars=26000, meta=[version,1,143360,time]`。
+- 停止实例 → 删除 `mbti-backup-test.db*` → 同 env 重启：本地库由 0 字节变为恢复后的 143,360 字节；`scripts/test_snapshot_restore.py b`：管理员仍见 `totalSessions=1 / completedSessions=1 / users demo completed=1`，详情 `answers=46, report=True, title=彗星造梦师` → `RESTORE_OK`。
+- 主实例（无云备份环境）重启后 `App_Data/mbti.db` 原有 5 场测试数据完好；测试库与 mock 已清理/停用。
+
+### 16.4 边界
+
+- 当前为「最新一份快照」方案，不含历史版本/时间点回滚；若 Turso 在两次写入之间不可用，本地写入继续但云快照会滞后到下一次成功上传。
+- 部署为单实例假设；启动恢复以云端最新快照覆盖本地库，若同时运行多个实例可能互相覆盖。
+- 需要生产环境已正确配置 Turso（`Turso:Url`/`Turso:Token` 或 `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`）；未配置且无持久盘时，容器重启仍会丢本地数据。
+- 建议上线后：用第二个真实账号完成一场简短测评，再手动重启/触发一次部署，确认 `/Admin/Mbti` 仍可见该记录；并查看服务器日志中「人格星图云快照恢复成功」/「人格星图云快照已上传」记录。

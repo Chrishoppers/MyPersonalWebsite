@@ -173,6 +173,7 @@
     .fn-result[hidden] { display: none; }
     .fn-result--ok { border: 1px solid rgba(134,239,172,.36); background: rgba(16,185,129,.1); color: #c6ffe1; }
     .fn-result--err { border: 1px solid rgba(251,113,133,.38); background: rgba(244,63,94,.1); color: #ffd6dd; }
+    .fn-result--warn { border: 1px solid rgba(243,211,152,.4); background: rgba(243,211,152,.09); color: #ffe7b8; }
 
     /* 历史 */
     .fn-history { margin-top: 1rem; }
@@ -222,11 +223,19 @@
             <div>
                 <div class="fn-kicker">Notification Atelier · 新功能信笺</div>
                 <h1>让每个功能，<em>用自己的语气说话。</em></h1>
-                <p class="fn-lead">为一次更新选一件合适的信封：八种功能，八种气质。写下标题与正文，还可以附上任意类型的文件，先看收件人视角的效果，再把信寄给全部用户、指定的人，或者先寄给自己看看。</p>
+                <p class="fn-lead">为一次更新选一件合适的信封：八种功能，八种气质。写下标题与正文，还可以附上任意类型的文件——寄出时，收件人会在站内铃铛和“我的通知”里看到这封信，同时收到一封邮件提醒。先看收件人视角的效果，再寄给全部用户、指定的人，或先寄给自己看看。</p>
             </div>
             <div class="fn-top__tools">
                 <span class="fn-chip"><b>8</b> 种功能主题</span>
                 <span class="fn-chip"><b>@totalRecipients</b> 位可收件用户</span>
+                @if (Model.EmailConfigured)
+                {
+                    <span class="fn-chip fn-chip--live" title="寄出时会通过 Brevo 向收件人发送邮件提醒"><i class="bi bi-envelope"></i> 邮件提醒已启用</span>
+                }
+                else
+                {
+                    <span class="fn-chip fn-chip--local" title="服务端未配置 BREVO_API_KEY，邮件提醒暂时发不出去"><i class="bi bi-envelope"></i> 邮件提醒未配置</span>
+                }
                 @if (Model.IsLocalMode)
                 {
                     <span class="fn-chip fn-chip--local"><i class="bi bi-hdd"></i> 本地演示存储</span>
@@ -288,7 +297,7 @@
                 <div class="fn-previewwrap">
                     <div id="fnPreview"></div>
                 </div>
-                <div class="fn-previewnote">预览与收件人看到的信笺使用同一套主题。已添加的附件会显示在正文下方，收件人点击即可下载。发送后无法编辑，只可在“我的通知”里删除；如需修改文案或附件，请重新发送一封。</div>
+                <div class="fn-previewnote">预览与收件人看到的信笺使用同一套主题。已添加的附件会显示在正文下方，收件人点击即可下载。寄出时会同步发送邮件提醒，邮件中也会列出标题、正文与附件文件名。发送后无法编辑，只可在“我的通知”里删除；如需修改文案或附件，请重新发送一封。</div>
 
                 <div class="fn-panel__title" style="margin-top:1.35rem;"><span>03</span> 寄给谁</div>
                 <div class="fn-modes" id="fnModes" role="radiogroup" aria-label="收件范围">
@@ -316,14 +325,14 @@
                     </div>
                     <div class="fn-recipients__list" id="fnRecipientList"></div>
                 </div>
-                <div class="fn-selfnote" id="fnModeNote">将寄给全部 <b>@totalRecipients</b> 位有效用户（已停用账号不会收到推送，但站内信不会遗漏已删除以外的账号）。</div>
+                <div class="fn-selfnote" id="fnModeNote">将寄给全部 <b>@totalRecipients</b> 位有效用户：站内信与邮件提醒会一起送达。</div>
             </section>
         </div>
 
         <div class="fn-sendbar">
             <div class="fn-sendbar__note">
                 <div id="fnSendSummary">准备寄给 <b>@totalRecipients</b> 位收件人</div>
-                <small>以 @Model.CurrentUserName（管理员 #@Model.CurrentUserId）的身份寄出 · 受保护的后台接口</small>
+                <small>以 @Model.CurrentUserName（管理员 #@Model.CurrentUserId）的身份寄出 · 同时发送邮件提醒 · 受保护的后台接口</small>
             </div>
             <div class="fn-sendbar__actions">
                 <button type="button" class="fn-ghostbtn" id="fnReset"><i class="bi bi-arrow-counterclockwise"></i> 恢复模板文案</button>
@@ -370,7 +379,7 @@
         </section>
 
         <div class="fn-footnote">
-            <span>每个功能的主题、默认文案与落点来自 FeatureNotificationCatalog；收件人视角的铃铛与“我的通知”页均已接入同一套主题。</span>
+            <span>每个功能的主题、默认文案与落点来自 FeatureNotificationCatalog；站内铃铛、“我的通知”与邮件提醒一起送达。</span>
             <span><a href="/Admin/Notifications">旧版通知管理</a> · <a href="/Admin/Mbti">人格星图控制台</a></span>
         </div>
     </div>
@@ -382,6 +391,8 @@
         var recipients = @Html.Raw(recipientsJson);
         var currentKey = templates.length ? templates[0].key : '';
         var selectedRecipients = {};
+        var emailConfigured = @(Model.EmailConfigured ? "true" : "false");
+        var sendLocked = false;
 
         var grid = document.getElementById('fnTemplateGrid');
         var titleInput = document.getElementById('fnTitle');
@@ -593,21 +604,23 @@
             var all = recipients.length;
             var count = mode === 'all' ? all : (mode === 'self' ? 1 : list.length);
             if (mode === 'all') {
-                modeNote.innerHTML = '将寄给全部 <b>' + all + '</b> 位有效用户。已停用账号不会收到推送，其余可收信用户都会在铃铛里看到这封信。';
+                modeNote.innerHTML = '将寄给全部 <b>' + all + '</b> 位有效用户。他们会在铃铛里看到这封信' + (emailConfigured ? '，并收到一封邮件提醒。' : '；目前邮件服务未配置，邮件提醒不会发出。');
                 sendSummary.innerHTML = '准备寄给 <b>' + all + '</b> 位收件人 · <span style="color:rgba(243,211,152,.78);">全部有效用户</span>';
             } else if (mode === 'self') {
-                modeNote.innerHTML = '只寄给 <b>' + esc(@Html.Raw(JsonSerializer.Serialize(Model.CurrentUserName, jsonOpts))) + '</b>（管理员本人）—— 适合先看看真实铃铛里的效果，不会打扰其他用户。';
+                modeNote.innerHTML = '只寄给 <b>' + esc(@Html.Raw(JsonSerializer.Serialize(Model.CurrentUserName, jsonOpts))) + '</b>（管理员本人）—— 站内信会发给你自己' + (emailConfigured ? '，邮件提醒也会发到你的邮箱' : '；目前邮件服务未配置') + '，不会打扰其他用户。';
                 sendSummary.innerHTML = '准备寄给 <b>1</b> 位收件人 · <span style="color:rgba(243,211,152,.78);">仅自己（预览）</span>';
             } else {
-                modeNote.innerHTML = '只寄给下方勾选的人。至少勾选 <b>1</b> 位，未勾选时无法寄出。';
+                modeNote.innerHTML = '只寄给下方勾选的人。至少勾选 <b>1</b> 位，未勾选时无法寄出' + (emailConfigured ? '；寄出时会同时发邮件提醒。' : '；目前邮件服务未配置，邮件提醒不会发出。');
                 sendSummary.innerHTML = '准备寄给 <b>' + count + '</b> 位收件人 · <span style="color:rgba(243,211,152,.78);">指定收件人</span>';
             }
-            sendBtn.disabled = mode === 'selected' && count === 0;
+            sendBtn.disabled = sendLocked || (mode === 'selected' && count === 0);
         }
-        function showResult(ok, text) {
+        function showResult(ok, text, tone) {
+            var style = tone === 'warn' ? 'fn-result--warn' : (ok ? 'fn-result--ok' : 'fn-result--err');
+            var icon = tone === 'warn' ? 'bi-exclamation-triangle' : (ok ? 'bi-check-circle' : 'bi-exclamation-triangle');
             resultBox.hidden = false;
-            resultBox.className = 'fn-result ' + (ok ? 'fn-result--ok' : 'fn-result--err');
-            resultBox.innerHTML = '<i class="bi ' + (ok ? 'bi-check-circle' : 'bi-exclamation-triangle') + '"></i><span>' + esc(text) + '</span>';
+            resultBox.className = 'fn-result ' + style;
+            resultBox.innerHTML = '<i class="bi ' + icon + '"></i><span>' + esc(text) + '</span>';
         }
 
         titleInput.addEventListener('input', function () { updateCounts(); renderPreview(); });
@@ -683,6 +696,7 @@
             if (mode !== 'self') {
                 var confirmText = '确定以「' + t.name + '」风格的标题寄出这封新功能通知吗？\n\n' + (title || t.title);
                 if (pendingFiles.length) confirmText += '\n\n将附带 ' + pendingFiles.length + ' 个附件（合计 ' + formatBytes(pendingTotalBytes()) + '）。';
+                confirmText += '\n\n寄出后还会向收件人发送邮件提醒。';
                 if (!window.confirm(confirmText)) return;
             }
             sendBtn.disabled = true;
@@ -708,8 +722,19 @@
             })
             .then(function (data) {
                 if (data && data.success) {
-                    showResult(true, data.message || ('已寄出 ' + (data.count || 0) + ' 封通知'));
-                    setTimeout(function () { window.location.reload(); }, 1600);
+                    var emailTrouble = (data.emailFailed || 0) > 0 || (data.emailSkipped || 0) > 0
+                        || (data.emailSent || 0) < (data.count || 0);
+                    sendLocked = true;
+                    sendBtn.disabled = true;
+                    if (emailTrouble) {
+                        showResult(false, data.message || '站内通知已寄出，但邮件提醒没有全部送达。', 'warn');
+                        sendBtn.innerHTML = '<i class="bi bi-exclamation-triangle"></i> 已寄出 · 邮件有未送达';
+                        // 不自动刷新，让管理员有时间读完交付结果（站内信已寄出，请勿重复寄送）。
+                    } else {
+                        showResult(true, data.message || ('已寄出 ' + (data.count || 0) + ' 封通知'));
+                        sendBtn.innerHTML = '<i class="bi bi-check-circle"></i> 已寄出 · 邮件已送达';
+                        setTimeout(function () { window.location.reload(); }, 1600);
+                    }
                 } else {
                     showResult(false, (data && data.message) || '发送失败，请稍后再试。');
                     sendBtn.disabled = false;
