@@ -1704,8 +1704,8 @@
             '<section class="mbta-card mbta-settings-card">' +
             '<div class="mbta-card-head"><div><div class="mbta-card-kicker">VERSIONS &amp; FOLLOW-UP</div><h3 class="mbta-card-title">版本开放与追问</h3><p class="mbta-card-sub">关闭某个版本后，新测评将无法选择该版本；已有记录不受影响。</p></div></div>' +
             '<div class="mbta-toggle-list">' +
-            toggleFieldHtml('standardEnabled', '标准版 · 星轨速测', '42 题（40 主轴 + 2 质量校验），约 5–8 分钟；完成后可解锁 AI 智能体。', s.standardEnabled) +
-            toggleFieldHtml('fullEnabled', '完整版 · 深空全析', '84 题（80 主轴 + 4 质量校验），题量更完整，含边界追问与跨体系采样，生成完整深度报告。', s.fullEnabled) +
+            toggleFieldHtml('standardEnabled', '标准版 · 星轨速测', '44 题（40 主轴 + 4 注意力校验），约 5–8 分钟；完成后可解锁 AI 智能体。', s.standardEnabled) +
+            toggleFieldHtml('fullEnabled', '完整版 · 深空全析', '88 题（80 主轴 + 8 注意力校验），题量更完整，含边界追问与跨体系采样，生成完整深度报告。', s.fullEnabled) +
             toggleFieldHtml('aiEnabled', 'AI 智能体 · 超维共创', '允许使用 AI 星钥开启 AI 智能体共创测评；未解锁用户不可进入。', s.aiEnabled) +
             toggleFieldHtml('followUpEnabled', '边界追问', '当某个维度偏好接近临界值时，动态追加 1–4 道情景题确认倾向。', s.followUpEnabled) +
             '</div>' +

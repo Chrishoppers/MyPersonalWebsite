@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using MyPersonalWebsite.Models;
 
 namespace MyPersonalWebsite.Services
@@ -13,13 +17,22 @@ namespace MyPersonalWebsite.Services
     {
         private readonly TursoService _tursoService;
         private readonly bool _tursoAvailable;
+        private readonly string _localNotificationPath;
+        private static readonly SemaphoreSlim _localNotificationLock = new(1, 1);
+        private static readonly JsonSerializerOptions _localNotificationJson = new()
+        {
+            WriteIndented = true,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            PropertyNameCaseInsensitive = true
+        };
 
-        public DataSyncService(TursoService tursoService, IConfiguration configuration)
+        public DataSyncService(TursoService tursoService, IConfiguration configuration, IHostEnvironment environment)
         {
             _tursoService = tursoService;
             var url = Environment.GetEnvironmentVariable("TURSO_DATABASE_URL") ?? configuration["Turso:Url"] ?? "";
             var token = Environment.GetEnvironmentVariable("TURSO_AUTH_TOKEN") ?? configuration["Turso:Token"] ?? "";
             _tursoAvailable = !string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(token);
+            _localNotificationPath = Path.Combine(environment.ContentRootPath ?? Directory.GetCurrentDirectory(), "App_Data", "local-notifications.json");
 
             if (_tursoAvailable)
                 Console.WriteLine("✅ Turso 已连接（使用 HTTP API）");
@@ -484,18 +497,25 @@ namespace MyPersonalWebsite.Services
 
         public async Task AddNotificationAsync(Notification notification)
         {
-            if (!_tursoAvailable) return;
+            if (!_tursoAvailable)
+            {
+                await AddLocalNotificationAsync(notification);
+                return;
+            }
 
             var maxIdResult = await _tursoService.QueryAsync("SELECT MAX(Id) as MaxId FROM Notifications");
             var maxId = ParseMaxId(maxIdResult);
             notification.Id = maxId + 1;
 
             var sql = $@"INSERT INTO Notifications (
-                Id, UserId, Title, Message, Type, IsRead, CreatedAt
+                Id, UserId, Title, Message, Type, IsRead, CreatedAt, FeatureKey, ActionUrl, ActionLabel
             ) VALUES (
                 {notification.Id}, {notification.UserId}, '{EscapeSql(notification.Title)}',
-                '{EscapeSql(notification.Message)}', '{notification.Type}',
-                {(notification.IsRead ? 1 : 0)}, '{notification.CreatedAt:yyyy-MM-dd HH:mm:ss}'
+                '{EscapeSql(notification.Message)}', '{EscapeSql(notification.Type)}',
+                {(notification.IsRead ? 1 : 0)}, '{notification.CreatedAt:yyyy-MM-dd HH:mm:ss}',
+                {(string.IsNullOrWhiteSpace(notification.FeatureKey) ? "NULL" : $"'{EscapeSql(notification.FeatureKey)}'")},
+                {(string.IsNullOrWhiteSpace(notification.ActionUrl) ? "NULL" : $"'{EscapeSql(notification.ActionUrl)}'")},
+                {(string.IsNullOrWhiteSpace(notification.ActionLabel) ? "NULL" : $"'{EscapeSql(notification.ActionLabel)}'")}
             )";
 
             await _tursoService.ExecuteSqlAsync(sql);
@@ -504,37 +524,140 @@ namespace MyPersonalWebsite.Services
 
         public async Task<List<Notification>> GetNotificationsByUserIdAsync(int userId)
         {
-            if (!_tursoAvailable) return new List<Notification>();
+            if (!_tursoAvailable)
+            {
+                await _localNotificationLock.WaitAsync();
+                try
+                {
+                    var local = await LoadLocalNotificationsAsync();
+                    return local.Where(n => n.UserId == userId)
+                        .OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id).ToList();
+                }
+                finally { _localNotificationLock.Release(); }
+            }
             var result = await _tursoService.QueryAsync($"SELECT * FROM Notifications WHERE UserId = {userId} ORDER BY CreatedAt DESC");
             return ParseNotificationListFromJson(result);
         }
 
         public async Task<List<Notification>> GetAllNotificationsAsync()
         {
-            if (!_tursoAvailable) return new List<Notification>();
+            if (!_tursoAvailable)
+            {
+                await _localNotificationLock.WaitAsync();
+                try
+                {
+                    var local = await LoadLocalNotificationsAsync();
+                    return local.OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id).ToList();
+                }
+                finally { _localNotificationLock.Release(); }
+            }
             var result = await _tursoService.QueryAsync("SELECT * FROM Notifications ORDER BY CreatedAt DESC");
             return ParseNotificationListFromJson(result);
         }
 
         public async Task MarkNotificationAsReadAsync(int id)
         {
-            if (!_tursoAvailable) return;
+            if (!_tursoAvailable)
+            {
+                await _localNotificationLock.WaitAsync();
+                try
+                {
+                    var local = await LoadLocalNotificationsAsync();
+                    var item = local.FirstOrDefault(n => n.Id == id);
+                    if (item != null && !item.IsRead)
+                    {
+                        item.IsRead = true;
+                        await SaveLocalNotificationsAsync(local);
+                    }
+                }
+                finally { _localNotificationLock.Release(); }
+                return;
+            }
             await _tursoService.ExecuteSqlAsync($"UPDATE Notifications SET IsRead = 1 WHERE Id = {id}");
             Console.WriteLine($"✅ 通知 {id} 已标记为已读");
         }
 
         public async Task DeleteNotificationAsync(int id)
         {
-            if (!_tursoAvailable) return;
+            if (!_tursoAvailable)
+            {
+                await _localNotificationLock.WaitAsync();
+                try
+                {
+                    var local = await LoadLocalNotificationsAsync();
+                    if (local.RemoveAll(n => n.Id == id) > 0)
+                        await SaveLocalNotificationsAsync(local);
+                }
+                finally { _localNotificationLock.Release(); }
+                return;
+            }
             await _tursoService.ExecuteSqlAsync($"DELETE FROM Notifications WHERE Id = {id}");
             Console.WriteLine($"✅ 通知 {id} 已删除");
         }
 
         public async Task ClearAllNotificationsAsync()
         {
-            if (!_tursoAvailable) return;
+            if (!_tursoAvailable)
+            {
+                await _localNotificationLock.WaitAsync();
+                try { await SaveLocalNotificationsAsync(new List<Notification>()); }
+                finally { _localNotificationLock.Release(); }
+                Console.WriteLine("✅ 本地通知已清空");
+                return;
+            }
             await _tursoService.ExecuteSqlAsync("DELETE FROM Notifications");
             Console.WriteLine($"✅ 所有通知已清空");
+        }
+
+        // ---------------- 本地开发/演示的通知存储 ----------------
+        // 生产环境配置 Turso 后不会走到这里；本地则落到 App_Data/local-notifications.json，
+        // 这样管理员的新功能通知、铃铛红点与 /Home/Notifications 在没有 Turso 时也能完整工作。
+        private async Task AddLocalNotificationAsync(Notification notification)
+        {
+            await _localNotificationLock.WaitAsync();
+            try
+            {
+                var list = await LoadLocalNotificationsAsync();
+                notification.Id = list.Count == 0 ? 1 : list.Max(n => n.Id) + 1;
+                if (notification.CreatedAt == default) notification.CreatedAt = DateTime.Now;
+                list.Add(notification);
+                await SaveLocalNotificationsAsync(list);
+                Console.WriteLine($"✅ 本地通知已添加: [{notification.FeatureKey ?? "legacy"}] {notification.Title} → 用户 {notification.UserId}");
+            }
+            finally { _localNotificationLock.Release(); }
+        }
+
+        private async Task<List<Notification>> LoadLocalNotificationsAsync()
+        {
+            try
+            {
+                if (!File.Exists(_localNotificationPath)) return new List<Notification>();
+                var json = await File.ReadAllTextAsync(_localNotificationPath);
+                if (string.IsNullOrWhiteSpace(json)) return new List<Notification>();
+                return JsonSerializer.Deserialize<List<Notification>>(json, _localNotificationJson) ?? new List<Notification>();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ 读取本地通知失败: {ex.Message}");
+                return new List<Notification>();
+            }
+        }
+
+        private async Task SaveLocalNotificationsAsync(List<Notification> list)
+        {
+            try
+            {
+                var directory = Path.GetDirectoryName(_localNotificationPath);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                var json = JsonSerializer.Serialize(list, _localNotificationJson);
+                var temp = _localNotificationPath + ".tmp";
+                await File.WriteAllTextAsync(temp, json);
+                File.Move(temp, _localNotificationPath, true);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ 保存本地通知失败: {ex.Message}");
+            }
         }
 
         // ============================================================
@@ -1793,6 +1916,9 @@ namespace MyPersonalWebsite.Services
                                         case "Type": notification.Type = GetStringFromRow(element); break;
                                         case "IsRead": notification.IsRead = GetBoolFromRow(element); break;
                                         case "CreatedAt": notification.CreatedAt = GetDateTimeFromRow(element) ?? DateTime.Now; break;
+                                        case "FeatureKey": notification.FeatureKey = GetStringFromRow(element); break;
+                                        case "ActionUrl": notification.ActionUrl = GetStringFromRow(element); break;
+                                        case "ActionLabel": notification.ActionLabel = GetStringFromRow(element); break;
                                     }
                                 }
                                 notifications.Add(notification);

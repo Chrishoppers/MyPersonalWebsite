@@ -102,8 +102,12 @@ namespace MyPersonalWebsite.Services.Mbti
             }
             if (core.Mbti.Select(i => i.Id).Distinct().Count() != core.Mbti.Count) errors.Add("核心题库 ID 重复");
             if (core.Mbti.Select(i => i.Text.Trim()).Distinct().Count() != core.Mbti.Count) errors.Add("核心题库题干重复");
-            if (core.Attention.Count < 4) errors.Add("效度题不足 4 题");
-            if (core.Attention.Count(i => i.Standard) < 2) errors.Add("标准版效度题不足 2 题");
+            if (core.Attention.Count < 16) errors.Add($"注意力校验题不足 16 题，实际 {core.Attention.Count} 题");
+            if (core.Attention.Count(i => i.Standard) < 8) errors.Add($"标准版注意力校验题不足 8 题，实际 {core.Attention.Count(i => i.Standard)} 题");
+            if (core.Attention.Any(i => i.Expected < 1 || i.Expected > 5)) errors.Add("注意力校验题 expected 必须在 1–5 之间");
+            if (core.Attention.Select(i => i.Text.Trim()).Distinct().Count() != core.Attention.Count) errors.Add("注意力校验题题干重复");
+            if (!core.Attention.Any(i => i.Expected is 2 or 3 or 4)) errors.Add("注意力校验题缺少明确指令题（expected=2/3/4）");
+            if (core.Attention.Count(i => i.Standard && (i.Expected is 2 or 3 or 4)) < 2) errors.Add("标准版注意力校验池至少需要 2 道明确指令题");
             foreach (var axis in new[] { "EI", "SN", "TF", "JP" })
             {
                 var fups = core.Followups.Where(i => i.Axis == axis).ToList();

@@ -539,7 +539,7 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
         { "BlogLikes", @"CREATE TABLE IF NOT EXISTS BlogLikes (Id INTEGER PRIMARY KEY, BlogId INTEGER, UserId INTEGER, CreateTime TEXT)" },
         { "MessageLikes", @"CREATE TABLE IF NOT EXISTS MessageLikes (Id INTEGER PRIMARY KEY, MessageId INTEGER NOT NULL, UserId INTEGER NOT NULL, CreateTime TEXT)" },
         { "EmailLogs", @"CREATE TABLE IF NOT EXISTS EmailLogs (Id INTEGER PRIMARY KEY, UserId INTEGER, Email TEXT, Type TEXT, SentAt TEXT, IsSuccess INTEGER DEFAULT 0, ErrorMessage TEXT)" },
-        { "Notifications", @"CREATE TABLE IF NOT EXISTS Notifications (Id INTEGER PRIMARY KEY, UserId INTEGER NOT NULL, Title TEXT NOT NULL, Message TEXT NOT NULL, Type TEXT DEFAULT 'info', IsRead INTEGER DEFAULT 0, CreatedAt TEXT)" },
+        { "Notifications", @"CREATE TABLE IF NOT EXISTS Notifications (Id INTEGER PRIMARY KEY, UserId INTEGER NOT NULL, Title TEXT NOT NULL, Message TEXT NOT NULL, Type TEXT DEFAULT 'info', IsRead INTEGER DEFAULT 0, CreatedAt TEXT, FeatureKey TEXT, ActionUrl TEXT, ActionLabel TEXT)" },
         { "SiteVersions", @"CREATE TABLE IF NOT EXISTS SiteVersions (Id INTEGER PRIMARY KEY, Version TEXT NOT NULL, Title TEXT NOT NULL, Notes TEXT NOT NULL, NotifyStatus TEXT DEFAULT 'none', ReleaseDate TEXT, NotifiedAt TEXT, CreatedAt TEXT)" },
         { "DailyQuestionBank", @"CREATE TABLE IF NOT EXISTS DailyQuestionBank (Id INTEGER PRIMARY KEY, Question TEXT NOT NULL, Answer TEXT NOT NULL, Pinyin TEXT, Hint TEXT, Difficulty INTEGER DEFAULT 1)" },
         { "DailyQuestions", @"CREATE TABLE IF NOT EXISTS DailyQuestions (Id INTEGER PRIMARY KEY, QuestionId INTEGER NOT NULL, Date TEXT UNIQUE NOT NULL, CreatedAt TEXT)" },
@@ -590,6 +590,11 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Users ADD COLUMN RealName TEXT"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Users ADD COLUMN Tag TEXT"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Users ADD COLUMN AdminNote TEXT"); } catch { }
+
+    // 新功能通知：模板 Key / 点击跳转地址 / 按钮文案（幂等；旧通知为 NULL，继续按普通通知渲染）
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN FeatureKey TEXT"); } catch { }
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN ActionUrl TEXT"); } catch { }
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN ActionLabel TEXT"); } catch { }
 
     Console.WriteLine($"📊 Turso 表检查完成: 成功 {successCount}");
 }

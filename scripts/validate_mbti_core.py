@@ -44,8 +44,8 @@ PER_AXIS = 20
 FACET_SIZE = 5
 STANDARD_PER_AXIS = 10
 STANDARD_PER_FACET_RANGE = (2, 3)
-TOTAL_ATTENTION = 4
-ATTENTION_STANDARD = 2
+TOTAL_ATTENTION = 16
+ATTENTION_STANDARD = 8
 TOTAL_FOLLOWUPS = 8
 FOLLOWUPS_PER_AXIS = 2
 TOTAL_QUESTIONS = TOTAL_MBTI + TOTAL_ATTENTION + TOTAL_FOLLOWUPS
@@ -414,13 +414,13 @@ class BankValidator:
 
             match = ATT_ID_RE.fullmatch(item_id) if isinstance(item_id, str) else None
             if match is None:
-                self.err(scope, 'id 必须符合 "ATT-01" … "ATT-04" 的格式')
+                self.err(scope, f'id 必须符合 "ATT-01" … "ATT-{TOTAL_ATTENTION:02d}" 的格式')
             elif int(match.group(1)) not in range(1, TOTAL_ATTENTION + 1):
                 self.err(scope, f"id 编号应在 01–{TOTAL_ATTENTION:02d} 之间")
 
             expected = item.get("expected")
-            if type(expected) is not int or expected not in (1, 5):
-                self.err(scope, f"expected 只能是整数 1 或 5，实际为 {expected!r}")
+            if type(expected) is not int or expected not in (1, 2, 3, 4, 5):
+                self.err(scope, f"expected 只能是 1–5 的整数，实际为 {expected!r}")
 
             standard = item.get("standard")
             if type(standard) is not bool:
@@ -441,7 +441,7 @@ class BankValidator:
                 match is not None
                 and isinstance(item_id, str)
                 and type(expected) is int
-                and expected in (1, 5)
+                and expected in (1, 2, 3, 4, 5)
                 and type(standard) is bool
                 and isinstance(text, str)
             ):
@@ -472,19 +472,27 @@ class BankValidator:
                 "attention",
                 f"standard=true 应恰好 {ATTENTION_STANDARD} 题，实际 {len(standard_records)} 题",
             )
-        elif sorted(record["id"] for record in standard_records) != ["ATT-01", "ATT-02"]:
+        expected_standard_ids = [f"ATT-{number:02d}" for number in range(1, ATTENTION_STANDARD + 1)]
+        if sorted(record["id"] for record in standard_records) != expected_standard_ids:
             self.warn(
                 "attention",
-                "建议将 ATT-01、ATT-02 设为 standard=true；实际为："
+                f"建议将 ATT-01 … ATT-{ATTENTION_STANDARD:02d} 设为 standard=true；实际为："
                 + "、".join(sorted(record["id"] for record in standard_records)),
             )
 
         expected_counts = Counter(record["expected"] for record in self.attention_records)
-        if expected_counts[1] != 2 or expected_counts[5] != 2:
+        missing_expected = [value for value in (1, 2, 3, 4, 5) if expected_counts[value] == 0]
+        if missing_expected:
             self.warn(
                 "attention",
-                "建议 expected=1 与 expected=5 各 2 题；"
-                f"当前 1 × {expected_counts[1]}、5 × {expected_counts[5]}",
+                "建议 expected 覆盖 1–5 全部五档（含明确指令题）；缺少："
+                + "、".join(str(value) for value in missing_expected),
+            )
+        standard_expected = Counter(record["expected"] for record in standard_records)
+        if standard_expected[2] == 0 or standard_expected[3] == 0:
+            self.warn(
+                "attention",
+                "建议 standard 池至少包含 1 道 expected=2 与 1 道 expected=3 的明确指令题",
             )
 
     # ------------------------------------------------------------------ 边界追问
@@ -709,7 +717,7 @@ class BankValidator:
             )
 
         print()
-        print(f"[2] 效度题 attention：{len(self.attention_records)} 题（其中 standard=true 2 题）")
+        print(f"[2] 效度题 attention：{len(self.attention_records)} 题（其中 standard=true {ATTENTION_STANDARD} 题）")
         print("  id       expected  standard  题干")
         for record in sorted(self.attention_records, key=lambda r: r["id"]):
             standard_text = "true" if record["standard"] else "false"
@@ -719,9 +727,12 @@ class BankValidator:
             )
         std_ids = sorted(r["id"] for r in self.attention_records if r["standard"])
         expected_counts = Counter(r["expected"] for r in self.attention_records)
+        expected_summary = "、".join(
+            f"{value} × {expected_counts[value]}" for value in (1, 2, 3, 4, 5)
+        )
         print(
             f"  标准效度题：{'、'.join(std_ids) if std_ids else '—'}（{len(std_ids)} 题）；"
-            f"expected 分布：1 × {expected_counts[1]}、5 × {expected_counts[5]}"
+            f"expected 分布：{expected_summary}"
         )
 
         print()

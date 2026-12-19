@@ -10,6 +10,9 @@
     var mode = body.getAttribute('data-mode') || 'standard';
     var modeLabel = body.getAttribute('data-mode-label') || '人格星图';
     var targetMinutes = Number(body.getAttribute('data-target-minutes') || 0) || 0;
+    // AI 智能体版：无论下一题来自模型、追问还是注意力校验池，都保留一段稳定的「思考」过渡，
+    // 既让体验更接近真实对话，也避免注意力题因响应过快而被一眼识破。
+    var AI_MIN_THINK_MS = 900;
     var reducedMotion = false;
     try { reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
 
@@ -428,6 +431,7 @@
         if (el.card) el.card.setAttribute('aria-busy', 'true');
         var clientMs = Math.round(performance.now() - state.questionStartedAt);
         var finalPlanned = !!(state.progress && q.index >= state.progress.planned);
+        var answerStartedAt = Date.now();
         scheduleAfterSubmit(finalPlanned);
 
         try {
@@ -456,6 +460,14 @@
                 showGenerating(finalPlanned);
                 navigateToReport(res.reportUrl);
                 return;
+            }
+            if (mode === 'ai') {
+                var remainThink = AI_MIN_THINK_MS - (Date.now() - answerStartedAt);
+                if (remainThink > 0) {
+                    showCardLoading(true);
+                    if (el.loadingText) el.loadingText.textContent = 'AI 正在为你构思下一道题…';
+                    await new Promise(function (resolve) { setTimeout(resolve, remainThink); });
+                }
             }
             state.submitting = false;
             setSaving(false);

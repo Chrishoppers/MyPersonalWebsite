@@ -216,9 +216,9 @@
     var landing = null;
 
     function modeInfo(mode) {
-        if (mode === 'full') return { label: '完整版 · 深空全析', eyebrow: 'DEEP EXPLORATION', desc: '80 道主轴题 + 4 道质量校验。慢下来，看清四维偏好与 16 个面向的温度差。', summary: '完成后将点亮 1 枚完整版专属头衔，并获得 1 枚 AI 星钥。' };
+    if (mode === 'full') return { label: '完整版 · 深空全析', eyebrow: 'DEEP EXPLORATION', desc: '80 道主轴题 + 8 道注意力校验。慢下来，看清四维偏好与 16 个面向的温度差。', summary: '完成后将点亮 1 枚完整版专属头衔，并获得 1 枚 AI 星钥。' };
         if (mode === 'ai') return { label: 'AI 智能体 · 超维共创', eyebrow: 'AI CO-CREATION', desc: 'AI 根据你的每次选择实时出题，在边界处追问，把六重人格镜像一并测绘。', summary: '全维报告包含 MBTI、大五、DISC、九型倾向、霍兰德兴趣与依恋风格。' };
-        return { label: '标准版 · 星轨速测', eyebrow: 'STANDARD JOURNEY', desc: '40 道主轴题 + 2 道质量校验。用一杯咖啡的时间，初绘你的四维星图。', summary: '完成后将点亮 1 枚标准版专属头衔，并获得 1 枚 AI 星钥。' };
+    return { label: '标准版 · 星轨速测', eyebrow: 'STANDARD JOURNEY', desc: '40 道主轴题 + 4 道注意力校验。用一杯咖啡的时间，初绘你的四维星图。', summary: '完成后将点亮 1 枚标准版专属头衔，并获得 1 枚 AI 星钥。' };
     }
 
     function initLanding() {
@@ -407,12 +407,12 @@
                 (settings.aiDurations || []).forEach(function (d) { if (Number(d.minutes) === state.minutes) meta = d; });
                 var minutesLabel = meta ? meta.label : (state.minutes + ' 分钟');
                 var questions = meta ? meta.questions : '';
-                summary = '<b>AI 智能体 · ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || '30') + ' 题 · 含 2 道质量校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
+        summary = '<b>AI 智能体 · ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || '34') + ' 题 · 含 4 道注意力校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
                     '<br>输出报告：MBTI 四维 + 大五交叉映射 + DISC + 九型倾向 + 霍兰德兴趣 + 依恋风格。' +
                     '<br>' + (unlimited ? '<span class="hl">管理员 · 不占用基础次数，也无需星钥。</span>' : (ov.unlock && ov.unlock.expiresAt ? '<span class="hl">本次使用 1 枚 AI 星钥（有效期至 ' + esc(fmtDate(ov.unlock.expiresAt)) + '），正常完成不占用每周基础次数；若被 AI 风控异常终止，仍会扣除本次次数。</span>' : '<span class="hl">本次使用 1 枚 AI 星钥，正常完成不占用每周基础次数。</span>'));
             } else {
                 var isFull = state.mode === 'full';
-                summary = '<b>' + esc(info.label) + '</b> · ' + (isFull ? '84' : '42') + ' 题（' + (isFull ? '80' : '40') + ' 道主轴题 + ' + (isFull ? '4' : '2') + ' 道质量校验）· 约 ' + (isFull ? '12–18' : '5–8') + ' 分钟。' +
+            summary = '<b>' + esc(info.label) + '</b> · ' + (isFull ? '88' : '44') + ' 题（' + (isFull ? '80' : '40') + ' 道主轴题 + ' + (isFull ? '8' : '4') + ' 道注意力校验）· 约 ' + (isFull ? '12–18' : '5–8') + ' 分钟。' +
                     '<br>完成后点亮 1 枚专属头衔，并获得 1 枚 AI 星钥（有效期 ' + esc(settings.aiUnlockDays == null ? 7 : settings.aiUnlockDays) + ' 天）。' +
                     '<br>' + (unlimited ? '<span class="hl">管理员 · 不占用每周次数。</span>' : '<span class="hl">本次将使用 1 次本周基础机会（剩余 ' + esc(quota.remaining == null ? 0 : quota.remaining) + ' 次）。</span>');
             }

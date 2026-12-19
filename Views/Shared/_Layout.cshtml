@@ -75,6 +75,7 @@
     </style>
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/eidolon-scroll-cue.css" asp-append-version="true" />
 </head>
 <body>
 
@@ -284,8 +285,7 @@
                     }
                     else
                     {
-                        <!-- ⭐ 未登录状态 -->
-                        <li class="nav-item"><a class="nav-link" href="/Mbti" style="color:#f5c97b;font-weight:700;"><i class="bi bi-stars"></i> 人格星图</a></li>
+                        <!-- ⭐ 未登录状态（“人格星图”仅登录后显示，避免游客导航出现未解锁入口） -->
                         <li class="nav-item"><a class="nav-link" href="/Auth/Login"><i class="bi bi-box-arrow-in-right"></i> 登录</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Auth/Register" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);color:#fff;border-radius:50px;padding:0.4rem 1.2rem;">注册</a></li>
                     }
@@ -1450,5 +1450,6 @@
     </script>
 
     <script src="~/js/eidolon-fx.js" asp-append-version="true"></script>
+    <script src="~/js/eidolon-scroll-cue.js" asp-append-version="true"></script>
 </body>
 </html>

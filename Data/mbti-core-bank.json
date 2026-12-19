@@ -86,10 +86,22 @@
     { "id": "JP-20", "axis": "JP", "facet": "秩序边界", "direction": -1, "standard": false, "text": "房间乱一点没关系，只要我自己住得顺手。" }
   ],
   "attention": [
-    { "id": "ATT-01", "expected": 1, "standard": true, "text": "我长这么大，从未见过任何一朵云。" },
-    { "id": "ATT-02", "expected": 5, "standard": true, "text": "填写这份问卷时，我正在逐题认真阅读。" },
-    { "id": "ATT-03", "expected": 1, "standard": false, "text": "此刻我正倒立着看屏幕。" },
-    { "id": "ATT-04", "expected": 5, "standard": false, "text": "读到这里，我已经看完了这道题。" }
+    { "id": "ATT-01", "expected": 5, "standard": true, "text": "读到这句话时，我已经把这道题读完了。" },
+    { "id": "ATT-02", "expected": 1, "standard": true, "text": "我长这么大，从未见过任何一朵云。" },
+    { "id": "ATT-03", "expected": 5, "standard": true, "text": "填写这份测评时，我正逐题认真阅读。" },
+    { "id": "ATT-04", "expected": 1, "standard": true, "text": "此刻我正倒立着看屏幕。" },
+    { "id": "ATT-05", "expected": 1, "standard": true, "text": "直到今天，我都没见过会飞的汽车。" },
+    { "id": "ATT-06", "expected": 5, "standard": true, "text": "我此刻正用眼睛读着屏幕上的中文。" },
+    { "id": "ATT-07", "expected": 2, "standard": true, "text": "做这道题时，我选择第二个选项“比较不同意”。" },
+    { "id": "ATT-08", "expected": 3, "standard": true, "text": "面对这一题，我选中正中间的那个“中立”选项。" },
+    { "id": "ATT-09", "expected": 4, "standard": false, "text": "思来想去，本题我还是点右边第二个“比较同意”。" },
+    { "id": "ATT-10", "expected": 5, "standard": false, "text": "若要按题面要求作答，我会直接点最右侧的“非常同意”。" },
+    { "id": "ATT-11", "expected": 1, "standard": false, "text": "这一题我要反着来，选最左边的“非常不同意”。" },
+    { "id": "ATT-12", "expected": 1, "standard": false, "text": "我坚信太阳每天都是从西边升起来的。" },
+    { "id": "ATT-13", "expected": 1, "standard": false, "text": "按我的经验，水烧到三十度就会沸腾。" },
+    { "id": "ATT-14", "expected": 5, "standard": false, "text": "我读到了这道题，并正在认真作答。" },
+    { "id": "ATT-15", "expected": 1, "standard": false, "text": "即使闭上眼睛，我也能用耳朵看见这行字。" },
+    { "id": "ATT-16", "expected": 5, "standard": false, "text": "我现在正看着屏幕上的文字，而不是在看一张图片。" }
   ],
   "followups": [
     { "id": "FUP-EI-01", "axis": "EI", "direction": 1, "text": "周五晚上，同事们临时约我聚餐；比起按原计划回家休息，我更愿意去凑这份热闹。" },

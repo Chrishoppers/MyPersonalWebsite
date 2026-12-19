@@ -360,28 +360,50 @@ namespace MyPersonalWebsite.Services.Mbti
                         Axis = item.Axis, Direction = item.Direction, Facet = item.Facet
                     });
                 }
-                foreach (var att in _bank.Core.Attention.Where(a => isFull || a.Standard).Take(isFull ? 4 : 2))
-                {
-                    attentionEntries.Add(new MbtiPlanEntry
-                    {
-                        Type = "bank", BankItemId = att.Id, Kind = "attention", System = "VALIDITY", Direction = 1
-                    });
-                }
+                attentionEntries = PickAttention(isFull ? 8 : 4, fullPool: isFull);
             }
             else
             {
                 content = MbtiCatalog.BuildAiContentPlan(minutes);
                 foreach (var e in content) e.Type = "ai";
-                foreach (var att in _bank.Core.Attention.Take(2))
-                {
-                    attentionEntries.Add(new MbtiPlanEntry
-                    {
-                        Type = "bank", BankItemId = att.Id, Kind = "attention", System = "VALIDITY", Direction = 1
-                    });
-                }
+                attentionEntries = PickAttention(4, fullPool: true);
             }
 
             return ArrangeWithAttention(content, attentionEntries);
+        }
+
+        /// <summary>
+        /// 从注意力校验池中抽取本场题目。保证每场至少包含：
+        /// 1) 一道明确指令题（expected 为 2/3/4）—— 只有真正读题的人能选对；
+        /// 2) 一道反向陈述题（expected=1）与一道正向陈述题（expected=5）—— 防止全选一端蒙混。
+        /// 其余题目随机补足，且不重复。标准版只从 standard 池抽取，完整版与 AI 版从全池抽取。
+        /// </summary>
+        private List<MbtiPlanEntry> PickAttention(int count, bool fullPool)
+        {
+            var pool = _bank.Core.Attention.Where(a => fullPool || a.Standard).ToList();
+            var picked = new List<MbtiAttentionItem>();
+            if (count <= 0) return new List<MbtiPlanEntry>();
+
+            var instructions = pool.Where(a => a.Expected is 2 or 3 or 4).ToList();
+            if (instructions.Count > 0 && picked.Count < count)
+                picked.Add(instructions[Random.Shared.Next(instructions.Count)]);
+
+            foreach (var target in new[] { 1, 5 })
+            {
+                if (picked.Count >= count || picked.Any(a => a.Expected == target)) continue;
+                var candidates = pool.Where(a => a.Expected == target && !picked.Contains(a)).ToList();
+                if (candidates.Count > 0)
+                    picked.Add(candidates[Random.Shared.Next(candidates.Count)]);
+            }
+
+            var rest = pool.Where(a => !picked.Contains(a)).OrderBy(_ => Random.Shared.Next());
+            picked.AddRange(rest.Take(Math.Max(0, count - picked.Count)));
+            picked = picked.OrderBy(_ => Random.Shared.Next()).ToList();
+
+            return picked.Select(att => new MbtiPlanEntry
+            {
+                Type = "bank", BankItemId = att.Id, Kind = "attention", System = "VALIDITY", Direction = 1
+            }).ToList();
         }
 
         private static List<MbtiPlanEntry> ArrangeWithAttention(List<MbtiPlanEntry> content, List<MbtiPlanEntry> attention)

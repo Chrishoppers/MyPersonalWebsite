@@ -2,6 +2,8 @@
 
 > 你并非一种类型，而是一片星云。
 
+> 文档版本：V1.0.2（2026-12-19）· 更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md)
+
 本文档说明本次为 Chris hopper 个人网站新增的「心象 EIDOLON · 人格星图」功能：它是什么、如何运行、管理员如何管理，以及如何在本地验收。功能入口为 **`/Mbti`**，管理控制台为 **`/Admin/Mbti`**。
 
 ---
@@ -10,7 +12,7 @@
 
 | 能力 | 实现位置 / 说明 |
 | --- | --- |
-| 三种测评版本 | `/Mbti`：标准版（42 题）、完整版（84 题）、AI 智能体（5 / 10 / 15 分钟） |
+| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（5 / 10 / 15 分钟，26 / 34 / 42 题） |
 | 详细 MBTI 计分 | 四维 × 四个面向（共 16 个面向），5 点量表；含反向题、注意力校验、边界追问 |
 | AI 智能出题 | AI 模式下逐题实时生成；在接近两端之间时追加 1–2 道更具体的情境题 |
 | AI 深度解读 | 所有模式在配置模型密钥时由大模型增强解读；无密钥或失败时自动回退本地心象推演引擎 |
@@ -35,14 +37,22 @@
 
 | 版本 | 组成 | 预计用时 | 入口条件 |
 | --- | --- | --- | --- |
-| 标准版 · 星轨速测 | 40 道主轴题（每轴 10 题，覆盖 4 个面向）+ 2 道质量校验 = **42 题** | 约 5–8 分钟 | 本周基础机会 |
-| 完整版 · 深空全析 | 80 道主轴题（每轴 20 题，每面向 5 题）+ 4 道质量校验 = **84 题** | 约 12–18 分钟 | 本周基础机会 |
-| AI 智能体 · 超维共创 | 5 分钟 ≈ 24 题（22 内容 + 2 校验）；10 分钟 ≈ 32 题（30 + 2）；15 分钟 ≈ 40 题（38 + 2）；另最多 2 道边界追问 | 5 / 10 / 15 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
+| 标准版 · 星轨速测 | 40 道主轴题（每轴 10 题，覆盖 4 个面向）+ **4 道注意力校验** = **44 题** | 约 5–8 分钟 | 本周基础机会 |
+| 完整版 · 深空全析 | 80 道主轴题（每轴 20 题，每面向 5 题）+ **8 道注意力校验** = **88 题** | 约 12–18 分钟 | 本周基础机会 |
+| AI 智能体 · 超维共创 | 5 分钟 **26 题**（8 MBTI + 14 交叉体系 + 4 校验）；10 分钟 **34 题**（10 + 20 + 4）；15 分钟 **42 题**（12 + 26 + 4）；另最多 2 道边界追问 | 5 / 10 / 15 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
 
 - 边界追问不额外消耗机会；单次最多 2 题（后台可调 0–4）。
 - 中途离开会自动保存；再次点击任意模式会回到未完成的同一场测评，不重复消耗次数（同一用户同时只能有一场进行中的测评）。
 - AI 模式答满最低题数（5 分钟档 8 题、10 分钟档 12 题、15 分钟档 16 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
 - **过程不泄露**：`GET /api/mbti/sessions/{id}/state` 与答题接口只返回公开题目文本、序号、总题数与进度；不返回维度、方向、得分、边界判断或可信度。题目 key 为随机 GUID；测试过程中界面也不展示任何当前测算数据。此点已由自动化安全测试断言。
+
+### 注意力校验 2.0（V1.0.2）
+
+- 注意力题库由 2 题扩容为 **16 题**（`Data/mbti-core-bank.json` 的 `attention` 数组，`ATT-01`–`ATT-16`），其中 `ATT-01`–`ATT-08` 标记为 `standard:true`。
+- 各版本用量：标准版从标准池随机取 **4** 题；完整版用全池随机取 **8** 题；AI 智能体三个时长档（5 / 10 / 15 分钟）各随机取 **4** 题。同一场测评内不重复。
+- 16 题混合 4 类设计：阅读状态确认（如「我此刻正用眼睛读着屏幕上的中文」）、题面指令陷阱（如「做这道题时，我选择第二个选项“比较不同意”」）、不可能/自指题（如「此刻我正倒立着看屏幕」）、常识与反向陷阱（如「我坚信太阳每天都是从西边升起来的」）。期望选项值覆盖 **1–5**，不再只集中在两端；每场随机结果至少包含一道指令陷阱题、一道期望 1 与一道期望 5 的题，避免被“固定选 5 或固定选 1”猜中。
+- 注意力题仍**不计入 MBTI 各轴得分**，只参与作答质量 / 可信度评估；选错不会在测试过程中提示，也不会单独触发终止，只影响 `ValidityScore` 与 `confidenceFactor`。
+- 所有题量文案已同步：着陆页模式卡、开始确认弹窗、首页宣传条、`/Mbti/Me` 与 `/Admin/Mbti` 设置说明、隐私 / 免责声明、校验脚本与本文档。V1.0.2 之前的旧截图/旧文档若出现 42/84 或“2 道校验”，均以本节的 44/88 与 4/8 为准。
 
 ### 计分与可信度
 
@@ -150,7 +160,7 @@
 - 使用独立 SQLite 文件：默认 `App_Data/mbti.db`（`Mbti:DatabasePath` 可改），由 `MbtiDbContext` 管理；**不修改**现有 `PersonalSite.db` 与 Turso 表结构。
 - 表：`MbtiSettings`、`MbtiSessions`、`MbtiAnswers`、`MbtiProfiles`、`MbtiTitleAwards`、`MbtiUserQuotas`、`MbtiConsents`、`MbtiAiLogs`、`MbtiLocalAccounts`（仅本地演示登录）。
 - 首次启动会 `EnsureCreated` 并种入默认设置；`MbtiBootstrapService` 初始化。
-- 题目/文案数据文件：`Data/mbti-core-bank.json`（80 主轴 + 4 效度 + 8 追问）、`Data/mbti-cross-bank.json`（26 题）、`Data/mbti-types.json`（16 型头衔与四章解读）。这些文件通过 `MyPersonalWebsite.csproj` 的 Content 项随发布复制，运行期从 `ContentRoot/Data` 读取。若手动改题/改文案，请保持结构并通过 `scripts/validate_mbti_*.py` 校验。
+- 题目/文案数据文件：`Data/mbti-core-bank.json`（80 主轴 + **16 注意力校验** + 8 追问）、`Data/mbti-cross-bank.json`（26 题）、`Data/mbti-types.json`（16 型头衔与四章解读）。这些文件通过 `MyPersonalWebsite.csproj` 的 Content 项随发布复制，运行期从 `ContentRoot/Data` 读取。若手动改题/改文案，请保持结构并通过 `scripts/validate_mbti_*.py` 校验。
 - 用户可见：`/Mbti/Me` 可导出 JSON、删除全部测评数据；`/Mbti/Privacy` 完整说明数据类别、AI 处理、公开字段、留存、权利等。
 - 公开光谱只展示用户选择可见的头衔与基础资料；完整报告、逐题答案、得分、可信度明细、AI 对话始终仅本人与管理员可见。
 - 管理员操作：可查看详情、添加备注、撤回/恢复或永久删除记录、授予自定义头衔、调整配额/星钥规则、查看 Token/费用与 AI 原文日志。关键管理操作由 `ILogger` 记录到服务器日志。
@@ -187,7 +197,7 @@
 由于当前工作区未提供真实 DeepSeek Key，额外编写了 `scripts/mock_ai_server.py`（本地 OpenAI 兼容模拟服务）并用独立测试库验证了完整实时链路：
 
 - `scripts/test_mbti_live_ai.py` 覆盖：
-  - AI 模式全实时出题（24 次调用）+ 1 次实时追问 + 实时报告增强；确认 `engine=deepseek`、mock 章节与五体系解读合并、Tokens/成本/日志与原文入库、后台按用户汇总。
+  - AI 模式全实时出题：5 分钟档为 22 道 AI 生成的内容题 + 1 次实时追问 + 1 次报告增强，共 24 次调用（4 道注意力题来自本地题库，不经模型）；确认 `engine=deepseek`、mock 章节与五体系解读合并、Tokens/成本/日志与原文入库、后台按用户汇总。
   - 标准版本地出题 + 实时追问/报告增强（`engine=deepseek`，仅报告阶段与追问进入日志）。
   - 模拟上游 503 → 自动回退本地题库/本地报告，所有失败调用有日志，`engine=local`，测试后清理失败标记。
 - 全部通过。真实 DeepSeek Key 的接入路径与此相同；若上游模型/接口有差异，失败会自动回退本地引擎，不影响用户完成测评。
@@ -253,6 +263,9 @@ dotnet run --project MyPersonalWebsite.csproj
 | `test_integrity.py` | **AI 行为风控**（隔离 5092 测试实例）：快速但一致 → 不终止并完成；8 题极端反转 → `rapid_contradiction` 终止 + 扣次 + 终止页/重定向/API；AI 版终止 → 星钥消耗 + 额外扣 1 次基础次数；跨场次模式 → `cross_session_anomaly`（仅 2 次极端翻转 + 维度反转，未触发本次反差规则）；管理员同样极端模式 → 豁免；后台筛选/证据/CSV/撤回释放与恢复重扣；法律文案与锚点 |
 | `scripts/ego/*.mjs` | 桌面与 390px 宽度下的真实浏览器 QA：着陆、模态、答题、退出/继续、提前生成、报告、Me、光谱、法律页、管理各 Tab/抽屉/永久删除 |
 | `scripts/ego/fx-*.mjs` | Aether FX 专项 QA：动效层挂载、3D 倾斜/高光、景深视差、报告揭示与数字滚动、更新后的移动端布局、`prefers-reduced-motion` 降级与打印样式 |
+| `scripts/ego/final-020-scroll-cue.mjs` | V1.0.2 下滑引导专项 QA：着陆/报告/隐私桌面端、移动端 390px、点击滚动后隐藏、弹窗打开时隐藏与关闭后恢复、旧提示让位、无横向溢出 |
+| `scripts/ego/final-021-ai-loading.mjs` | V1.0.2 AI 过渡专项 QA：admin 开 AI 5 分钟、连续 9 题（2 注意力 + 7 普通）、430ms 时加载层/旧题未替换/选项锁定、新题耗时 ≥900ms、无错误、硬删除收尾 |
+| `scripts/_test_attention_plan.py` | 读取标准 / 完整 / AI 三档 `PlanJson` 验证题量 44/88/26/34/42、注意力 4/8/4 与期望值覆盖，随后永久删除 admin 测试场次 |
 | `node --check wwwroot/js/mbti*.js wwwroot/js/eidolon-fx.js` | 前端脚本语法校验（全部通过） |
 
 > `scripts/ego/` 与 `scripts/ego-shots/` 为本次验收的浏览器脚本与截图；可按需删除，不影响站点运行。精选截图已整理到 `docs/screenshots/`（见文末画廊）。
@@ -355,9 +368,52 @@ dotnet run --project MyPersonalWebsite.csproj
 
 ---
 
-## 12. 效果预览（验收截图）
+## 12. V1.0.2 · 注意力 2.0、AI 思考过渡与下滑引导
 
-所有截图均来自本地实际运行页面，保存在 [`docs/screenshots/`](screenshots/)。主体为 Aether FX 升级后的 1440×900 桌面 / 390×844 移动端画面；后台配额与设置两张保留 1280×689 的既有验收画面。
+> 本轮聚焦三件事：让注意力校验真正“测到注意力”；让 AI 版每一题都先经过可感知的思考过渡；让第一次到访的人一眼知道下面还有内容。完整发布说明见 [`releases/V1.0.2.md`](releases/V1.0.2.md)。
+
+### 12.1 注意力校验 2.0
+
+- 题库 4 → 16，用量 2/4/2 → **4/8/4**（标准 / 完整 / AI 各时长档）；题量与规则见 2.1 节。
+- 混合阅读指令题、自指题、常识与不可能事件题，期望值覆盖 1–5 全部取值；每场随机保证至少 1 道指令陷阱题、1 道期望 1、1 道期望 5，不能靠“全选 5”或“全选 1”通过。
+- 服务端 `MbtiService.PickAttention(int count, bool fullPool)` 负责随机抽取；标准版只用 `standard:true` 的 8 题池，完整版与 AI 版使用全部 16 题池。测试 DTO 仍不包含 `IsAttention` / `Expected`，测试页 UI 无法区分题型。
+- `scripts/validate_mbti_core.py` 同步改为：`attention` 总数 16、`standard:true` 8 题、4 类题目（指令陷阱里 `ATT-09` 为 expected 4，其余 2/3）、expected 覆盖 1–5、标准池中不能只有 1 或只有 5。
+
+### 12.2 AI 智能体：先思考，再出题
+
+- 旧版问题：作答后下一题几乎立即替换，注意力题也会“秒弹”，既不像 AI 实时构思，也容易让用户从“有没有加载”判断出题型。
+- 现在 `mbti-test.js` 对 **AI 模式的每一次下一题过渡**（普通内容题、注意力题一视同仁）设置 `AI_MIN_THINK_MS = 900`：从点击选项那一刻计时，若服务端/模型在 900ms 内已经返回，也会继续显示至少 900ms 的过渡层；模型更慢则自然等待更久。
+- 过渡层为原题目卡的毛玻璃遮罩 + 旋转星标 + 「AI 正在为你构思下一道题…」，旧题文本保留在底部并被压暗；选项和键盘 1–5 暂时锁定；顶部自动保存状态显示「正在保存这一次选择…」。服务端返回后以「模糊 → 清晰」的入场动画换上新题。
+- 最后一题提交后仍进入「正在编织你的星图」生成页，不会经过下一题过渡层。标准版 / 完整版不添加额外延迟。
+- 因为过渡对 **所有 AI 下一题** 统一生效，注意力题不再有“秒弹”这个可观察差异；`GetAiDurationMeta`、API 返回的题量仍是 26 / 34 / 42，不改任何计分、计时或防泄分逻辑。
+
+### 12.3 全站下滑引导
+
+- 新文件 `wwwroot/js/eidolon-scroll-cue.js` + `wwwroot/css/eidolon-scroll-cue.css`，由 `_Layout.cshtml` 全局引入（站点聊天悬浮球同层但 z-index 更低：cue 为 860，聊天球保持在右下）。
+- 注入一枚可点击的胶囊按钮：鼠标滚轮图标 + 中文提示 + 英文小字 + 向下箭头；点击可平滑滚到下一屏（`scrollIntoView` / `scrollBy`）。透明、不可交互时 `pointer-events:none`，出现时有淡入上浮。
+- 覆盖页面与文案：着陆页 / 首页「向下滑动，探索更多 · SCROLL TO DISCOVER」；报告页「向下滑动，阅读完整报告 · SCROLL TO READ」；隐私与免责「向下滑动，阅读全文 · SCROLL TO READ」；我的星图 / 成员光谱「向下滑动，查看更多 · SCROLL TO EXPLORE」；终止说明页「向下滑动，查看完整说明 · SCROLL FOR DETAILS」。
+- 显示逻辑：页面可滚动、当前不在顶部附近且未接近底部时显示；滚动离开首屏后自动淡出，回到顶部会重新出现；打开开始确认弹窗时立即隐藏；点击后立即隐藏并滚动。着陆页原有的小字「向下，进入星图」自动让位（`html.e-has-scroll-cue .eidolon-hero__scroll { display:none }`）。
+- 移动端：`bottom` 含 `env(safe-area-inset-bottom)`；≤520px 紧凑内边距；≤370px 额外抬高，避免与右下角站点聊天悬浮球相撞。`prefers-reduced-motion: reduce` 下关闭动画与过渡；`@media print` 强制隐藏。
+
+### 12.4 本轮验证记录
+
+- **题库校验**：`validate_mbti_core.py` 通过（104 题 = 80 主轴 + 16 注意力 + 8 追问；标准池 8 题）；`validate_mbti_cross.py`、`validate_mbti_types.py` 通过。
+- **构建 / 静态检查**：`dotnet build` 0 错误；`node --check` 覆盖 `mbti.js`、`mbti-test.js`、`mbti-admin.js`、`eidolon-fx.js`、`eidolon-scroll-cue.js`、`mbti-report.js` 全部通过。
+- **计划与题量**（管理员直接开测、读取 `MbtiSessions.PlanJson` 后永久删除临时记录）：
+  - 标准版 44 = 40 MBTI + 4 注意力；
+  - 完整版 88 = 80 MBTI + 8 注意力；
+  - AI 5 / 10 / 15 分钟分别 26 / 34 / 42 题，各含 4 道注意力；三档注意力题均不重复，并均包含指令题、expected=1、expected=5。
+- **真实浏览器（ego-browser，1440×900 / 390×844，demo 与 admin 账号）**：
+  - 下滑引导：着陆 / 首页 / 报告 / 隐私 / 免责 / Me / Spectrum / 终止页均存在；1440px 下 cue 约 x607 y831 w218 h51（bottom 18），390px 下约 w197 h47（bottom 16）；点击后 `scrollY=738`、cue 隐藏；开始弹窗打开时 `cue.visible=false`，关闭后恢复；旧 `.eidolon-hero__scroll` 已隐藏；各页 `scrollWidth===clientWidth`。
+  - AI 过渡：admin 开 AI 5 分钟（26 题），连续作答 9 题（含 2 道注意力题、7 道普通题）；每次点击后约 430ms 读取到 `#testCard.is-loading=true`、旧题文本尚未变、选项已锁定、提示文案为「AI 正在为你构思下一道题…」；新题出现耗时 1063–2353ms（均 ≥ 900ms）；注意力题与普通题表现一致；全程无 toast/JS 错误；结束后硬删除测试 session，admin 历史 0、主库 demo 数据未受影响。
+- **清理**：主库仅保留原有 4 场 demo 报告与 admin 自定义头衔；admin 测试产生的 AI session 全部删除。旧的 Aether FX 与 AI 风控验证记录仍有效（见 11.5 与 `test_integrity.py`）。
+- **尚未在本轮复跑**：真实 DeepSeek 实时链路（本地无 Key）与 AI 行为风控隔离测试（本轮未改动 `MbtiIntegrityGuard` / `MbtiService.Integrity.cs`）。本轮改动仅涉及题库数量、出题计划抽取与前端过渡、CSS/JS 引导；如需回归可分别在 5091 / 5092 独立实例运行 `test_mbti_live_ai.py` / `test_integrity.py`。
+
+---
+
+## 13. 效果预览（验收截图）
+
+所有截图均来自本地实际运行页面，保存在 [`docs/screenshots/`](screenshots/)。主体为 Aether FX 升级后的 1440×900 桌面 / 390×844 移动端画面；后台配额与设置两张保留 1280×689 的既有验收画面。**01–29 为 V1.0.1 / Aether FX 轮次的历史截图**，其中题量（42/84、24 题）与部分开始弹窗数字属于旧口径；V1.0.2 的 44/88、4/8 题量、AI 过渡层与下滑引导以下方 30–35 为准。
 
 | 桌面：着陆首屏 | 首页宣传区与实时成员光谱 |
 | --- | --- |
@@ -390,3 +446,11 @@ dotnet run --project MyPersonalWebsite.csproj
 | ![移动端终止页](screenshots/26-terminated-mobile.png) | ![移动端风控提示](screenshots/28-start-modal-mobile.png) |
 | **管理员总览 · 含终止 KPI** |  |
 | ![管理端终止 KPI](screenshots/29-admin-terminated-kpi.png) |  |
+| **V1.0.2 · 着陆页下滑引导** | **V1.0.2 · 报告页下滑引导** |
+| ![着陆页下滑引导](screenshots/30-scroll-cue-landing.png) | ![报告页下滑引导](screenshots/31-scroll-cue-report.png) |
+| **V1.0.2 · 移动端下滑引导** | **V1.0.2 · 隐私声明移动端引导** |
+| ![移动端下滑引导](screenshots/32-scroll-cue-mobile.png) | ![隐私移动端引导](screenshots/36-scroll-cue-privacy-mobile.png) |
+| **V1.0.2 · AI 思考过渡（普通题）** | **V1.0.2 · AI 思考过渡（注意力题）** |
+| ![AI 思考过渡普通题](screenshots/33-ai-loading-normal.png) | ![AI 思考过渡注意力题](screenshots/34-ai-loading-attention.png) |
+| **V1.0.2 · 开始弹窗（44 题口径）** |  |
+| ![V1.0.2 开始弹窗](screenshots/35-start-modal-v102.png) |  |
