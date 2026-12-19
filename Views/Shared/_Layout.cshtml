@@ -76,6 +76,7 @@
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/eidolon-scroll-cue.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/feature-notify.css" asp-append-version="true" />
 </head>
 <body>
 
@@ -217,14 +218,35 @@
                                                     {
                                                         foreach (var n in notifications.Take(10))
                                                         {
-                                                            <div class="notif-item @(n.IsRead ? "read" : "")" data-id="@n.Id" onclick="markNotifRead(@n.Id, this)">
-                                                                <div class="notif-dot @n.Type"></div>
-                                                                <div class="notif-content">
-                                                                    <div class="notif-title">@n.Title</div>
-                                                                    <div class="notif-msg">@n.Message</div>
-                                                                    <div class="notif-time">@n.CreatedAt.ToString("MM-dd HH:mm")</div>
+                                                            var feat = MyPersonalWebsite.Services.FeatureNotificationCatalog.Find(n.FeatureKey);
+                                                            if (feat != null)
+                                                            {
+                                                                var featAction = string.IsNullOrWhiteSpace(n.ActionUrl) ? feat.ActionUrl : n.ActionUrl;
+                                                                var featLabel = string.IsNullOrWhiteSpace(n.ActionLabel) ? feat.ActionLabel : n.ActionLabel;
+                                                                <a class="notif-item fn-item fn-theme--@feat.Key @(n.IsRead ? "read" : "")" data-id="@n.Id" data-action="@featAction" href="@featAction">
+                                                                    <span class="fn-orb">@feat.Glyph</span>
+                                                                    <span class="notif-content fn-content">
+                                                                        <span class="fn-eyebrow"><span class="fn-dot"></span>@feat.Eyebrow@if (!n.IsRead) {<span class="fn-new">NEW</span>}</span>
+                                                                        <span class="notif-title fn-title">@n.Title</span>
+                                                                        <span class="fn-msg">@n.Message</span>
+                                                                        <span class="fn-foot">
+                                                                            <span class="notif-time fn-time">@n.CreatedAt.ToString("MM-dd HH:mm")</span>
+                                                                            <span class="fn-cta">@featLabel <i class="bi bi-arrow-right"></i></span>
+                                                                        </span>
+                                                                    </span>
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="notif-item @(n.IsRead ? "read" : "")" data-id="@n.Id">
+                                                                    <div class="notif-dot @n.Type"></div>
+                                                                    <div class="notif-content">
+                                                                        <div class="notif-title">@n.Title</div>
+                                                                        <div class="notif-msg">@n.Message</div>
+                                                                        <div class="notif-time">@n.CreatedAt.ToString("MM-dd HH:mm")</div>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
+                                                            }
                                                         }
                                                     }
                                                     else
@@ -353,8 +375,12 @@
             }
         });
 
-        function markNotifRead(id, element) {
-            if (element.classList.contains('read')) return;
+        function markNotifRead(id, element, actionUrl) {
+            var target = (actionUrl && actionUrl.charAt(0) === '/' && actionUrl.charAt(1) !== '/' && actionUrl.indexOf('\\') === -1) ? actionUrl : '';
+            var go = function() {
+                if (target) window.location.href = target;
+            };
+            if (element.classList.contains('read')) { go(); return; }
             var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
             fetch('/Home/MarkNotificationRead', {
                 method: 'POST',
@@ -371,7 +397,9 @@
                         count > 0 ? badge.textContent = count : badge.remove();
                     }
                 }
-            });
+            })
+            .catch(function() {})
+            .then(go);
         }
 
         function markAllRead() {
@@ -1394,12 +1422,18 @@
 
         document.addEventListener('click', function(e) {
             var item = e.target.closest('.notif-item');
-            if (item && !item.classList.contains('read')) {
-                var id = item.dataset.id;
-                if (id) {
-                    markNotifRead(id, item);
+            if (!item) return;
+            var action = item.dataset.action || '';
+            if (item.classList.contains('read')) {
+                if (action && item.tagName !== 'A') {
+                    e.preventDefault();
+                    window.location.href = action;
                 }
+                return;
             }
+            e.preventDefault();
+            var id = item.dataset.id;
+            if (id) markNotifRead(id, item, action);
         });
     </script>
 

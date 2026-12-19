@@ -67,8 +67,9 @@
         dashboardSeq: 0,
         refreshing: false,
         sessions: {
-            search: '', mode: '', status: '', page: 1, pageSize: 20,
+            search: '', mode: '', status: '', userId: 0, page: 1, pageSize: 20,
             items: [], total: 0, loaded: false, loading: true, error: null,
+            users: [], totalUsers: 0, usersWithSessions: 0, dataOwners: 0,
             seq: 0, searchTimer: null
         },
         users: { search: '', filter: 'all', page: 1, pageSize: 8 },
@@ -563,6 +564,11 @@
         }
         if (tab === 'overview') scheduleChartDraw();
         if (tab === 'settings') setSettingsDirtyUi();
+        // 每次进入记录 / 总览时重新拉取，确保管理员看到其他用户刚刚完成的新测评。
+        if (!opts.initial && opts.refresh !== false) {
+            if (tab === 'sessions') loadSessions({ silent: true });
+            if (tab === 'overview') loadDashboard({ silent: true });
+        }
     }
 
     /* ======================================================================
@@ -830,12 +836,31 @@
     }
 
     function aiLogsTableHtml(logs, shortTime) {
-        return '<div class="mbta-table-wrap" role="region" aria-label="AI 调用日志" tabindex="0">' +
+        return '<div class="mbta-logs-block">' +
+            '<div class="mbta-table-wrap mbta-logs-desktop" role="region" aria-label="AI 调用日志" tabindex="0">' +
             '<table class="mbta-table mbta-table-logs"><caption class="mbta-sr-only">AI 调用日志</caption>' +
             '<thead><tr>' +
             '<th scope="col">时间</th><th scope="col">用户</th><th scope="col">步骤</th><th scope="col">模型</th>' +
             '<th scope="col" class="mbta-num">Token（输入 → 输出）</th><th scope="col" class="mbta-num">估算成本</th><th scope="col" class="mbta-num">延迟</th><th scope="col">状态</th>' +
-            '</tr></thead><tbody>' + logs.map(function (l) { return logRowHtml(l, shortTime); }).join('') + '</tbody></table></div>';
+            '</tr></thead><tbody>' + logs.map(function (l) { return logRowHtml(l, shortTime); }).join('') + '</tbody></table></div>' +
+            '<div class="mbta-log-cards" aria-label="AI 调用日志卡片列表">' + logs.map(function (l) { return logMobileCardHtml(l, shortTime); }).join('') + '</div>' +
+            '</div>';
+    }
+
+    function logMobileCardHtml(l, shortTime) {
+        var ok = !!l.success;
+        var user = l.username || ((l.userId !== null && l.userId !== undefined) ? ('用户 #' + l.userId) : '—');
+        var model = l.model || (l.provider === 'deepseek' ? '—' : '心象推演引擎');
+        var statusHtml = ok
+            ? '<span class="mbta-status mbta-status-green"><span class="mbta-status-dot" aria-hidden="true"></span>成功</span>'
+            : '<span class="mbta-status mbta-status-red"><span class="mbta-status-dot" aria-hidden="true"></span>失败</span>';
+        return '<article class="mbta-log-card' + (ok ? '' : ' mbta-is-failed') + '">' +
+            '<div class="mbta-lc-head"><span class="mbta-mono mbta-lc-time">' + esc(shortTime ? fmtShort(l.createdAt) : fmtFull(l.createdAt)) + '</span>' + statusHtml + '</div>' +
+            '<div class="mbta-lc-who"><strong>' + esc(user) + '</strong><span class="mbta-step">' + esc(stepLabel(l.step)) + '</span></div>' +
+            '<div class="mbta-lc-model"><span>' + esc(model) + '</span>' + (l.provider && l.provider !== 'deepseek' ? '<span class="mbta-badge mbta-badge-muted mbta-badge-xs">本地</span>' : '') + '</div>' +
+            '<div class="mbta-lc-grid"><div><span>Token</span><strong>' + fmtInt(l.totalTokens) + '</strong><small>' + fmtInt(l.promptTokens) + ' → ' + fmtInt(l.completionTokens) + '</small></div><div><span>估算成本</span><strong>' + fmtMoney(l.estimatedCost) + '</strong></div><div><span>延迟</span><strong>' + esc(fmtMs(l.latencyMs)) + '</strong></div></div>' +
+            (!ok ? '<div class="mbta-lc-error"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + esc(l.error || '未知错误') + '</div>' : '') +
+            '</article>';
     }
 
     function overviewLogsHtml(d) {
@@ -1124,18 +1149,59 @@
         if (q) p.set('search', q);
         if (state.sessions.mode) p.set('mode', state.sessions.mode);
         if (state.sessions.status) p.set('status', state.sessions.status);
+        if (toNum(state.sessions.userId) > 0) p.set('userId', String(toNum(state.sessions.userId)));
         return API + '/sessions?' + p.toString();
+    }
+
+    function sessionFilterUsers() {
+        var fromSessions = Array.isArray(state.sessions.users) ? state.sessions.users : [];
+        if (fromSessions.length) {
+            return fromSessions.map(function (u) {
+                return { userId: toNum(u.userId), username: u.username || ('用户 #' + u.userId), isAdmin: !!u.isAdmin, count: toNum(u.count, toNum(u.totalSessions)) };
+            });
+        }
+        var dashboardUsers = state.dashboard && Array.isArray(state.dashboard.users) ? state.dashboard.users : [];
+        return dashboardUsers.map(function (u) {
+            return { userId: toNum(u.userId), username: u.username || ('用户 #' + u.userId), isAdmin: !!u.isAdmin, count: toNum(u.totalSessions) };
+        });
+    }
+
+    function sessionUserOptionsHtml(selected) {
+        var sel = toNum(selected);
+        var users = sessionFilterUsers();
+        var html = '<option value="0">全部用户 · 管理员全量视图</option>';
+        users.forEach(function (u) {
+            html += '<option value="' + u.userId + '"' + (sel === u.userId ? ' selected' : '') + '>' +
+                esc(u.username) + (u.isAdmin ? '（管理员）' : '') + ' · ' + fmtInt(u.count) + ' 场</option>';
+        });
+        return html;
+    }
+
+    function refreshSessionUserSelect() {
+        var sel = byId('mbtaSessionsUser');
+        if (!sel) return;
+        var current = toNum(state.sessions.userId);
+        sel.innerHTML = sessionUserOptionsHtml(current);
+        sel.value = String(current);
+    }
+
+    function selectedSessionUserName() {
+        var id = toNum(state.sessions.userId);
+        if (!id) return '';
+        var u = sessionFilterUsers().filter(function (x) { return x.userId === id; })[0];
+        return u ? u.username : ('用户 #' + id);
     }
 
     function sessionsStructureHtml() {
         var st = state.sessions;
         return '<div class="mbta-page-intro">' +
-            '<div><h2 class="mbta-page-title">测评记录</h2><p class="mbta-page-desc">检索全部人格测绘记录。点击任意行或「详情」进入右侧抽屉：查看报告摘要、四维、有效性、逐题作答与 AI 调用日志，并处理备注、撤回与头衔。</p></div>' +
+            '<div><h2 class="mbta-page-title">测评记录</h2><p class="mbta-page-desc">管理员可查看<strong>所有用户</strong>的人格测绘记录。可按用户筛选，点击任意记录或「详情」进入右侧抽屉：查看报告摘要、四维、有效性、逐题作答与 AI 调用日志，并处理备注、撤回与头衔。</p></div>' +
             '<div class="mbta-page-actions"><a class="mbta-btn mbta-btn-ghost mbta-btn-sm" href="/api/mbti/admin/export/sessions"><i class="bi bi-download" aria-hidden="true"></i> 导出测评记录</a><a class="mbta-btn mbta-btn-ghost mbta-btn-sm" href="/api/mbti/admin/export/answers"><i class="bi bi-download" aria-hidden="true"></i> 导出逐题作答</a></div>' +
             '</div>' +
             '<div class="mbta-card mbta-sessions-card">' +
             '<div class="mbta-toolbar" role="search" aria-label="筛选测评记录">' +
             '<div class="mbta-search-box"><i class="bi bi-search" aria-hidden="true"></i><input class="mbta-input" id="mbtaSessionsSearch" type="search" placeholder="搜索用户名 / 记录 ID / MBTI / 头衔" value="' + esc(st.search) + '" autocomplete="off" aria-label="搜索测评记录"></div>' +
+            '<select class="mbta-select mbta-toolbar-select mbta-toolbar-select-user" id="mbtaSessionsUser" aria-label="按用户筛选">' + sessionUserOptionsHtml(st.userId) + '</select>' +
             '<select class="mbta-select mbta-toolbar-select" id="mbtaSessionsMode" aria-label="按版本筛选">' +
             mkOption('', '全部版本', st.mode) + mkOption('standard', '标准版', st.mode) + mkOption('full', '完整版', st.mode) + mkOption('ai', 'AI 智能体', st.mode) +
             '</select>' +
@@ -1198,8 +1264,42 @@
             '</tr>';
     }
 
+    function sessionMobileCardHtml(item) {
+        var pid = String(item.publicId || '');
+        var isVoided = !!item.isVoided;
+        var isTerminated = item.status === 'terminated';
+        var user = item.username || '未知用户';
+        var answered = toNum(item.answered);
+        var planned = toNum(item.planned);
+        var pct = planned > 0 ? clamp(answered / planned * 100, 0, 100) : 0;
+        var quotaText = isVoided ? '配额已释放' : item.isAdminBypass ? '管理员免额' : isTerminated ? (item.countsTowardQuota ? '本次次数已扣除' : '不占配额') : (item.countsTowardQuota ? '占用周配额' : '不占配额');
+        var engineLive = item.engine === 'deepseek';
+        var when = esc(fmtShort(item.startedAt));
+        if (item.completedAt) when += ' · 完成 ' + esc(fmtShort(item.completedAt));
+        else if (isTerminated) when += ' · 终止 ' + esc(fmtShort(item.terminatedAt));
+        else when += ' · 进行中';
+        return '<article class="mbta-session-card' + (isVoided ? ' mbta-is-voided' : '') + (isTerminated ? ' mbta-is-terminated' : '') + '" data-mbta-open-session="' + esc(pid) + '" tabindex="0" role="button" aria-label="查看 ' + esc(user) + ' 的测评详情">' +
+            '<div class="mbta-sc-head">' +
+                '<div class="mbta-user-cell"><span class="mbta-avatar mbta-avatar-sm" aria-hidden="true">' + esc(initialOf(user)) + '</span><div class="mbta-user-cell-copy"><span class="mbta-cell-strong">' + esc(user) + '</span><span class="mbta-cell-sub mbta-mono">' + esc(shortId(pid)) + '</span></div></div>' +
+                '<div class="mbta-sc-badges">' + modeBadge(item.mode, item.modeLabel) + statusBadge(item) + '</div>' +
+            '</div>' +
+            '<div class="mbta-sc-title">' + titleCellHtml(item) + '</div>' +
+            '<div class="mbta-sc-grid">' +
+                '<div><span class="mbta-sc-label">可信度</span>' + (hasValidity(item.validityScore, item.validityLabel) ? validityBadge(item.validityScore, item.validityLabel) : '<strong class="mbta-muted">—</strong>') + '</div>' +
+                '<div><span class="mbta-sc-label">题数 / 进度</span><strong>' + fmtInt(answered) + ' / ' + (planned > 0 ? fmtInt(planned) : '—') + '</strong><span class="mbta-progress mbta-progress-sm" role="img" aria-label="作答进度 ' + fmtInt(pct) + '%"><span style="width:' + pct.toFixed(1) + '%"></span></span></div>' +
+                '<div><span class="mbta-sc-label">Token / 费用</span><strong>' + fmtInt(item.totalTokens) + '</strong><span class="mbta-sc-sub">' + (engineLive ? '费用 ' + fmtMoney(item.estimatedCost) : '本地兜底 · 不计费') + '</span></div>' +
+            '</div>' +
+            '<div class="mbta-sc-foot"><span class="mbta-sc-when"><i class="bi bi-clock" aria-hidden="true"></i> ' + when + '</span><span class="mbta-sc-engine">' + engineBadge(item.engine, item.model) + '</span></div>' +
+            '<div class="mbta-sc-actions"><span class="mbta-sc-quota">' + esc(quotaText) + '</span><button type="button" class="mbta-btn mbta-btn-ghost mbta-btn-xs" data-mbta-open-session="' + esc(pid) + '"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> 查看详情</button></div>' +
+            '</article>';
+    }
+
+    function sessionMobileCardsHtml(items) {
+        return '<div class="mbta-session-cards" aria-label="测评记录卡片列表">' + items.map(sessionMobileCardHtml).join('') + '</div>';
+    }
+
     function sessionsTableHtml(items) {
-        return '<div class="mbta-table-wrap" role="region" aria-label="测评记录列表" tabindex="0">' +
+        return '<div class="mbta-table-wrap mbta-sessions-table-wrap" role="region" aria-label="测评记录列表" tabindex="0">' +
             '<table class="mbta-table mbta-sessions-table"><caption class="mbta-sr-only">测评记录列表</caption>' +
             '<thead><tr>' +
             '<th scope="col">用户 / 记录 ID</th><th scope="col">版本</th><th scope="col">状态</th><th scope="col">MBTI / 头衔</th><th scope="col">可信度</th><th scope="col">题数 / 进度</th><th scope="col" class="mbta-num">Token / 费用</th><th scope="col">AI 引擎</th><th scope="col">开始时间</th><th scope="col" class="mbta-cell-action">操作</th>' +
@@ -1222,7 +1322,7 @@
             return;
         }
         if (!st.items.length) {
-            var hasFilter = !!(st.search.trim() || st.mode || st.status);
+            var hasFilter = !!(st.search.trim() || st.mode || st.status || toNum(st.userId) > 0);
             body.innerHTML = emptyStateHtml({
                 icon: hasFilter ? 'bi-funnel' : 'bi-journal-x',
                 title: hasFilter ? '没有符合条件的测评记录' : '尚无测评记录',
@@ -1235,11 +1335,16 @@
         }
         var totalPages = Math.max(1, Math.ceil(st.total / st.pageSize));
         var searchNote = st.search.trim() ? ' · 搜索「' + esc(st.search.trim()) + '」' : '';
+        var selectedUser = selectedSessionUserName();
+        var scopeBanner = selectedUser
+            ? '<div class="mbta-scope-banner mbta-scope-user"><i class="bi bi-person-check" aria-hidden="true"></i><div><b>正在查看「' + esc(selectedUser) + '」的测评数据</b><span>该用户共有 ' + fmtInt(st.total) + ' 条测评记录（含已完成、进行中、AI 风控终止与已撤回）。</span></div><button type="button" class="mbta-btn mbta-btn-ghost mbta-btn-xs" data-mbta-action="clear-session-user"><i class="bi bi-people" aria-hidden="true"></i> 查看全部用户</button></div>'
+            : '<div class="mbta-scope-banner"><i class="bi bi-shield-check" aria-hidden="true"></i><div><b>管理员全量数据视图</b><span>当前覆盖 <b>' + fmtInt(st.dataOwners || 0) + '</b> 位有测评数据的用户（共 ' + fmtInt(st.totalUsers || 0) + ' 位用户）· 共 <b>' + fmtInt(st.total) + '</b> 条测评记录，含已完成、进行中、AI 风控终止与已撤回。</span></div><button type="button" class="mbta-btn mbta-btn-ghost mbta-btn-xs" data-mbta-action="focus-session-user"><i class="bi bi-funnel" aria-hidden="true"></i> 按用户查看</button></div>';
         body.innerHTML =
             (st.loading ? '<div class="mbta-loading-bar" aria-hidden="true"></div>' : '') +
             (st.error ? '<div class="mbta-inline-warn" role="status"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>' + esc(st.error) + '</span><button type="button" class="mbta-inline-link" data-mbta-action="retry-sessions">重试</button></div>' : '') +
-            '<div class="mbta-table-meta"><span>共 <b>' + fmtInt(st.total) + '</b> 条' + searchNote + '</span><span>按开始时间倒序 · 点击行查看详情</span></div>' +
-            '<div class="' + (st.loading ? 'mbta-is-refreshing' : '') + '">' + sessionsTableHtml(st.items) + '</div>';
+            '<div class="mbta-table-meta"><span>共 <b>' + fmtInt(st.total) + '</b> 条' + searchNote + '</span><span>按开始时间倒序 · 点击记录查看详情</span></div>' +
+            scopeBanner +
+            '<div class="' + (st.loading ? 'mbta-is-refreshing' : '') + '">' + sessionsTableHtml(st.items) + sessionMobileCardsHtml(st.items) + '</div>';
         pager.innerHTML = '<div class="mbta-pager"><span class="mbta-pager-info">共 <b>' + fmtInt(st.total) + '</b> 条 · 每页 ' + st.pageSize + ' 条 · 第 ' + st.page + ' / ' + totalPages + ' 页</span><nav class="mbta-pager-btns" aria-label="测评记录分页">' + pagerButtonsHtml(st.page, totalPages, 'data-mbta-page') + '</nav></div>';
     }
 
@@ -1266,10 +1371,15 @@
             state.sessions.total = total;
             state.sessions.page = page;
             state.sessions.pageSize = pageSize;
+            if (Array.isArray(data.users)) state.sessions.users = data.users;
+            state.sessions.totalUsers = toNum(data.totalUsers, state.sessions.users.length);
+            state.sessions.usersWithSessions = toNum(data.usersWithSessions, 0);
+            state.sessions.dataOwners = toNum(data.dataOwners, state.sessions.usersWithSessions);
             state.sessions.loaded = true;
             state.sessions.loading = false;
             state.sessions.error = null;
             setTabBadge('sessions', total);
+            refreshSessionUserSelect();
             renderSessionsBody();
             return true;
         } catch (err) {
@@ -1295,6 +1405,7 @@
         state.sessions.search = '';
         state.sessions.mode = '';
         state.sessions.status = '';
+        state.sessions.userId = 0;
         state.sessions.page = 1;
         var s = byId('mbtaSessionsSearch');
         if (s) s.value = '';
@@ -1302,7 +1413,34 @@
         if (m) m.value = '';
         var st = byId('mbtaSessionsStatus');
         if (st) st.value = '';
+        var su = byId('mbtaSessionsUser');
+        if (su) su.value = '0';
         loadSessions();
+    }
+
+    function clearSessionUserFilter() {
+        state.sessions.userId = 0;
+        state.sessions.page = 1;
+        var su = byId('mbtaSessionsUser');
+        if (su) su.value = '0';
+        loadSessions();
+    }
+
+    function viewUserSessions(userId) {
+        var id = toNum(userId);
+        if (!id) return;
+        state.sessions.userId = id;
+        state.sessions.search = '';
+        state.sessions.mode = '';
+        state.sessions.status = '';
+        state.sessions.page = 1;
+        ensureSessionsStructure();
+        var s = byId('mbtaSessionsSearch'); if (s) s.value = '';
+        var m = byId('mbtaSessionsMode'); if (m) m.value = '';
+        var st = byId('mbtaSessionsStatus'); if (st) st.value = '';
+        refreshSessionUserSelect();
+        activateTab('sessions', { refresh: false });
+        loadSessions().then(function (ok) { if (ok) scrollSessionsToTable(); });
     }
 
     function scrollSessionsToTable() {
@@ -1443,7 +1581,10 @@
             '<div class="mbta-user-name-row"><strong class="mbta-user-name">' + esc(username) + '</strong>' + userTagsHtml(u) + '</div>' +
             '<div class="mbta-user-meta"><span class="mbta-mono">UID ' + esc(id) + '</span>' + (u.email ? '<span>' + esc(u.email) + '</span>' : '') + '</div>' +
             '</div></div>' +
+            '<div class="mbta-user-actions">' +
+            '<button type="button" class="mbta-btn mbta-btn-ghost mbta-btn-sm mbta-user-assess" data-mbta-view-user="' + id + '"><i class="bi bi-journal-text" aria-hidden="true"></i> 查看测评</button>' +
             '<button type="button" class="mbta-btn mbta-btn-ghost mbta-btn-sm mbta-user-award" data-mbta-action="award-title" data-mbta-user-id="' + id + '"><i class="bi bi-award" aria-hidden="true"></i> 授予头衔</button>' +
+            '</div>' +
             '</div>' +
             '<div class="mbta-user-stats">' +
             '<div class="mbta-ustat"><span class="mbta-ustat-label">本周有效上限</span><span class="mbta-ustat-value">' + (unlimited ? '不限' : fmtInt(effectiveLimit) + ' <small>次</small>') + '</span><span class="mbta-ustat-sub">' + esc(limitSub) + '</span></div>' +
@@ -2981,6 +3122,8 @@
             case 'retry-drawer': if (state.drawer.publicId) loadDrawerDetail(state.drawer.publicId); break;
             case 'refresh-all': refreshAll(); break;
             case 'reset-session-filters': resetSessionFilters(); break;
+            case 'clear-session-user': clearSessionUserFilter(); break;
+            case 'focus-session-user': var su = byId('mbtaSessionsUser'); if (su) { try { su.focus(); su.scrollIntoView({ block: 'center', behavior: scrollBehavior() }); } catch (e) { /* ignore */ } } break;
             case 'reset-user-filters': resetUserFilters(); break;
             case 'clear-answer-filter': clearAnswerFilter(); break;
             case 'clear-ai-search': clearAiSearch(); break;
@@ -3014,6 +3157,8 @@
         if (gotoEl) { activateTab(gotoEl.getAttribute('data-mbta-goto')); return; }
         var tabEl = target.closest('[data-mbta-tab]');
         if (tabEl) { activateTab(tabEl.getAttribute('data-mbta-tab')); return; }
+        var viewUserEl = target.closest('[data-mbta-view-user]');
+        if (viewUserEl) { event.preventDefault(); viewUserSessions(viewUserEl.getAttribute('data-mbta-view-user')); return; }
         var openEl = target.closest('[data-mbta-open-session]');
         if (openEl) { event.preventDefault(); openDrawer(openEl.getAttribute('data-mbta-open-session'), openEl); return; }
         var metricEl = target.closest('[data-mbta-metric]');
@@ -3065,6 +3210,7 @@
         }
         if (t.id === 'mbtaSessionsMode') { state.sessions.mode = t.value; state.sessions.page = 1; loadSessions(); return; }
         if (t.id === 'mbtaSessionsStatus') { state.sessions.status = t.value; state.sessions.page = 1; loadSessions(); return; }
+        if (t.id === 'mbtaSessionsUser') { state.sessions.userId = toNum(t.value); state.sessions.page = 1; loadSessions(); return; }
         if (t.id === 'mbtaSessionsPageSize') {
             var ps = toNum(t.value, 20);
             state.sessions.pageSize = (ps === 10 || ps === 20 || ps === 50) ? ps : 20;

@@ -1,0 +1,20 @@
+const task = await useTaskSpace("eidolon v1.0.3 移动与数据可见性");
+const page = task.page("p1");
+const sleep = (ms) => page.waitForTimeout(ms);
+await page.cdp("Network.setCacheDisabled", { cacheDisabled: true });
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+try { await page.goto("http://127.0.0.1:5088/Auth/Login"); } catch (e) { console.log("GOTO_WARN"); }
+await sleep(600);
+await page.fill('input[name="username"]', 'tester');
+await page.fill('input[name="password"]', 'demo123456');
+await page.click('#loginBtn');
+await sleep(1500);
+console.log("TESTER_LOGIN", JSON.stringify(await page.evaluate(() => ({ url: location.pathname + location.search, title: document.title, user: document.querySelector('.nav-username')?.textContent?.trim() || document.querySelector('.user-name')?.textContent?.trim() || null, bodyText: document.body.innerText.slice(0, 160).replace(/\s+/g, ' ') }))));
+await page.goto("http://127.0.0.1:5088/Mbti/Me");
+await page.waitForFunction(() => !!document.querySelector("#meContent .e-me-card, #meContent .e-me-card--glow"), undefined, { timeout: 15000 }).catch(() => {});
+await sleep(700);
+console.log("TESTER_ME", JSON.stringify(await page.evaluate(() => ({ path: location.pathname, hasName: document.body.innerText.includes('tester'), hasTitle: document.body.innerText.includes('月海吟游者'), overflow: document.documentElement.scrollWidth === document.documentElement.clientWidth, quotaText: (document.body.innerText.match(/本周已用[^\n]*/) || [''])[0] }))));
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/v107-tester-me-mobile.png" });
+await page.goto("http://127.0.0.1:5088/Auth/Login?demo=admin&returnUrl=/Admin/Mbti");
+await page.waitForFunction(() => location.pathname.toLowerCase().startsWith("/admin/mbti"), undefined, { timeout: 20000 }).catch(() => {});
+await sleep(600);

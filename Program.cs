@@ -166,6 +166,7 @@ builder.Services.AddScoped<MbtiLocalAuthService>();
 builder.Services.AddScoped<MbtiBootstrapService>();
 builder.Services.AddScoped<MbtiService>();
 builder.Services.AddScoped<MbtiAdminService>();
+builder.Services.AddScoped<FeatureNotificationService>();
 builder.Services.AddHttpClient<MbtiAiClient>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(150);

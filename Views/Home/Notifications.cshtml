@@ -6,7 +6,7 @@
 
 <style>
     .notif-page {
-        max-width: 700px;
+        max-width: 780px;
         margin: 0 auto;
         padding: 1rem;
     }
@@ -18,12 +18,21 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
     }
 
     .notif-page h2 span {
         font-size: 0.9rem;
         font-weight: 400;
-        color: rgba(255,255,255,0.2);
+        color: rgba(255,255,255,0.28);
+    }
+
+    .notif-page .page-sub {
+        color: rgba(255,255,255,0.36);
+        font-size: 0.82rem;
+        margin: -0.9rem 0 1.2rem;
+        letter-spacing: 0.04em;
     }
 
     .notif-card {
@@ -107,6 +116,19 @@
         background: rgba(255,255,255,0.04);
         color: #fff;
     }
+
+    .notif-legacy-note {
+        color: rgba(255,255,255,0.24);
+        font-size: 0.72rem;
+        margin: 1.2rem 0 0.4rem;
+        letter-spacing: 0.08em;
+    }
+
+    @@media (max-width: 575.98px) {
+        .notif-page { padding: 0.75rem; }
+        .notif-page h2 { font-size: 1.3rem; }
+        .btn-back { display: inline-block; }
+    }
 </style>
 
 <div class="notif-page">
@@ -114,6 +136,7 @@
         📬 我的通知
         <span>共 @Model.Count 条</span>
     </h2>
+    <p class="page-sub">来自人格星图与小站的专属信笺 · 点击卡片读取，已读后仍可回看并前往对应功能。</p>
 
     <div style="margin-bottom:1rem;">
         <a href="/" class="btn-back">← 返回首页</a>
@@ -121,16 +144,53 @@
 
     @if (Model.Any())
     {
-        foreach (var n in Model.OrderByDescending(n => n.CreatedAt))
+        var featureList = Model.Where(n => !string.IsNullOrWhiteSpace(n.FeatureKey)).OrderByDescending(n => n.CreatedAt).ToList();
+        var legacyList = Model.Where(n => string.IsNullOrWhiteSpace(n.FeatureKey)).OrderByDescending(n => n.CreatedAt).ToList();
+
+        foreach (var n in featureList)
         {
-            <div class="notif-card @(n.IsRead ? "read" : "")" onclick="markRead(@n.Id, this)">
-                <div class="notif-title">
-                    <span class="dot @n.Type"></span>
-                    @n.Title
+            var tpl = MyPersonalWebsite.Services.FeatureNotificationCatalog.Find(n.FeatureKey);
+            if (tpl == null)
+            {
+                legacyList.Add(n);
+                continue;
+            }
+            var action = string.IsNullOrWhiteSpace(n.ActionUrl) ? tpl.ActionUrl : n.ActionUrl;
+            var label = string.IsNullOrWhiteSpace(n.ActionLabel) ? tpl.ActionLabel : n.ActionLabel;
+            <a class="notif-card fn-card fn-theme--@tpl.Key @(n.IsRead ? "read" : "")"
+               data-id="@n.Id" data-action="@action" href="@action" aria-label="@n.Title">
+                <div class="fn-card__head">
+                    <span class="fn-orb">@tpl.Glyph</span>
+                    <span class="fn-card__meta">
+                        <span class="fn-eyebrow"><span class="fn-dot"></span>@tpl.Eyebrow@if (!n.IsRead) {<span class="fn-new">NEW</span>}</span>
+                        <span class="fn-title">@n.Title</span>
+                    </span>
                 </div>
-                <div class="notif-msg">@n.Message</div>
-                <div class="notif-time">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
-            </div>
+                <div class="fn-msg">@n.Message</div>
+                <div class="fn-card__foot">
+                    <span class="fn-card__time">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                    <span class="fn-card__cta">@label <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </a>
+        }
+
+        if (legacyList.Any())
+        {
+            if (featureList.Any())
+            {
+                <div class="notif-legacy-note">✦ 来自小站的其他消息</div>
+            }
+            foreach (var n in legacyList.OrderByDescending(n => n.CreatedAt))
+            {
+                <div class="notif-card @(n.IsRead ? "read" : "")" data-id="@n.Id">
+                    <div class="notif-title">
+                        <span class="dot @n.Type"></span>
+                        @n.Title
+                    </div>
+                    <div class="notif-msg">@n.Message</div>
+                    <div class="notif-time">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+            }
         }
     }
     else
@@ -143,23 +203,38 @@
 </div>
 
 <script>
-    function markRead(id, element) {
-        if (element.classList.contains('read')) return;
-        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+    document.addEventListener('click', function (e) {
+        var card = e.target.closest('.notif-card');
+        if (!card) return;
+        var action = card.dataset.action || '';
+        if (card.classList.contains('read')) {
+            if (action && card.tagName !== 'A') {
+                e.preventDefault();
+                window.location.href = action;
+            }
+            return;
+        }
+        e.preventDefault();
+        var id = card.dataset.id;
+        if (!id) return;
+        var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
         fetch('/Home/MarkNotificationRead', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 'RequestVerificationToken': token
             },
-            body: `id=${id}`
+            body: 'id=' + encodeURIComponent(id)
         })
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                element.classList.add('read');
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.success) card.classList.add('read');
+        })
+        .catch(function () {})
+        .then(function () {
+            if (action && action.charAt(0) === '/' && action.charAt(1) !== '/' && action.indexOf('\\') === -1) {
+                window.location.href = action;
             }
-        })
-        .catch(() => {});
-    }
+        });
+    });
 </script>

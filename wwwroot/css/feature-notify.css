@@ -1,0 +1,321 @@
+/* ============================================================
+   Feature Notifications · 每个功能，一套专属的“信笺”风格
+   - 铃铛下拉：.notif-item.fn-item.fn-theme--<key>
+   - 通知中心：.notif-card.fn-card.fn-theme--<key>
+   - 管理台模板卡/预览：任意 .fn-theme--<key> 容器
+   ============================================================ */
+
+.fn-theme--mbti {
+    --fn-a: #f3d398; --fn-a2: #b59cff;
+    --fn-bg: #110b28; --fn-bg2: #241344;
+    --fn-text: #fff8e8; --fn-soft: rgba(255, 248, 232, .72);
+    --fn-border: rgba(243, 211, 152, .30); --fn-glow: rgba(243, 211, 152, .26);
+    --fn-radius: 18px;
+    --fn-title: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --fn-ui: 'Cinzel', 'Cormorant Garamond', 'Noto Serif SC', serif;
+}
+.fn-theme--tarot {
+    --fn-a: #e9d5ff; --fn-a2: #f5a9ff;
+    --fn-bg: #190d30; --fn-bg2: #341458;
+    --fn-text: #fbf5ff; --fn-soft: rgba(251, 245, 255, .72);
+    --fn-border: rgba(233, 213, 255, .28); --fn-glow: rgba(192, 132, 252, .30);
+    --fn-radius: 22px;
+    --fn-title: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --fn-ui: 'Cinzel', 'Cormorant Garamond', 'Noto Serif SC', serif;
+}
+.fn-theme--daily {
+    --fn-a: #86efac; --fn-a2: #5eead4;
+    --fn-bg: #061d17; --fn-bg2: #0d352d;
+    --fn-text: #f2fff7; --fn-soft: rgba(242, 255, 247, .72);
+    --fn-border: rgba(134, 239, 172, .25); --fn-glow: rgba(52, 211, 153, .20);
+    --fn-radius: 12px;
+    --fn-title: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --fn-ui: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+}
+.fn-theme--game {
+    --fn-a: #22d3ee; --fn-a2: #f472b6;
+    --fn-bg: #06101f; --fn-bg2: #190b2c;
+    --fn-text: #ecfeff; --fn-soft: rgba(236, 254, 255, .70);
+    --fn-border: rgba(34, 211, 238, .36); --fn-glow: rgba(244, 114, 182, .26);
+    --fn-radius: 10px;
+    --fn-title: 'Courier New', 'JetBrains Mono', ui-monospace, monospace;
+    --fn-ui: 'Courier New', ui-monospace, monospace;
+}
+.fn-theme--boardgame {
+    --fn-a: #fbbf24; --fn-a2: #34d399;
+    --fn-bg: #191106; --fn-bg2: #0a211b;
+    --fn-text: #fff9ea; --fn-soft: rgba(255, 249, 234, .72);
+    --fn-border: rgba(251, 191, 36, .28); --fn-glow: rgba(52, 211, 153, .20);
+    --fn-radius: 14px;
+    --fn-title: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --fn-ui: 'Cinzel', 'Cormorant Garamond', 'Noto Serif SC', serif;
+}
+.fn-theme--train {
+    --fn-a: #60a5fa; --fn-a2: #a3e635;
+    --fn-bg: #061225; --fn-bg2: #0a263e;
+    --fn-text: #eff6ff; --fn-soft: rgba(239, 246, 255, .74);
+    --fn-border: rgba(96, 165, 250, .32); --fn-glow: rgba(163, 230, 53, .20);
+    --fn-radius: 10px;
+    --fn-title: 'Inter', 'Microsoft YaHei', sans-serif;
+    --fn-ui: 'Courier New', ui-monospace, monospace;
+}
+.fn-theme--blog {
+    --fn-a: #fdba74; --fn-a2: #fde68a;
+    --fn-bg: #1b120b; --fn-bg2: #2d1d11;
+    --fn-text: #fff8ee; --fn-soft: rgba(255, 248, 238, .76);
+    --fn-border: rgba(253, 186, 116, .27); --fn-glow: rgba(253, 186, 116, .20);
+    --fn-radius: 16px;
+    --fn-title: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    --fn-ui: 'Cormorant Garamond', 'Noto Serif SC', 'SimSun', serif;
+}
+.fn-theme--message {
+    --fn-a: #7dd3fc; --fn-a2: #6ee7b7;
+    --fn-bg: #071a22; --fn-bg2: #0b2a33;
+    --fn-text: #f0fbff; --fn-soft: rgba(240, 251, 255, .74);
+    --fn-border: rgba(125, 211, 252, .28); --fn-glow: rgba(110, 231, 183, .20);
+    --fn-radius: 22px;
+    --fn-title: 'Inter', 'Microsoft YaHei', sans-serif;
+    --fn-ui: 'Inter', 'Microsoft YaHei', sans-serif;
+}
+
+/* ---------- 共享：光球 / 眉标 / 标题 / 正文 ---------- */
+.fn-orb {
+    flex: 0 0 auto;
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    color: #12101f;
+    font-family: var(--fn-title, 'Inter', sans-serif);
+    font-size: 1.12rem; font-weight: 700; line-height: 1;
+    background: linear-gradient(140deg, var(--fn-a), var(--fn-a2));
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, .05), 0 8px 24px var(--fn-glow);
+    position: relative; z-index: 1;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .25);
+}
+.fn-eyebrow {
+    display: flex; align-items: center; gap: .4rem;
+    font-family: var(--fn-ui, 'Inter', sans-serif);
+    font-size: .56rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--fn-a); line-height: 1.4;
+}
+.fn-eyebrow .fn-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fn-a); box-shadow: 0 0 8px var(--fn-a); }
+.fn-new {
+    display: inline-flex; align-items: center;
+    padding: .1rem .38rem; margin-left: .35rem;
+    border-radius: 999px;
+    border: 1px solid var(--fn-border);
+    background: rgba(255, 255, 255, .06);
+    color: var(--fn-a);
+    font-family: var(--fn-ui, 'Inter', sans-serif);
+    font-size: .48rem; letter-spacing: .16em; line-height: 1.5;
+    vertical-align: middle;
+}
+.fn-title { color: var(--fn-text); font-family: var(--fn-title, 'Inter', sans-serif); font-weight: 700; letter-spacing: .01em; text-wrap: balance; }
+.fn-msg { color: var(--fn-soft); }
+.fn-cta {
+    display: inline-flex; align-items: center; gap: .32rem;
+    color: var(--fn-a); font-family: var(--fn-ui, 'Inter', sans-serif);
+    font-size: .62rem; font-weight: 600; letter-spacing: .08em; white-space: nowrap;
+    transition: gap .25s ease, color .25s ease;
+}
+.fn-cta i { font-size: .7rem; }
+
+/* ---------- 铃铛下拉里的功能通知 ---------- */
+.notif-item.fn-item {
+    position: relative; display: flex; align-items: flex-start; gap: .72rem;
+    margin: .4rem .6rem; padding: .82rem .82rem .78rem;
+    border-radius: var(--fn-radius);
+    border: 1px solid var(--fn-border);
+    background: linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+    color: var(--fn-text);
+    text-decoration: none;
+    overflow: hidden;
+    opacity: 1;
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1), border-color .3s ease, box-shadow .3s ease, opacity .3s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.notif-item.fn-item::before {
+    content: ''; position: absolute; right: -42px; top: -62px; width: 190px; height: 190px;
+    background: radial-gradient(circle, var(--fn-glow), transparent 68%);
+    pointer-events: none;
+}
+.notif-item.fn-item:hover {
+    opacity: 1; transform: translateY(-2px);
+    border-color: var(--fn-a);
+    background: linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.notif-item.fn-item.read { opacity: .58; }
+.notif-item.fn-item.read:hover { opacity: 1; }
+.notif-item.fn-item .fn-content { flex: 1; min-width: 0; position: relative; z-index: 1; display: block; }
+.fn-item .fn-orb { width: 36px; height: 36px; font-size: 1.06rem; margin-top: .1rem; }
+.fn-item .fn-title { font-size: 1.02rem; line-height: 1.32; margin-top: .2rem; }
+.fn-item .fn-title, .fn-card .fn-title { display: block; }
+.fn-item .fn-msg {
+    font-size: .75rem; line-height: 1.62; margin-top: .16rem;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; white-space: normal; text-overflow: clip;
+}
+.fn-item .fn-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .38rem; }
+.fn-item .fn-time { margin: 0; color: var(--fn-soft); opacity: .55; font-size: .58rem; letter-spacing: .06em; }
+.fn-item .fn-cta { font-size: .59rem; }
+.fn-item .fn-cta i { transition: transform .25s ease; }
+.notif-item.fn-item:hover .fn-cta i { transform: translateX(3px); }
+
+/* ---------- 通知中心里的大卡片 ---------- */
+.notif-page { max-width: 780px; }
+.notif-card.fn-card {
+    position: relative; display: block; overflow: hidden;
+    padding: 1.45rem 1.6rem 1.25rem;
+    margin-bottom: 1rem;
+    border-radius: var(--fn-radius);
+    border: 1px solid var(--fn-border);
+    background: linear-gradient(135deg, var(--fn-bg) 0%, var(--fn-bg2) 100%);
+    color: var(--fn-text);
+    text-decoration: none;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .06);
+    opacity: 1;
+    cursor: pointer;
+    transition: transform .35s cubic-bezier(.2, .7, .2, 1), border-color .35s ease, box-shadow .35s ease, opacity .35s ease;
+}
+.notif-card.fn-card::before {
+    content: ''; position: absolute; right: -70px; top: -120px; width: 360px; height: 360px;
+    background: radial-gradient(circle, var(--fn-glow), transparent 68%);
+    pointer-events: none;
+}
+.notif-card.fn-card::after {
+    content: ''; position: absolute; left: 1.6rem; right: 1.6rem; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--fn-a), transparent);
+    opacity: .45;
+}
+.notif-card.fn-card:hover {
+    opacity: 1; transform: translateY(-3px);
+    border-color: var(--fn-a);
+    background: linear-gradient(135deg, var(--fn-bg) 0%, var(--fn-bg2) 100%);
+    box-shadow: 0 26px 64px rgba(0, 0, 0, .34), 0 0 0 1px var(--fn-border);
+}
+.notif-card.fn-card.read { opacity: .62; }
+.notif-card.fn-card.read:hover { opacity: .96; }
+.fn-card__head { position: relative; z-index: 1; display: flex; align-items: center; gap: .95rem; }
+.fn-card .fn-orb { width: 54px; height: 54px; font-size: 1.55rem; box-shadow: 0 0 0 5px rgba(255, 255, 255, .05), 0 10px 30px var(--fn-glow); }
+.fn-card__meta { flex: 1; min-width: 0; }
+.fn-card .fn-eyebrow { font-size: .6rem; letter-spacing: .2em; }
+.fn-card .fn-title { font-size: 1.62rem; line-height: 1.22; margin-top: .28rem; }
+.fn-card .fn-msg {
+    position: relative; z-index: 1;
+    display: block; overflow: visible; -webkit-line-clamp: unset;
+    margin-top: .95rem; font-size: .93rem; line-height: 1.88;
+    white-space: pre-line;
+}
+.fn-card__foot {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    margin-top: 1.05rem; padding-top: .85rem;
+    border-top: 1px solid var(--fn-border);
+}
+.fn-card__time { color: var(--fn-soft); opacity: .58; font-family: var(--fn-ui, 'Inter', sans-serif); font-size: .64rem; letter-spacing: .08em; }
+.fn-card__cta {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .52rem 1.05rem; border-radius: 999px;
+    border: 1px solid var(--fn-border);
+    background: rgba(255, 255, 255, .04);
+    color: var(--fn-a); font-family: var(--fn-ui, 'Inter', sans-serif);
+    font-size: .76rem; font-weight: 700; letter-spacing: .08em;
+    transition: background .3s ease, color .3s ease, border-color .3s ease, gap .3s ease;
+}
+.fn-card:hover .fn-card__cta { background: linear-gradient(135deg, var(--fn-a), var(--fn-a2)); color: #141020; border-color: transparent; gap: .65rem; }
+.fn-card__cta i { font-size: .8rem; }
+
+/* ---------- 每个主题的一点小个性 ---------- */
+.fn-theme--mbti.fn-card, .fn-theme--mbti.fn-item {
+    background-image: radial-gradient(1px 1px at 88% 18%, rgba(255, 244, 214, .65), transparent),
+        radial-gradient(1px 1px at 72% 72%, rgba(255, 244, 214, .35), transparent),
+        radial-gradient(1.5px 1.5px at 94% 64%, rgba(181, 156, 255, .55), transparent),
+        radial-gradient(circle at 86% 12%, rgba(243, 211, 152, .14), transparent 42%),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+}
+.fn-theme--mbti .fn-orb { box-shadow: 0 0 0 4px rgba(243, 211, 152, .10), 0 0 28px rgba(243, 211, 152, .42); }
+
+.fn-theme--tarot.fn-card, .fn-theme--tarot.fn-item {
+    background-image: radial-gradient(circle at 90% 6%, transparent 0 44px, rgba(233, 213, 255, .13) 45px 47px, transparent 48px),
+        radial-gradient(circle at 90% 6%, transparent 0 64px, rgba(245, 169, 255, .08) 65px 66px, transparent 67px),
+        radial-gradient(circle at 20% 100%, rgba(192, 132, 252, .22), transparent 50%),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+}
+.fn-theme--tarot .fn-orb { border-radius: 50% 50% 50% 12px; box-shadow: 0 0 28px rgba(192, 132, 252, .5); }
+
+.fn-theme--daily.fn-card, .fn-theme--daily.fn-item {
+    background-image: repeating-linear-gradient(90deg, transparent 0 37px, rgba(134, 239, 172, .045) 37px 38px),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+}
+.fn-theme--daily .fn-orb { border-radius: 7px; box-shadow: 0 0 0 4px rgba(134, 239, 172, .08), 0 8px 22px rgba(52, 211, 153, .35); }
+.fn-theme--daily .fn-title { letter-spacing: .05em; }
+
+.fn-theme--game.fn-card, .fn-theme--game.fn-item {
+    background-image: linear-gradient(rgba(34, 211, 238, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, .055) 1px, transparent 1px),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+    background-size: 22px 22px, 22px 22px, 100% 100%;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px rgba(244, 114, 182, .08), inset 0 0 34px rgba(34, 211, 238, .06);
+}
+.fn-theme--game .fn-orb { border-radius: 7px; transform: rotate(-2deg); box-shadow: 4px 4px 0 rgba(244, 114, 182, .45), 0 0 24px rgba(34, 211, 238, .35); }
+.fn-theme--game .fn-title { text-shadow: 0 0 22px rgba(34, 211, 238, .35); letter-spacing: -.01em; }
+.fn-theme--game .fn-eyebrow { letter-spacing: .12em; }
+
+.fn-theme--boardgame.fn-card, .fn-theme--boardgame.fn-item {
+    background-image: radial-gradient(circle at 14% 20%, rgba(251, 191, 36, .12), transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(52, 211, 153, .12), transparent 42%),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+    border-width: 1px 1px 1px 4px;
+    border-left-color: var(--fn-a);
+}
+.fn-theme--boardgame .fn-orb { border-radius: 10px; box-shadow: inset 0 0 0 2px rgba(18, 16, 31, .35), 0 8px 22px rgba(251, 191, 36, .35); }
+.fn-theme--boardgame .fn-title { letter-spacing: .03em; }
+
+.fn-theme--train.fn-card, .fn-theme--train.fn-item {
+    background-image: repeating-linear-gradient(-45deg, rgba(96, 165, 250, .055) 0 9px, transparent 9px 24px),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+    border-left-width: 4px; border-left-color: var(--fn-a);
+}
+.fn-theme--train .fn-orb { border-radius: 9px; box-shadow: 0 0 0 4px rgba(96, 165, 250, .10), 0 0 26px rgba(96, 165, 250, .38); }
+.fn-theme--train .fn-title { font-weight: 800; letter-spacing: .02em; }
+
+.fn-theme--blog.fn-card, .fn-theme--blog.fn-item {
+    background-image: linear-gradient(90deg, rgba(253, 186, 116, .06) 0 1px, transparent 1px),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+    background-size: 44px 100%, 100% 100%;
+    border-radius: 14px 14px 14px 4px;
+}
+.fn-theme--blog .fn-orb { border-radius: 50% 50% 50% 8px; box-shadow: inset 0 0 0 2px rgba(27, 18, 11, .35), 0 8px 22px rgba(253, 186, 116, .3); }
+.fn-theme--blog .fn-title { letter-spacing: .05em; line-height: 1.35; }
+.fn-theme--blog .fn-msg { font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif; line-height: 1.95; }
+
+.fn-theme--message.fn-card, .fn-theme--message.fn-item {
+    background-image: radial-gradient(circle at 88% 14%, rgba(125, 211, 252, .16), transparent 42%),
+        radial-gradient(circle at 10% 92%, rgba(110, 231, 183, .12), transparent 44%),
+        linear-gradient(135deg, var(--fn-bg), var(--fn-bg2));
+}
+.fn-theme--message.fn-card { border-radius: 24px 24px 24px 8px; }
+.notif-item.fn-theme--message.fn-item { border-radius: 18px 18px 18px 6px; }
+.fn-theme--message .fn-orb { border-radius: 14px 14px 14px 5px; box-shadow: 0 8px 22px rgba(125, 211, 252, .3); }
+.fn-theme--message .fn-title { font-weight: 700; letter-spacing: .01em; }
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 575.98px) {
+    .notif-dropdown { position: fixed; left: 10px; right: 10px; top: 62px; width: auto; max-height: 78vh; margin-top: 0; }
+    .notif-list { max-height: none; }
+    .notif-item.fn-item { margin: .35rem .45rem; padding: .78rem .7rem; gap: .62rem; }
+    .fn-item .fn-title { font-size: .98rem; }
+    .notif-card.fn-card { padding: 1.2rem 1.1rem 1.05rem; border-radius: 18px; }
+    .fn-card .fn-orb { width: 44px; height: 44px; font-size: 1.3rem; }
+    .fn-card .fn-title { font-size: 1.32rem; }
+    .fn-card .fn-msg { font-size: .88rem; line-height: 1.82; }
+    .fn-card__foot { flex-wrap: wrap; }
+    .fn-card__cta { padding: .46rem .9rem; font-size: .72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notif-item.fn-item, .notif-card.fn-card, .fn-cta, .fn-card__cta { transition: none !important; }
+    .notif-item.fn-item:hover, .notif-card.fn-card:hover { transform: none; }
+}

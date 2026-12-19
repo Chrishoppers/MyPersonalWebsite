@@ -32,10 +32,10 @@ namespace MyPersonalWebsite.Controllers
         }
 
         [HttpGet("sessions")]
-        public async Task<IActionResult> Sessions(string? search = null, string? mode = null, string? status = null, int page = 1, int pageSize = 20)
+        public async Task<IActionResult> Sessions(string? search = null, string? mode = null, string? status = null, int page = 1, int pageSize = 20, int? userId = null)
         {
             var deny = Deny(); if (deny != null) return deny;
-            return Ok(await _admin.GetSessionsAsync(search, mode, status, page, pageSize));
+            return Ok(await _admin.GetSessionsAsync(search, mode, status, page, pageSize, userId));
         }
 
         [HttpGet("session/{publicId}")]

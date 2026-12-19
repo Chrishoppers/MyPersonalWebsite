@@ -1,0 +1,34 @@
+const task = await useTaskSpace("eidolon v1.0.3 移动与数据可见性");
+const page = task.page("p1");
+const sleep = (ms) => page.waitForTimeout(ms);
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+await page.cdp("Network.setCacheDisabled", { cacheDisabled: true });
+// current page should be in sessions tab, filtered demo; if not, reload
+try { await page.goto("http://127.0.0.1:5088/Auth/Login?demo=admin&returnUrl=/Admin/Mbti"); } catch (e) { console.log("GOTO_WARN", String(e).slice(0, 140)); }
+await page.waitForFunction(() => location.pathname.toLowerCase().startsWith("/admin/mbti"), undefined, { timeout: 25000 });
+await page.waitForFunction(() => !!document.querySelector("#mbtaPanel-overview .mbta-kpi"), undefined, { timeout: 25000 });
+await sleep(900);
+await page.evaluate(() => document.querySelector('.mbta-tab[data-mbta-tab="sessions"]').click());
+await sleep(1500);
+await page.evaluate(() => document.querySelector("#mbtaPanel-sessions .mbta-scope-banner")?.scrollIntoView({ block: "start" }));
+await sleep(700);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/v103-admin-sessions-cards-mobile.png" });
+await page.evaluate(() => document.querySelector("#mbtaPanel-sessions .mbta-session-card")?.scrollIntoView({ block: "center" }));
+await sleep(500);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/v103-admin-session-card-mobile.png" });
+await page.evaluate(() => document.querySelector('.mbta-tab[data-mbta-tab="ai"]').click());
+await sleep(1500);
+await page.evaluate(() => document.querySelector("#mbtaPanel-ai .mbta-log-cards")?.scrollIntoView({ block: "start" }));
+await sleep(700);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/v103-admin-ai-logs-mobile.png" });
+await page.evaluate(() => document.querySelector('.mbta-tab[data-mbta-tab="users"]').click());
+await sleep(1200);
+await page.evaluate(() => document.querySelector("#mbtaPanel-users .mbta-user-card")?.scrollIntoView({ block: "start" }));
+await sleep(600);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/v103-admin-users-cards-mobile.png" });
+await page.evaluate(() => document.querySelector('.mbta-tab[data-mbta-tab="settings"]').click());
+await sleep(700);
+await page.evaluate(() => window.scrollTo(0, 0));
+await sleep(500);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/v103-admin-settings-mobile.png" });
+console.log("SHOTS_DONE", await page.evaluate(() => ({ tabs: [...document.querySelectorAll(".mbta-tab")].map(t => Math.round(t.getBoundingClientRect().right)), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })));

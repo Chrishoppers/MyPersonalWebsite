@@ -79,10 +79,15 @@ namespace MyPersonalWebsite.Services.Mbti
             {
                 foreach (var a in await _localAuth.GetAllAsync())
                 {
-                    map[a.Id] = new KnownUser
+                    // 站点用户优先；本地演示账号只在同一 ID 未被站点账号占用时补入，
+                    // 避免两套账号体系自增 ID 重叠时把真实站点用户“覆盖”成 demo/admin。
+                    if (!map.ContainsKey(a.Id))
                     {
-                        Id = a.Id, Username = a.Username, Email = a.Email, IsAdmin = a.IsAdmin, Source = "local-demo"
-                    };
+                        map[a.Id] = new KnownUser
+                        {
+                            Id = a.Id, Username = a.Username, Email = a.Email, IsAdmin = a.IsAdmin, Source = "local-demo"
+                        };
+                    }
                 }
             }
             catch (Exception ex)
@@ -361,7 +366,7 @@ namespace MyPersonalWebsite.Services.Mbti
         // 测评记录列表 / 详情
         // ============================================================
 
-        public async Task<object> GetSessionsAsync(string? search, string? mode, string? status, int page = 1, int pageSize = 20)
+        public async Task<object> GetSessionsAsync(string? search, string? mode, string? status, int page = 1, int pageSize = 20, int? userId = null)
         {
             var settings = await _db.MbtiSettings.AsNoTracking().FirstOrDefaultAsync() ?? new MbtiSettings();
             var sessions = await _db.MbtiSessions.AsNoTracking().OrderByDescending(s => s.StartedAtUtc).ToListAsync();
@@ -369,6 +374,8 @@ namespace MyPersonalWebsite.Services.Mbti
             var userMap = users.ToDictionary(u => u.Id, u => u.Username);
 
             IEnumerable<MbtiSession> q = sessions;
+            if (userId.HasValue && userId.Value > 0)
+                q = q.Where(s => s.UserId == userId.Value);
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim();
@@ -428,7 +435,35 @@ namespace MyPersonalWebsite.Services.Mbti
                 hasReport = !string.IsNullOrEmpty(s.ResultJson)
             }).ToList();
 
-            return new { success = true, total, page, pageSize, items, settings = new { weeklyLimit = settings.WeeklyLimit } };
+            // 管理员端「按用户查看」用的全量用户清单（含没有测评的用户，便于确认覆盖范围）。
+            var sessionUsers = users.Select(u =>
+            {
+                var own = sessions.Where(s => s.UserId == u.Id).ToList();
+                return new
+                {
+                    userId = u.Id,
+                    username = u.Username,
+                    email = u.Email,
+                    isAdmin = u.IsAdmin,
+                    source = u.Source,
+                    count = own.Count,
+                    completed = own.Count(s => !s.IsVoided && s.Status == "completed"),
+                    terminated = own.Count(s => !s.IsVoided && s.Status == "terminated"),
+                    lastAt = own.Count == 0 ? null : MbtiClock.ToIsoChina(own.Max(s => s.LastActivityAtUtc))
+                };
+            }).OrderByDescending(u => u.isAdmin).ThenBy(u => u.userId).ToList();
+            var totalUsersWithSessions = sessions.Select(s => s.UserId).Distinct().Count();
+            var totalDataOwners = sessionUsers.Count(u => u.count > 0);
+
+            return new
+            {
+                success = true, total, page, pageSize, items,
+                users = sessionUsers,
+                totalUsers = sessionUsers.Count,
+                usersWithSessions = totalUsersWithSessions,
+                dataOwners = totalDataOwners,
+                settings = new { weeklyLimit = settings.WeeklyLimit }
+            };
         }
 
         public async Task<object> GetSessionDetailAsync(string publicId)

@@ -1,0 +1,539 @@
+@model MyPersonalWebsite.Controllers.FeatureNotifyPageViewModel
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@using MyPersonalWebsite.Services
+@{
+    ViewData["Title"] = "新功能通知";
+    var jsonOpts = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+    var templatesJson = JsonSerializer.Serialize(Model.Templates, jsonOpts);
+    var recipientsJson = JsonSerializer.Serialize(Model.Recipients.Select(r => new
+    {
+        id = r.Id,
+        username = r.Username,
+        email = r.Email,
+        isAdmin = r.IsAdmin,
+        isApproved = r.IsApproved
+    }), jsonOpts);
+    var totalRecipients = Model.Recipients.Count;
+}
+
+<style>
+    .fn-admin {
+        position: relative;
+        min-height: 100vh;
+        padding: 2.2rem 1rem 4.5rem;
+        color: #f1efff;
+        font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+        background:
+            radial-gradient(1100px 520px at 8% -8%, rgba(124, 92, 255, .16), transparent 62%),
+            radial-gradient(900px 480px at 96% 2%, rgba(243, 211, 152, .10), transparent 64%),
+            radial-gradient(800px 600px at 50% 110%, rgba(64, 200, 220, .08), transparent 65%),
+            #060813;
+    }
+    .fn-admin *, .fn-admin *::before, .fn-admin *::after { box-sizing: border-box; }
+    .fn-wrap { max-width: 1240px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .fn-crumb { display: flex; align-items: center; gap: .6rem; font-size: .76rem; color: rgba(235, 232, 255, .42); margin-bottom: 1.7rem; flex-wrap: wrap; }
+    .fn-crumb a { color: rgba(243, 211, 152, .86); text-decoration: none; transition: color .25s; }
+    .fn-crumb a:hover { color: #fff3d6; }
+    .fn-crumb span.sep { opacity: .35; }
+
+    .fn-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.6rem; flex-wrap: wrap; margin-bottom: 1.35rem; }
+    .fn-kicker { font-family: 'Cinzel', 'Cormorant Garamond', serif; font-size: .66rem; letter-spacing: .26em; color: #f3d398; text-transform: uppercase; display: flex; align-items: center; gap: .55rem; }
+    .fn-kicker::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #f3d398; box-shadow: 0 0 12px rgba(243, 211, 152, .9); }
+    .fn-admin h1 { font-family: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'SimSun', serif; font-weight: 700; font-size: clamp(2.15rem, 4.4vw, 3.5rem); line-height: 1.14; margin: .55rem 0 .55rem; color: #fff9ec; letter-spacing: .01em; }
+    .fn-admin h1 em { font-style: normal; background: linear-gradient(100deg, #f3d398 0%, #c9b6ff 55%, #8fe6f0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .fn-lead { max-width: 640px; color: rgba(235, 232, 255, .56); font-size: .9rem; line-height: 1.85; margin: 0; }
+    .fn-top__tools { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
+    .fn-chip { display: inline-flex; align-items: center; gap: .38rem; padding: .38rem .78rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.035); color: rgba(245,243,255,.7); font-size: .69rem; letter-spacing: .05em; }
+    .fn-chip b { color: #f3d398; font-weight: 600; }
+    .fn-chip--live { border-color: rgba(134,239,172,.25); color: #a7f3d0; }
+    .fn-chip--local { border-color: rgba(243,211,152,.28); color: #f3d398; }
+
+    .fn-path { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.15rem; font-size: .68rem; letter-spacing: .1em; color: rgba(235,232,255,.36); font-family: 'Cinzel', serif; }
+    .fn-path b { color: rgba(243, 211, 152, .8); font-weight: 500; }
+    .fn-path i { font-style: normal; opacity: .3; }
+
+    .fn-grid { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, .87fr); gap: 1rem; align-items: start; }
+    .fn-panel { position: relative; border-radius: 24px; border: 1px solid rgba(255,255,255,.075); background: linear-gradient(160deg, rgba(18, 21, 43, .86), rgba(10, 12, 26, .84)); box-shadow: 0 22px 60px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.05); padding: 1.35rem 1.35rem 1.3rem; backdrop-filter: blur(6px); }
+    .fn-panel__title { display: flex; align-items: center; gap: .55rem; font-family: 'Cormorant Garamond', 'Noto Serif SC', 'SimSun', serif; font-size: 1.22rem; font-weight: 700; color: #fff8ea; margin-bottom: 1rem; letter-spacing: .015em; }
+    .fn-panel__title > span { display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; border: 1px solid rgba(243,211,152,.36); color: #f3d398; font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .02em; font-weight: 500; flex: 0 0 auto; }
+    .fn-panel__title small { margin-left: auto; font-family: 'Inter', sans-serif; font-size: .65rem; font-weight: 400; color: rgba(235,232,255,.34); letter-spacing: .04em; }
+
+    /* 模板选择 */
+    .fn-tplgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.35rem; }
+    .fn-tpl {
+        position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+        padding: .72rem .72rem .7rem; border-radius: 14px; cursor: pointer; text-align: left;
+        border: 1px solid var(--fn-border, rgba(255,255,255,.1));
+        background: linear-gradient(150deg, var(--fn-bg, #15182b), var(--fn-bg2, #1d2140));
+        color: var(--fn-text, #fff);
+        overflow: hidden; transition: transform .28s cubic-bezier(.2,.7,.2,1), border-color .28s, box-shadow .28s;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+        font-family: inherit;
+    }
+    .fn-tpl::after { content: ''; position: absolute; right: -32px; top: -42px; width: 104px; height: 104px; background: radial-gradient(circle, var(--fn-glow, rgba(255,255,255,.12)), transparent 68%); pointer-events: none; }
+    .fn-tpl:hover { transform: translateY(-2px); border-color: var(--fn-a); box-shadow: 0 10px 26px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.07); }
+    .fn-tpl.is-active { border-color: var(--fn-a); box-shadow: 0 0 0 1px var(--fn-a), 0 12px 32px rgba(0,0,0,.3), 0 0 26px var(--fn-glow); transform: translateY(-2px); }
+    .fn-tpl.is-active::before { content: '✓'; position: absolute; right: .52rem; top: .48rem; z-index: 3; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: linear-gradient(135deg, var(--fn-a), var(--fn-a2)); color: #10101c; font-size: .62rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+    .fn-tpl .fn-orb { width: 32px; height: 32px; font-size: .98rem; box-shadow: 0 0 0 3px rgba(255,255,255,.05), 0 5px 16px var(--fn-glow); }
+    .fn-tpl__name { font-family: var(--fn-title, 'Inter', sans-serif); font-size: .96rem; font-weight: 700; color: var(--fn-text); line-height: 1.2; letter-spacing: .02em; position: relative; z-index: 1; }
+    .fn-tpl__kick { position: relative; z-index: 1; font-family: var(--fn-ui, 'Inter', sans-serif); font-size: .5rem; letter-spacing: .15em; text-transform: uppercase; color: var(--fn-a); opacity: .88; line-height: 1.4; }
+
+    /* 表单 */
+    .fn-field { margin-bottom: 1rem; }
+    .fn-field label { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; font-size: .76rem; font-weight: 600; letter-spacing: .06em; color: rgba(245,243,255,.86); margin-bottom: .42rem; }
+    .fn-field label .fn-counter { font-family: 'Courier New', monospace; font-size: .66rem; font-weight: 400; color: rgba(235,232,255,.32); letter-spacing: .02em; }
+    .fn-field input[type="text"], .fn-field textarea {
+        width: 100%; border-radius: 13px; border: 1px solid rgba(255,255,255,.095);
+        background: rgba(5, 7, 17, .58); color: #fbf9ff; padding: .78rem .9rem;
+        font-family: inherit; font-size: .88rem; line-height: 1.75; outline: none;
+        transition: border-color .25s, box-shadow .25s, background .25s;
+    }
+    .fn-field textarea { resize: vertical; min-height: 112px; display: block; }
+    .fn-field input[type="text"]::placeholder, .fn-field textarea::placeholder { color: rgba(235,232,255,.24); }
+    .fn-field input[type="text"]:focus, .fn-field textarea:focus { border-color: rgba(243,211,152,.55); box-shadow: 0 0 0 3px rgba(243,211,152,.09); background: rgba(8, 10, 23, .8); }
+    .fn-hint { font-size: .68rem; line-height: 1.65; color: rgba(235,232,255,.34); margin-top: .38rem; }
+    .fn-hint b { color: rgba(243,211,152,.72); font-weight: 500; }
+
+    /* 预览 */
+    .fn-previewwrap { border-radius: 18px; padding: .95rem; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 18px 18px; background-color: rgba(3, 5, 12, .38); border: 1px solid rgba(255,255,255,.045); }
+    .fn-previewwrap .notif-card.fn-card { margin: 0; cursor: default; pointer-events: none; width: 100%; }
+    .fn-previewnote { font-size: .67rem; line-height: 1.7; color: rgba(235,232,255,.32); margin: .65rem .1rem 0; }
+    .fn-preview-empty { text-align: center; padding: 2rem; color: rgba(235,232,255,.3); font-size: .8rem; }
+
+    /* 收件人 */
+    .fn-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+    .fn-mode { position: relative; display: flex; flex-direction: column; gap: .15rem; padding: .62rem .72rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.085); background: rgba(255,255,255,.025); cursor: pointer; transition: border-color .25s, background .25s; }
+    .fn-mode input { position: absolute; opacity: 0; pointer-events: none; }
+    .fn-mode span { font-size: .78rem; font-weight: 600; color: rgba(245,243,255,.8); }
+    .fn-mode em { font-style: normal; font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .09em; color: rgba(235,232,255,.32); }
+    .fn-mode:hover { border-color: rgba(243,211,152,.3); }
+    .fn-mode.is-active { border-color: rgba(243,211,152,.62); background: linear-gradient(145deg, rgba(243,211,152,.12), rgba(167,139,250,.08)); box-shadow: inset 0 0 0 1px rgba(243,211,152,.14); }
+    .fn-mode.is-active span { color: #fff5df; }
+    .fn-mode.is-active em { color: rgba(243,211,152,.72); }
+
+    .fn-recipients { margin-top: .7rem; border: 1px solid rgba(255,255,255,.07); border-radius: 13px; background: rgba(4,6,14,.36); overflow: hidden; }
+    .fn-recipients[hidden] { display: none; }
+    .fn-recipients__bar { display: flex; align-items: center; justify-content: space-between; padding: .48rem .7rem; border-bottom: 1px solid rgba(255,255,255,.05); font-size: .66rem; color: rgba(235,232,255,.36); }
+    .fn-recipients__bar button { background: none; border: none; color: rgba(243,211,152,.82); font-size: .66rem; cursor: pointer; padding: .1rem .35rem; }
+    .fn-recipients__bar button:hover { color: #fff; }
+    .fn-recipients__list { max-height: 170px; overflow: auto; padding: .35rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+    .fn-recipient { display: inline-flex; align-items: center; gap: .38rem; padding: .32rem .58rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.075); background: rgba(255,255,255,.03); font-size: .7rem; color: rgba(245,243,255,.76); cursor: pointer; }
+    .fn-recipient input { accent-color: #f3d398; width: 13px; height: 13px; margin: 0; }
+    .fn-recipient em { font-style: normal; color: rgba(235,232,255,.32); font-size: .6rem; }
+    .fn-recipient:hover { border-color: rgba(243,211,152,.35); }
+    .fn-recipient.is-admin { border-color: rgba(167,139,250,.24); }
+    .fn-selfnote { font-size: .68rem; line-height: 1.7; color: rgba(235,232,255,.34); margin-top: .55rem; }
+    .fn-selfnote b { color: rgba(243,211,152,.8); font-weight: 500; }
+
+    /* 发送条 */
+    .fn-sendbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; padding: .9rem 1.2rem; border-radius: 18px; border: 1px solid rgba(243,211,152,.22); background: linear-gradient(100deg, rgba(34, 27, 46, .95), rgba(18, 18, 36, .95)); box-shadow: 0 16px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05); }
+    .fn-sendbar__note { font-size: .78rem; color: rgba(245,243,255,.62); line-height: 1.6; }
+    .fn-sendbar__note b { color: #f3d398; font-weight: 600; }
+    .fn-sendbar__note small { display: block; font-size: .64rem; color: rgba(235,232,255,.33); margin-top: .12rem; }
+    .fn-sendbar__actions { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; }
+    .fn-ghostbtn, .fn-primarybtn { appearance: none; border-radius: 999px; padding: .64rem 1.15rem; font-family: 'Inter', 'Microsoft YaHei', sans-serif; font-size: .76rem; font-weight: 600; letter-spacing: .04em; cursor: pointer; transition: transform .25s, box-shadow .25s, background .25s, color .25s, border-color .25s; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; justify-content: center; }
+    .fn-ghostbtn { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); color: rgba(245,243,255,.66); }
+    .fn-ghostbtn:hover { border-color: rgba(243,211,152,.4); color: #fff5e2; background: rgba(243,211,152,.06); }
+    .fn-primarybtn { border: 1px solid transparent; background: linear-gradient(120deg, #f3d398 0%, #f7e2b8 45%, #cbb8ff 100%); color: #1b1629; box-shadow: 0 10px 26px rgba(243,211,152,.22); }
+    .fn-primarybtn:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(243,211,152,.3); }
+    .fn-primarybtn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .fn-result { margin-top: .85rem; border-radius: 14px; padding: .8rem 1.05rem; font-size: .8rem; line-height: 1.65; display: flex; align-items: center; gap: .55rem; }
+    .fn-result[hidden] { display: none; }
+    .fn-result--ok { border: 1px solid rgba(134,239,172,.36); background: rgba(16,185,129,.1); color: #c6ffe1; }
+    .fn-result--err { border: 1px solid rgba(251,113,133,.38); background: rgba(244,63,94,.1); color: #ffd6dd; }
+
+    /* 历史 */
+    .fn-history { margin-top: 1rem; }
+    .fn-histlist { display: flex; flex-direction: column; gap: .45rem; }
+    .fn-hist { display: flex; align-items: center; gap: .7rem; padding: .58rem .72rem; border-radius: 12px; border: 1px solid var(--fn-border, rgba(255,255,255,.08)); background: linear-gradient(135deg, rgba(255,255,255,.025), rgba(255,255,255,.01)); }
+    .fn-hist__glyph { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(140deg, var(--fn-a), var(--fn-a2)); color: #12101f; font-weight: 700; font-size: .88rem; }
+    .fn-hist__main { flex: 1; min-width: 0; }
+    .fn-hist__title { font-size: .82rem; font-weight: 600; color: rgba(250,248,255,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fn-hist__meta { display: flex; gap: .5rem; flex-wrap: wrap; font-size: .64rem; color: rgba(235,232,255,.36); margin-top: .1rem; }
+    .fn-hist__feat { color: var(--fn-a); font-family: var(--fn-ui, 'Inter', sans-serif); letter-spacing: .06em; }
+    .fn-hist__state { flex: 0 0 auto; font-size: .62rem; padding: .18rem .5rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); color: rgba(235,232,255,.48); white-space: nowrap; }
+    .fn-hist__state.unread { border-color: rgba(243,211,152,.35); color: #f3d398; }
+    .fn-histempty { text-align: center; padding: 1.5rem 1rem; color: rgba(235,232,255,.3); font-size: .78rem; border: 1px dashed rgba(255,255,255,.08); border-radius: 14px; }
+
+    .fn-footnote { margin-top: 1.2rem; font-size: .68rem; line-height: 1.8; color: rgba(235,232,255,.3); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .fn-footnote a { color: rgba(243,211,152,.65); text-decoration: none; }
+
+    @@media (max-width: 1080px) {
+        .fn-grid { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 700px) {
+        .fn-admin { padding: 1.4rem .6rem 3rem; }
+        .fn-top { align-items: flex-start; }
+        .fn-panel { padding: 1.05rem .9rem 1rem; border-radius: 18px; }
+        .fn-tplgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .fn-modes { grid-template-columns: 1fr; }
+        .fn-mode { flex-direction: row; align-items: center; justify-content: space-between; }
+        .fn-sendbar { padding: .85rem .85rem; }
+        .fn-sendbar__actions { width: 100%; }
+        .fn-sendbar__actions .fn-primarybtn { flex: 1; }
+        .fn-hist { flex-wrap: wrap; }
+        .fn-hist__state { margin-left: 36px; }
+    }
+</style>
+
+<div class="fn-admin">
+    <div class="fn-wrap">
+        <div class="fn-crumb">
+            <a href="/Admin/Dashboard"><i class="bi bi-arrow-left"></i> 返回管理台</a>
+            <span class="sep">/</span>
+            <a href="/Admin/Notifications">旧版通知管理</a>
+            <span class="sep">/</span>
+            <span>新功能通知</span>
+        </div>
+
+        <div class="fn-top">
+            <div>
+                <div class="fn-kicker">Notification Atelier · 新功能信笺</div>
+                <h1>让每个功能，<em>用自己的语气说话。</em></h1>
+                <p class="fn-lead">为一次更新选一件合适的信封：八种功能，八种气质。写下标题与正文，先看收件人视角的效果，再把信寄给全部用户、指定的人，或者先寄给自己看看。</p>
+            </div>
+            <div class="fn-top__tools">
+                <span class="fn-chip"><b>8</b> 种功能主题</span>
+                <span class="fn-chip"><b>@totalRecipients</b> 位可收件用户</span>
+                @if (Model.IsLocalMode)
+                {
+                    <span class="fn-chip fn-chip--local"><i class="bi bi-hdd"></i> 本地演示存储</span>
+                }
+                else
+                {
+                    <span class="fn-chip fn-chip--live"><i class="bi bi-cloud-check"></i> Turso 线上存储</span>
+                }
+            </div>
+        </div>
+
+        <div class="fn-path">
+            <b>01 选信封</b> <i>→</i> <b>02 写文案</b> <i>→</i> <b>03 看预览 · 选收件人</b> <i>→</i> <b>04 寄出</b>
+        </div>
+
+        <div class="fn-grid">
+            <!-- 左：模板与文案 -->
+            <section class="fn-panel">
+                <div class="fn-panel__title"><span>01</span> 选择功能 · 每一封都有自己的风格</div>
+                <div id="fnTemplateGrid" class="fn-tplgrid" role="listbox" aria-label="功能模板"></div>
+
+                <div class="fn-field">
+                    <label for="fnTitle">标题 <span class="fn-counter"><span id="fnTitleCount">0</span> / 60</span></label>
+                    <input id="fnTitle" type="text" maxlength="60" autocomplete="off" placeholder="留空则使用模板默认标题" />
+                    <div class="fn-hint">短一点，更像一封来信。<b>留空</b>会自动使用模板标题。</div>
+                </div>
+
+                <div class="fn-field" style="margin-bottom:.6rem;">
+                    <label for="fnMessage">正文 <span class="fn-counter"><span id="fnMessageCount">0</span> / 500</span></label>
+                    <textarea id="fnMessage" rows="4" maxlength="500" placeholder="写下这次更新的心意……"></textarea>
+                    <div class="fn-hint">支持换行，手机与下拉铃铛里都会保留分行；<b>留空</b>会自动使用模板正文。</div>
+                </div>
+            </section>
+
+            <!-- 右：预览与收件人 -->
+            <section class="fn-panel">
+                <div class="fn-panel__title"><span>02</span> 实时预览 · 收件人视角 <small>下拉铃铛 / 我的通知</small></div>
+                <div class="fn-previewwrap">
+                    <div id="fnPreview"></div>
+                </div>
+                <div class="fn-previewnote">预览与收件人看到的信笺使用同一套主题。发送后无法编辑，只可在“我的通知”里删除；如需修改文案，请重新发送一封。</div>
+
+                <div class="fn-panel__title" style="margin-top:1.35rem;"><span>03</span> 寄给谁</div>
+                <div class="fn-modes" id="fnModes" role="radiogroup" aria-label="收件范围">
+                    <label class="fn-mode is-active" data-mode="all">
+                        <input type="radio" name="fnMode" value="all" checked />
+                        <span>全部有效用户</span>
+                        <em><span id="fnAllCount">@totalRecipients</span> 位</em>
+                    </label>
+                    <label class="fn-mode" data-mode="selected">
+                        <input type="radio" name="fnMode" value="selected" />
+                        <span>指定收件人</span>
+                        <em>手动勾选</em>
+                    </label>
+                    <label class="fn-mode" data-mode="self">
+                        <input type="radio" name="fnMode" value="self" />
+                        <span>仅发给自己</span>
+                        <em>@Model.CurrentUserName · 测试样式</em>
+                    </label>
+                </div>
+
+                <div id="fnRecipients" class="fn-recipients" hidden>
+                    <div class="fn-recipients__bar">
+                        <span>勾选要收信的人 · 已选 <b id="fnSelCount" style="color:#f3d398;">0</b> 位</span>
+                        <span><button type="button" id="fnSelAll">全选</button><button type="button" id="fnSelNone">清空</button></span>
+                    </div>
+                    <div class="fn-recipients__list" id="fnRecipientList"></div>
+                </div>
+                <div class="fn-selfnote" id="fnModeNote">将寄给全部 <b>@totalRecipients</b> 位有效用户（已停用账号不会收到推送，但站内信不会遗漏已删除以外的账号）。</div>
+            </section>
+        </div>
+
+        <div class="fn-sendbar">
+            <div class="fn-sendbar__note">
+                <div id="fnSendSummary">准备寄给 <b>@totalRecipients</b> 位收件人</div>
+                <small>以 @Model.CurrentUserName（管理员 #@Model.CurrentUserId）的身份寄出 · 受保护的后台接口</small>
+            </div>
+            <div class="fn-sendbar__actions">
+                <button type="button" class="fn-ghostbtn" id="fnReset"><i class="bi bi-arrow-counterclockwise"></i> 恢复模板文案</button>
+                <button type="button" class="fn-primarybtn" id="fnSend"><i class="bi bi-send"></i> 寄出这封新功能通知</button>
+            </div>
+        </div>
+
+        <div id="fnResult" class="fn-result" role="status" aria-live="polite" hidden></div>
+
+        <section class="fn-panel fn-history">
+            <div class="fn-panel__title"><span>04</span> 最近寄出的信 <small>最近 @Model.History.Count 条 · 下拉铃铛按 10 条展示</small></div>
+            @if (Model.History.Any())
+            {
+                <div class="fn-histlist">
+                    @foreach (var h in Model.History)
+                    {
+                        var htpl = FeatureNotificationCatalog.Find(h.FeatureKey);
+                        <div class="fn-hist fn-theme--@h.FeatureKey">
+                            <span class="fn-hist__glyph">@(htpl?.Glyph ?? "✦")</span>
+                            <div class="fn-hist__main">
+                                <div class="fn-hist__title">@h.Title</div>
+                                <div class="fn-hist__meta">
+                                    <span class="fn-hist__feat">@h.FeatureName</span>
+                                    <span>致 @h.Username</span>
+                                    <span>@h.CreatedAt</span>
+                                </div>
+                            </div>
+                            <span class="fn-hist__state @(h.IsRead ? "" : "unread")">@(h.IsRead ? "已读" : "未读")</span>
+                        </div>
+                    }
+                </div>
+                <div class="fn-history__more" style="margin-top:.7rem;font-size:.68rem;color:rgba(235,232,255,.32);">
+                    更早的通知与全部用户的通知记录可在 <a href="/Admin/Notifications" style="color:rgba(243,211,152,.72);text-decoration:none;">旧版通知管理 →</a> 查看。
+                </div>
+            }
+            else
+            {
+                <div class="fn-histempty">还没有寄出过新功能通知。选一个模板，先寄给自己看看效果吧 ✦</div>
+            }
+        </section>
+
+        <div class="fn-footnote">
+            <span>每个功能的主题、默认文案与落点来自 FeatureNotificationCatalog；收件人视角的铃铛与“我的通知”页均已接入同一套主题。</span>
+            <span><a href="/Admin/Notifications">旧版通知管理</a> · <a href="/Admin/Mbti">人格星图控制台</a></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var templates = @Html.Raw(templatesJson);
+        var recipients = @Html.Raw(recipientsJson);
+        var currentKey = templates.length ? templates[0].key : '';
+        var selectedRecipients = {};
+
+        var grid = document.getElementById('fnTemplateGrid');
+        var titleInput = document.getElementById('fnTitle');
+        var messageInput = document.getElementById('fnMessage');
+        var titleCount = document.getElementById('fnTitleCount');
+        var messageCount = document.getElementById('fnMessageCount');
+        var preview = document.getElementById('fnPreview');
+        var modeRadios = document.querySelectorAll('input[name="fnMode"]');
+        var modeLabels = document.querySelectorAll('.fn-mode');
+        var recipientsBox = document.getElementById('fnRecipients');
+        var recipientList = document.getElementById('fnRecipientList');
+        var selCount = document.getElementById('fnSelCount');
+        var sendSummary = document.getElementById('fnSendSummary');
+        var modeNote = document.getElementById('fnModeNote');
+        var sendBtn = document.getElementById('fnSend');
+        var resetBtn = document.getElementById('fnReset');
+        var resultBox = document.getElementById('fnResult');
+        var selAllBtn = document.getElementById('fnSelAll');
+        var selNoneBtn = document.getElementById('fnSelNone');
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function tpl() {
+            for (var i = 0; i < templates.length; i++) {
+                if (templates[i].key === currentKey) return templates[i];
+            }
+            return templates[0];
+        }
+        function currentMode() {
+            var checked = document.querySelector('input[name="fnMode"]:checked');
+            return checked ? checked.value : 'all';
+        }
+        function selectedList() {
+            return Object.keys(selectedRecipients).filter(function (k) { return selectedRecipients[k]; }).map(function (k) { return parseInt(k, 10); });
+        }
+        function renderTemplateGrid() {
+            grid.innerHTML = templates.map(function (t) {
+                return '<button type="button" class="fn-tpl fn-theme--' + esc(t.key) + (t.key === currentKey ? ' is-active' : '') + '" data-key="' + esc(t.key) + '" role="option" aria-selected="' + (t.key === currentKey ? 'true' : 'false') + '" title="' + esc(t.tagline) + '">' +
+                    '<span class="fn-orb">' + esc(t.glyph) + '</span>' +
+                    '<span class="fn-tpl__name">' + esc(t.name) + '</span>' +
+                    '<span class="fn-tpl__kick">' + esc(t.kicker) + '</span>' +
+                    '</button>';
+            }).join('');
+            Array.prototype.forEach.call(grid.querySelectorAll('.fn-tpl'), function (btn) {
+                btn.addEventListener('click', function () {
+                    currentKey = btn.getAttribute('data-key');
+                    applyTemplate(true);
+                    renderTemplateGrid();
+                });
+            });
+        }
+        function applyTemplate(resetFields) {
+            var t = tpl();
+            if (!t) return;
+            if (resetFields) {
+                titleInput.value = t.title || '';
+                messageInput.value = t.message || '';
+            }
+            updateCounts();
+            renderPreview();
+        }
+        function updateCounts() {
+            titleCount.textContent = titleInput.value.length;
+            messageCount.textContent = messageInput.value.length;
+        }
+        function renderPreview() {
+            var t = tpl();
+            if (!t) { preview.innerHTML = '<div class="fn-preview-empty">暂无模板</div>'; return; }
+            var title = titleInput.value.trim() || t.title;
+            var message = messageInput.value.trim() || t.message;
+            preview.innerHTML = '<div class="notif-card fn-card fn-theme--' + esc(t.key) + '" aria-hidden="true">' +
+                '<div class="fn-card__head">' +
+                    '<span class="fn-orb">' + esc(t.glyph) + '</span>' +
+                    '<span class="fn-card__meta">' +
+                        '<span class="fn-eyebrow"><span class="fn-dot"></span>' + esc(t.eyebrow) + '<span class="fn-new">NEW</span></span>' +
+                        '<span class="fn-title">' + esc(title) + '</span>' +
+                    '</span>' +
+                '</div>' +
+                '<div class="fn-msg">' + esc(message) + '</div>' +
+                '<div class="fn-card__foot">' +
+                    '<span class="fn-card__time">刚刚 · 预览</span>' +
+                    '<span class="fn-card__cta">' + esc(t.actionLabel) + ' <i class="bi bi-arrow-right"></i></span>' +
+                '</div>' +
+            '</div>';
+        }
+        function renderRecipients() {
+            recipientList.innerHTML = recipients.map(function (r) {
+                return '<label class="fn-recipient' + (r.isAdmin ? ' is-admin' : '') + '">' +
+                    '<input type="checkbox" value="' + r.id + '" data-username="' + esc(r.username) + '" />' +
+                    '<span>' + esc(r.username) + '</span>' +
+                    (r.isAdmin ? '<em>管理员</em>' : '') +
+                    (r.isApproved ? '' : '<em>待审核</em>') +
+                    '</label>';
+            }).join('');
+            Array.prototype.forEach.call(recipientList.querySelectorAll('input[type="checkbox"]'), function (cb) {
+                cb.addEventListener('change', function () {
+                    selectedRecipients[cb.value] = cb.checked;
+                    updateSelectedCount();
+                });
+            });
+        }
+        function updateSelectedCount() {
+            var list = selectedList();
+            var n = list.length;
+            selCount.textContent = n;
+            updateModeUI();
+        }
+        function updateModeUI() {
+            var mode = currentMode();
+            Array.prototype.forEach.call(modeLabels, function (label) {
+                label.classList.toggle('is-active', label.getAttribute('data-mode') === mode);
+            });
+            recipientsBox.hidden = mode !== 'selected';
+            var list = selectedList();
+            var all = recipients.length;
+            var count = mode === 'all' ? all : (mode === 'self' ? 1 : list.length);
+            if (mode === 'all') {
+                modeNote.innerHTML = '将寄给全部 <b>' + all + '</b> 位有效用户。已停用账号不会收到推送，其余可收信用户都会在铃铛里看到这封信。';
+                sendSummary.innerHTML = '准备寄给 <b>' + all + '</b> 位收件人 · <span style="color:rgba(243,211,152,.78);">全部有效用户</span>';
+            } else if (mode === 'self') {
+                modeNote.innerHTML = '只寄给 <b>' + esc(@Html.Raw(JsonSerializer.Serialize(Model.CurrentUserName, jsonOpts))) + '</b>（管理员本人）—— 适合先看看真实铃铛里的效果，不会打扰其他用户。';
+                sendSummary.innerHTML = '准备寄给 <b>1</b> 位收件人 · <span style="color:rgba(243,211,152,.78);">仅自己（预览）</span>';
+            } else {
+                modeNote.innerHTML = '只寄给下方勾选的人。至少勾选 <b>1</b> 位，未勾选时无法寄出。';
+                sendSummary.innerHTML = '准备寄给 <b>' + count + '</b> 位收件人 · <span style="color:rgba(243,211,152,.78);">指定收件人</span>';
+            }
+            sendBtn.disabled = mode === 'selected' && count === 0;
+        }
+        function showResult(ok, text) {
+            resultBox.hidden = false;
+            resultBox.className = 'fn-result ' + (ok ? 'fn-result--ok' : 'fn-result--err');
+            resultBox.innerHTML = '<i class="bi ' + (ok ? 'bi-check-circle' : 'bi-exclamation-triangle') + '"></i><span>' + esc(text) + '</span>';
+        }
+
+        titleInput.addEventListener('input', function () { updateCounts(); renderPreview(); });
+        messageInput.addEventListener('input', function () { updateCounts(); renderPreview(); });
+        resetBtn.addEventListener('click', function () {
+            applyTemplate(true);
+            showResult(true, '已恢复为「' + tpl().name + '」模板的默认标题与正文。');
+            resultBox.hidden = false;
+        });
+        Array.prototype.forEach.call(modeRadios, function (r) {
+            r.addEventListener('change', updateModeUI);
+        });
+        selAllBtn.addEventListener('click', function () {
+            Array.prototype.forEach.call(recipientList.querySelectorAll('input[type="checkbox"]'), function (cb) {
+                cb.checked = true; selectedRecipients[cb.value] = true;
+            });
+            updateSelectedCount();
+        });
+        selNoneBtn.addEventListener('click', function () {
+            Array.prototype.forEach.call(recipientList.querySelectorAll('input[type="checkbox"]'), function (cb) {
+                cb.checked = false; selectedRecipients[cb.value] = false;
+            });
+            updateSelectedCount();
+        });
+
+        sendBtn.addEventListener('click', function () {
+            var t = tpl();
+            if (!t) return;
+            var mode = currentMode();
+            var ids = mode === 'selected' ? selectedList() : [];
+            if (mode === 'selected' && ids.length === 0) {
+                showResult(false, '请至少勾选 1 位收件人，或改用“全部有效用户 / 仅发给自己”。');
+                return;
+            }
+            var title = titleInput.value.trim();
+            var message = messageInput.value.trim();
+            if (mode !== 'self') {
+                if (!window.confirm('确定以「' + t.name + '」风格的标题寄出这封新功能通知吗？\n\n' + (title || t.title))) return;
+            }
+            sendBtn.disabled = true;
+            var oldText = sendBtn.innerHTML;
+            sendBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 正在寄出…';
+            resultBox.hidden = true;
+            fetch('/Admin/FeatureNotify/Send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ featureKey: t.key, title: title, message: message, recipientMode: mode, userIds: ids })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.success) {
+                    showResult(true, data.message || ('已寄出 ' + (data.count || 0) + ' 封通知'));
+                    setTimeout(function () { window.location.reload(); }, 1600);
+                } else {
+                    showResult(false, (data && data.message) || '发送失败，请稍后再试。');
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = oldText;
+                }
+            })
+            .catch(function () {
+                showResult(false, '网络异常，发送未完成。请检查连接后重试。');
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = oldText;
+            });
+        });
+
+        renderTemplateGrid();
+        renderRecipients();
+        applyTemplate(true);
+        updateModeUI();
+    })();
+</script>

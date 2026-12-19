@@ -218,6 +218,8 @@
 
 CSV 说明：均为 UTF-8 BOM；`export/answers` 支持 `?publicId=` 只导出某场；`export/ai-logs` 含错误信息；`export/tokens` 按用户汇总实时模型 Token；`export/sessions` 新增终止时间、终止代码、终止判定、终止原因、是否扣除本周次数、是否消耗 AI 星钥列。查询 `GET /api/mbti/admin/sessions?status=terminated` 可筛出 AI 风控终止记录。
 
+> 另：`/Admin/FeatureNotify` 提供独立的新功能通知信笺（8 个功能主题、按主题渲染铃铛与通知中心），详见第 13 节。
+
 ---
 
 ## 8. 本地开发、演示与验收
@@ -236,7 +238,7 @@ dotnet run --project MyPersonalWebsite.csproj
   - 普通用户：`demo` / `demo123456`
 - 这个回退**仅**在 Development 且未配置 Turso 时启用；生产环境配置 Turso 后不会创建/接受演示账号，真实登录沿用站点既有流程（`DataSyncService`）。
 - 演示账号数据存于 `App_Data/mbti.db` 的 `MbtiLocalAccounts`，不会进入 Turso 的 `Users`。同样，演示模式下个人资料页 `/Home/Profile` 通过 `MbtiLocalAuthService` 回退显示。
-- 当前工作区已保留一份演示数据：`demo` 有 4 场完成的测评（标准版 2、AI 2）与 4 枚头衔，佩戴「奇点辩论家 ENTP」；`admin` 佩戴管理员授予的「星图引路人 ENFJ」。**验收前已为 demo 重置本周次数（1 次可用）**，以便直接开始一场新测评；`admin` 不受次数与星钥限制。
+- 当前工作区已保留一份演示数据：`demo` 有 4 场完成的测评（标准版 2、AI 2）与 4 枚头衔，佩戴「奇点辩论家 ENTP」；`admin` 佩戴管理员授予的「星图引路人 ENFJ」；另有一个本地演示账号 **`tester` / `demo123456`**，仅用于验证「管理员可见其他用户数据」——它已完成 1 场标准版（INFP「月海吟游者」，可信度 64，46 题含 2 道追问），本周次数 1/1 已用尽，仍有 1 枚可用 AI 星钥（至 2026-12-26 16:55）。`tester` 与 `demo`、`admin` 一样只存在 Development 本地库，不进入 Turso；当前合计 5 场测评、3 位用户、2 位有测评数据的用户。**验收前已为 demo 重置本周次数（1 次可用）**，以便直接开始一场新测评；`admin` 不受次数与星钥限制。
 - 主库不预置 AI 风控终止记录，保持 demo 展示干净。风控验收请在**隔离测试实例**进行：复制主库到 `App_Data/mbti-integrity-test.db`（`scripts/_make_integrity_db.py`），以 `ASPNETCORE_URLS=http://127.0.0.1:5092`、`Mbti__DatabasePath=App_Data/mbti-integrity-test.db` 启动 `--no-launch-profile` 实例，再运行 `scripts/test_integrity.py`；测试结束删除测试库即可，不影响主库。
 
 ### 推荐验收路径
@@ -265,6 +267,8 @@ dotnet run --project MyPersonalWebsite.csproj
 | `scripts/ego/fx-*.mjs` | Aether FX 专项 QA：动效层挂载、3D 倾斜/高光、景深视差、报告揭示与数字滚动、更新后的移动端布局、`prefers-reduced-motion` 降级与打印样式 |
 | `scripts/ego/final-020-scroll-cue.mjs` | V1.0.2 下滑引导专项 QA：着陆/报告/隐私桌面端、移动端 390px、点击滚动后隐藏、弹窗打开时隐藏与关闭后恢复、旧提示让位、无横向溢出 |
 | `scripts/ego/final-021-ai-loading.mjs` | V1.0.2 AI 过渡专项 QA：admin 开 AI 5 分钟、连续 9 题（2 注意力 + 7 普通）、430ms 时加载层/旧题未替换/选项锁定、新题耗时 ≥900ms、无错误、硬删除收尾 |
+| `scripts/ego/v103-*.mjs`、`v104-card-check.mjs`、`v105-desktop-check.mjs`、`v106-admin-ai-full.mjs`、`v107-tester-login.mjs`、`v108-viewuser-check.mjs` | **V1.0.3 专项 QA**：390/360 管理台（tabs、会话卡片、筛选、抽屉、用户卡、AI 日志卡）、1440 回归、跨用户数据（`tester` 全流程 + 管理员查看/筛选/抽屉/导出）、`tester` 密码登录与 Me 页、用户卡「查看测评」联动筛选、横向溢出检查 |
+| `scripts/tester_journey.py`、`scripts/_add_tester_account.py` | 本地演示第三账号 `tester` 初始化与真实节奏完成标准版（保留本机验证数据；不影响生产） |
 | `scripts/_test_attention_plan.py` | 读取标准 / 完整 / AI 三档 `PlanJson` 验证题量 44/88/26/34/42、注意力 4/8/4 与期望值覆盖，随后永久删除 admin 测试场次 |
 | `node --check wwwroot/js/mbti*.js wwwroot/js/eidolon-fx.js` | 前端脚本语法校验（全部通过） |
 
@@ -411,9 +415,102 @@ dotnet run --project MyPersonalWebsite.csproj
 
 ---
 
-## 13. 效果预览（验收截图）
+## 13. 新功能通知信笺 · 每个功能自己的语气
 
-所有截图均来自本地实际运行页面，保存在 [`docs/screenshots/`](screenshots/)。主体为 Aether FX 升级后的 1440×900 桌面 / 390×844 移动端画面；后台配额与设置两张保留 1280×689 的既有验收画面。**01–29 为 V1.0.1 / Aether FX 轮次的历史截图**，其中题量（42/84、24 题）与部分开始弹窗数字属于旧口径；V1.0.2 的 44/88、4/8 题量、AI 过渡层与下滑引导以下方 30–35 为准。
+> 游客导航不再直接露出「人格星图」入口；管理员获得一座统一的「新功能信笺」工作台，可按功能主题向全部用户 / 指定用户 / 仅自己发送站内通知。实现日期 2026-12-19。
+
+### 13.1 游客导航
+
+- `Views/Shared/_Layout.cshtml` 中游客分支的「人格星图」`<li>` 已移除。未登录访客导航只保留「登录 / 注册」；首页/着陆页仍可通过 hero、模式卡、页脚等公开入口进入 `/Mbti`。
+- 登录用户导航保持不变：首页、博客、关于、联系、留言、游戏、**人格星图**、管理（管理员）、通知铃铛、个人菜单。桌面与移动端菜单均已验证。
+
+### 13.2 管理员工作台 `/Admin/FeatureNotify`
+
+- 新入口：`/Admin/FeatureNotify`（标题「新功能通知 · 信笺工坊」）。可达路径：`/Admin/Dashboard` 的新卡片「✉️ 新功能通知 · 信笺工坊」、旧后台 `/Admin/Notifications` 的「✦ 新功能信笺」、或直接访问。旧链接 `/Admin/SendNotification` 现在 302 到新工作台；旧的 `/Admin/Notifications` 保留为完整历史表格视图。
+- **8 套功能主题**（`Services/FeatureNotificationCatalog.cs`，对应 `wwwroot/css/feature-notify.css` 的 `fn-theme--*` 变量、光球、底纹、边框和标题字体）：
+
+| key | 功能 | 主题气质 | 默认标题 | 行动按钮 → 目标 |
+| --- | --- | --- | --- | --- |
+| `mbti` | 人格星图 | 金紫星云 · ✦ | 你的星图，又亮了一点 | 回到我的星图 → `/Mbti` |
+| `tarot` | 塔罗牌 | 月紫 · ☾ | 月亮洗好了今晚的牌 | 抽取今日一签 → `/Tarot` |
+| `daily` | 每日一题 | 青玉 · 字 | 今日一题，已为你留好 | 去答今日一题 → `/DailyQuestion` |
+| `game` | 游戏厅 | 青粉霓虹 · ▶ | 新关卡已加载，请投币 | 进入游戏厅 → `/Game` |
+| `boardgame` | 对弈棋局 | 金绿棋枰 · ♟ | 棋盘已摆好，等你落子 | 去对弈一局 → `/BoardGame` |
+| `train` | 训练场 | 蓝绿 · ⚡ | 新的训练计划，已加载 | 开始训练 → `/Train` |
+| `blog` | 博客 | 暖橙灯火 · ✎ | 灯下添了新文章 | 去读新文章 → `/Blog` |
+| `message` | 留言板 | 青绿 · ✉ | 留言板亮起了一盏小灯 | 去留言板看看 → `/Message/Index` |
+
+- **写信流程**：选功能 → 选模板默认文案（可改标题 ≤60 字 / 正文 ≤500 字，支持换行；清空则回退模板默认）→ 实时预览收件人视角（用户下拉铃铛与 `/Home/Notifications` 为同一套 `fn-card` 视觉）→ 选收件范围 → 寄出。
+- **收件范围**：全部有效用户（排除已停用 `IsBanned`）、指定收件人（管理员可多选；0 人时禁用寄出）、仅自己（管理员自己收一封预览；不打扰其他人）。发送前非「仅自己」会二次确认。
+- **站内信与历史**：每寄给一位收件人生成一条 `Notifications` 记录（含 `FeatureKey` / `ActionUrl` / `ActionLabel`），工作台底部显示最近 10 条功能通知（标题、主题、收件人、时间、已读/未读）；旧版管理页可看全部历史、删除单条或清空。
+- **服务端安全**：控制器全部要求管理员 Session（否则 302 登录页）；收件人存在性与范围服务端二次校验；`ActionUrl` 只允许站内相对路径（以 `/` 开头、非 `//`、不含 `\` 与 CRLF）；标题/正文服务端 Trim 并限制长度；所有动态 HTML 通过前端 `esc()` 转义输出。
+
+### 13.3 用户侧呈现
+
+- **铃铛**：`_Layout.cshtml` 中，带 `FeatureKey` 的通知渲染为 `a.notif-item.fn-item.fn-theme--<key>`，包含主题光球、eyebrow + NEW、标题、正文、相对时间、CTA；旧通知（无 FeatureKey）保持经典 `.notif-item` 样式。未读数 badge 正常显示。
+- 点击未读通知：`fetch('/Home/MarkNotificationRead')` 成功后跳转 `ActionUrl`；已读通知仍可点击回看并跳转；`全部已读` 仍可用。不会把站外 URL 当作跳转目标。
+- **我的通知 `/Home/Notifications`**：新布局（约 780px 居中），按主题渲染 `.notif-card.fn-card.fn-theme--<key>` 大卡片；未读带 NEW，已读 `read`；点击未读先标已读再跳转；旧通知继续以原 `.notif-card` 显示。页面顶部有「← 返回首页」。
+- **其他落点**：首页、报告页、Me 等内容不受影响；导航仅对登录用户展示人格星图。
+
+### 13.4 数据与兼容
+
+- `Models/Notification.cs` 新增 `FeatureKey`、`ActionUrl`、`ActionLabel`（可空）；`User` 导航加 `[JsonIgnore]` 以避免序列化环。
+- `DataSyncService`：Turso 的 INSERT 语句、JSON 解析统一增加三列；`Program.cs` 的 `CREATE TABLE IF NOT EXISTS Notifications` 与启动时 `ALTER TABLE Notifications ADD COLUMN ...` 兼容既有数据库（已存在列时忽略）。
+- **本地演示模式（无 Turso）**：通知读写自动落到 `App_Data/local-notifications.json`（信号量保护 + 临时文件替换写入）；`FeatureNotificationService` 的收件人从本地演示账号（`MbtiLocalAuthService.GetAllAsync()`）读取。生产配置 Turso 后收件人来自 `Users` 表，收件箱/已读/删除仍由原有 Turso 通知表承载；旧通知数据不受影响。
+- 旧通知管理页（`/Admin/Notifications`）与 `/Admin/SendNotification`：旧 JS 的删除、清空接口已由 `Controllers/FeatureNotifyController.cs` 补齐；旧页卡片的「发布通知」按钮跳转到新工作台。
+
+### 13.5 本轮验证记录
+
+- **构建**：`dotnet build MyPersonalWebsite.csproj -v minimal --nologo` → **0 错误**，45 条既有警告；服务运行于 `http://127.0.0.1:5088`（后台 job `pwsh-69e007da0ad642a7`）。
+- **游客导航**：清 Cookie 后 `/Mbti` 与 `/` 的 navbar 只有「登录 / 注册」两个 `.nav-link`，`nav-link[href="/Mbti"]` 数量 0；着陆 hero 仍正常显示；登录后导航恢复「人格星图」。
+- **工作台**：8 个主题模板；实时预览 class 随主题切换（`notif-card fn-card fn-theme--game` 等）；自定义标题/正文字数统计与预览同步；选择「指定收件人」后 0 人时 `#fnSend disabled`，勾选 demo 后启用；三张模式卡、收件人列表、发送条、结果提示、历史回显均正常。
+- **发送**：仅自己（游戏厅主题，admin，1 人）成功；指定收件人（人格星图主题 + 自定义 V1.0.2 文案，demo，1 人）成功；清空后「全部有效用户」（人格星图默认文案，2 人）成功 —— 历史出现 2 条（分别致 demo / admin，均未读）；对应铃铛 badge 为 1。`/Admin/SendNotification` 正确 302 到 `/Admin/FeatureNotify`；旧 `/Admin/Notifications` 表格与清空接口测试通过。
+- **用户侧**：demo 在 `/Home/Notifications` 看到 mbti 主题卡片（NEW、标题、正文、时间、CTA），铃铛 badge=1；点击卡片后先标已读再跳到 `/Mbti`；返回通知页 badge 消失、卡片变 `read` 且 NEW 消失。管理员铃铛点击 game 通知后跳到 `/Game`，历史显示「已读」，返回后 badge 消失。旧通知的渲染分支保留（本轮未单独造旧数据回归）。
+- **响应式**：390×844 下 `/Home/Notifications`（卡片 366px、无横向溢出）、折叠菜单、通知铃铛 dropdown（370px 宽、位于顶部）正常；`/Admin/FeatureNotify` 390px 下 0 横向溢出、模板 2 列 5 行、预览卡标题用 `text-wrap: balance` 均衡换行、发送条/历史/页脚完整（body 高度约 2788px）；1440px 下页面无横向溢出。
+- **演示数据**：最终 `App_Data/local-notifications.json` 仅保留 2 条未读的「你的星图，又亮了一点」（userId 1=admin、userId 2=demo；FeatureKey=mbti、ActionUrl=/Mbti），分别对应 admin 与 demo 的铃铛 badge=1；测试用的 game 主题通知与自定义 mbti 测试通知均已通过清空接口移除，不留在最终演示里。没有改动 MBTI 报告/配额/头衔数据。
+- **未覆盖**：本轮未重新运行真实 DeepSeek 链路；通知的邮件外发不在本次范围内（仍为站内信 + 既有通知能力）。
+
+---
+
+## 14. V1.0.3 · 手机端管理台与管理员全量数据视图
+
+这一轮针对两个反馈：**「手机端没有很好地适配」**与**「别人测试的数据管理员看不到，管理员要能看到所有用户的测试数据」**。
+
+### 14.1 管理员全量数据视图
+
+- **服务端**：`MbtiAdminService.GetSessionsAsync(..., int? userId = null)` 与 `GET /api/mbti/admin/sessions?...&userId=` 增加可选的按用户过滤；不传 `userId` 时仍返回**全部用户**（包括管理员、普通用户与已产生数据的所有账号）的测评记录。`total / visibleUsers / totalUsers` 与筛选后的范围一致。记录列表、详情抽屉、逐题作答、AI 日志和 CSV 导出原本就是全库可见（无按当前管理员过滤），本轮没有收紧任何权限；`tester` 实测证明数据一直可被管理员读取，只是原 UI 缺少显式的「全量视图 / 按用户查看」入口。
+- **管理台 UI（`/Admin/Mbti` → 测评记录）**：
+  - 工具栏用户下拉 `#mbtaSessionsUser`：首项「全部用户 · 管理员全量视图」，其后列出 `admin（管理员） · 0 场`、`demo · 4 场`、`tester · 1 场` 等全部已知账号（含未测评用户与管理员）；用户数超过 50 时仍保留「全部用户」入口。
+  - 选中用户后显示范围条「正在查看 [tester] 的测评数据…」，可一键「查看全部用户」；与搜索、版本、状态、每页条数、分页可叠加；切换用户/版本/状态下拉或重置会回到第 1 页。
+  - 「配额与用户」每张用户卡的「查看测评」按钮 → 跳到测评记录并自动筛选该用户；切换回记录 / 用户 / AI 日志 Tab 时会自动刷新，不再显示旧缓存。
+  - 导出仍为全量 CSV（`export/sessions`、`export/answers` 等）；按人查看/逐题导出在筛选或详情抽屉内完成。
+- **验证数据**：本地新增第三位演示账号 `tester / demo123456`，以真实流程完成了一场标准测评（非 SQL 假造 session）：`d311ea90dfea484d9746a066df457d8a`，INFP「月海吟游者」，可信度 64，46 题（含 2 追问），AI 引擎 local、0 Token，星钥 1 枚。管理员在 390px 手机端实测：全量列表 5 条 → 选择 `tester` 得 1 条 → 打开抽屉见完整报告与 46 条逐题作答 → 用户卡「查看测评」同样到达；`/api/mbti/admin/sessions?userId=3` 返回 `total=5, visibleUsers=2, totalUsers=3`，前端统计一致；桌面 1440 表格仍为 5 行。
+
+### 14.2 手机端适配（`mbti-admin.css` / `mbti-admin.js`）
+
+- **Tab 栏**：`≤720px` 时 5 个 Tab 自动换行（390px 为 3+2、360px 为 3+2），不再出现「AI 用量与日志 / 系统设置」被裁切在屏幕外的情况；所有 Tab 均可见可点。
+- **测评记录**：桌面保留原有 5 列表格；`≤720px` 时自动切换为**会话卡片**（`.mbta-sessions-cards`，由同一份 API 数据渲染）——头像 + 用户名/短 ID、版本/状态徽标、MBTI 类型 + 稀有度、头衔名、可信度/题数进度/Token 三个统计格、起止时间、AI 引擎、是否占用周配额、以及整卡「查看详情」入口。筛选栏、范围条、分页复用原有控件；搜索、按用户/版本/状态下拉在手机端均等宽铺满。
+- **记录抽屉**：390px 下抽屉占满屏宽；头部操作按钮自动换行（查看完整报告 / 导出本场作答 / 编辑备注 / 授予自定义头衔 / 撤回记录 / 永久删除），报告摘要、四维、AI 解读、逐题与 AI 日志全部可读，无横向滚动。
+- **AI 用量与日志**：`≤720px` 时日志表格替换为 `.mbta-log-cards` 卡片（时间 + 成功/失败、用户/动作、引擎/本地徽标、Token/估算成本/延迟三格），可点击进入对应记录；顶部引擎状态 KPI 与用量 Tile 自适应 2 列；CSV 导出按钮保留。
+- **配额与用户**：原有用户卡已适配 390/360；本轮验证 3 位用户、卡片 362px、底部保存/重置、备注、查看测评、授予头衔均可操作。
+- **细节修复**：可信度徽标不再被三列统计格挤压折行（`≤560px` 改为 2 列，Token 格跨两列；实测 390/360 徽章单行、无溢出）；桌面用户筛选下拉由 128px 加宽至 224px，完整显示「全部用户 · 管理员全量视图」。
+- **无横向溢出**：390 与 360 宽度下 `documentElement.scrollWidth === clientWidth`；AI 日志页仅装饰性 `.mbta-engine-glow` 超出（父级裁剪，不形成滚动）；桌面 1440 无回归。
+
+### 14.3 验收截图
+
+新增 48–54 号截图（见文末画廊）：移动端 Tab 全显与会话卡片、`tester` 卡片（徽章单行）、移动端抽屉、移动端配额与用户全页、移动端 AI 用量与日志全页、桌面 1440 全量视图回归、全量视图 + 筛选范围条。
+
+### 14.4 说明与边界
+
+- 管理员的可见范围是「全部用户的所有测评记录」：包括已完成、进行中、AI 风控终止、已撤回（默认筛选「有效」时不显示已撤回，可切换状态查看）；本轮未修改管理员鉴权或新增读取他人数据的入口，只增强了 UI 与按用户过滤参数。
+- 本地验证用 `tester` 为 Development 演示账号（`MbtiLocalAccounts`），生产环境配置 Turso 后不会启用本地演示登录，也不存在该账号；生产若要验证跨用户可见性，用任意真实第二账号完成一场测评即可在 `/Admin/Mbti` 全量视图看到。
+- 如果生产环境出现管理员确实看不到其他用户记录，请优先检查 `Mbti:DatabasePath` 指向的 SQLite 文件是否在部署实例间共享/持久化，以及是否在同一站点实例内完成测评；本地测试已确认代码路径本身返回全量数据。
+
+---
+
+## 15. 效果预览（验收截图）
+
+所有截图均来自本地实际运行页面，保存在 [`docs/screenshots/`](screenshots/)。主体为 Aether FX 升级后的 1440×900 桌面 / 390×844 移动端画面；后台配额与设置两张保留 1280×689 的既有验收画面。**01–29 为 V1.0.1 / Aether FX 轮次的历史截图**，其中题量（42/84、24 题）与部分开始弹窗数字属于旧口径；V1.0.2 的 44/88、4/8 题量、AI 过渡层与下滑引导以 30–36 为准；新功能通知信笺与游客导航以 37–47 为准；**V1.0.3 的管理员全量视图与手机端管理台以 48–54 为准**。
 
 | 桌面：着陆首屏 | 首页宣传区与实时成员光谱 |
 | --- | --- |
@@ -454,3 +551,23 @@ dotnet run --project MyPersonalWebsite.csproj
 | ![AI 思考过渡普通题](screenshots/33-ai-loading-normal.png) | ![AI 思考过渡注意力题](screenshots/34-ai-loading-attention.png) |
 | **V1.0.2 · 开始弹窗（44 题口径）** |  |
 | ![V1.0.2 开始弹窗](screenshots/35-start-modal-v102.png) |  |
+| **新功能通知 · 游客导航（无「人格星图」）** | **新功能通知 · 管理员「信笺工坊」** |
+| ![游客导航](screenshots/37-feature-notify-guest-nav.png) | ![信笺工坊](screenshots/38-feature-notify-admin.png) |
+| **新功能通知 · 选模板 / 指定收件人 / 实时预览** | **新功能通知 · 管理员铃铛（游戏厅主题）** |
+| ![写信与预览](screenshots/39-feature-notify-compose.png) | ![管理员铃铛](screenshots/40-feature-notify-admin-bell.png) |
+| **新功能通知 · 收件人「我的通知」页** | **新功能通知 · 收件人铃铛（人格星图主题）** |
+| ![我的通知](screenshots/41-feature-notify-center.png) | ![收件人铃铛](screenshots/42-feature-notify-demo-bell.png) |
+| **新功能通知 · 移动端管理员工作台** | **新功能通知 · 移动端实时预览（均衡换行）** |
+| ![移动端管理员](screenshots/43-feature-notify-mobile-admin.png) | ![移动端预览](screenshots/44-feature-notify-mobile-preview.png) |
+| **新功能通知 · 移动端「我的通知」** | **新功能通知 · 移动端铃铛** |
+| ![移动端通知页](screenshots/45-feature-notify-mobile-center.png) | ![移动端铃铛](screenshots/46-feature-notify-mobile-bell.png) |
+| **新功能通知 · 旧版通知管理页（兼容保留）** |  |
+| ![旧版通知管理](screenshots/47-feature-notify-legacy-admin.png) |  |
+| **V1.0.3 · 移动端管理台 · 测评记录（5 个 Tab 全显）** | **V1.0.3 · 移动端 · `tester` 会话卡片（可信度单行）** |
+| ![移动端管理台](screenshots/48-v103-admin-sessions-mobile.png) | ![tester 会话卡片](screenshots/49-v103-tester-card-390.png) |
+| **V1.0.3 · 移动端记录抽屉** | **V1.0.3 · 移动端 AI 用量与日志（卡片）** |
+| ![移动端抽屉](screenshots/50-v103-admin-drawer-mobile.png) | ![移动端 AI 日志](screenshots/52-v103-admin-ai-mobile-full.png) |
+| **V1.0.3 · 移动端配额与用户** | **V1.0.3 · 桌面 1440 全量视图回归（5 行）** |
+| ![移动端配额与用户](screenshots/51-v103-admin-users-mobile-full.png) | ![桌面全量视图](screenshots/53-v103-admin-sessions-desktop.png) |
+| **V1.0.3 · 管理员全量视图 + 按用户范围条** |  |
+| ![全量视图与范围条](screenshots/54-v103-all-users-cards.png) |  |
