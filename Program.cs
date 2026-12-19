@@ -166,10 +166,12 @@ builder.Services.AddScoped<MbtiLocalAuthService>();
 builder.Services.AddScoped<MbtiBootstrapService>();
 builder.Services.AddScoped<MbtiService>();
 builder.Services.AddScoped<MbtiAdminService>();
+builder.Services.AddSingleton<NotificationAttachmentStore>();
 builder.Services.AddScoped<FeatureNotificationService>();
 builder.Services.AddHttpClient<MbtiAiClient>(client =>
 {
-    client.Timeout = TimeSpan.FromSeconds(150);
+    // 需大于 AI 解读增强的最大等待上限（300s），为网络往返留出余量。
+    client.Timeout = TimeSpan.FromSeconds(330);
 });
 
 // ⭐ 平台验证服务（新增）
@@ -540,7 +542,7 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
         { "BlogLikes", @"CREATE TABLE IF NOT EXISTS BlogLikes (Id INTEGER PRIMARY KEY, BlogId INTEGER, UserId INTEGER, CreateTime TEXT)" },
         { "MessageLikes", @"CREATE TABLE IF NOT EXISTS MessageLikes (Id INTEGER PRIMARY KEY, MessageId INTEGER NOT NULL, UserId INTEGER NOT NULL, CreateTime TEXT)" },
         { "EmailLogs", @"CREATE TABLE IF NOT EXISTS EmailLogs (Id INTEGER PRIMARY KEY, UserId INTEGER, Email TEXT, Type TEXT, SentAt TEXT, IsSuccess INTEGER DEFAULT 0, ErrorMessage TEXT)" },
-        { "Notifications", @"CREATE TABLE IF NOT EXISTS Notifications (Id INTEGER PRIMARY KEY, UserId INTEGER NOT NULL, Title TEXT NOT NULL, Message TEXT NOT NULL, Type TEXT DEFAULT 'info', IsRead INTEGER DEFAULT 0, CreatedAt TEXT, FeatureKey TEXT, ActionUrl TEXT, ActionLabel TEXT)" },
+        { "Notifications", @"CREATE TABLE IF NOT EXISTS Notifications (Id INTEGER PRIMARY KEY, UserId INTEGER NOT NULL, Title TEXT NOT NULL, Message TEXT NOT NULL, Type TEXT DEFAULT 'info', IsRead INTEGER DEFAULT 0, CreatedAt TEXT, FeatureKey TEXT, ActionUrl TEXT, ActionLabel TEXT, AttachmentsJson TEXT)" },
         { "SiteVersions", @"CREATE TABLE IF NOT EXISTS SiteVersions (Id INTEGER PRIMARY KEY, Version TEXT NOT NULL, Title TEXT NOT NULL, Notes TEXT NOT NULL, NotifyStatus TEXT DEFAULT 'none', ReleaseDate TEXT, NotifiedAt TEXT, CreatedAt TEXT)" },
         { "DailyQuestionBank", @"CREATE TABLE IF NOT EXISTS DailyQuestionBank (Id INTEGER PRIMARY KEY, Question TEXT NOT NULL, Answer TEXT NOT NULL, Pinyin TEXT, Hint TEXT, Difficulty INTEGER DEFAULT 1)" },
         { "DailyQuestions", @"CREATE TABLE IF NOT EXISTS DailyQuestions (Id INTEGER PRIMARY KEY, QuestionId INTEGER NOT NULL, Date TEXT UNIQUE NOT NULL, CreatedAt TEXT)" },
@@ -596,6 +598,7 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN FeatureKey TEXT"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN ActionUrl TEXT"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN ActionLabel TEXT"); } catch { }
+    try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN AttachmentsJson TEXT"); } catch { }
 
     Console.WriteLine($"📊 Turso 表检查完成: 成功 {successCount}");
 }

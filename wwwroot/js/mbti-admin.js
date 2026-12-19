@@ -757,6 +757,8 @@
         var endpoint = live ? (ai.endpointHost || '—') : '未启用（本地推演）';
         var priceIn = fmtPrice(ai.inputPricePerMillion);
         var priceOut = fmtPrice(ai.outputPricePerMillion);
+        var questionTimeout = toNum(ai.timeoutSeconds) || 75;
+        var reportTimeout = toNum(ai.reportTimeoutSeconds) || 150;
         var avgLatency = toNum(s.avgLatencyMs);
         var statsHtml = [
             { k: '实时调用', v: fmtInt(s.liveCalls), sub: '累计全部调用' },
@@ -786,6 +788,8 @@
             '<div class="mbta-engine-fact"><span>端点主机</span><strong>' + esc(endpoint) + '</strong></div>' +
             '<div class="mbta-engine-fact"><span>输入单价</span><strong>¥' + priceIn + ' <small>/ 百万 tokens</small></strong></div>' +
             '<div class="mbta-engine-fact"><span>输出单价</span><strong>¥' + priceOut + ' <small>/ 百万 tokens</small></strong></div>' +
+            '<div class="mbta-engine-fact"><span>出题 / 追问超时</span><strong>' + esc(questionTimeout) + ' <small>秒</small></strong></div>' +
+            '<div class="mbta-engine-fact"><span>AI 解读超时</span><strong>' + esc(reportTimeout) + ' <small>秒</small></strong></div>' +
             '</div>' +
             '<div class="mbta-engine-stats">' + statsHtml + '</div>' +
             '<p class="mbta-engine-price-note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>' + priceNote + '</span></p>' +

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Services;
@@ -29,6 +30,7 @@ namespace MyPersonalWebsite.Controllers
         public string Message { get; set; } = "";
         public string CreatedAt { get; set; } = "";
         public bool IsRead { get; set; }
+        public int AttachmentCount { get; set; }
     }
 
     public class FeatureNotifySendRequest
@@ -38,6 +40,7 @@ namespace MyPersonalWebsite.Controllers
         public string? Message { get; set; }
         public string? RecipientMode { get; set; }
         public List<int>? UserIds { get; set; }
+        public List<IFormFile>? Files { get; set; }
     }
 
     /// <summary>
@@ -50,12 +53,18 @@ namespace MyPersonalWebsite.Controllers
         private readonly FeatureNotificationService _featureNotify;
         private readonly DataSyncService _dataSync;
         private readonly MbtiLocalAuthService _localAuth;
+        private readonly NotificationAttachmentStore _attachmentStore;
 
-        public FeatureNotifyController(FeatureNotificationService featureNotify, DataSyncService dataSync, MbtiLocalAuthService localAuth)
+        public FeatureNotifyController(
+            FeatureNotificationService featureNotify,
+            DataSyncService dataSync,
+            MbtiLocalAuthService localAuth,
+            NotificationAttachmentStore attachmentStore)
         {
             _featureNotify = featureNotify;
             _dataSync = dataSync;
             _localAuth = localAuth;
+            _attachmentStore = attachmentStore;
         }
 
         private bool IsAdmin => (HttpContext.Session.GetInt32("IsAdmin") ?? 0) == 1;
@@ -85,7 +94,8 @@ namespace MyPersonalWebsite.Controllers
                         Title = n.Title,
                         Message = n.Message,
                         CreatedAt = n.CreatedAt.ToString("yyyy-MM-dd HH:mm"),
-                        IsRead = n.IsRead
+                        IsRead = n.IsRead,
+                        AttachmentCount = n.Attachments?.Count ?? 0
                     };
                 }).ToList();
 
@@ -103,7 +113,9 @@ namespace MyPersonalWebsite.Controllers
         }
 
         [HttpPost("FeatureNotify/Send")]
-        public async Task<IActionResult> Send([FromBody] FeatureNotifySendRequest request)
+        [RequestFormLimits(MultipartBodyLengthLimit = NotificationAttachmentStore.MaxRequestBodyBytes, ValueCountLimit = 4096)]
+        [RequestSizeLimit(NotificationAttachmentStore.MaxRequestBodyBytes)]
+        public async Task<IActionResult> Send([FromForm] FeatureNotifySendRequest request)
         {
             if (!IsAdmin)
                 return Json(new { success = false, message = "权限不足，请以管理员身份登录" });
@@ -117,7 +129,8 @@ namespace MyPersonalWebsite.Controllers
                 request.RecipientMode,
                 request.UserIds,
                 HttpContext.Session.GetInt32("UserId") ?? 0,
-                HttpContext.Session.GetString("Username") ?? "admin");
+                HttpContext.Session.GetString("Username") ?? "admin",
+                request.Files);
             return Json(new { success = result.Success, message = result.Message, count = result.Count });
         }
 
@@ -138,7 +151,19 @@ namespace MyPersonalWebsite.Controllers
         {
             if (!IsAdmin) return Json(new { success = false, message = "权限不足" });
             if (id <= 0) return Json(new { success = false, message = "通知不存在" });
-            await _dataSync.DeleteNotificationAsync(id);
+            var removed = await _dataSync.DeleteNotificationAsync(id);
+            if (removed != null)
+            {
+                try
+                {
+                    var remaining = await _dataSync.GetAllNotificationsAsync();
+                    _attachmentStore.DeleteUnreferenced(removed.Attachments, remaining);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"⚠️ 清理通知附件失败: {ex.Message}");
+                }
+            }
             return Json(new { success = true, message = "已删除" });
         }
 
@@ -146,7 +171,17 @@ namespace MyPersonalWebsite.Controllers
         public async Task<IActionResult> ClearAllNotifications()
         {
             if (!IsAdmin) return Json(new { success = false, message = "权限不足" });
-            await _dataSync.ClearAllNotificationsAsync();
+            var removed = await _dataSync.ClearAllNotificationsAsync();
+            try
+            {
+                _attachmentStore.DeleteUnreferenced(
+                    removed.SelectMany(n => n.Attachments ?? new List<NotificationAttachment>()),
+                    Array.Empty<Notification>());
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ 清理通知附件失败: {ex.Message}");
+            }
             return Json(new { success = true, message = "已清空所有通知" });
         }
 

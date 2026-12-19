@@ -182,12 +182,17 @@
   - `DeepSeek:ApiUrl` 或 `Mbti:AiApiUrl`（默认 `https://api.deepseek.com/chat/completions`）
   - `DeepSeek:Model` 或 `Mbti:AiModel`
   - `DeepSeek:InputPricePerMillion` / `OutputPricePerMillion`（用于估算成本，默认 2 / 8 元每百万 tokens）
-  - 可选：`Mbti:AiQuestionMaxTokens`（默认 320）、`Mbti:AiReportMaxTokens`（默认 3000）、`Mbti:AiTimeoutSeconds`（默认 75）、`Mbti:AiProvider=local`（强制本地）
+  - 可选：`Mbti:AiQuestionMaxTokens`（默认 320）、`Mbti:AiReportMaxTokens`（默认 3000）、`Mbti:AiTimeoutSeconds`（出题/追问等待上限，默认 75 秒，允许 10–150）、`Mbti:AiReportTimeoutSeconds`（AI 解读等待上限，可选；不填时自动取 `AiTimeoutSeconds × 2`，默认 150 秒、最大 300 秒）、`Mbti:AiProvider=local`（强制本地）
 - 无 Key 或 `Mbti:AiProvider=local` 时：`MbtiAiClient.IsLiveEnabled=false`，不会发起网络请求；报告由本地心象推演引擎生成；AI 模式下题目从本地题库按目标/方向/未用面向自适应抽取。
 - 有 Key 时：
   - **AI 模式出题**：每道 AI 内容题按目标、建议面向、当前作答线索与已问题目实时生成 JSON 陈述；严格校验，不通过则回退该题到本地题库。
   - **边界追问**：所有模式中，若实时模型可用，会用 AI 生成更具体的二选一情境；失败则用本地追问库。
   - **报告解读增强**：所有模式在最终生成时调用模型润色叙事；结果仅覆盖标题、摘要、侧写、四章与各体系解读文本，**不改变**确定性分数、类型、维度与头衔。返回非法或超时自动保留本地报告。
+- **等待上限（2026-12-19 调整）**：AI 解读输出远长于单题出题，过去与出题共用 75 秒上限，且 `HttpClient` 外层上限为 150 秒，深度解读稍慢就会被提前判超时并回退本地。现在拆分为：
+  - 出题 / 追问：`Mbti:AiTimeoutSeconds`，默认 75 秒，范围 10–150 秒；
+  - AI 解读增强：默认 = 出题上限 × 2（**75 秒 → 150 秒**），可由 `Mbti:AiReportTimeoutSeconds` 单独覆盖，范围 10–300 秒（旧上限 150 秒的 2 倍）；
+  - `HttpClient.Timeout` 同步放宽到 330 秒，避免外层先于解读超时取消；
+  - 超时日志会记录耗时与上限秒数，错误信息为「AI 请求超时（超过 N 秒）」；超时后的安全回退逻辑保持不变。
 - AI 调用审计：每次实时调用记录 `Step`（question / followup / report）、Provider、Model、prompt/completion tokens、估算成本、延迟、成功/失败、错误信息、请求与响应原文（截断存储）；Token 与成本无论成功与否均如实累计。
 - 成本公式：`promptTokens / 1,000,000 × InputPrice + completionTokens / 1,000,000 × OutputPrice`。本地兜底调用记录 `provider=local`、0 Token。
 - 模型密钥只在服务器配置中；后台仅显示模型名、端点主机与单价，不回显 Key。
@@ -201,6 +206,19 @@
   - 标准版本地出题 + 实时追问/报告增强（`engine=deepseek`，仅报告阶段与追问进入日志）。
   - 模拟上游 503 → 自动回退本地题库/本地报告，所有失败调用有日志，`engine=local`，测试后清理失败标记。
 - 全部通过。真实 DeepSeek Key 的接入路径与此相同；若上游模型/接口有差异，失败会自动回退本地引擎，不影响用户完成测评。
+
+#### AI 解读超时专项验证（2026-12-19）
+
+`scripts/mock_ai_server.py` 新增可选环境变量 `MOCK_AI_REPORT_DELAY`（仅模拟慢速报告调用），配合 `scripts/test_ai_report_timeout.py` 在隔离实例上验证：
+
+| 场景 | 配置 | 模拟报告耗时 | 结果 |
+|---|---|---|---|
+| 旧行为会误回退（默认 75s） | `AiTimeoutSeconds=10`，未设置报告超时 → 报告自动取 20s | 12s | 等待约 **12.0s** 后成功，`engine=deepseek`、章节为 mock 内容，报告日志 `success=true`、`latencyMs≈12005` |
+| 真超时仍正确回退 | `AiTimeoutSeconds=10`、`AiReportTimeoutSeconds=10` | 12s | 10.0s 时超时；日志 `success=false`、`error="AI 请求超时（超过 10 秒）"`；报告保留本地标题/正文，`engineLabel="DeepSeek 出题 + 心象推演解读"`，未合并 mock 内容 |
+| 最大等待翻倍 | `AiTimeoutSeconds=150`（旧上限），未设置报告超时 | —（仅读配置） | `timeoutSeconds=150`、`reportTimeoutSeconds=300`（旧上限 150s 的 2 倍） |
+| 默认配置 | 主站默认配置 | —（仅读配置） | `timeoutSeconds=75`、`reportTimeoutSeconds=150`；管理台「AI 引擎状态」卡片同步显示这两项 |
+
+> 说明：AI 模式下的 `engine` 表示整场测评是否调用过实时模型（出题/追问可能仍为 DeepSeek）；`engineLabel` 与报告日志能区分最终解读是否成功由实时模型增强。
 
 ---
 

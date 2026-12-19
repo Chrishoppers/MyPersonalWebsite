@@ -346,6 +346,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     inputPricePerMillion = aiStatus.InputPricePerMillion,
                     outputPricePerMillion = aiStatus.OutputPricePerMillion,
                     modeLabel = aiStatus.ModeLabel,
+                    timeoutSeconds = aiStatus.TimeoutSeconds,
+                    reportTimeoutSeconds = aiStatus.ReportTimeoutSeconds,
                     fallbackEnabled = true,
                     fallbackLabel = "本地心象推演引擎（零 Token 消耗，自动兜底）"
                 },

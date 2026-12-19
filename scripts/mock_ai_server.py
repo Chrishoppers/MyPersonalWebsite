@@ -119,6 +119,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send(503, {"error": {"message": "mock upstream failure requested by flag file"}})
             return
 
+        # Optional: emulate a slow final report call (seconds). Used by
+        # scripts/test_ai_report_timeout.py to prove the extended report timeout.
+        try:
+            report_delay = float(os.environ.get("MOCK_AI_REPORT_DELAY", "0") or "0")
+        except ValueError:
+            report_delay = 0.0
+        if kind == "report" and report_delay > 0:
+            time.sleep(report_delay)
+
         if kind == "report":
             content = json.dumps(build_report_response(user), ensure_ascii=False)
             prompt_tokens, completion_tokens = 1680, 1280

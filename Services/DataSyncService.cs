@@ -25,6 +25,11 @@ namespace MyPersonalWebsite.Services
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             PropertyNameCaseInsensitive = true
         };
+        private static readonly JsonSerializerOptions _notificationAttachmentJson = new()
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            PropertyNameCaseInsensitive = true
+        };
 
         public DataSyncService(TursoService tursoService, IConfiguration configuration, IHostEnvironment environment)
         {
@@ -506,16 +511,18 @@ namespace MyPersonalWebsite.Services
             var maxIdResult = await _tursoService.QueryAsync("SELECT MAX(Id) as MaxId FROM Notifications");
             var maxId = ParseMaxId(maxIdResult);
             notification.Id = maxId + 1;
+            var attachmentsJson = SerializeNotificationAttachments(notification.Attachments);
 
             var sql = $@"INSERT INTO Notifications (
-                Id, UserId, Title, Message, Type, IsRead, CreatedAt, FeatureKey, ActionUrl, ActionLabel
+                Id, UserId, Title, Message, Type, IsRead, CreatedAt, FeatureKey, ActionUrl, ActionLabel, AttachmentsJson
             ) VALUES (
                 {notification.Id}, {notification.UserId}, '{EscapeSql(notification.Title)}',
                 '{EscapeSql(notification.Message)}', '{EscapeSql(notification.Type)}',
                 {(notification.IsRead ? 1 : 0)}, '{notification.CreatedAt:yyyy-MM-dd HH:mm:ss}',
                 {(string.IsNullOrWhiteSpace(notification.FeatureKey) ? "NULL" : $"'{EscapeSql(notification.FeatureKey)}'")},
                 {(string.IsNullOrWhiteSpace(notification.ActionUrl) ? "NULL" : $"'{EscapeSql(notification.ActionUrl)}'")},
-                {(string.IsNullOrWhiteSpace(notification.ActionLabel) ? "NULL" : $"'{EscapeSql(notification.ActionLabel)}'")}
+                {(string.IsNullOrWhiteSpace(notification.ActionLabel) ? "NULL" : $"'{EscapeSql(notification.ActionLabel)}'")},
+                {(attachmentsJson == null ? "NULL" : $"'{EscapeSql(attachmentsJson)}'")}
             )";
 
             await _tursoService.ExecuteSqlAsync(sql);
@@ -537,6 +544,22 @@ namespace MyPersonalWebsite.Services
             }
             var result = await _tursoService.QueryAsync($"SELECT * FROM Notifications WHERE UserId = {userId} ORDER BY CreatedAt DESC");
             return ParseNotificationListFromJson(result);
+        }
+
+        public async Task<Notification?> GetNotificationByIdAsync(int id)
+        {
+            if (!_tursoAvailable)
+            {
+                await _localNotificationLock.WaitAsync();
+                try
+                {
+                    var local = await LoadLocalNotificationsAsync();
+                    return local.FirstOrDefault(n => n.Id == id);
+                }
+                finally { _localNotificationLock.Release(); }
+            }
+            var result = await _tursoService.QueryAsync($"SELECT * FROM Notifications WHERE Id = {id} LIMIT 1");
+            return ParseNotificationListFromJson(result).FirstOrDefault();
         }
 
         public async Task<List<Notification>> GetAllNotificationsAsync()
@@ -577,36 +600,52 @@ namespace MyPersonalWebsite.Services
             Console.WriteLine($"✅ 通知 {id} 已标记为已读");
         }
 
-        public async Task DeleteNotificationAsync(int id)
+        /// <summary>删除一条通知，并返回被删除的记录（供调用方清理附件文件）。</summary>
+        public async Task<Notification?> DeleteNotificationAsync(int id)
         {
             if (!_tursoAvailable)
             {
                 await _localNotificationLock.WaitAsync();
+                Notification? removed = null;
                 try
                 {
                     var local = await LoadLocalNotificationsAsync();
-                    if (local.RemoveAll(n => n.Id == id) > 0)
+                    removed = local.FirstOrDefault(n => n.Id == id);
+                    if (removed != null)
+                    {
+                        local.RemoveAll(n => n.Id == id);
                         await SaveLocalNotificationsAsync(local);
+                    }
                 }
                 finally { _localNotificationLock.Release(); }
-                return;
+                return removed;
             }
+            var existing = await GetNotificationByIdAsync(id);
             await _tursoService.ExecuteSqlAsync($"DELETE FROM Notifications WHERE Id = {id}");
             Console.WriteLine($"✅ 通知 {id} 已删除");
+            return existing;
         }
 
-        public async Task ClearAllNotificationsAsync()
+        /// <summary>清空全部通知，并返回清空前的记录（供调用方清理附件文件）。</summary>
+        public async Task<List<Notification>> ClearAllNotificationsAsync()
         {
             if (!_tursoAvailable)
             {
                 await _localNotificationLock.WaitAsync();
-                try { await SaveLocalNotificationsAsync(new List<Notification>()); }
+                List<Notification> removed;
+                try
+                {
+                    removed = await LoadLocalNotificationsAsync();
+                    await SaveLocalNotificationsAsync(new List<Notification>());
+                }
                 finally { _localNotificationLock.Release(); }
                 Console.WriteLine("✅ 本地通知已清空");
-                return;
+                return removed;
             }
+            var existing = await GetAllNotificationsAsync();
             await _tursoService.ExecuteSqlAsync("DELETE FROM Notifications");
             Console.WriteLine($"✅ 所有通知已清空");
+            return existing;
         }
 
         // ---------------- 本地开发/演示的通知存储 ----------------
@@ -634,7 +673,12 @@ namespace MyPersonalWebsite.Services
                 if (!File.Exists(_localNotificationPath)) return new List<Notification>();
                 var json = await File.ReadAllTextAsync(_localNotificationPath);
                 if (string.IsNullOrWhiteSpace(json)) return new List<Notification>();
-                return JsonSerializer.Deserialize<List<Notification>>(json, _localNotificationJson) ?? new List<Notification>();
+                var list = JsonSerializer.Deserialize<List<Notification>>(json, _localNotificationJson) ?? new List<Notification>();
+                foreach (var notification in list)
+                {
+                    if (notification.Attachments == null) notification.Attachments = new List<NotificationAttachment>();
+                }
+                return list;
             }
             catch (Exception ex)
             {
@@ -1919,6 +1963,7 @@ namespace MyPersonalWebsite.Services
                                         case "FeatureKey": notification.FeatureKey = GetStringFromRow(element); break;
                                         case "ActionUrl": notification.ActionUrl = GetStringFromRow(element); break;
                                         case "ActionLabel": notification.ActionLabel = GetStringFromRow(element); break;
+                                        case "AttachmentsJson": notification.Attachments = DeserializeNotificationAttachments(GetStringFromRow(element)); break;
                                     }
                                 }
                                 notifications.Add(notification);
@@ -1932,6 +1977,27 @@ namespace MyPersonalWebsite.Services
                 Console.WriteLine($"⚠️ 解析通知列表 JSON 失败: {ex.Message}");
             }
             return notifications;
+        }
+
+        private static string? SerializeNotificationAttachments(List<NotificationAttachment>? attachments)
+        {
+            if (attachments == null || attachments.Count == 0) return null;
+            return JsonSerializer.Serialize(attachments, _notificationAttachmentJson);
+        }
+
+        private static List<NotificationAttachment> DeserializeNotificationAttachments(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return new List<NotificationAttachment>();
+            try
+            {
+                return JsonSerializer.Deserialize<List<NotificationAttachment>>(json, _notificationAttachmentJson)
+                    ?? new List<NotificationAttachment>();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ 解析通知附件失败: {ex.Message}");
+                return new List<NotificationAttachment>();
+            }
         }
 
         private SiteVersion? ParseSiteVersion(string json)

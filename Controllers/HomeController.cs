@@ -17,12 +17,18 @@ namespace MyPersonalWebsite.Controllers
         private readonly DataSyncService _dataSync;
         private readonly MbtiService _mbtiService;
         private readonly MbtiLocalAuthService _localAuth;
+        private readonly NotificationAttachmentStore _attachmentStore;
 
-        public HomeController(DataSyncService dataSync, MbtiService mbtiService, MbtiLocalAuthService localAuth)
+        public HomeController(
+            DataSyncService dataSync,
+            MbtiService mbtiService,
+            MbtiLocalAuthService localAuth,
+            NotificationAttachmentStore attachmentStore)
         {
             _dataSync = dataSync;
             _mbtiService = mbtiService;
             _localAuth = localAuth;
+            _attachmentStore = attachmentStore;
         }
 
         public async Task<IActionResult> Index()
@@ -66,6 +72,41 @@ namespace MyPersonalWebsite.Controllers
     var notifications = await _dataSync.GetNotificationsByUserIdAsync(userId.Value);
     return View(notifications);
 }
+
+        /// <summary>
+        /// 下载新功能通知的附件。只有通知的收件人（或管理员）能下载；
+        /// 统一返回 application/octet-stream + attachment，任意文件类型都不会被内联执行。
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> NotificationAttachment(int notificationId, string? attachmentId)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue)
+            {
+                return Redirect("/Auth/Login?returnUrl=" +
+                    Uri.EscapeDataString(Request.Path + Request.QueryString));
+            }
+            if (string.IsNullOrWhiteSpace(attachmentId))
+                return NotFound();
+
+            var notification = await _dataSync.GetNotificationByIdAsync(notificationId);
+            var isAdmin = (HttpContext.Session.GetInt32("IsAdmin") ?? 0) == 1;
+            if (notification == null || (notification.UserId != userId.Value && !isAdmin))
+                return NotFound();
+
+            var attachment = notification.Attachments?.FirstOrDefault(a =>
+                string.Equals(a.Id, attachmentId, StringComparison.Ordinal));
+            if (attachment == null)
+                return NotFound();
+
+            var stream = _attachmentStore.OpenRead(attachment);
+            if (stream == null)
+                return NotFound();
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Cache-Control"] = "private, no-store";
+            return File(stream, "application/octet-stream", attachment.FileName, enableRangeProcessing: true);
+        }
 
         // ============================================================
         // 网站更新日志（公开页面）

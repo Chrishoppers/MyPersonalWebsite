@@ -223,18 +223,35 @@
                                                             {
                                                                 var featAction = string.IsNullOrWhiteSpace(n.ActionUrl) ? feat.ActionUrl : n.ActionUrl;
                                                                 var featLabel = string.IsNullOrWhiteSpace(n.ActionLabel) ? feat.ActionLabel : n.ActionLabel;
-                                                                <a class="notif-item fn-item fn-theme--@feat.Key @(n.IsRead ? "read" : "")" data-id="@n.Id" data-action="@featAction" href="@featAction">
+                                                                 <div class="notif-item fn-item fn-theme--@feat.Key @(n.IsRead ? "read" : "")" data-id="@n.Id" data-action="@featAction" role="link" tabindex="0" aria-label="@n.Title">
                                                                     <span class="fn-orb">@feat.Glyph</span>
                                                                     <span class="notif-content fn-content">
                                                                         <span class="fn-eyebrow"><span class="fn-dot"></span>@feat.Eyebrow@if (!n.IsRead) {<span class="fn-new">NEW</span>}</span>
-                                                                        <span class="notif-title fn-title">@n.Title</span>
-                                                                        <span class="fn-msg">@n.Message</span>
-                                                                        <span class="fn-foot">
+                                                                         <span class="notif-title fn-title">@n.Title</span>
+                                                                         <span class="fn-msg">@n.Message</span>
+                                                                         @if (n.Attachments != null && n.Attachments.Count > 0)
+                                                                         {
+                                                                             <span class="fn-atts fn-atts--dropdown" aria-label="附件">
+                                                                                 @foreach (var att in n.Attachments)
+                                                                                 {
+                                                                                     <a class="fn-att" href="@Url.Action("NotificationAttachment", "Home", new { notificationId = n.Id, attachmentId = att.Id })"
+                                                                                        data-notif-download download="@att.FileName" title="下载 @att.FileName" aria-label="下载附件 @att.FileName">
+                                                                                         <span class="fn-att__icon"><i class="bi bi-paperclip"></i></span>
+                                                                                         <span class="fn-att__main">
+                                                                                             <span class="fn-att__name">@att.FileName</span>
+                                                                                             <span class="fn-att__meta">@att.DisplaySize · 点击下载</span>
+                                                                                         </span>
+                                                                                         <i class="bi bi-download fn-att__dl"></i>
+                                                                                     </a>
+                                                                                 }
+                                                                             </span>
+                                                                         }
+                                                                         <span class="fn-foot">
                                                                             <span class="notif-time fn-time">@n.CreatedAt.ToString("MM-dd HH:mm")</span>
                                                                             <span class="fn-cta">@featLabel <i class="bi bi-arrow-right"></i></span>
                                                                         </span>
                                                                     </span>
-                                                                </a>
+                                                                 </div>
                                                             }
                                                             else
                                                             {
@@ -1421,6 +1438,7 @@
         }
 
         document.addEventListener('click', function(e) {
+            if (e.target.closest('[data-notif-download]')) return;
             var item = e.target.closest('.notif-item');
             if (!item) return;
             var action = item.dataset.action || '';
@@ -1434,6 +1452,13 @@
             e.preventDefault();
             var id = item.dataset.id;
             if (id) markNotifRead(id, item, action);
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            var item = e.target.closest('.notif-item.fn-item[role="link"]');
+            if (!item || e.target !== item) return;
+            e.preventDefault();
+            item.click();
         });
     </script>
 

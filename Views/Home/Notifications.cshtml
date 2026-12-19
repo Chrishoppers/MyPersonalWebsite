@@ -136,7 +136,7 @@
         📬 我的通知
         <span>共 @Model.Count 条</span>
     </h2>
-    <p class="page-sub">来自人格星图与小站的专属信笺 · 点击卡片读取，已读后仍可回看并前往对应功能。</p>
+    <p class="page-sub">来自人格星图与小站的专属信笺 · 点击卡片读取；有附件时可直接点击下载，已读后仍可回看并前往对应功能。</p>
 
     <div style="margin-bottom:1rem;">
         <a href="/" class="btn-back">← 返回首页</a>
@@ -157,8 +157,8 @@
             }
             var action = string.IsNullOrWhiteSpace(n.ActionUrl) ? tpl.ActionUrl : n.ActionUrl;
             var label = string.IsNullOrWhiteSpace(n.ActionLabel) ? tpl.ActionLabel : n.ActionLabel;
-            <a class="notif-card fn-card fn-theme--@tpl.Key @(n.IsRead ? "read" : "")"
-               data-id="@n.Id" data-action="@action" href="@action" aria-label="@n.Title">
+            <article class="notif-card fn-card fn-theme--@tpl.Key @(n.IsRead ? "read" : "")"
+               data-id="@n.Id" data-action="@action" role="link" tabindex="0" aria-label="@n.Title">
                 <div class="fn-card__head">
                     <span class="fn-orb">@tpl.Glyph</span>
                     <span class="fn-card__meta">
@@ -167,11 +167,28 @@
                     </span>
                 </div>
                 <div class="fn-msg">@n.Message</div>
+                @if (n.Attachments != null && n.Attachments.Count > 0)
+                {
+                    <div class="fn-atts" aria-label="附件">
+                        @foreach (var att in n.Attachments)
+                        {
+                            <a class="fn-att" href="@Url.Action("NotificationAttachment", "Home", new { notificationId = n.Id, attachmentId = att.Id })"
+                               data-notif-download download="@att.FileName" title="下载 @att.FileName" aria-label="下载附件 @att.FileName">
+                                <span class="fn-att__icon"><i class="bi bi-paperclip"></i></span>
+                                <span class="fn-att__main">
+                                    <span class="fn-att__name">@att.FileName</span>
+                                    <span class="fn-att__meta">@att.DisplaySize · 点击下载</span>
+                                </span>
+                                <i class="bi bi-download fn-att__dl"></i>
+                            </a>
+                        }
+                    </div>
+                }
                 <div class="fn-card__foot">
                     <span class="fn-card__time">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
                     <span class="fn-card__cta">@label <i class="bi bi-arrow-right"></i></span>
                 </div>
-            </a>
+            </article>
         }
 
         if (legacyList.Any())
@@ -204,6 +221,7 @@
 
 <script>
     document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-notif-download]')) return;
         var card = e.target.closest('.notif-card');
         if (!card) return;
         var action = card.dataset.action || '';
@@ -236,5 +254,12 @@
                 window.location.href = action;
             }
         });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var card = e.target.closest('.notif-card.fn-card[role="link"]');
+        if (!card || e.target !== card) return;
+        e.preventDefault();
+        card.click();
     });
 </script>

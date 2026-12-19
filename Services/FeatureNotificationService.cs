@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Services.Mbti;
 
@@ -31,11 +32,16 @@ namespace MyPersonalWebsite.Services
     {
         private readonly DataSyncService _dataSync;
         private readonly MbtiLocalAuthService _localAuth;
+        private readonly NotificationAttachmentStore _attachmentStore;
 
-        public FeatureNotificationService(DataSyncService dataSync, MbtiLocalAuthService localAuth)
+        public FeatureNotificationService(
+            DataSyncService dataSync,
+            MbtiLocalAuthService localAuth,
+            NotificationAttachmentStore attachmentStore)
         {
             _dataSync = dataSync;
             _localAuth = localAuth;
+            _attachmentStore = attachmentStore;
         }
 
         /// <summary>可收件用户：本地演示账号，或 Turso 中未删除的用户。</summary>
@@ -71,7 +77,8 @@ namespace MyPersonalWebsite.Services
             string? recipientMode,
             IEnumerable<int>? selectedIds,
             int currentUserId,
-            string currentUsername)
+            string currentUsername,
+            IReadOnlyList<IFormFile>? files = null)
         {
             var template = FeatureNotificationCatalog.Find(featureKey);
             if (template == null)
@@ -113,6 +120,12 @@ namespace MyPersonalWebsite.Services
                 return new FeatureNotifySendResult { Message = "收件范围无效" };
             }
 
+            // 先校验并保存附件，再逐位写入通知；任何附件校验失败都不会留下通知或文件。
+            var attachmentResult = await _attachmentStore.SaveAsync(files);
+            if (!attachmentResult.Success)
+                return new FeatureNotifySendResult { Message = attachmentResult.Error };
+            var attachments = attachmentResult.Attachments;
+
             var actionUrl = SafeInternalUrl(template.ActionUrl);
             var sent = 0;
             foreach (var (userId, _) in targets)
@@ -129,7 +142,8 @@ namespace MyPersonalWebsite.Services
                         CreatedAt = DateTime.Now,
                         FeatureKey = template.Key,
                         ActionUrl = actionUrl,
-                        ActionLabel = template.ActionLabel
+                        ActionLabel = template.ActionLabel,
+                        Attachments = attachments
                     });
                     sent++;
                 }
@@ -140,13 +154,18 @@ namespace MyPersonalWebsite.Services
             }
 
             if (sent == 0)
+            {
+                _attachmentStore.DeleteFiles(attachments);
                 return new FeatureNotifySendResult { Message = "发送失败，请查看服务端日志" };
+            }
 
+            var successMessage = $"已向 {sent} 位用户发送「{template.Name}」风格通知";
+            if (attachments.Count > 0) successMessage += $"，附带 {attachments.Count} 个附件";
             return new FeatureNotifySendResult
             {
                 Success = true,
                 Count = sent,
-                Message = $"已向 {sent} 位用户发送「{template.Name}」风格通知"
+                Message = successMessage
             };
         }
 

@@ -1335,7 +1335,9 @@ namespace MyPersonalWebsite.Services.Mbti
             var userPrompt = $"请基于以下结构化测评事实，写一份专属深度解读。\n\n【结构化事实】\n{MbtiJson.Serialize(facts)}\n\n【输出要求】\n- 只输出一个 JSON 对象，字段严格遵循下方结构；不要二创分数，不要更改头衔。\n- 四章分别聚焦：内在宇宙（核心机制与张力）、天赋锋芒（具体优势如何显现）、阴影低语（温柔而诚实的盲点/代价）、进化航线（可落地的成长实验）。\n- 语气高级、有洞察、有留白；第二人称；避免堆砌形容词和陈词滥调；避免“测试显示/根据数据”这种生硬措辞。\n- 若 systems 为 null（标准版/完整版），systemInsights 可省略或输出空对象。\n- 若 systems 存在（AI 智能体版），五个 systemInsights 都要写，且与各自分数一致，不改变体系结论；这些体系均为倾向参考，不可写成临床诊断。\n- 信任度较低时，提醒读者把结果当作不稳定的初步参照，但不要指责用户。\n- 不要提“AI 模型”“提示词”“评分规则”等元信息。\n\n【JSON 结构】\n{schema}";
 
             var maxTokens = int.TryParse(_config["Mbti:AiReportMaxTokens"], out var mt) ? Math.Clamp(mt, 1200, 5000) : 3000;
-            var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.82);
+            // AI 解读输出明显长于单题出题；单独使用更长的等待上限（默认 150s，最大 300s）。
+            var reportTimeoutSec = _ai.GetReportTimeoutSeconds();
+            var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.82, timeoutSeconds: reportTimeoutSec);
             var applied = false;
             string? error = r.Error;
 

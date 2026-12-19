@@ -226,6 +226,33 @@
 .fn-card:hover .fn-card__cta { background: linear-gradient(135deg, var(--fn-a), var(--fn-a2)); color: #141020; border-color: transparent; gap: .65rem; }
 .fn-card__cta i { font-size: .8rem; }
 
+/* ---------- 通知附件（我的通知 / 下拉铃铛共用） ---------- */
+.fn-atts { position: relative; z-index: 1; display: flex; flex-direction: column; gap: .4rem; margin-top: .9rem; }
+.fn-att {
+    display: flex; align-items: center; gap: .62rem; min-width: 0;
+    padding: .5rem .68rem; border-radius: 12px;
+    border: 1px solid var(--fn-border); background: rgba(255, 255, 255, .045);
+    color: var(--fn-text); text-decoration: none; cursor: pointer;
+    transition: background .25s ease, border-color .25s ease;
+}
+.fn-att:hover, .fn-att:focus-visible {
+    color: var(--fn-text); text-decoration: none;
+    border-color: var(--fn-a); background: rgba(255, 255, 255, .085); outline: none;
+}
+.fn-att:hover .fn-att__name { text-decoration: underline; text-underline-offset: 3px; }
+.fn-att__icon { flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: rgba(255, 255, 255, .07); color: var(--fn-a); font-size: .8rem; }
+.fn-att__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .08rem; }
+.fn-att__name { font-family: var(--fn-ui, 'Inter', sans-serif); font-size: .76rem; font-weight: 600; color: var(--fn-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fn-att__meta { font-family: var(--fn-ui, 'Inter', sans-serif); font-size: .6rem; letter-spacing: .04em; color: var(--fn-soft); opacity: .62; }
+.fn-att__dl { flex: 0 0 auto; font-size: .78rem; color: var(--fn-a); opacity: .72; transition: opacity .25s ease, transform .25s ease; }
+.fn-att:hover .fn-att__dl { opacity: 1; transform: translateY(1px); }
+.fn-atts--dropdown { margin-top: .5rem; gap: .3rem; }
+.fn-atts--dropdown .fn-att { padding: .34rem .48rem; border-radius: 9px; gap: .46rem; background: rgba(255, 255, 255, .035); }
+.fn-atts--dropdown .fn-att__icon { width: 22px; height: 22px; border-radius: 7px; font-size: .64rem; }
+.fn-atts--dropdown .fn-att__name { font-size: .69rem; }
+.fn-atts--dropdown .fn-att__meta { font-size: .54rem; }
+.fn-atts--dropdown .fn-att__dl { font-size: .68rem; }
+
 /* ---------- 每个主题的一点小个性 ---------- */
 .fn-theme--mbti.fn-card, .fn-theme--mbti.fn-item {
     background-image: radial-gradient(1px 1px at 88% 18%, rgba(255, 244, 214, .65), transparent),

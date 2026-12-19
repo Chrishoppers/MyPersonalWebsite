@@ -31,6 +31,8 @@ namespace MyPersonalWebsite.Services.Mbti
         public decimal InputPricePerMillion { get; set; }
         public decimal OutputPricePerMillion { get; set; }
         public string ModeLabel { get; set; } = "本地推演引擎（未配置实时模型密钥）";
+        public int TimeoutSeconds { get; set; }
+        public int ReportTimeoutSeconds { get; set; }
     }
 
     /// <summary>
@@ -75,7 +77,9 @@ namespace MyPersonalWebsite.Services.Mbti
                 EndpointHost = host,
                 InputPricePerMillion = input,
                 OutputPricePerMillion = output,
-                ModeLabel = IsLiveEnabled ? $"实时大模型 · {_model}" : "本地推演引擎（未配置实时模型密钥）"
+                ModeLabel = IsLiveEnabled ? $"实时大模型 · {_model}" : "本地推演引擎（未配置实时模型密钥）",
+                TimeoutSeconds = GetBaseTimeoutSeconds(),
+                ReportTimeoutSeconds = GetReportTimeoutSeconds()
             };
         }
 
@@ -89,12 +93,28 @@ namespace MyPersonalWebsite.Services.Mbti
             return Math.Round(cost, 6);
         }
 
+        /// <summary>单次出题 / 追问的等待上限（旧上限 150s 保留）。</summary>
+        public int GetBaseTimeoutSeconds()
+            => int.TryParse(_config["Mbti:AiTimeoutSeconds"], out var t) ? Math.Clamp(t, 10, 150) : 75;
+
+        /// <summary>
+        /// 最终 AI 解读增强的等待上限：默认是出题超时的 2 倍（75s → 150s）；
+        /// 可用 Mbti:AiReportTimeoutSeconds 单独覆盖，最大 300s（旧上限 150s 的 2 倍）。
+        /// </summary>
+        public int GetReportTimeoutSeconds()
+        {
+            if (int.TryParse(_config["Mbti:AiReportTimeoutSeconds"], out var r) && r > 0)
+                return Math.Clamp(r, 10, 300);
+            return Math.Clamp(GetBaseTimeoutSeconds() * 2, 10, 300);
+        }
+
         public async Task<MbtiAiCallResult> CompleteJsonAsync(
             string systemPrompt,
             string userPrompt,
             int maxTokens,
             double temperature = 0.75,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            int? timeoutSeconds = null)
         {
             var sw = Stopwatch.StartNew();
             var result = new MbtiAiCallResult
@@ -111,9 +131,11 @@ namespace MyPersonalWebsite.Services.Mbti
                 return result;
             }
 
+            var timeoutSec = timeoutSeconds.HasValue
+                ? Math.Clamp(timeoutSeconds.Value, 10, 300)
+                : GetBaseTimeoutSeconds();
             try
             {
-                var timeoutSec = int.TryParse(_config["Mbti:AiTimeoutSeconds"], out var t) ? Math.Clamp(t, 10, 150) : 75;
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 linked.CancelAfter(TimeSpan.FromSeconds(timeoutSec));
 
@@ -188,8 +210,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 sw.Stop();
                 result.LatencyMs = sw.ElapsedMilliseconds;
                 result.Success = false;
-                result.Error = "AI 请求超时";
-                _logger.LogWarning("AI 请求超时（{Ms}ms）", result.LatencyMs);
+                result.Error = $"AI 请求超时（超过 {timeoutSec} 秒）";
+                _logger.LogWarning("AI 请求超时（{Ms}ms，上限 {TimeoutSec}s）", result.LatencyMs, timeoutSec);
                 return result;
             }
             catch (Exception ex)

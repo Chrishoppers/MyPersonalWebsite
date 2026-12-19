@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace MyPersonalWebsite.Models
@@ -18,6 +19,9 @@ namespace MyPersonalWebsite.Models
         /// <summary>点击通知后的站内跳转地址（由服务端模板提供）。</summary>
         public string? ActionUrl { get; set; }
         public string? ActionLabel { get; set; }
+
+        /// <summary>随通知发送的附件（可为空；旧通知没有该字段时按空列表处理）。</summary>
+        public List<NotificationAttachment> Attachments { get; set; } = new();
 
         [JsonIgnore]
         public User? User { get; set; }
