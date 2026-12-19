@@ -1,0 +1,155 @@
+@{
+    Layout = null;
+    var mode = ViewBag.Mode as string ?? "standard";
+    var modeLabel = ViewBag.ModeLabel as string ?? "人格星图";
+    var targetMinutes = (int)(ViewBag.TargetMinutes ?? 0);
+    var username = ViewBag.Username as string ?? "探索者";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060f" />
+    <title>@modeLabel · 心象 EIDOLON</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/mbti-test.css" />
+    <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
+</head>
+<body class="eidolon-test-body" data-page="test" data-public-id="@ViewBag.PublicId" data-mode="@mode" data-mode-label="@modeLabel" data-target-minutes="@targetMinutes" data-username="@username">
+    <div class="test-shell">
+        <div class="test-bg" aria-hidden="true"></div>
+        <canvas class="test-stars" id="testStars" aria-hidden="true"></canvas>
+        <div class="test-ambient test-ambient--a" aria-hidden="true"></div>
+        <div class="test-ambient test-ambient--b" aria-hidden="true"></div>
+
+        <header class="test-top">
+            <a class="test-brand" href="/Mbti" title="返回人格星图（进度会自动保存）">
+                <span class="test-brand__mark" aria-hidden="true">✦</span>
+                <span class="test-brand__word">EIDOLON<small>心象</small></span>
+            </a>
+            <div class="test-top__center">
+                <span class="test-mode-pill"><i></i>@modeLabel</span>
+                <span class="test-save" id="testSaveState"><i></i> 每答一题，自动保存</span>
+            </div>
+            <div class="test-top__right">
+                <div class="test-timer" id="testTimer" title="本次作答计时">
+                    <span class="test-timer__label" id="testTimerLabel">已专注</span>
+                    <span class="test-timer__clock" id="testTimerClock">00:00</span>
+                </div>
+                <button type="button" class="test-exit-btn" id="testExitBtn" aria-label="暂存并退出">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+                    <span>暂存退出</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="test-stage">
+            <div class="test-progress-wrap" id="testProgressWrap">
+                <div class="test-progress-meta">
+                    <div class="test-progress-meta__left">
+                        <span class="test-progress-kicker" id="testProgressKicker">YOUR JOURNEY BEGINS</span>
+                        <span class="test-progress-label" id="testProgressLabel">第 1 题 / 共 42 题</span>
+                    </div>
+                    <div class="test-progress-meta__right">
+                        <span class="test-progress-percent" id="testProgressPct">0%</span>
+                        <span class="test-progress-unit">已点亮</span>
+                    </div>
+                </div>
+                <div class="test-progress" id="testProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="测评进度">
+                    <div class="test-progress__track">
+                        <div class="test-progress__fill" id="testProgressFill"></div>
+                        <div class="test-progress__comet" id="testProgressComet"></div>
+                    </div>
+                    <div class="test-progress__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="test-progress-caption">
+                    <span id="testProgressCaption">每一次选择，都是一颗被点亮的星</span>
+                    <span class="test-progress-privacy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg> 测试过程中不会展示任何中间测算数据</span>
+                </div>
+            </div>
+
+            <section class="test-card" id="testCard" aria-live="polite" aria-busy="false">
+                <div class="test-card__glow" aria-hidden="true"></div>
+                <div class="test-card__eyebrow">
+                    <span class="test-q-index" id="testQIndex">Question 01</span>
+                    <span class="test-q-kind" id="testQKind">此刻的你</span>
+                </div>
+                <div class="test-q-text" id="testQuestionText" tabindex="-1">正在为你展开星图…</div>
+                <div class="test-options" id="testOptions" role="radiogroup" aria-label="选择你对这句话的同意程度"></div>
+                <div class="test-card__foot">
+                    <span class="test-key-hint"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd> 快捷选择</span>
+                    <span class="test-motto">没有标准答案，请跟随第一感觉</span>
+                </div>
+                <div class="test-card__loading" id="testCardLoading" aria-hidden="true">
+                    <div class="test-loading-orbit"><i></i><i></i><b>✦</b></div>
+                    <span id="testCardLoadingText">AI 正在为你构思下一道题…</span>
+                </div>
+            </section>
+
+            <div class="test-bottom">
+                <button type="button" class="test-link-btn" id="testLeaveBtn">暂存并退出</button>
+                <div class="test-ai-status" id="testAiStatus">
+                    <span class="test-ai-dot" aria-hidden="true"></span>
+                    <span id="testAiStatusText">AI 会默默观察作答节奏与模式，但不会在测试中透露任何当前分数</span>
+                </div>
+                <button type="button" class="test-finish-btn" id="testEarlyFinish" hidden>提前生成报告 <span>→</span></button>
+            </div>
+            <p class="test-integrity-note" role="note"><span>AI 行为风控</span> 若在极短时间内出现连续强烈的选项反差，或与历史有效作答相比出现异常反转，AI 有权立即终止测评并扣除本次次数（AI 版同时消耗星钥），不生成报告。管理员账号除外。</p>
+        </main>
+
+        <div class="test-footnote" aria-hidden="true">
+            <span>EIDOLON · 心象人格星图</span>
+            <span>SATURN / STAR ATLAS NO. 016</span>
+        </div>
+    </div>
+
+    <!-- 暂存退出确认 -->
+    <div class="test-modal" id="testExitModal" aria-hidden="true">
+        <div class="test-modal__backdrop" data-test-close></div>
+        <div class="test-modal__panel" role="dialog" aria-modal="true" aria-labelledby="testExitTitle">
+            <button type="button" class="test-modal__close" data-test-close aria-label="关闭">✕</button>
+            <div class="test-modal__orb" aria-hidden="true">✦</div>
+            <h3 id="testExitTitle">要把这一刻先存进星图吗？</h3>
+            <p>你的进度已经安全保存。离开后本周机会不会被重复消耗；下次回到这里，会从尚未作答的这一题继续。</p>
+            <div class="test-modal__note"><span>✦</span> 当前这道题还未作答，不会计入用时或得分。</div>
+            <div class="test-modal__actions">
+                <button type="button" class="test-modal__btn test-modal__btn--ghost" data-test-close>继续作答</button>
+                <a href="/Mbti" class="test-modal__btn test-modal__btn--gold" id="testExitConfirm">暂存并退出</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 生成报告过渡 -->
+    <div class="test-generating" id="testGenerating" hidden aria-live="polite">
+        <div class="gen-stage" aria-hidden="true">
+            <div class="gen-orbit gen-orbit--1"></div>
+            <div class="gen-orbit gen-orbit--2"></div>
+            <div class="gen-orbit gen-orbit--3"></div>
+            <div class="gen-core">✦</div>
+            <span class="gen-dot gen-dot--1"></span>
+            <span class="gen-dot gen-dot--2"></span>
+            <span class="gen-dot gen-dot--3"></span>
+        </div>
+        <div class="gen-eyebrow">WEAVING YOUR CONSTELLATION</div>
+        <h2 class="gen-title" id="genTitle">正在编织你的星图</h2>
+        <p class="gen-sub" id="genSub">请保持页面开启，很快就好。你的每一次选择都正在被认真对待。</p>
+        <div class="gen-steps" id="genSteps">
+            <div class="gen-step is-active" data-step="0"><i>01</i><span>整理每一次选择</span><em>读取作答轨迹</em></div>
+            <div class="gen-step" data-step="1"><i>02</i><span>校准作答可信度</span><em>用时 · 注意力 · 作答规律</em></div>
+            <div class="gen-step" data-step="2"><i>03</i><span>融合六重人格镜像</span><em>四维 · 多体系交叉推演</em></div>
+            <div class="gen-step" data-step="3"><i>04</i><span>生成专属解读与头衔</span><em>你的星名正在成形</em></div>
+        </div>
+        <div class="gen-progress"><i id="genProgressBar"></i></div>
+        <div class="gen-note">✦ 生成过程中请不要关闭或刷新页面。若实时模型较慢，会自动由本地心象推演引擎兜底。</div>
+    </div>
+
+    <div class="test-toast" id="testToast" role="status" aria-live="polite"></div>
+
+    <script src="~/js/mbti-test.js"></script>
+    <script src="~/js/eidolon-fx.js" asp-append-version="true"></script>
+</body>
+</html>

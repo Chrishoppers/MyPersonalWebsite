@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "我的星图 · 心象 EIDOLON";
+    var username = ViewBag.Username as string ?? "探索者";
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/mbti.css" />
+}
+
+<div class="eidolon-page" id="eidolonMe" data-page="me">
+    <canvas class="e-stars" aria-hidden="true"></canvas>
+    <div class="e-ambient e-ambient--a" aria-hidden="true"></div>
+    <div class="e-ambient e-ambient--b" aria-hidden="true"></div>
+
+    <section class="e-me-hero">
+        <div class="eidolon-container">
+            <div class="e-breadcrumb"><a href="/Mbti">← 返回心象人格星图</a></div>
+            <div class="e-me-hero__row">
+                <div>
+                    <div class="e-eyebrow"><span class="e-pulse"></span> MY CONSTELLATION · 我的星图</div>
+                    <h1>我的星图<span>@username</span></h1>
+                    <p class="e-section-lead">收集你点亮过的星名，决定哪一枚被世界看见。完整报告与逐题答案只属于你和小星图管理员；这里也可以随时导出或删除你的全部测评数据。</p>
+                </div>
+                <div class="e-me-hero__actions" style="display:flex;gap:.6rem;flex-wrap:wrap;">
+                    <a href="/Mbti" class="e-btn e-btn--gold">开启新的探索 <span>→</span></a>
+                    <a href="/Mbti/Spectrum" class="e-btn e-btn--ghost">成员光谱</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="eidolon-section e-me-section">
+        <div class="eidolon-container">
+            <div class="e-me-skeleton" id="meSkeleton" aria-hidden="true">
+                <div class="sk-card"></div>
+                <div class="sk-card" style="height:180px;"></div>
+                <div class="sk-card" style="grid-column:1/-1;height:220px;"></div>
+            </div>
+
+            <div class="e-me-grid" id="meContent" hidden>
+                <div class="e-me-col">
+                    <section class="e-me-card e-me-card--glow" id="meIdentity"></section>
+                    <section class="e-me-card" id="meTitles"></section>
+                    <section class="e-me-card" id="meHistory"></section>
+                </div>
+                <aside class="e-me-col e-me-col--side">
+                    <section class="e-me-card" id="meQuota"></section>
+                    <section class="e-me-card" id="meLatest"></section>
+                    <section class="e-me-card e-me-privacy" id="mePrivacy"></section>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <div class="eidolon-container" style="padding-bottom:1rem;">
+        <div class="e-spectrum-note">
+            <span>✦ 头衔只是此刻的星名，不是对你的定义。想更深入地理解结果，请同时阅读免责声明与 AI 说明。</span>
+            <span><a href="/Mbti/Privacy">隐私声明</a> · <a href="/Mbti/Disclaimer">免责声明</a></span>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="e-modal" id="meDeleteModal" aria-hidden="true">
+    <div class="e-modal__backdrop" data-close-delete></div>
+    <div class="e-modal__panel" role="dialog" aria-modal="true" aria-labelledby="meDeleteTitle">
+        <button type="button" class="e-modal__close" data-close-delete aria-label="关闭">✕</button>
+        <div class="e-modal__eyebrow" style="color:#ffb1b1;">IRREVERSIBLE · 请谨慎确认</div>
+        <h3 id="meDeleteTitle">删除我的全部测评数据？</h3>
+        <p class="e-modal__desc">这会立即且不可恢复地删除：<b>全部人格报告、逐题答案、AI 调用日志与解读、已获得与佩戴的头衔、同意记录、管理员专属配额与本周已用次数</b>。你的头衔会从首页与成员光谱中消失，周次数将回到全局默认并从 0 开始计算。你的站点账号、头像与其它站点内容不会被删除。</p>
+        <p class="e-modal__desc" style="color:var(--e-rose);">若只是想隐藏头衔，无需删除数据——关闭本窗口，在上方把「头衔展示范围」改为「仅自己可见」即可。</p>
+        <div class="e-modal__actions">
+            <button type="button" class="e-btn e-btn--ghost" data-close-delete>保留数据，返回</button>
+            <button type="button" class="e-btn e-btn--danger" data-delete-confirm>确认删除我的测评数据</button>
+        </div>
+        <div class="e-modal__fineprint">删除后可重新开始新的探索；此操作与站点账号注销相互独立。</div>
+    </div>
+</div>
+
+<div class="e-toast-stack" id="eToastStack" aria-live="polite"></div>
+
+@section Scripts {
+    <script src="~/js/mbti.js"></script>
+}

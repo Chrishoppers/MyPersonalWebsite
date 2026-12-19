@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "items": [
+    { "id": "BIGN-01", "system": "BIG_N", "target": "BIG_N", "direction": 1, "facet": "情绪波动", "text": "日常事情一多，我的情绪就容易起伏，很难一直保持平和。" },
+    { "id": "BIGN-02", "system": "BIG_N", "target": "BIG_N", "direction": 1, "facet": "压力敏感", "text": "别人指出我的不足时，我会明显感到紧张，很难马上平静下来。" },
+    { "id": "BIGN-03", "system": "BIG_N", "target": "BIG_N", "direction": 1, "facet": "忧虑反刍", "text": "收到不太好的消息后，我会反复琢磨其中的细节，很难把注意力移开。" },
+    { "id": "BIGN-04", "system": "BIG_N", "target": "BIG_N", "direction": -1, "facet": "情绪稳定", "text": "计划临时被打乱时，我往往能保持平静，较快重新安排好接下来的事。" },
+    { "id": "BIGN-05", "system": "BIG_N", "target": "BIG_N", "direction": -1, "facet": "压力复原", "text": "忙碌或压力较大的日子结束后，我一般能较快恢复精力，回到平常状态。" },
+    { "id": "BIGN-06", "system": "BIG_N", "target": "BIG_N", "direction": -1, "facet": "松弛感", "text": "空闲下来时，我能暂时放下没做完的事，安心享受当下的轻松。" },
+    { "id": "DISC-D-01", "system": "DISC", "target": "DISC_D", "direction": 1, "facet": "掌控", "text": "团队讨论时，我更愿意直接给出结论，并推动大家尽快把方案定下来。" },
+    { "id": "DISC-D-02", "system": "DISC", "target": "DISC_D", "direction": 1, "facet": "掌控", "text": "在竞争或意见僵持的场合，我习惯主动拍板定方向，带着大家尽快拿到结果。" },
+    { "id": "DISC-I-01", "system": "DISC", "target": "DISC_I", "direction": 1, "facet": "影响", "text": "和同事讨论时，我喜欢用生动的表达带动气氛，让大家更有干劲。" },
+    { "id": "DISC-I-02", "system": "DISC", "target": "DISC_I", "direction": 1, "facet": "影响", "text": "气氛紧张时，我常能用轻松幽默的话化解尴尬，让交流重新热络起来。" },
+    { "id": "DISC-S-01", "system": "DISC", "target": "DISC_S", "direction": 1, "facet": "稳健", "text": "我喜欢按稳定的节奏和大家默契配合，不太愿意临时改变定好的安排。" },
+    { "id": "DISC-S-02", "system": "DISC", "target": "DISC_S", "direction": 1, "facet": "稳健", "text": "团队出现分歧时，我通常先耐心听完各方想法，再慢慢找到大家都能接受的平衡点。" },
+    { "id": "DISC-C-01", "system": "DISC", "target": "DISC_C", "direction": 1, "facet": "严谨", "text": "交给我的任务，我会逐项核对细节和规则，确保结果准确无误。" },
+    { "id": "DISC-C-02", "system": "DISC", "target": "DISC_C", "direction": 1, "facet": "严谨", "text": "遇到意见分歧时，我更愿意列出数据和依据，按逻辑分析清楚后再下结论。" },
+    { "id": "RIASEC-R-01", "system": "RIASEC", "target": "RIASEC_R", "direction": 1, "facet": "现实型", "text": "我喜欢动手拆装或修理身边的物件，让旧东西重新派上用场会很有满足感。" },
+    { "id": "RIASEC-I-01", "system": "RIASEC", "target": "RIASEC_I", "direction": 1, "facet": "研究型", "text": "我喜欢花时间钻研一个复杂问题，把背后的原理弄明白会让我很满足。" },
+    { "id": "RIASEC-A-01", "system": "RIASEC", "target": "RIASEC_A", "direction": 1, "facet": "艺术型", "text": "我喜欢用文字、画面或音乐表达自己，把脑海里的想法变成作品会让我格外满足。" },
+    { "id": "RIASEC-S-01", "system": "RIASEC", "target": "RIASEC_S", "direction": 1, "facet": "社会型", "text": "我喜欢耐心听别人倾诉烦恼，并陪他们一起想办法，帮到别人让我很有满足感。" },
+    { "id": "RIASEC-E-01", "system": "RIASEC", "target": "RIASEC_E", "direction": 1, "facet": "企业型", "text": "我喜欢带头发起新项目，并说服别人加入，把想法变成现实的感觉让我很满足。" },
+    { "id": "RIASEC-C-01", "system": "RIASEC", "target": "RIASEC_C", "direction": 1, "facet": "常规型", "text": "我喜欢按清晰的规则整理资料、录入数据，让一切井井有条，会让我很有满足感。" },
+    { "id": "ATTACH-ANX-01", "system": "ATTACH", "target": "ATTACH_ANX", "direction": 1, "facet": "依恋焦虑", "text": "我常担心伴侣哪天会突然不再喜欢我，哪怕现在相处得还不错。" },
+    { "id": "ATTACH-ANX-02", "system": "ATTACH", "target": "ATTACH_ANX", "direction": 1, "facet": "依恋焦虑", "text": "和伴侣相处时，我需要对方时常给我明确的回应，才能确认自己是被在乎的。" },
+    { "id": "ATTACH-ANX-03", "system": "ATTACH", "target": "ATTACH_ANX", "direction": -1, "facet": "依恋焦虑", "text": "伴侣忙起来联系变少时，我通常也能安心过好自己的生活，相信我们的关系依然稳固。" },
+    { "id": "ATTACH-AVOID-01", "system": "ATTACH", "target": "ATTACH_AVOID", "direction": 1, "facet": "依恋回避", "text": "当关系变得很近时，我会下意识想拉开一点距离，保留自己的空间。" },
+    { "id": "ATTACH-AVOID-02", "system": "ATTACH", "target": "ATTACH_AVOID", "direction": 1, "facet": "依恋回避", "text": "遇到难过的事，我更愿意自己消化，不太想向亲近的人说出自己的脆弱。" },
+    { "id": "ATTACH-AVOID-03", "system": "ATTACH", "target": "ATTACH_AVOID", "direction": -1, "facet": "依恋回避", "text": "在亲近的人面前，我能自然地表达需要并依靠对方，心里感到踏实。" }
+  ]
+}

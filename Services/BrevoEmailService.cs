@@ -12,7 +12,7 @@ namespace MyPersonalWebsite.Services
     {
         private readonly HttpClient _httpClient;
         private readonly string _apiKey;
-        private readonly string _adminEmail = "2908685235@qq.com";
+        private readonly string _adminEmail = "chris_hopper@qq.com";
 
         public BrevoEmailService(HttpClient httpClient)
         {

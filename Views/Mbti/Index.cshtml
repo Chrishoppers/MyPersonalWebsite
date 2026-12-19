@@ -1,0 +1,482 @@
+@using MyPersonalWebsite.Models
+@{
+    ViewData["Title"] = "心象 EIDOLON · 人格星图";
+    var loggedIn = ViewBag.LoggedIn == true;
+    var username = ViewBag.Username as string ?? "探索者";
+    var isAdmin = ViewBag.IsAdmin == true;
+    var notice = ViewBag.Notice as string;
+    var typeLib = ViewBag.TypeLibrary as Dictionary<string, MbtiTypeProfile> ?? new Dictionary<string, MbtiTypeProfile>();
+    var typeOrder = new[] { "INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP", "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP" };
+    var spectrum = ViewBag.Spectrum as MbtiSpectrumResult;
+    var wallCards = spectrum?.Cards ?? new List<MbtiSpectrumCard>();
+    var wallEnabled = spectrum?.WallEnabled ?? true;
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/mbti.css" />
+}
+
+<div class="eidolon-page" id="eidolonLanding" data-page="landing" data-logged-in="@(loggedIn ? "1" : "0")" data-is-admin="@(isAdmin ? "1" : "0")" data-username="@username">
+    <canvas class="e-stars" id="eidolonStars" aria-hidden="true"></canvas>
+    <div class="e-ambient e-ambient--a" aria-hidden="true"></div>
+    <div class="e-ambient e-ambient--b" aria-hidden="true"></div>
+    <div class="e-ambient e-ambient--c" aria-hidden="true"></div>
+
+    @if (!string.IsNullOrEmpty(notice))
+    {
+        <div class="eidolon-container" style="padding-top:1.2rem;">
+            <div class="e-notice" role="status"><span>✦</span> @notice</div>
+        </div>
+    }
+
+    <!-- ================= HERO ================= -->
+    <section class="eidolon-hero">
+        <div class="eidolon-hero__art" aria-hidden="true">
+            <img src="~/images/mbti/eidolon-hero.jpg" alt="" width="1920" height="1080" />
+        </div>
+        <div class="eidolon-hero__veil" aria-hidden="true"></div>
+        <div class="eidolon-container eidolon-hero__inner">
+            <div class="eidolon-hero__copy">
+                <div class="e-eyebrow e-reveal"><span class="e-pulse"></span> EIDOLON · 心象人格星图 <span class="e-eyebrow__tag">2026 全新启幕</span></div>
+                <h1 class="eidolon-hero__title e-reveal" style="--d:.08s;">你并非一种类型，<br /><em>而是一片星云。</em></h1>
+                <p class="eidolon-hero__lead e-reveal" style="--d:.16s;">
+                    超越四个字母的自我探索。让 AI 智能体陪你穿过 <strong>MBTI · 大五 · DISC · 九型 · 霍兰德 · 依恋风格</strong> 六重镜像，在 5–15 分钟里，收下一张只属于你的深度人格星图，与一枚会被所有人看见的专属头衔。
+                </p>
+                <div class="eidolon-hero__actions e-reveal" style="--d:.24s;">
+                    <button type="button" class="e-btn e-btn--gold e-btn--lg" id="heroStartBtn">
+                        <span>开启我的星图</span>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <a href="#modes" class="e-btn e-btn--ghost e-btn--lg">探索三种版本</a>
+                </div>
+                <div class="eidolon-hero__proof e-reveal" style="--d:.32s;">
+                    <div class="proof-item"><span class="proof-num">16</span><span class="proof-label">型人格头衔</span></div>
+                    <span class="proof-sep"></span>
+                    <div class="proof-item"><span class="proof-num">6</span><span class="proof-label">重人格镜像</span></div>
+                    <span class="proof-sep"></span>
+                    <div class="proof-item"><span class="proof-num">1</span><span class="proof-label">周一次沉浸探索</span></div>
+                </div>
+                <div class="eidolon-hero__trust e-reveal" style="--d:.4s;">
+                    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg> 隐私优先</span>
+                    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z" stroke-linejoin="round"/></svg> 非诊断性探索</span>
+                    <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> AI 透明可解释</span>
+                </div>
+            </div>
+            <div class="eidolon-hero__side" aria-hidden="true">
+                <div class="hero-float hero-float--1"><span class="hero-float__type">INFJ</span><span>深海提灯人</span></div>
+                <div class="hero-float hero-float--2"><span class="hero-float__type">ENTP</span><span>奇点辩论家</span></div>
+                <div class="hero-float hero-float--3"><span class="hero-float__type">ISFP</span><span>暮色炼金师</span></div>
+                <div class="hero-orbit"><span>✦</span></div>
+                <div class="hero-coordinates">31°14′N · 121°28′E<br />YOUR INNER CONSTELLATION</div>
+            </div>
+        </div>
+        <div class="eidolon-hero__scroll" aria-hidden="true"><span>向下，进入星图</span><i></i></div>
+        <div class="e-type-marquee" aria-hidden="true">
+            <div class="e-type-marquee__track">
+                @for (var pass = 0; pass < 2; pass++)
+                {
+                    foreach (var code in typeOrder)
+                    {
+                        var prof = typeLib.ContainsKey(code) ? typeLib[code] : null;
+                        <span class="e-type-marquee__item"><b>@code</b>@(prof?.Title ?? "")<i>✦</i></span>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 状态舱 ================= -->
+    <section class="eidolon-status" id="eidolonStatus">
+        <div class="eidolon-container">
+            <div id="landingStatus" class="e-status-shell" aria-live="polite">
+                <div class="e-status-skeleton">
+                    <div class="sk sk--circle"></div>
+                    <div class="sk-lines"><div class="sk sk--line" style="width:32%"></div><div class="sk sk--line" style="width:56%"></div><div class="sk sk--line" style="width:44%"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 三种版本 ================= -->
+    <section class="eidolon-section" id="modes">
+        <div class="eidolon-container">
+            <div class="e-section-head e-reveal">
+                <div class="e-eyebrow">CHOOSE YOUR JOURNEY</div>
+                <h2 class="e-section-title">三种进入星图的方式</h2>
+                <p class="e-section-lead">从一杯咖啡时间的四维速写，到一场由 AI 实时共创的六重镜像测绘。每一种，都通向同一片属于你的星空。</p>
+            </div>
+
+            <div class="eidolon-modes">
+                <!-- 标准版 -->
+                <article class="e-mode-card e-reveal" data-mode-card="standard" style="--d:.05s;">
+                    <div class="e-mode-card__aura"></div>
+                    <div class="e-mode-card__head">
+                        <span class="e-mode-card__index">01</span>
+                        <span class="e-mode-card__tag">轻盈入门 · STANDARD</span>
+                    </div>
+                    <h3 class="e-mode-card__title">标准版<span>星轨速测</span></h3>
+                    <p class="e-mode-card__desc">用 40 道主轴题 + 2 道质量校验，快速定位你在四个维度上的能量偏好。像一次安静的星图初绘。</p>
+                    <ul class="e-mode-card__list">
+                        <li><i>✦</i> 四维人格坐标 + 16 个面向细分</li>
+                        <li><i>✦</i> AI 深度解读与边界追问</li>
+                        <li><i>✦</i> 专属头衔，可与所有人分享</li>
+                    </ul>
+                    <div class="e-mode-card__meta">
+                        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> 约 5–8 分钟</span>
+                        <span>42 题</span>
+                        <span>基础测评</span>
+                    </div>
+                    <div class="e-mode-card__state" data-mode-state="standard"></div>
+                    <button type="button" class="e-btn e-btn--card" data-start-mode="standard">开始标准版 <span>→</span></button>
+                </article>
+
+                <!-- 完整版 -->
+                <article class="e-mode-card e-mode-card--featured e-reveal" data-mode-card="full" style="--d:.12s;">
+                    <div class="e-mode-card__ribbon">编辑推荐</div>
+                    <div class="e-mode-card__aura"></div>
+                    <div class="e-mode-card__head">
+                        <span class="e-mode-card__index">02</span>
+                        <span class="e-mode-card__tag">深度探索 · FULL</span>
+                    </div>
+                    <h3 class="e-mode-card__title">完整版<span>深空全析</span></h3>
+                    <p class="e-mode-card__desc">80 道主轴题 + 4 道质量校验，纵览完整四维与 16 个面向的温度差。适合愿意慢下来、认真辨认自己的你。</p>
+                    <ul class="e-mode-card__list">
+                        <li><i>✦</i> 完整四维 + 面向级细颗粒坐标</li>
+                        <li><i>✦</i> 更强的边界辨识与 AI 追问确认</li>
+                        <li><i>✦</i> 最长篇的专属画像与成长航线</li>
+                    </ul>
+                    <div class="e-mode-card__meta">
+                        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> 约 12–18 分钟</span>
+                        <span>84 题</span>
+                        <span>推荐</span>
+                    </div>
+                    <div class="e-mode-card__state" data-mode-state="full"></div>
+                    <button type="button" class="e-btn e-btn--card e-btn--card-gold" data-start-mode="full">开始完整版 <span>→</span></button>
+                </article>
+
+                <!-- AI 智能体 -->
+                <article class="e-mode-card e-mode-card--ai e-reveal" data-mode-card="ai" style="--d:.19s;">
+                    <div class="e-mode-card__constellation" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+                    <div class="e-mode-card__head">
+                        <span class="e-mode-card__index">03</span>
+                        <span class="e-mode-card__tag">AI 共创 · SUPER AGENT</span>
+                    </div>
+                    <h3 class="e-mode-card__title">AI 智能体<span>超维共创</span></h3>
+                    <p class="e-mode-card__desc">AI 根据你的每一次选择实时出题，在边界处追问，在 5 / 10 / 15 分钟里把六重镜像一并测绘：不止 MBTI，更是一整片人格光谱。</p>
+                    <ul class="e-mode-card__list">
+                        <li><i>✦</i> AI 自适应出题 + 边界追加问题</li>
+                        <li><i>✦</i> MBTI · 大五 · DISC · 九型 · 霍兰德 · 依恋</li>
+                        <li><i>✦</i> 五维画像、AI 综合研判与全维头衔</li>
+                    </ul>
+                    <div class="e-mode-card__meta">
+                        <span>5 / 10 / 15 分钟</span>
+                        <span>约 24–40 题</span>
+                        <span class="e-mode-card__lock" data-ai-lock><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3" stroke-linecap="round"/></svg> 完成基础版后解锁</span>
+                    </div>
+                    <div class="e-mode-card__state" data-mode-state="ai"></div>
+                    <button type="button" class="e-btn e-btn--card e-btn--card-ai" data-start-mode="ai">开启 AI 超维探索 <span>→</span></button>
+                </article>
+            </div>
+            <p class="e-modes-footnote e-reveal"><span>✦</span> 每周基础测评机会默认 <strong>1 次</strong>，管理员可调；完成标准版或完整版后会获得 1 枚 AI 星钥，AI 模式正常完成不额外占用基础次数，若被 AI 风控异常终止则仍会扣除本次次数。AI 星钥默认 7 天内有效。</p>
+        </div>
+    </section>
+
+    <!-- ================= 旅程 ================= -->
+    <section class="eidolon-section eidolon-journey">
+        <div class="eidolon-container">
+            <div class="e-section-head e-reveal">
+                <div class="e-eyebrow">THE RITUAL</div>
+                <h2 class="e-section-title">从一道题，到一整片星图</h2>
+                <p class="e-section-lead">不是一场考试，而是一段被认真设计过的自我对话。你不必表现，只需诚实。</p>
+            </div>
+            <div class="e-journey">
+                <div class="e-journey__line" aria-hidden="true"><i></i></div>
+                <div class="e-journey__step e-reveal" style="--d:.02s;">
+                    <div class="e-journey__num">01</div>
+                    <div class="e-journey__body"><h3>静心作答</h3><p>凭第一感觉选择，不揣测“正确答案”。进度会被默默保存，中途离开也不会丢失已点亮的星。</p></div>
+                    <div class="e-journey__glyph">◐</div>
+                </div>
+                <div class="e-journey__step e-reveal" style="--d:.08s;">
+                    <div class="e-journey__num">02</div>
+                    <div class="e-journey__body"><h3>AI 边界追问</h3><p>如果你在某个维度上接近两端之间，AI 会追加 1–2 道更具体的情境题，温柔地确认你真正的倾向。</p></div>
+                    <div class="e-journey__glyph">✧</div>
+                </div>
+                <div class="e-journey__step e-reveal" style="--d:.14s;">
+                    <div class="e-journey__num">03</div>
+                    <div class="e-journey__body"><h3>可信度校准</h3><p>系统会观察作答用时、注意力与作答规律，为每一题赋予质量权重；过快的选择会降低声量，而非被粗暴丢弃。</p></div>
+                    <div class="e-journey__glyph">◇</div>
+                </div>
+                <div class="e-journey__step e-reveal" style="--d:.2s;">
+                    <div class="e-journey__num">04</div>
+                    <div class="e-journey__body"><h3>领取星图与头衔</h3><p>AI 解读、四维坐标、可信度与（AI 模式下的）六重镜像共同汇成报告。一枚专属头衔被点亮，由你决定是否让所有人看见。</p></div>
+                    <div class="e-journey__glyph">✦</div>
+                </div>
+            </div>
+            <div class="e-journey__note e-reveal"><span class="e-inline-star">✦</span> 整个测评过程中不会展示任何中间分数、维度倾向或进度之外的测算数据——请把注意力留给问题本身。</div>
+        </div>
+    </section>
+
+    <!-- ================= 六重镜像 ================= -->
+    <section class="eidolon-section eidolon-systems">
+        <div class="eidolon-container">
+            <div class="e-section-head e-reveal">
+                <div class="e-eyebrow">SIX MIRRORS</div>
+                <h2 class="e-section-title">除了四个字母，你还有更多维度</h2>
+                <p class="e-section-lead">AI 智能体版把同一组作答投进六面镜子。它们不是六个标签，而是六束照向同一个月亮的光。</p>
+            </div>
+            <div class="e-systems-grid">
+                <article class="e-system e-reveal" style="--d:.02s;">
+                    <div class="e-system__top"><span class="e-system__idx">01</span><span class="e-system__glyph">E/I · S/N · T/F · J/P</span></div>
+                    <h3>MBTI 四维主轴</h3>
+                    <p>能量、信息、决策与生活态度——你熟悉的那四个字母，在 16 个面向上被重新拆解。</p>
+                    <span class="e-system__tag">标准版 / 完整版 / AI 版</span>
+                </article>
+                <article class="e-system e-reveal" style="--d:.06s;">
+                    <div class="e-system__top"><span class="e-system__idx">02</span><span class="e-system__glyph">O · C · E · A · N</span></div>
+                    <h3>大五人格 · 交叉映射</h3>
+                    <p>从四维与情绪反应性题项交叉推演开放性、尽责性、外向性、宜人性与情绪敏感性。</p>
+                    <span class="e-system__tag">AI 版</span>
+                </article>
+                <article class="e-system e-reveal" style="--d:.1s;">
+                    <div class="e-system__top"><span class="e-system__idx">03</span><span class="e-system__glyph">D · I · S · C</span></div>
+                    <h3>DISC 行为风格</h3>
+                    <p>在协作、任务与压力情境中，你如何推进、连接、稳住与校准。看行为，不评判好坏。</p>
+                    <span class="e-system__tag">AI 版</span>
+                </article>
+                <article class="e-system e-reveal" style="--d:.14s;">
+                    <div class="e-system__top"><span class="e-system__idx">04</span><span class="e-system__glyph">1 — 9</span></div>
+                    <h3>九型人格 · 动机倾向</h3>
+                    <p>在行为之下，推演驱动你的核心动机与侧翼倾向，理解你为何如此在意某些事。</p>
+                    <span class="e-system__tag">AI 版 · 启发式</span>
+                </article>
+                <article class="e-system e-reveal" style="--d:.18s;">
+                    <div class="e-system__top"><span class="e-system__idx">05</span><span class="e-system__glyph">R · I · A · S · E · C</span></div>
+                    <h3>霍兰德职业兴趣</h3>
+                    <p>六种兴趣动力，勾勒你天然会被什么样的任务、环境与角色吸引。</p>
+                    <span class="e-system__tag">AI 版 · 快速采样</span>
+                </article>
+                <article class="e-system e-reveal" style="--d:.22s;">
+                    <div class="e-system__top"><span class="e-system__idx">06</span><span class="e-system__glyph">ANX · AVOID</span></div>
+                    <h3>依恋风格</h3>
+                    <p>在亲密与独立之间，你的焦虑与回避倾向如何起伏。依恋不是判决，而是可以流动的模式。</p>
+                    <span class="e-system__tag">AI 版 · 关系趋势</span>
+                </article>
+            </div>
+            <p class="e-systems-note e-reveal"><span>ⓘ</span> 多体系结果均为基于本次作答的 AI 交叉推演，其中九型、霍兰德与依恋为轻量采样与启发式参考，并非临床或标准全量表评估。</p>
+        </div>
+    </section>
+
+    <!-- ================= 头衔 ================= -->
+    <section class="eidolon-section eidolon-titles" id="titles">
+        <div class="eidolon-container">
+            <div class="e-section-head e-section-head--split e-reveal">
+                <div>
+                    <div class="e-eyebrow">YOUR CELESTIAL NAME</div>
+                    <h2 class="e-section-title">一枚头衔，是你此刻的星名</h2>
+                    <p class="e-section-lead">每一种人格内核，都配得上一枚不落俗套的名字。它不定义你，只在这一刻替你发光。</p>
+                </div>
+                <div class="e-title-hint"><span>✦</span> 完成测评即可点亮<br /><em>默认所有人可见，可在「我的星图」随时调整</em></div>
+            </div>
+            <div class="e-title-grid">
+                @foreach (var code in typeOrder)
+                {
+                    var prof = typeLib.ContainsKey(code) ? typeLib[code] : null;
+                    <div class="e-title-card rarity-@((prof?.Rarity ?? "R").ToLowerInvariant()) e-reveal">
+                        <div class="e-title-card__top"><span class="e-title-card__code">@code</span><span class="e-title-card__rarity">@(prof?.Rarity ?? "R")</span></div>
+                        <div class="e-title-card__name">@(prof?.Title ?? "待点亮")</div>
+                        <div class="e-title-card__tag">@(prof?.Tagline ?? "一枚属于你的星名")</div>
+                        <span class="e-title-card__seal">✦</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 成员光谱预览 ================= -->
+    <section class="eidolon-section eidolon-wall-preview" id="wallPreview">
+        <div class="eidolon-container">
+            <div class="e-section-head e-section-head--split e-reveal">
+                <div>
+                    <div class="e-eyebrow">THE CONSTELLATION</div>
+                    <h2 class="e-section-title">成员光谱 · 已点亮的星名</h2>
+                    <p class="e-section-lead">每一枚公开的头衔，都是一个人愿意让世界看见的自我切片。完整报告与逐题答案永远只属于本人与管理员。</p>
+                </div>
+                <a href="/Mbti/Spectrum" class="e-btn e-btn--ghost e-btn--sm">走进完整成员光谱 <span>→</span></a>
+            </div>
+            @if (wallEnabled && wallCards.Count > 0)
+            {
+                <div class="e-wall-preview-grid">
+                    @foreach (var card in wallCards.Take(3))
+                    {
+                        <article class="e-wall-card rarity-@(card.Rarity.ToLowerInvariant()) e-reveal">
+                            <span class="e-wall-card__watermark" aria-hidden="true">@card.MbtiType</span>
+                            <div class="e-wall-card__top">
+                                <div class="e-wall-card__who">
+                                    @if (!string.IsNullOrEmpty(card.AvatarUrl))
+                                    {
+                                        <img class="e-wall-card__avatar" src="@card.AvatarUrl" alt="@card.Username 的头像" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="e-wall-card__avatar e-wall-card__avatar--letter">@(string.IsNullOrEmpty(card.Username) ? "?" : card.Username.Substring(0, 1).ToUpperInvariant())</span>
+                                    }
+                                    <div><div class="e-wall-card__name">@card.Username</div><div class="e-wall-card__meta">@card.AwardedAtLabel 点亮</div></div>
+                                </div>
+                                <span class="e-rarity-pill">@card.RarityLabel</span>
+                            </div>
+                            <div class="e-wall-card__body">
+                                <span class="e-wall-card__type">@card.MbtiType</span>
+                                <h3 class="e-wall-card__title">@card.Title</h3>
+                                <p class="e-wall-card__tag">@card.Tagline</p>
+                            </div>
+                            <div class="e-wall-card__foot">
+                                <span>@(string.IsNullOrWhiteSpace(card.Subtitle) ? "人格星图" : card.Subtitle)</span>
+                                <span class="e-wall-card__seal">✦</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="e-wall-empty e-reveal">
+                    <div class="e-wall-empty__orb"><span>✦</span></div>
+                    <div>
+                        <h3>第一颗星，还在等你点亮。</h3>
+                        <p>完成一次探索，你的专属头衔就会出现在成员光谱中。@(wallEnabled ? "" : "管理员已暂时关闭公开成员光谱。")</p>
+                        <button type="button" class="e-btn e-btn--gold e-btn--sm" data-start-mode="standard">成为第一位探索者 <span>→</span></button>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- ================= 信任 ================= -->
+    <section class="eidolon-section eidolon-trust">
+        <div class="eidolon-container">
+            <div class="e-trust-grid">
+                <div class="e-trust-card e-reveal">
+                    <div class="e-trust-card__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>你的答案，只为你而存</h3>
+                    <p>逐题答案、原始得分与 AI 对话默认仅本人与管理员可见。头衔展示范围由你设置，支持导出全部数据与一键删除测评数据。</p>
+                    <a href="/Mbti/Privacy" class="e-text-link">阅读完整隐私声明 →</a>
+                </div>
+                <div class="e-trust-card e-reveal" style="--d:.08s;">
+                    <div class="e-trust-card__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s7-4.4 7-10a7 7 0 10-14 0c0 5.6 7 10 7 10z" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.5"/></svg></div>
+                    <h3>探索，不是诊断</h3>
+                    <p>人格类型不是命运判决，也不是临床诊断。请把它当作理解自己与他人的一扇窗，不要用它做招聘、录取、信贷或医疗决策。</p>
+                    <a href="/Mbti/Disclaimer" class="e-text-link">阅读完整免责声明 →</a>
+                </div>
+                <div class="e-trust-card e-reveal" style="--d:.16s;">
+                    <div class="e-trust-card__icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z" stroke-linejoin="round"/><circle cx="19" cy="18" r="2"/></svg></div>
+                    <h3>AI 透明，也允许不完美</h3>
+                    <p>实时解读由大模型生成，出题与文本都可能出错；未配置模型时自动回退本地心象推演引擎。可信度仅基于用时与作答模式，不是对你的诚信审判。</p>
+                    <a href="/Mbti/Disclaimer#ai" class="e-text-link">了解 AI 与可信度边界 →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="eidolon-section eidolon-faq" id="faq">
+        <div class="eidolon-container eidolon-faq__inner">
+            <div class="e-section-head e-reveal">
+                <div class="e-eyebrow">BEFORE YOU ENTER</div>
+                <h2 class="e-section-title">进入星图之前，你可能想知道</h2>
+            </div>
+            <div class="e-faq-list">
+                <details class="e-faq e-reveal" open>
+                    <summary><span>01</span> 标准版、完整版和 AI 智能体版有什么不同？<i>+</i></summary>
+                    <div class="e-faq__answer"><p>标准版是 40 道主轴题 + 2 道质量校验，适合快速定位四维偏好；完整版为 80 道主轴题 + 4 道质量校验，并展示更细的 16 个面向坐标；AI 智能体版由 AI 按你的选择实时出题，在 5 / 10 / 15 分钟内把 MBTI 与另外五套体系一并测绘。AI 版需先完成一次标准版或完整版解锁。</p></div>
+                </details>
+                <details class="e-faq e-reveal">
+                    <summary><span>02</span> 每周只能测一次吗？AI 版会占用次数吗？<i>+</i></summary>
+            <div class="e-faq__answer"><p>除管理员外，每人每周默认只有 1 次基础测评机会（管理员可在后台调整全局默认或按用户设置，也可以重置本周用量）。完成一次标准版或完整版后会获得 1 枚 AI 星钥（默认 7 天有效）；使用 AI 星钥开启智能体版，正常完成不额外占用下一周的基础次数；若被 AI 行为风控异常终止，本次次数会照常扣除且星钥不返还。若中途离开，继续未完成的测评不会重复消耗机会。</p></div>
+                </details>
+                <details class="e-faq e-reveal">
+                    <summary><span>03</span> 测试过程中会提前看到分数或倾向吗？<i>+</i></summary>
+                    <div class="e-faq__answer"><p>不会。进度条只呈现题量与时间等过程信息，接口与页面都不会返回当前维度分数、偏好或边界判断。只有完成全部题目（或 AI 版选择提前生成报告）后，才会一次性生成并展示完整报告。</p></div>
+                </details>
+                <details class="e-faq e-reveal">
+                    <summary><span>04</span> 可信度分数是在判断我有没有说谎吗？<i>+</i></summary>
+                    <div class="e-faq__answer"><p>不是。可信度是基于服务端记录的作答用时、注意力校验题、连续相同选项、作答变异度等统计信号计算的“质量权重”，用于下调明显仓促或规律化作答的影响。它无法证明诚实或欺骗，只是帮助你和解读更审慎地看待结果。</p></div>
+                </details>
+                <details class="e-faq e-reveal">
+                    <summary><span>05</span> 头衔默认谁能看到？我可以隐藏吗？<i>+</i></summary>
+                    <div class="e-faq__answer"><p>头衔默认“所有人可见”，会出现在成员光谱与首页展示区；你可以在「我的星图」把它改为“仅登录用户可见”或“仅自己可见”，也可以在多枚已获得头衔之间切换佩戴。完整报告、逐题答案与可信度明细从不会公开。</p></div>
+                </details>
+                <details class="e-faq e-reveal">
+                    <summary><span>06</span> 这些结果可以用于招聘、诊断或重大决定吗？<i>+</i></summary>
+                    <div class="e-faq__answer"><p>不可以。本功能是自我探索与娱乐性人格参考，不是医疗、心理或职业诊断。MBTI 及多体系交叉推演都有其局限，AI 生成内容也可能存在偏差，不应作为招聘、录取、信贷、保险、司法或医疗等高风险决策的依据。若你正经历明显困扰，请寻求合格的心理健康专业人士帮助。</p></div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FINAL CTA ================= -->
+    <section class="eidolon-final">
+        <div class="eidolon-container eidolon-final__inner e-reveal">
+            <div class="eidolon-final__halo" aria-hidden="true"></div>
+            <div class="e-eyebrow">THE STARS ARE WAITING</div>
+            <h2>此刻的你，值得被认真看见。</h2>
+            <p>不急着成为谁。先花几分钟，听见自己。</p>
+            <div class="eidolon-final__actions">
+                <button type="button" class="e-btn e-btn--gold e-btn--lg" data-start-mode="standard">开启我的星图 <span>→</span></button>
+                <a href="/Mbti/Spectrum" class="e-btn e-btn--ghost e-btn--lg">先看看成员光谱</a>
+            </div>
+            <div class="eidolon-final__fineprint"><a href="/Mbti/Privacy">隐私声明</a><span>·</span><a href="/Mbti/Disclaimer">免责声明</a><span>·</span><span>EIDOLON by Chris hopper</span></div>
+        </div>
+    </section>
+</div>
+
+<!-- ================= 开始确认弹层 ================= -->
+<div class="e-modal" id="startModal" aria-hidden="true">
+    <div class="e-modal__backdrop" data-close-modal></div>
+    <div class="e-modal__panel" role="dialog" aria-modal="true" aria-labelledby="startModalTitle">
+        <button type="button" class="e-modal__close" data-close-modal aria-label="关闭">✕</button>
+        <div class="e-modal__eyebrow" id="startModalEyebrow">READY TO BEGIN</div>
+        <h3 id="startModalTitle">开启标准版 · 星轨速测</h3>
+        <p class="e-modal__desc" id="startModalDesc"></p>
+
+        <div class="e-duration-wrap" id="startDurationWrap" hidden>
+            <div class="e-duration-label">选择大致答题时间 <span>AI 会据此安排题量与深度</span></div>
+            <div class="e-duration-opts" role="group" aria-label="答题时长">
+                <button type="button" class="e-duration-opt" data-minutes="5"><strong>5</strong><span>min</span><em>光年速写 · 约 24 题</em></button>
+                <button type="button" class="e-duration-opt is-active" data-minutes="10"><strong>10</strong><span>min</span><em>星轨漫游 · 约 32 题</em></button>
+                <button type="button" class="e-duration-opt" data-minutes="15"><strong>15</strong><span>min</span><em>深空测绘 · 约 40 题</em></button>
+            </div>
+            <p class="e-duration-note">时间为大致引导；可答完核心题后提前生成报告，AI 可能追加 1–2 道边界追问。</p>
+        </div>
+
+        <div class="e-modal__summary" id="startSummary"></div>
+
+        <div class="e-risk-note" role="note">
+            <span class="e-risk-note__icon" aria-hidden="true">!</span>
+            <div>
+                <strong>AI 行为风控提示</strong>
+                <p>若在极短时间内出现连续、强烈的选项反差，或与此前有效作答相比出现异常反转，AI 有权立即终止本次测评并扣除本次次数（AI 版同时消耗星钥），且不生成报告。管理员账号除外。<a href="/Mbti/Disclaimer#integrity" target="_blank" rel="noopener">了解规则 →</a></p>
+            </div>
+        </div>
+
+        <label class="e-consent" for="startConsent">
+            <input type="checkbox" id="startConsent" />
+            <span class="e-consent__box" aria-hidden="true"></span>
+            <span class="e-consent__text">我已阅读并同意 <a href="/Mbti/Privacy" target="_blank" rel="noopener">《隐私声明》</a> 与 <a href="/Mbti/Disclaimer" target="_blank" rel="noopener">《免责声明》</a>，理解本测评仅用于自我探索、不构成任何诊断或高风险决策依据，并同意为生成报告处理我的作答与用时数据；我已知晓 AI 行为风控规则，理解异常作答可能被立即终止并扣除次数。</span>
+        </label>
+        <div class="e-modal__error" id="startError" role="alert"></div>
+        <div class="e-modal__actions">
+            <button type="button" class="e-btn e-btn--ghost" data-close-modal>再想想</button>
+            <button type="button" class="e-btn e-btn--gold" id="startConfirm" disabled>同意并开启星图 <span>→</span></button>
+        </div>
+        <div class="e-modal__fineprint">✦ 开始时会记录本次同意的版本与时间；你可以随时在「我的星图」导出或删除全部测评数据。</div>
+    </div>
+</div>
+
+<div class="e-toast-stack" id="eToastStack" aria-live="polite" aria-atomic="false"></div>
+
+@section Scripts {
+    <script src="~/js/mbti.js"></script>
+}

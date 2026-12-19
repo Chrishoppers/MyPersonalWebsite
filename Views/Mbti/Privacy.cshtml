@@ -1,0 +1,3442 @@
+@{
+    ViewData["Title"] = "隐私声明";
+}
+<style>
+/* ============================================================
+   心象 EIDOLON · 人格星图 —— 法律页面视觉系统
+   全部规则以 .mbti-legal 为作用域（页面级规则以 body:has(.mbti-legal) 限定）
+   ============================================================ */
+
+body:has(.mbti-legal) main {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.mbti-legal {
+    --ml-bg: #06060f;
+    --ml-ink: #eef0fc;
+    --ml-body: rgba(226, 230, 249, .84);
+    --ml-muted: rgba(214, 219, 242, .68);
+    --ml-faint: rgba(214, 219, 242, .55);
+    --ml-violet: #8b5cf6;
+    --ml-violet-soft: #b9a8ff;
+    --ml-cyan: #22d3ee;
+    --ml-cyan-soft: #86e9f7;
+    --ml-gold: #f4d07a;
+    --ml-gold-soft: #f8e3b4;
+    --ml-rose: #fb8fa0;
+    --ml-line: rgba(255, 255, 255, .075);
+    --ml-line-strong: rgba(255, 255, 255, .13);
+    --ml-card: rgba(15, 16, 33, .66);
+    --ml-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    padding: 0 0 1.2rem;
+    color: var(--ml-ink);
+    font-family: var(--ml-font);
+    font-size: 15.5px;
+    line-height: 1.9;
+    letter-spacing: .01em;
+    text-align: left;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background:
+        radial-gradient(1100px 640px at 12% -4%, rgba(108, 60, 225, .22), transparent 62%),
+        radial-gradient(900px 560px at 94% 3%, rgba(6, 182, 212, .11), transparent 60%),
+        radial-gradient(900px 760px at 50% 104%, rgba(244, 208, 122, .055), transparent 66%),
+        var(--ml-bg);
+}
+
+.mbti-legal *,
+.mbti-legal *::before,
+.mbti-legal *::after {
+    box-sizing: border-box;
+}
+
+.mbti-legal h1,
+.mbti-legal h2,
+.mbti-legal h3,
+.mbti-legal h4,
+.mbti-legal p,
+.mbti-legal ul,
+.mbti-legal ol,
+.mbti-legal li,
+.mbti-legal figure {
+    margin: 0;
+    padding: 0;
+}
+
+.mbti-legal h1,
+.mbti-legal h2,
+.mbti-legal h3,
+.mbti-legal h4 {
+    font-family: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-wrap: balance;
+}
+
+.mbti-legal ul,
+.mbti-legal ol {
+    list-style: none;
+}
+
+.mbti-legal a {
+    color: var(--ml-cyan-soft);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(134, 233, 247, .38);
+    text-underline-offset: 3px;
+    transition: color .25s ease, text-decoration-color .25s ease;
+}
+
+.mbti-legal a:hover {
+    color: var(--ml-gold-soft);
+    text-decoration-color: rgba(244, 208, 122, .65);
+}
+
+.mbti-legal a:focus-visible,
+.mbti-legal summary:focus-visible,
+.mbti-legal [tabindex]:focus-visible {
+    outline: 2px solid var(--ml-cyan);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.mbti-legal ::selection {
+    background: rgba(139, 92, 246, .5);
+    color: #fff;
+}
+
+.mbti-legal .ml-sr {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- 深空背景层 ---------- */
+.mbti-legal .ml-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mbti-legal .ml-stars {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background-repeat: repeat;
+}
+
+.mbti-legal .ml-stars--a {
+    background-image:
+        radial-gradient(1.5px 1.5px at 22px 34px, rgba(255, 255, 255, .92), transparent 100%),
+        radial-gradient(1px 1px at 118px 86px, rgba(196, 181, 253, .85), transparent 100%),
+        radial-gradient(1.2px 1.2px at 214px 42px, rgba(255, 255, 255, .6), transparent 100%),
+        radial-gradient(1px 1px at 286px 148px, rgba(134, 233, 247, .8), transparent 100%),
+        radial-gradient(1.8px 1.8px at 338px 74px, rgba(244, 208, 122, .75), transparent 100%),
+        radial-gradient(1px 1px at 62px 176px, rgba(255, 255, 255, .55), transparent 100%),
+        radial-gradient(1.4px 1.4px at 174px 226px, rgba(255, 255, 255, .7), transparent 100%),
+        radial-gradient(1px 1px at 398px 218px, rgba(196, 181, 253, .65), transparent 100%),
+        radial-gradient(1px 1px at 466px 36px, rgba(255, 255, 255, .7), transparent 100%),
+        radial-gradient(1.6px 1.6px at 502px 176px, rgba(134, 233, 247, .6), transparent 100%),
+        radial-gradient(1px 1px at 434px 284px, rgba(255, 255, 255, .5), transparent 100%),
+        radial-gradient(1.2px 1.2px at 122px 304px, rgba(244, 208, 122, .6), transparent 100%),
+        radial-gradient(1px 1px at 262px 340px, rgba(255, 255, 255, .55), transparent 100%),
+        radial-gradient(1.5px 1.5px at 30px 402px, rgba(196, 181, 253, .7), transparent 100%),
+        radial-gradient(1px 1px at 356px 430px, rgba(255, 255, 255, .6), transparent 100%);
+    background-size: 540px 500px;
+    opacity: .64;
+    animation: ml-twinkle 11s ease-in-out infinite alternate;
+}
+
+.mbti-legal .ml-stars--b {
+    background-image:
+        radial-gradient(1.6px 1.6px at 64px 96px, rgba(255, 255, 255, .72), transparent 100%),
+        radial-gradient(1px 1px at 182px 40px, rgba(244, 208, 122, .72), transparent 100%),
+        radial-gradient(1.2px 1.2px at 296px 190px, rgba(255, 255, 255, .6), transparent 100%),
+        radial-gradient(2px 2px at 414px 112px, rgba(196, 181, 253, .6), transparent 100%),
+        radial-gradient(1px 1px at 496px 286px, rgba(134, 233, 247, .65), transparent 100%),
+        radial-gradient(1.2px 1.2px at 86px 336px, rgba(255, 255, 255, .55), transparent 100%),
+        radial-gradient(1px 1px at 238px 418px, rgba(255, 255, 255, .6), transparent 100%),
+        radial-gradient(1.8px 1.8px at 388px 386px, rgba(244, 208, 122, .55), transparent 100%),
+        radial-gradient(1px 1px at 540px 62px, rgba(255, 255, 255, .55), transparent 100%),
+        radial-gradient(1.3px 1.3px at 318px 316px, rgba(196, 181, 253, .55), transparent 100%);
+    background-size: 760px 680px;
+    opacity: .5;
+    animation: ml-twinkle 15s ease-in-out -5s infinite alternate;
+}
+
+.mbti-legal .ml-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(139, 92, 246, .065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, .065) 1px, transparent 1px);
+    background-size: 68px 68px;
+    -webkit-mask-image: radial-gradient(ellipse 88% 54% at 50% 0%, #000 12%, transparent 78%);
+    mask-image: radial-gradient(ellipse 88% 54% at 50% 0%, #000 12%, transparent 78%);
+    opacity: .9;
+}
+
+.mbti-legal .ml-aurora {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+}
+
+.mbti-legal .ml-aurora--a {
+    top: -140px;
+    left: -100px;
+    width: 520px;
+    height: 420px;
+    background: rgba(108, 60, 225, .3);
+    animation: ml-drift-a 19s ease-in-out infinite alternate;
+}
+
+.mbti-legal .ml-aurora--b {
+    top: 120px;
+    right: -180px;
+    width: 480px;
+    height: 420px;
+    background: rgba(6, 182, 212, .16);
+    animation: ml-drift-b 24s ease-in-out infinite alternate;
+}
+
+.mbti-legal .ml-aurora--c {
+    top: 44%;
+    left: 34%;
+    width: 520px;
+    height: 460px;
+    background: rgba(244, 208, 122, .07);
+    animation: ml-drift-a 28s ease-in-out -8s infinite alternate-reverse;
+}
+
+/* ---------- 超星系轨道徽记 ---------- */
+.mbti-legal .ml-orbit {
+    position: relative;
+    justify-self: center;
+    width: 236px;
+    height: 236px;
+    flex-shrink: 0;
+}
+
+.mbti-legal .ml-orbit::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 246, .38), rgba(34, 211, 238, .1) 54%, transparent 72%);
+    filter: blur(20px);
+}
+
+.mbti-legal .ml-orbit-ring {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+}
+
+.mbti-legal .ml-orbit-ring--outer {
+    inset: 0;
+    border: 1px dashed rgba(185, 168, 255, .38);
+    animation: ml-spin 64s linear infinite;
+}
+
+.mbti-legal .ml-orbit-ring--mid {
+    inset: 28px;
+    border: 1px solid rgba(244, 208, 122, .26);
+}
+
+.mbti-legal .ml-orbit-ring--mid::before,
+.mbti-legal .ml-orbit-ring--mid::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ml-gold);
+    box-shadow: 0 0 10px rgba(244, 208, 122, .9);
+}
+
+.mbti-legal .ml-orbit-ring--mid::before {
+    top: 12%;
+    left: 12%;
+}
+
+.mbti-legal .ml-orbit-ring--mid::after {
+    right: 10%;
+    bottom: 16%;
+    width: 3px;
+    height: 3px;
+    opacity: .7;
+}
+
+.mbti-legal .ml-orbit-ring--inner {
+    inset: 56px;
+    border: 1px dashed rgba(134, 233, 247, .28);
+    animation: ml-spin 42s linear infinite reverse;
+}
+
+.mbti-legal .ml-orbit-core {
+    position: absolute;
+    inset: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #f9e7ba;
+    font-size: 1.9rem;
+    background:
+        radial-gradient(circle at 34% 26%, rgba(167, 139, 250, .95), rgba(76, 60, 160, .82) 46%, rgba(10, 12, 30, .96) 100%);
+    border: 1px solid rgba(210, 198, 255, .45);
+    box-shadow:
+        0 0 46px rgba(139, 92, 246, .5),
+        inset 0 0 26px rgba(34, 211, 238, .2),
+        inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.mbti-legal .ml-orbit-core i {
+    line-height: 1;
+    text-shadow: 0 0 18px rgba(244, 208, 122, .65);
+}
+
+.mbti-legal .ml-orbit-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    animation: ml-orbit 18s linear infinite;
+}
+
+.mbti-legal .ml-orbit-dot--a {
+    --ml-r: 114px;
+    background: var(--ml-gold);
+    box-shadow: 0 0 14px rgba(244, 208, 122, .95);
+}
+
+.mbti-legal .ml-orbit-dot--b {
+    --ml-r: 84px;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    background: var(--ml-cyan);
+    box-shadow: 0 0 12px rgba(34, 211, 238, .95);
+    animation-duration: 27s;
+    animation-direction: reverse;
+}
+
+/* ---------- 版心与主视觉 ---------- */
+.mbti-legal .ml-shell {
+    position: relative;
+    width: min(1120px, calc(100% - 3rem));
+    margin: 0 auto;
+}
+
+.mbti-legal .ml-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 236px;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: clamp(2.1rem, 4.8vw, 3.8rem) 0 clamp(1.5rem, 2.8vw, 2.2rem);
+}
+
+.mbti-legal .ml-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+    margin-bottom: 1.05rem;
+    color: var(--ml-violet-soft);
+    font-size: .7rem;
+    font-weight: 650;
+    line-height: 1.7;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+
+.mbti-legal .ml-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ml-gold);
+    box-shadow: 0 0 14px 2px rgba(244, 208, 122, .7);
+    animation: ml-pulse 2.8s ease-in-out infinite;
+}
+
+.mbti-legal .ml-eyebrow-sep {
+    color: var(--ml-faint);
+    letter-spacing: 0;
+}
+
+.mbti-legal .ml-title {
+    margin: 0 0 .45rem !important;
+    padding: 0;
+    font-size: clamp(2.5rem, 5.6vw, 3.85rem);
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: .09em;
+    color: #fff;
+    background: linear-gradient(100deg, #ffffff 6%, #e4dcff 34%, #9cecf8 66%, #f7d88e 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 34px rgba(139, 92, 246, .28));
+}
+
+.mbti-legal .ml-hero-en {
+    margin-bottom: 1.1rem;
+    color: rgba(214, 219, 242, .5);
+    font-size: .7rem;
+    font-weight: 550;
+    letter-spacing: .36em;
+    line-height: 1.7;
+    text-transform: uppercase;
+}
+
+.mbti-legal .ml-hero-lead {
+    max-width: 58ch;
+    margin: 0 0 1.25rem !important;
+    color: var(--ml-body);
+    font-size: clamp(1rem, 1.35vw, 1.1rem);
+    line-height: 1.95;
+}
+
+.mbti-legal .ml-hero-lead strong {
+    color: #fff;
+    font-weight: 650;
+}
+
+.mbti-legal .ml-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.mbti-legal .ml-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    padding: .28rem .78rem;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 100px;
+    background: rgba(255, 255, 255, .035);
+    color: var(--ml-muted);
+    font-size: .74rem;
+    line-height: 1.7;
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+
+.mbti-legal .ml-chip i {
+    color: var(--ml-gold);
+    font-size: .76rem;
+    line-height: 1;
+}
+
+/* ---------- 版本 / 生效日期 / 适用范围 高亮盒 ---------- */
+.mbti-legal .ml-meta {
+    position: relative;
+    margin: .45rem 0 1.35rem;
+    padding: 1.3rem 1.55rem 1.2rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .095);
+    border-radius: 22px;
+    background:
+        radial-gradient(420px 220px at 100% 0%, rgba(139, 92, 246, .14), transparent 70%),
+        linear-gradient(152deg, rgba(24, 25, 53, .88), rgba(10, 11, 26, .8));
+    box-shadow:
+        0 34px 80px -48px rgba(0, 0, 0, .95),
+        inset 0 1px 0 rgba(255, 255, 255, .055);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+.mbti-legal .ml-meta::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.55rem;
+    right: 1.55rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, .9) 20%, rgba(34, 211, 238, .85) 54%, rgba(244, 208, 122, .85) 82%, transparent);
+}
+
+.mbti-legal .ml-meta::after {
+    content: "";
+    position: absolute;
+    top: -110px;
+    right: -60px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, .12), transparent 68%);
+    pointer-events: none;
+}
+
+.mbti-legal .ml-meta-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 0.8fr 1.15fr 1.35fr 1.15fr;
+    gap: .85rem 1.4rem;
+    padding-bottom: .95rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .065);
+}
+
+.mbti-legal .ml-meta-item {
+    min-width: 0;
+}
+
+.mbti-legal .ml-meta-k {
+    display: flex;
+    align-items: center;
+    gap: .34rem;
+    margin-bottom: .22rem;
+    color: var(--ml-faint);
+    font-size: .65rem;
+    font-weight: 650;
+    line-height: 1.7;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+}
+
+.mbti-legal .ml-meta-k i {
+    color: var(--ml-gold);
+    font-size: .76rem;
+    line-height: 1;
+    opacity: .9;
+}
+
+.mbti-legal .ml-meta-v {
+    display: block;
+    color: var(--ml-ink);
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.7;
+    word-break: break-word;
+}
+
+.mbti-legal .ml-meta-v a {
+    color: var(--ml-cyan-soft);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(134, 233, 247, .38);
+}
+
+.mbti-legal .ml-meta-v a:hover {
+    color: var(--ml-gold-soft);
+    border-bottom-color: rgba(244, 208, 122, .6);
+}
+
+.mbti-legal .ml-meta-scope {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: .72rem;
+    padding-top: .9rem;
+}
+
+.mbti-legal .ml-meta-scope > i {
+    flex-shrink: 0;
+    margin-top: .3rem;
+    color: var(--ml-cyan-soft);
+    font-size: .95rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-meta-scope p {
+    margin: 0 !important;
+    color: var(--ml-muted);
+    font-size: .86rem;
+    line-height: 1.88;
+}
+
+.mbti-legal .ml-meta-scope strong {
+    margin-right: .35rem;
+    color: var(--ml-ink);
+    font-weight: 650;
+}
+
+/* ---------- 三句话速览 ---------- */
+.mbti-legal .ml-glance-wrap {
+    margin: 0 0 1.6rem;
+}
+
+.mbti-legal .ml-glance-head {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin-bottom: .7rem;
+    color: var(--ml-faint);
+    font-size: .66rem;
+    font-weight: 650;
+    line-height: 1.7;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.mbti-legal .ml-glance-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, .11), transparent);
+}
+
+.mbti-legal .ml-glance {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .8rem;
+}
+
+.mbti-legal .ml-glance-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1rem 1.1rem 1.05rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .075);
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(21, 22, 45, .72), rgba(10, 11, 25, .6));
+    color: inherit !important;
+    text-decoration: none !important;
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, background .35s ease, box-shadow .35s ease;
+}
+
+.mbti-legal .ml-glance-card::before {
+    content: "";
+    position: absolute;
+    right: -46px;
+    bottom: -66px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 246, .26), transparent 68%);
+    opacity: .55;
+    transition: opacity .35s ease;
+    pointer-events: none;
+}
+
+.mbti-legal .ml-glance-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139, 92, 246, .42);
+    background: linear-gradient(155deg, rgba(31, 30, 66, .82), rgba(11, 12, 27, .7));
+    box-shadow: 0 22px 46px -28px rgba(0, 0, 0, .9);
+}
+
+.mbti-legal .ml-glance-card:hover::before {
+    opacity: 1;
+}
+
+.mbti-legal .ml-glance-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .28rem;
+}
+
+.mbti-legal .ml-glance-no {
+    color: var(--ml-gold);
+    font-size: .68rem;
+    font-weight: 700;
+    line-height: 1.7;
+    letter-spacing: .14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mbti-legal .ml-glance-ico {
+    color: var(--ml-violet-soft);
+    font-size: .95rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-glance-card strong {
+    margin-bottom: .2rem;
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 650;
+    line-height: 1.65;
+    letter-spacing: .015em;
+}
+
+.mbti-legal .ml-glance-desc {
+    color: var(--ml-muted);
+    font-size: .81rem;
+    line-height: 1.78;
+}
+
+/* ---------- 正文双栏与目录 ---------- */
+.mbti-legal .ml-layout {
+    display: grid;
+    grid-template-columns: 218px minmax(0, 1fr);
+    gap: clamp(1.4rem, 2.6vw, 2.2rem);
+    align-items: start;
+}
+
+.mbti-legal .ml-toc {
+    position: relative;
+    min-width: 0;
+}
+
+.mbti-legal .ml-toc-inner {
+    position: sticky;
+    top: 92px;
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    padding: 1.15rem .85rem .9rem;
+    border: 1px solid var(--ml-line);
+    border-radius: 20px;
+    background: linear-gradient(165deg, rgba(19, 20, 42, .78), rgba(9, 10, 23, .68));
+    box-shadow: 0 28px 60px -42px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .04);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 92, 246, .42) transparent;
+}
+
+.mbti-legal .ml-toc-inner::-webkit-scrollbar {
+    width: 4px;
+}
+
+.mbti-legal .ml-toc-inner::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: rgba(139, 92, 246, .42);
+}
+
+.mbti-legal .ml-toc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .6rem;
+    margin: 0 .35rem .5rem;
+    padding: 0 .15rem .7rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+.mbti-legal .ml-toc-k {
+    color: var(--ml-faint);
+    font-size: .59rem;
+    font-weight: 700;
+    line-height: 1.7;
+    letter-spacing: .22em;
+}
+
+.mbti-legal .ml-toc-title {
+    color: var(--ml-ink);
+    font-size: .82rem;
+    font-weight: 650;
+    line-height: 1.7;
+    letter-spacing: .12em;
+}
+
+.mbti-legal .ml-toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: .08rem;
+}
+
+.mbti-legal .ml-toc-nav a {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    padding: .42rem .5rem;
+    border-left: 2px solid transparent;
+    border-radius: 8px;
+    color: var(--ml-muted);
+    font-size: .79rem;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color .24s ease, background .24s ease, border-color .24s ease, padding-left .24s ease;
+}
+
+.mbti-legal .ml-toc-nav a:hover {
+    padding-left: .62rem;
+    border-left-color: var(--ml-violet);
+    background: rgba(139, 92, 246, .1);
+    color: #fff;
+}
+
+.mbti-legal .ml-toc-num {
+    flex-shrink: 0;
+    min-width: 1.15rem;
+    color: rgba(244, 208, 122, .78);
+    font-size: .62rem;
+    font-weight: 700;
+    line-height: 1.9;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mbti-legal .ml-toc-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.mbti-legal .ml-toc-foot {
+    margin: .75rem .35rem 0;
+    padding: .7rem .15rem 0;
+    border-top: 1px solid rgba(255, 255, 255, .06);
+    color: var(--ml-faint);
+    font-size: .67rem;
+    line-height: 1.78;
+}
+
+.mbti-legal .ml-toc-foot i {
+    margin-right: .28rem;
+    color: var(--ml-gold);
+    font-size: .72rem;
+}
+
+.mbti-legal .ml-toc-mobile {
+    display: none;
+    margin: 0 0 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .085);
+    border-radius: 16px;
+    background: linear-gradient(165deg, rgba(19, 20, 42, .82), rgba(9, 10, 23, .72));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mbti-legal .ml-toc-mobile summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding: .82rem 1rem;
+    color: var(--ml-ink);
+    font-size: .86rem;
+    font-weight: 600;
+    line-height: 1.65;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.mbti-legal .ml-toc-mobile summary::-webkit-details-marker {
+    display: none;
+}
+
+.mbti-legal .ml-toc-mobile-left {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+}
+
+.mbti-legal .ml-toc-mobile-left .bi-list {
+    color: var(--ml-gold);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-toc-mobile-left small {
+    color: var(--ml-faint);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .03em;
+}
+
+.mbti-legal .ml-toc-mobile-chevron {
+    flex-shrink: 0;
+    color: var(--ml-muted);
+    font-size: .8rem;
+    line-height: 1;
+    transition: transform .25s ease;
+}
+
+.mbti-legal .ml-toc-mobile[open] .ml-toc-mobile-chevron {
+    transform: rotate(180deg);
+}
+
+.mbti-legal .ml-toc-toggle-open {
+    display: none;
+}
+
+.mbti-legal .ml-toc-mobile[open] .ml-toc-toggle-closed {
+    display: none;
+}
+
+.mbti-legal .ml-toc-mobile[open] .ml-toc-toggle-open {
+    display: inline;
+}
+
+.mbti-legal .ml-toc-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .12rem .9rem;
+    padding: .55rem 1rem .9rem;
+    border-top: 1px solid rgba(255, 255, 255, .065);
+}
+
+.mbti-legal .ml-toc-mobile-grid a {
+    display: flex;
+    align-items: baseline;
+    gap: .45rem;
+    padding: .42rem .15rem;
+    color: var(--ml-muted);
+    font-size: .8rem;
+    line-height: 1.65;
+    text-decoration: none;
+}
+
+.mbti-legal .ml-toc-mobile-grid a:hover {
+    color: #fff;
+}
+
+.mbti-legal .ml-toc-mobile-grid .ml-toc-num {
+    color: rgba(244, 208, 122, .8);
+}
+
+.mbti-legal .ml-content {
+    min-width: 0;
+}
+
+/* ---------- 章节卡片 ---------- */
+.mbti-legal .ml-anchor {
+    display: block;
+    height: 0;
+    scroll-margin-top: 92px;
+    pointer-events: none;
+}
+
+.mbti-legal .ml-section {
+    position: relative;
+    margin: 0 0 1.15rem;
+    padding: clamp(1.35rem, 2.6vw, 2.35rem);
+    scroll-margin-top: 92px;
+    border: 1px solid var(--ml-line);
+    border-radius: 24px;
+    background: linear-gradient(158deg, rgba(19, 20, 42, .84), rgba(9, 10, 23, .72));
+    box-shadow:
+        0 32px 74px -50px rgba(0, 0, 0, .95),
+        inset 0 1px 0 rgba(255, 255, 255, .04);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: border-color .4s ease;
+}
+
+.mbti-legal .ml-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: clamp(1.35rem, 2.6vw, 2.35rem);
+    right: clamp(1.35rem, 2.6vw, 2.35rem);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, .5), rgba(34, 211, 238, .34), transparent);
+    opacity: .85;
+}
+
+.mbti-legal .ml-section:hover {
+    border-color: rgba(139, 92, 246, .22);
+}
+
+.mbti-legal .ml-sec-head {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.05rem;
+}
+
+.mbti-legal .ml-sec-kicker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-bottom: .48rem;
+    color: var(--ml-violet-soft);
+    font-size: .64rem;
+    font-weight: 700;
+    line-height: 1.8;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.mbti-legal .ml-sec-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 1.35rem;
+    padding: 0 .42rem;
+    border: 1px solid rgba(167, 139, 250, .34);
+    border-radius: 100px;
+    background: linear-gradient(135deg, rgba(139, 92, 246, .3), rgba(34, 211, 238, .12));
+    color: #f0ebff;
+    font-size: .62rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .08em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mbti-legal .ml-sec-en {
+    color: var(--ml-faint);
+    letter-spacing: .17em;
+}
+
+.mbti-legal .ml-sec-title {
+    margin: 0 !important;
+    color: #fff;
+    font-size: clamp(1.34rem, 2.3vw, 1.68rem);
+    font-weight: 700;
+    line-height: 1.42;
+    letter-spacing: .025em;
+}
+
+.mbti-legal .ml-sec-ghost {
+    flex-shrink: 0;
+    margin-top: -.12rem;
+    color: transparent;
+    font-size: clamp(2.5rem, 4.4vw, 3.5rem);
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -.02em;
+    -webkit-text-stroke: 1px rgba(167, 139, 250, .3);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    pointer-events: none;
+}
+
+.mbti-legal .ml-section p {
+    margin: 0 0 .9rem;
+    color: var(--ml-body);
+    font-size: 15.5px;
+    line-height: 1.95;
+}
+
+.mbti-legal .ml-section p:last-child {
+    margin-bottom: 0;
+}
+
+.mbti-legal .ml-section strong {
+    color: #fff;
+    font-weight: 650;
+}
+
+.mbti-legal .ml-section em {
+    color: var(--ml-gold-soft);
+    font-style: normal;
+}
+
+.mbti-legal .ml-lead {
+    color: rgba(238, 240, 252, .92) !important;
+    font-size: 15.8px !important;
+    line-height: 1.95 !important;
+}
+
+.mbti-legal .ml-sub {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 1.55rem 0 .6rem;
+    color: #f7f6ff;
+    font-size: 1.01rem;
+    font-weight: 650;
+    line-height: 1.6;
+    letter-spacing: .025em;
+}
+
+.mbti-legal .ml-sub::before {
+    content: "";
+    flex-shrink: 0;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--ml-gold), rgba(244, 208, 122, .12));
+}
+
+.mbti-legal .ml-sub i {
+    color: var(--ml-cyan-soft);
+    font-size: .86rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-sub + p {
+    margin-top: 0;
+}
+
+/* ---------- 列表 ---------- */
+.mbti-legal .ml-list {
+    display: grid;
+    gap: .46rem;
+    margin: .3rem 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.mbti-legal .ml-list li {
+    position: relative;
+    padding-left: 1.4rem;
+    color: var(--ml-body);
+    font-size: 15px;
+    line-height: 1.9;
+    list-style: none;
+}
+
+.mbti-legal .ml-list li::before {
+    content: "";
+    position: absolute;
+    top: .8em;
+    left: .18rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--ml-cyan-soft), var(--ml-violet-soft));
+    box-shadow: 0 0 8px rgba(34, 211, 238, .45);
+}
+
+.mbti-legal .ml-list li strong {
+    color: #fff;
+    font-weight: 650;
+}
+
+.mbti-legal .ml-list--num {
+    counter-reset: ml-step;
+}
+
+.mbti-legal .ml-list--num li {
+    counter-increment: ml-step;
+    padding-left: 2.05rem;
+}
+
+.mbti-legal .ml-list--num li::before {
+    content: counter(ml-step, decimal-leading-zero);
+    top: .36em;
+    left: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ml-gold);
+    font-size: .68rem;
+    font-weight: 700;
+    line-height: 1.9;
+    letter-spacing: .04em;
+}
+
+.mbti-legal .ml-list--check li::before {
+    content: "\2713";
+    top: .1em;
+    left: .05rem;
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    color: var(--ml-cyan-soft);
+    font-size: .78rem;
+    font-weight: 800;
+    line-height: 1.9;
+}
+
+.mbti-legal .ml-list--cross li::before {
+    content: "\2715";
+    top: .1em;
+    left: .05rem;
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    color: var(--ml-rose);
+    font-size: .72rem;
+    font-weight: 800;
+    line-height: 2.05;
+}
+
+/* ---------- 提示框与引语 ---------- */
+.mbti-legal .ml-callout {
+    position: relative;
+    margin: 1.1rem 0;
+    padding: 1rem 1.2rem 1rem 1.3rem;
+    overflow: hidden;
+    border: 1px solid rgba(244, 208, 122, .2);
+    border-radius: 15px;
+    background: linear-gradient(135deg, rgba(244, 208, 122, .075), rgba(244, 208, 122, .018));
+}
+
+.mbti-legal .ml-callout::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--ml-gold), rgba(244, 208, 122, .08));
+}
+
+.mbti-legal .ml-callout-h {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: .35rem;
+    color: var(--ml-gold-soft);
+    font-size: .74rem;
+    font-weight: 700;
+    line-height: 1.75;
+    letter-spacing: .09em;
+}
+
+.mbti-legal .ml-callout-h i {
+    flex-shrink: 0;
+    font-size: .88rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-section .ml-callout p {
+    margin: 0 0 .45rem;
+    color: rgba(243, 239, 226, .89);
+    font-size: 14.3px;
+    line-height: 1.9;
+}
+
+.mbti-legal .ml-section .ml-callout p:last-child {
+    margin-bottom: 0;
+}
+
+.mbti-legal .ml-callout strong {
+    color: #fff3d5 !important;
+}
+
+.mbti-legal .ml-callout--cyan {
+    border-color: rgba(34, 211, 238, .19);
+    background: linear-gradient(135deg, rgba(34, 211, 238, .06), rgba(34, 211, 238, .012));
+}
+
+.mbti-legal .ml-callout--cyan::before {
+    background: linear-gradient(180deg, var(--ml-cyan), rgba(34, 211, 238, .06));
+}
+
+.mbti-legal .ml-callout--cyan .ml-callout-h {
+    color: var(--ml-cyan-soft);
+}
+
+.mbti-legal .ml-section .ml-callout--cyan p {
+    color: rgba(228, 242, 249, .88);
+}
+
+.mbti-legal .ml-callout--rose {
+    border-color: rgba(251, 143, 160, .24);
+    background: linear-gradient(135deg, rgba(251, 113, 133, .07), rgba(251, 113, 133, .012));
+}
+
+.mbti-legal .ml-callout--rose::before {
+    background: linear-gradient(180deg, var(--ml-rose), rgba(251, 113, 133, .06));
+}
+
+.mbti-legal .ml-callout--rose .ml-callout-h {
+    color: #ffc2cb;
+}
+
+.mbti-legal .ml-section .ml-callout--rose p {
+    color: rgba(248, 234, 236, .9);
+}
+
+.mbti-legal .ml-quote {
+    position: relative;
+    margin: 1.35rem 0;
+    padding: 1.15rem 1.35rem 1.15rem 1.55rem;
+    border: 1px solid rgba(167, 139, 250, .18);
+    border-radius: 16px;
+    background: linear-gradient(120deg, rgba(139, 92, 246, .1), rgba(34, 211, 238, .035));
+}
+
+.mbti-legal .ml-quote::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--ml-violet-soft), var(--ml-cyan));
+}
+
+.mbti-legal .ml-section .ml-quote p {
+    margin: 0;
+    color: #f0ecff;
+    font-size: 1.02rem;
+    font-weight: 500;
+    line-height: 1.9;
+    letter-spacing: .025em;
+}
+
+/* ---------- 信息卡片 ---------- */
+.mbti-legal .ml-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+    margin: .95rem 0 1rem;
+}
+
+.mbti-legal .ml-card {
+    position: relative;
+    min-width: 0;
+    padding: 1rem 1.05rem;
+    border: 1px solid rgba(255, 255, 255, .068);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .027);
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1), border-color .3s ease, background .3s ease;
+}
+
+.mbti-legal .ml-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139, 92, 246, .3);
+    background: rgba(139, 92, 246, .05);
+}
+
+.mbti-legal .ml-card-h {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0 0 .35rem;
+    color: #fff;
+    font-size: .93rem;
+    font-weight: 650;
+    line-height: 1.6;
+    letter-spacing: .015em;
+}
+
+.mbti-legal .ml-ico {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(167, 139, 250, .24);
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(139, 92, 246, .25), rgba(34, 211, 238, .1));
+    color: var(--ml-violet-soft);
+    font-size: .86rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-section .ml-card p {
+    margin: 0;
+    color: var(--ml-muted);
+    font-size: 13.8px;
+    line-height: 1.82;
+}
+
+.mbti-legal .ml-section .ml-card p + p {
+    margin-top: .35rem;
+}
+
+.mbti-legal .ml-card strong {
+    color: #f3f2ff;
+    font-weight: 600;
+}
+
+.mbti-legal .ml-card-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: .36rem;
+    margin-top: .58rem;
+    padding-top: .52rem;
+    border-top: 1px dashed rgba(255, 255, 255, .085);
+    color: var(--ml-cyan-soft);
+    font-size: .76rem;
+    line-height: 1.72;
+}
+
+.mbti-legal .ml-card-foot i {
+    flex-shrink: 0;
+    margin-top: .25rem;
+    font-size: .72rem;
+    line-height: 1;
+}
+
+/* ---------- 标签 ---------- */
+.mbti-legal .ml-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .42rem;
+    margin: .6rem 0 .9rem;
+}
+
+.mbti-legal .ml-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .32rem;
+    padding: .28rem .7rem;
+    border: 1px solid rgba(255, 255, 255, .075);
+    border-radius: 100px;
+    background: rgba(255, 255, 255, .032);
+    color: var(--ml-muted);
+    font-size: .77rem;
+    line-height: 1.65;
+}
+
+.mbti-legal .ml-tag i {
+    font-size: .66rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-tag--no {
+    border-color: rgba(251, 143, 160, .16);
+    background: rgba(251, 113, 133, .035);
+}
+
+.mbti-legal .ml-tag--no i {
+    color: var(--ml-rose);
+}
+
+/* ---------- 数据流向 ---------- */
+.mbti-legal .ml-flow {
+    display: flex;
+    align-items: stretch;
+    gap: .45rem;
+    margin: 1rem 0 .2rem;
+}
+
+.mbti-legal .ml-flow-node {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: .88rem .78rem .82rem;
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .028);
+}
+
+.mbti-legal .ml-flow-node--ai {
+    border-color: rgba(244, 208, 122, .24);
+    background: linear-gradient(155deg, rgba(244, 208, 122, .07), rgba(244, 208, 122, .015));
+}
+
+.mbti-legal .ml-flow-node--you {
+    border-color: rgba(167, 139, 250, .24);
+    background: linear-gradient(155deg, rgba(139, 92, 246, .1), rgba(139, 92, 246, .02));
+}
+
+.mbti-legal .ml-flow-no {
+    display: block;
+    margin-bottom: .25rem;
+    color: var(--ml-gold);
+    font-size: .58rem;
+    font-weight: 700;
+    line-height: 1.7;
+    letter-spacing: .14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mbti-legal .ml-flow-ico {
+    display: block;
+    margin-bottom: .3rem;
+    color: var(--ml-violet-soft);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-flow-node strong {
+    display: block;
+    margin-bottom: .16rem;
+    color: #fff;
+    font-size: .81rem;
+    font-weight: 650;
+    line-height: 1.6;
+}
+
+.mbti-legal .ml-flow-desc {
+    display: block;
+    color: var(--ml-muted);
+    font-size: .72rem;
+    line-height: 1.72;
+}
+
+.mbti-legal .ml-flow-arrow {
+    flex-shrink: 0;
+    align-self: center;
+    color: rgba(244, 208, 122, .66);
+    font-size: .86rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-flow-cap {
+    display: flex;
+    align-items: flex-start;
+    gap: .4rem;
+    margin: .6rem 0 .9rem;
+    color: var(--ml-faint);
+    font-size: .76rem;
+    line-height: 1.8;
+}
+
+.mbti-legal .ml-flow-cap i {
+    flex-shrink: 0;
+    margin-top: .35rem;
+    color: var(--ml-gold);
+    font-size: .68rem;
+    line-height: 1;
+}
+
+/* ---------- 留存期限表 ---------- */
+.mbti-legal .ml-table-hint {
+    display: none;
+    margin: 0 0 .45rem;
+    color: var(--ml-faint);
+    font-size: .73rem;
+    line-height: 1.7;
+}
+
+.mbti-legal .ml-table-wrap {
+    margin: .9rem 0 1rem;
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, .075);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .018);
+    -webkit-overflow-scrolling: touch;
+}
+
+.mbti-legal .ml-table-wrap:focus-visible {
+    outline: 2px solid var(--ml-cyan);
+    outline-offset: 3px;
+}
+
+.mbti-legal .ml-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    color: var(--ml-body);
+    font-size: 13.8px;
+    line-height: 1.8;
+}
+
+.mbti-legal .ml-table th {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .075);
+    background: rgba(139, 92, 246, .09);
+    color: #e6e0ff;
+    font-size: .76rem;
+    font-weight: 650;
+    line-height: 1.7;
+    letter-spacing: .05em;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.mbti-legal .ml-table td {
+    padding: .78rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, .055);
+    color: var(--ml-body);
+    font-size: 13.8px;
+    line-height: 1.8;
+    vertical-align: top;
+}
+
+.mbti-legal .ml-table tbody tr:first-child td {
+    border-top: none;
+}
+
+.mbti-legal .ml-table td:first-child {
+    width: 22%;
+    min-width: 132px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.mbti-legal .ml-table td:last-child {
+    color: var(--ml-muted);
+}
+
+.mbti-legal .ml-table strong {
+    color: #fff;
+    font-weight: 650;
+}
+
+/* ---------- 结尾区 ---------- */
+.mbti-legal .ml-closing {
+    position: relative;
+    margin-top: 1.35rem;
+    padding: clamp(1.5rem, 3.4vw, 2.5rem);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .095);
+    border-radius: 26px;
+    background:
+        radial-gradient(520px 240px at 8% 0%, rgba(139, 92, 246, .24), transparent 70%),
+        radial-gradient(440px 240px at 102% 100%, rgba(34, 211, 238, .11), transparent 70%),
+        linear-gradient(158deg, rgba(22, 23, 50, .92), rgba(8, 9, 22, .88));
+    box-shadow: 0 44px 96px -54px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .055);
+}
+
+.mbti-legal .ml-closing::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: clamp(1.5rem, 3.4vw, 2.5rem);
+    right: clamp(1.5rem, 3.4vw, 2.5rem);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(244, 208, 122, .7), rgba(167, 139, 250, .7), rgba(34, 211, 238, .6), transparent);
+}
+
+.mbti-legal .ml-closing-k {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: .5rem;
+    color: var(--ml-gold);
+    font-size: .65rem;
+    font-weight: 700;
+    line-height: 1.7;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.mbti-legal .ml-closing-k i {
+    font-size: .8rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-closing h2 {
+    margin: 0 0 .55rem !important;
+    color: #fff;
+    font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.46;
+    letter-spacing: .03em;
+}
+
+.mbti-legal .ml-closing > p,
+.mbti-legal .ml-closing-head > p {
+    max-width: 62ch;
+    margin: 0 0 1.05rem !important;
+    color: var(--ml-body);
+    font-size: 15px;
+    line-height: 1.95;
+}
+
+.mbti-legal .ml-readcheck {
+    display: flex;
+    align-items: flex-start;
+    gap: .78rem;
+    margin: 0 0 1.05rem;
+    padding: .85rem .95rem;
+    border: 1px dashed rgba(255, 255, 255, .14);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .028);
+}
+
+.mbti-legal .ml-readcheck-mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    margin-top: .17rem;
+    border: 1px solid rgba(167, 139, 250, .42);
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(139, 92, 246, .38), rgba(34, 211, 238, .22));
+    color: #fff;
+    font-size: .76rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-readcheck strong {
+    display: block;
+    margin-bottom: .12rem;
+    color: #fff;
+    font-size: .87rem;
+    font-weight: 650;
+    line-height: 1.7;
+    letter-spacing: .015em;
+}
+
+.mbti-legal .ml-readcheck-note {
+    margin: 0 !important;
+    color: var(--ml-muted);
+    font-size: .78rem;
+    line-height: 1.8;
+}
+
+.mbti-legal .ml-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .62rem;
+    margin: 0 0 1.15rem;
+}
+
+.mbti-legal .ml-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .42rem;
+    min-height: 44px;
+    padding: .68rem 1.22rem;
+    border: 1px solid transparent;
+    border-radius: 100px;
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: .02em;
+    text-decoration: none !important;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease, background .28s ease, border-color .28s ease, color .28s ease;
+}
+
+.mbti-legal .ml-btn i {
+    font-size: .88rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-btn--primary {
+    background: linear-gradient(110deg, #f9e7b9 0%, #f4d07a 34%, #c9baff 72%, #93ebf7 100%);
+    color: #0d0a18 !important;
+    font-weight: 700;
+    box-shadow: 0 12px 32px -12px rgba(244, 208, 122, .5), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+.mbti-legal .ml-btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 38px -12px rgba(244, 208, 122, .6), inset 0 1px 0 rgba(255, 255, 255, .6);
+    color: #0d0a18 !important;
+}
+
+.mbti-legal .ml-btn--ghost {
+    border-color: rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .035);
+    color: var(--ml-ink) !important;
+}
+
+.mbti-legal .ml-btn--ghost:hover {
+    transform: translateY(-2px);
+    border-color: rgba(167, 139, 250, .48);
+    background: rgba(139, 92, 246, .14);
+    color: #fff !important;
+}
+
+.mbti-legal .ml-btn--soft {
+    border-color: rgba(34, 211, 238, .2);
+    background: rgba(34, 211, 238, .055);
+    color: var(--ml-cyan-soft) !important;
+}
+
+.mbti-legal .ml-btn--soft:hover {
+    transform: translateY(-2px);
+    border-color: rgba(34, 211, 238, .46);
+    background: rgba(34, 211, 238, .12);
+    color: #ddfbff !important;
+}
+
+.mbti-legal .ml-closing-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem 1.3rem;
+    padding-top: .95rem;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    color: var(--ml-muted);
+    font-size: .78rem;
+    line-height: 1.8;
+}
+
+.mbti-legal .ml-closing-contact span {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.mbti-legal .ml-closing-contact i {
+    color: var(--ml-gold);
+    font-size: .8rem;
+    line-height: 1;
+}
+
+.mbti-legal .ml-closing-contact a {
+    color: var(--ml-cyan-soft);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(134, 233, 247, .35);
+}
+
+.mbti-legal .ml-closing-contact a:hover {
+    color: var(--ml-gold-soft);
+}
+
+.mbti-legal .ml-pagefoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem 1.2rem;
+    padding: 1.3rem .25rem 0;
+    color: var(--ml-faint);
+    font-size: .72rem;
+    line-height: 1.8;
+    letter-spacing: .02em;
+}
+
+.mbti-legal .ml-pagefoot-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--ml-muted);
+    font-size: .77rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+}
+
+.mbti-legal .ml-pagefoot-brand i {
+    color: var(--ml-gold);
+    font-size: .85rem;
+    line-height: 1;
+}
+
+/* ---------- 动效 ---------- */
+@@keyframes ml-twinkle {
+    from { opacity: .42; }
+    to { opacity: .72; }
+}
+
+@@keyframes ml-pulse {
+    0%, 100% { opacity: .55; transform: scale(.88); }
+    50% { opacity: 1; transform: scale(1.16); }
+}
+
+@@keyframes ml-spin {
+    to { transform: rotate(360deg); }
+}
+
+@@keyframes ml-orbit {
+    from { transform: rotate(0deg) translateX(var(--ml-r, 114px)) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(var(--ml-r, 114px)) rotate(-360deg); }
+}
+
+@@keyframes ml-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(46px, 34px, 0) scale(1.12); }
+}
+
+@@keyframes ml-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1.05); }
+    to { transform: translate3d(-38px, 48px, 0) scale(.94); }
+}
+
+/* ---------- 响应式 ---------- */
+@@media (max-width: 1023px) {
+    .mbti-legal .ml-layout {
+        display: block;
+    }
+
+    .mbti-legal .ml-toc {
+        display: none;
+    }
+
+    .mbti-legal .ml-toc-mobile {
+        display: block;
+    }
+
+    .mbti-legal .ml-content {
+        width: 100%;
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    .mbti-legal .ml-hero {
+        grid-template-columns: minmax(0, 1fr) 190px;
+        gap: 1.6rem;
+    }
+
+    .mbti-legal .ml-orbit {
+        width: 190px;
+        height: 190px;
+    }
+
+    .mbti-legal .ml-orbit-ring--mid {
+        inset: 22px;
+    }
+
+    .mbti-legal .ml-orbit-ring--inner {
+        inset: 45px;
+    }
+
+    .mbti-legal .ml-orbit-core {
+        inset: 59px;
+        font-size: 1.55rem;
+    }
+
+    .mbti-legal .ml-orbit-dot--a {
+        --ml-r: 92px;
+    }
+
+    .mbti-legal .ml-orbit-dot--b {
+        --ml-r: 68px;
+    }
+
+    .mbti-legal .ml-hero-lead {
+        max-width: 64ch;
+    }
+}
+
+@@media (max-width: 860px) {
+    .mbti-legal .ml-hero {
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+    }
+
+    .mbti-legal .ml-orbit {
+        display: none;
+    }
+
+    .mbti-legal .ml-hero-lead {
+        max-width: 58ch;
+    }
+
+    .mbti-legal .ml-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .8rem 1.1rem;
+    }
+
+    .mbti-legal .ml-glance {
+        grid-template-columns: 1fr;
+    }
+
+    .mbti-legal .ml-glance-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 1rem;
+        align-items: center;
+        padding: .85rem 1rem;
+    }
+
+    .mbti-legal .ml-glance-top {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        gap: .35rem;
+        margin: 0;
+    }
+
+    .mbti-legal .ml-glance-no {
+        font-size: .62rem;
+    }
+
+    .mbti-legal .ml-glance-card strong {
+        grid-column: 1;
+        grid-row: 1;
+        margin-bottom: .1rem;
+    }
+
+    .mbti-legal .ml-glance-desc {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .mbti-legal .ml-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .mbti-legal .ml-flow {
+        flex-direction: column;
+        gap: .3rem;
+    }
+
+    .mbti-legal .ml-flow-node {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: 2.2rem minmax(0, 1fr);
+        column-gap: .65rem;
+        align-items: start;
+        padding: .78rem .9rem;
+    }
+
+    .mbti-legal .ml-flow-no {
+        grid-column: 1;
+        grid-row: 1;
+        margin: .15rem 0 0;
+    }
+
+    .mbti-legal .ml-flow-ico {
+        display: none;
+    }
+
+    .mbti-legal .ml-flow-node strong {
+        grid-column: 2;
+        grid-row: 1;
+        margin-bottom: .1rem;
+        font-size: .86rem;
+    }
+
+    .mbti-legal .ml-flow-desc {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: .77rem;
+    }
+
+    .mbti-legal .ml-flow-arrow {
+        align-self: center;
+        transform: rotate(90deg);
+        margin: -.12rem 0;
+        font-size: .8rem;
+    }
+
+    .mbti-legal .ml-table-hint {
+        display: block;
+    }
+}
+
+@@media (max-width: 560px) {
+    .mbti-legal {
+        font-size: 15px;
+    }
+
+    .mbti-legal .ml-shell {
+        width: calc(100% - 1.5rem);
+    }
+
+    .mbti-legal .ml-hero {
+        padding: 1.75rem 0 1.3rem;
+    }
+
+    .mbti-legal .ml-eyebrow {
+        gap: .4rem;
+        margin-bottom: .8rem;
+        font-size: .62rem;
+        letter-spacing: .14em;
+    }
+
+    .mbti-legal .ml-title {
+        margin-bottom: .4rem !important;
+        font-size: clamp(2.2rem, 13vw, 2.9rem);
+        letter-spacing: .07em;
+    }
+
+    .mbti-legal .ml-hero-en {
+        margin-bottom: .85rem;
+        font-size: .62rem;
+        letter-spacing: .25em;
+    }
+
+    .mbti-legal .ml-hero-lead {
+        margin-bottom: 1rem !important;
+        font-size: .95rem;
+        line-height: 1.9;
+    }
+
+    .mbti-legal .ml-chip {
+        padding: .24rem .65rem;
+        font-size: .69rem;
+        white-space: normal;
+    }
+
+    .mbti-legal .ml-meta {
+        padding: 1.05rem 1rem .95rem;
+        border-radius: 18px;
+    }
+
+    .mbti-legal .ml-meta::before {
+        left: 1rem;
+        right: 1rem;
+    }
+
+    .mbti-legal .ml-meta-grid {
+        gap: .75rem .7rem;
+        padding-bottom: .8rem;
+    }
+
+    .mbti-legal .ml-meta-k {
+        gap: .28rem;
+        font-size: .59rem;
+        letter-spacing: .09em;
+    }
+
+    .mbti-legal .ml-meta-v {
+        font-size: .84rem;
+        line-height: 1.65;
+    }
+
+    .mbti-legal .ml-meta-scope {
+        gap: .55rem;
+        padding-top: .78rem;
+    }
+
+    .mbti-legal .ml-meta-scope p {
+        font-size: .82rem;
+        line-height: 1.82;
+    }
+
+    .mbti-legal .ml-glance-card {
+        padding: .8rem .9rem;
+    }
+
+    .mbti-legal .ml-toc-mobile-grid {
+        grid-template-columns: 1fr;
+        gap: .05rem;
+    }
+
+    .mbti-legal .ml-toc-mobile summary {
+        padding: .78rem .9rem;
+    }
+
+    .mbti-legal .ml-section {
+        margin-bottom: .9rem;
+        padding: 1.2rem 1rem 1.15rem;
+        border-radius: 19px;
+        scroll-margin-top: 80px;
+    }
+
+    .mbti-legal .ml-anchor {
+        scroll-margin-top: 80px;
+    }
+
+    .mbti-legal .ml-section::before {
+        left: 1rem;
+        right: 1rem;
+    }
+
+    .mbti-legal .ml-sec-head {
+        gap: .4rem;
+        margin-bottom: .85rem;
+    }
+
+    .mbti-legal .ml-sec-kicker {
+        gap: .4rem;
+        margin-bottom: .38rem;
+        font-size: .58rem;
+        letter-spacing: .13em;
+    }
+
+    .mbti-legal .ml-sec-index {
+        min-width: 1.75rem;
+        height: 1.25rem;
+        font-size: .58rem;
+    }
+
+    .mbti-legal .ml-sec-ghost {
+        font-size: 2.3rem;
+    }
+
+    .mbti-legal .ml-sec-title {
+        font-size: 1.25rem;
+        line-height: 1.48;
+        letter-spacing: .015em;
+    }
+
+    .mbti-legal .ml-section p {
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .mbti-legal .ml-lead {
+        font-size: 15.2px !important;
+    }
+
+    .mbti-legal .ml-sub {
+        margin-top: 1.3rem;
+        font-size: .97rem;
+    }
+
+    .mbti-legal .ml-list li {
+        padding-left: 1.25rem;
+        font-size: 14.6px;
+        line-height: 1.88;
+    }
+
+    .mbti-legal .ml-list--num li {
+        padding-left: 1.85rem;
+    }
+
+    .mbti-legal .ml-card {
+        padding: .9rem .9rem;
+    }
+
+    .mbti-legal .ml-card-h {
+        font-size: .9rem;
+    }
+
+    .mbti-legal .ml-section .ml-card p {
+        font-size: 13.6px;
+    }
+
+    .mbti-legal .ml-section .ml-callout p {
+        font-size: 14px;
+    }
+
+    .mbti-legal .ml-callout {
+        padding: .85rem .9rem .85rem 1rem;
+    }
+
+    .mbti-legal .ml-quote {
+        padding: 1rem 1rem 1rem 1.2rem;
+    }
+
+    .mbti-legal .ml-section .ml-quote p {
+        font-size: .97rem;
+    }
+
+    .mbti-legal .ml-closing {
+        margin-top: 1rem;
+        padding: 1.25rem 1rem 1.15rem;
+        border-radius: 20px;
+    }
+
+    .mbti-legal .ml-closing::before {
+        left: 1rem;
+        right: 1rem;
+    }
+
+    .mbti-legal .ml-closing h2 {
+        font-size: 1.32rem;
+    }
+
+    .mbti-legal .ml-closing > p,
+    .mbti-legal .ml-closing-head > p {
+        font-size: 14.6px;
+    }
+
+    .mbti-legal .ml-actions {
+        gap: .5rem;
+    }
+
+    .mbti-legal .ml-btn {
+        flex: 1 1 100%;
+        min-height: 46px;
+        padding: .66rem 1rem;
+        font-size: .84rem;
+    }
+
+    .mbti-legal .ml-closing-contact {
+        flex-direction: column;
+        gap: .35rem;
+        font-size: .75rem;
+    }
+
+    .mbti-legal .ml-pagefoot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .25rem;
+        padding-top: 1rem;
+        font-size: .68rem;
+    }
+
+    .mbti-legal .ml-table {
+        min-width: 560px;
+    }
+}
+
+@@media (max-width: 380px) {
+    .mbti-legal .ml-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mbti-legal .ml-sec-ghost {
+        display: none;
+    }
+}
+
+/* ---------- 动效偏好 ---------- */
+@@media (prefers-reduced-motion: reduce) {
+    .mbti-legal *,
+    .mbti-legal *::before,
+    .mbti-legal *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- 打印：白底黑字、隐藏导航 / 页脚 / 目录 / 装饰 ---------- */
+@@page {
+    size: A4;
+    margin: 15mm 14mm;
+}
+
+@@media print {
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    body:has(.mbti-legal) {
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    body:has(.mbti-legal) > nav.navbar,
+    body:has(.mbti-legal) > footer,
+    body:has(.mbti-legal) > .restricted-banner {
+        display: none !important;
+    }
+
+    body:has(.mbti-legal) main {
+        padding: 0 !important;
+    }
+
+    .mbti-legal {
+        padding: 0 !important;
+        background: #fff !important;
+        color: #111 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.72 !important;
+    }
+
+    .mbti-legal .ml-sky,
+    .mbti-legal .ml-orbit,
+    .mbti-legal .ml-toc,
+    .mbti-legal .ml-toc-mobile,
+    .mbti-legal .ml-sec-ghost,
+    .mbti-legal .ml-actions,
+    .mbti-legal .ml-table-hint {
+        display: none !important;
+    }
+
+    .mbti-legal .ml-shell {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+
+    .mbti-legal .ml-layout {
+        display: block !important;
+    }
+
+    .mbti-legal .ml-content {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+
+    .mbti-legal .ml-hero {
+        display: block !important;
+        padding: 0 0 5mm !important;
+        border-bottom: 1px solid #bbb;
+        margin-bottom: 5mm;
+    }
+
+    .mbti-legal .ml-eyebrow,
+    .mbti-legal .ml-hero-en {
+        color: #444 !important;
+        font-size: 8pt !important;
+        letter-spacing: .12em !important;
+        margin-bottom: 2mm !important;
+    }
+
+    .mbti-legal .ml-eyebrow-dot {
+        background: #333 !important;
+        box-shadow: none !important;
+    }
+
+    .mbti-legal .ml-eyebrow-sep {
+        color: #666 !important;
+    }
+
+    .mbti-legal .ml-title {
+        display: block !important;
+        margin: 0 0 2mm !important;
+        padding: 0 !important;
+        color: #111 !important;
+        background: none !important;
+        -webkit-text-fill-color: #111 !important;
+        filter: none !important;
+        font-size: 26pt !important;
+        line-height: 1.25 !important;
+        letter-spacing: .05em !important;
+    }
+
+    .mbti-legal .ml-hero-lead {
+        max-width: none !important;
+        margin-bottom: 3mm !important;
+        color: #222 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.7 !important;
+    }
+
+    .mbti-legal .ml-chip {
+        border-color: #bbb !important;
+        background: transparent !important;
+        color: #333 !important;
+        font-size: 8pt !important;
+    }
+
+    .mbti-legal .ml-chip i {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-meta,
+    .mbti-legal .ml-section,
+    .mbti-legal .ml-closing,
+    .mbti-legal .ml-glance-card,
+    .mbti-legal .ml-card,
+    .mbti-legal .ml-flow-node,
+    .mbti-legal .ml-callout,
+    .mbti-legal .ml-quote {
+        background: #fff !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .mbti-legal .ml-meta,
+    .mbti-legal .ml-section,
+    .mbti-legal .ml-closing {
+        margin: 0 0 4mm !important;
+        padding: 0 0 4mm !important;
+        border: none !important;
+        border-bottom: 1px solid #ccc !important;
+        border-radius: 0 !important;
+    }
+
+    .mbti-legal .ml-meta::before,
+    .mbti-legal .ml-meta::after,
+    .mbti-legal .ml-section::before,
+    .mbti-legal .ml-closing::before,
+    .mbti-legal .ml-glance-card::before,
+    .mbti-legal .ml-callout::before,
+    .mbti-legal .ml-quote::before {
+        display: none !important;
+    }
+
+    .mbti-legal .ml-meta {
+        padding: 3mm !important;
+        border: 1px solid #bbb !important;
+        border-radius: 3mm !important;
+        margin-bottom: 4mm !important;
+    }
+
+    .mbti-legal .ml-meta-grid {
+        gap: 2mm 4mm !important;
+        padding-bottom: 2.5mm !important;
+        border-bottom-color: #ddd !important;
+    }
+
+    .mbti-legal .ml-meta-k,
+    .mbti-legal .ml-eyebrow,
+    .mbti-legal .ml-sec-kicker,
+    .mbti-legal .ml-sec-en,
+    .mbti-legal .ml-glance-head,
+    .mbti-legal .ml-flow-no,
+    .mbti-legal .ml-toc-k {
+        color: #555 !important;
+    }
+
+    .mbti-legal .ml-meta-k i,
+    .mbti-legal .ml-flow-no,
+    .mbti-legal .ml-closing-k {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-meta-v,
+    .mbti-legal .ml-meta-scope strong,
+    .mbti-legal .ml-meta-v a {
+        color: #111 !important;
+        border-bottom: none !important;
+    }
+
+    .mbti-legal .ml-meta-scope > i,
+    .mbti-legal .ml-meta-scope p {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-glance-wrap {
+        margin-bottom: 4mm !important;
+    }
+
+    .mbti-legal .ml-glance {
+        gap: 2.5mm !important;
+    }
+
+    .mbti-legal .ml-glance-card {
+        padding: 2.5mm 3mm !important;
+        border: 1px solid #ccc !important;
+        border-radius: 2mm !important;
+        transform: none !important;
+    }
+
+    .mbti-legal .ml-glance-no,
+    .mbti-legal .ml-glance-ico {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-glance-card strong,
+    .mbti-legal .ml-glance-desc {
+        color: #111 !important;
+    }
+
+    .mbti-legal .ml-section {
+        scroll-margin-top: 0 !important;
+        break-inside: auto;
+    }
+
+    .mbti-legal .ml-sec-head,
+    .mbti-legal .ml-sub {
+        break-after: avoid;
+    }
+
+    .mbti-legal .ml-section h2,
+    .mbti-legal .ml-section h3,
+    .mbti-legal .ml-closing h2 {
+        color: #111 !important;
+        font-size: 14pt !important;
+        line-height: 1.4 !important;
+        margin: 0 0 2mm !important;
+        letter-spacing: 0 !important;
+    }
+
+    .mbti-legal .ml-section h3,
+    .mbti-legal .ml-sub {
+        font-size: 11.5pt !important;
+        margin: 3.5mm 0 1.5mm !important;
+        break-after: avoid;
+    }
+
+    .mbti-legal .ml-sub::before {
+        background: #555 !important;
+    }
+
+    .mbti-legal .ml-sec-kicker {
+        margin-bottom: 1.5mm !important;
+        font-size: 7.5pt !important;
+        letter-spacing: .08em !important;
+    }
+
+    .mbti-legal .ml-sec-index {
+        border-color: #aaa !important;
+        background: #eee !important;
+        color: #111 !important;
+    }
+
+    .mbti-legal .ml-sec-head {
+        margin-bottom: 2.5mm !important;
+    }
+
+    .mbti-legal .ml-section p,
+    .mbti-legal .ml-section li,
+    .mbti-legal .ml-section .ml-callout p,
+    .mbti-legal .ml-section .ml-card p,
+    .mbti-legal .ml-section .ml-quote p,
+    .mbti-legal .ml-lead,
+    .mbti-legal .ml-closing p,
+    .mbti-legal .ml-flow-desc,
+    .mbti-legal .ml-readcheck-note,
+    .mbti-legal .ml-table td,
+    .mbti-legal .ml-table td:last-child {
+        color: #222 !important;
+        font-size: 10.3pt !important;
+        line-height: 1.7 !important;
+    }
+
+    .mbti-legal .ml-section p,
+    .mbti-legal .ml-section .ml-callout p {
+        margin-bottom: 2mm !important;
+        orphans: 3;
+        widows: 3;
+    }
+
+    .mbti-legal .ml-section strong,
+    .mbti-legal .ml-section .ml-callout strong,
+    .mbti-legal .ml-card strong,
+    .mbti-legal .ml-table strong,
+    .mbti-legal .ml-readcheck strong,
+    .mbti-legal .ml-card-h,
+    .mbti-legal strong,
+    .mbti-legal .ml-hero-lead strong,
+    .mbti-legal .ml-callout strong,
+    .mbti-legal .ml-quote strong,
+    .mbti-legal .ml-closing strong {
+        color: #111 !important;
+    }
+
+    .mbti-legal .ml-section em {
+        color: #222 !important;
+    }
+
+    .mbti-legal .ml-list {
+        gap: 1mm !important;
+        margin-bottom: 2.5mm !important;
+        break-inside: auto;
+    }
+
+    .mbti-legal .ml-list li {
+        padding-left: 5mm !important;
+        font-size: 10.3pt !important;
+        line-height: 1.65 !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-list li::before {
+        top: .6em !important;
+        left: 1mm !important;
+        background: #555 !important;
+        box-shadow: none !important;
+    }
+
+    .mbti-legal .ml-list--num li::before,
+    .mbti-legal .ml-list--check li::before,
+    .mbti-legal .ml-list--cross li::before {
+        background: none !important;
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-sub {
+        break-after: avoid;
+    }
+
+    .mbti-legal .ml-callout,
+    .mbti-legal .ml-quote {
+        margin: 2.5mm 0 !important;
+        padding: 2.5mm 3mm !important;
+        border: 1px solid #bbb !important;
+        border-radius: 2mm !important;
+        background: #f7f7f7 !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-callout-h {
+        color: #333 !important;
+        font-size: 8pt !important;
+        margin-bottom: 1mm !important;
+    }
+
+    .mbti-legal .ml-callout-h i,
+    .mbti-legal .ml-card-foot i,
+    .mbti-legal .ml-flow-cap i {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-cards {
+        gap: 2.5mm !important;
+        margin: 2.5mm 0 !important;
+    }
+
+    .mbti-legal .ml-card {
+        padding: 2.5mm 3mm !important;
+        border: 1px solid #ccc !important;
+        border-radius: 2mm !important;
+        transform: none !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-ico {
+        border-color: #bbb !important;
+        background: #eee !important;
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-card-foot {
+        border-top-color: #ccc !important;
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-tags {
+        gap: 1.5mm !important;
+        margin: 2mm 0 2.5mm !important;
+    }
+
+    .mbti-legal .ml-tag {
+        border-color: #bbb !important;
+        background: #f3f3f3 !important;
+        color: #222 !important;
+        font-size: 8.5pt !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-tag--no i {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-flow {
+        gap: 1.5mm !important;
+        margin: 2.5mm 0 1.5mm !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-flow-node {
+        padding: 2mm !important;
+        border: 1px solid #bbb !important;
+        border-radius: 2mm !important;
+    }
+
+    .mbti-legal .ml-flow-node strong {
+        color: #111 !important;
+        font-size: 8.5pt !important;
+    }
+
+    .mbti-legal .ml-flow-ico {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-flow-arrow {
+        color: #333 !important;
+    }
+
+    .mbti-legal .ml-flow-cap {
+        color: #444 !important;
+        font-size: 8pt !important;
+        margin-bottom: 2.5mm !important;
+    }
+
+    .mbti-legal .ml-table-wrap {
+        overflow: visible !important;
+        margin: 2.5mm 0 3mm !important;
+        border: 1px solid #bbb !important;
+        border-radius: 2mm !important;
+        background: transparent !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-table {
+        min-width: 0 !important;
+        font-size: 9.5pt !important;
+    }
+
+    .mbti-legal .ml-table th {
+        padding: 1.5mm 2mm !important;
+        border-bottom-color: #bbb !important;
+        background: #eee !important;
+        color: #111 !important;
+        font-size: 8.5pt !important;
+        white-space: normal !important;
+    }
+
+    .mbti-legal .ml-table td {
+        padding: 1.5mm 2mm !important;
+        border-top-color: #ddd !important;
+        font-size: 9.3pt !important;
+        line-height: 1.55 !important;
+    }
+
+    .mbti-legal .ml-table tr {
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-closing {
+        margin-top: 4mm !important;
+        padding-top: 3mm !important;
+        overflow: visible !important;
+    }
+
+    .mbti-legal .ml-closing-k {
+        font-size: 7.5pt !important;
+        margin-bottom: 1.5mm !important;
+    }
+
+    .mbti-legal .ml-readcheck {
+        margin-bottom: 3mm !important;
+        padding: 2.5mm !important;
+        border: 1px dashed #aaa !important;
+        background: #fafafa !important;
+        break-inside: avoid;
+    }
+
+    .mbti-legal .ml-readcheck-mark {
+        border-color: #888 !important;
+        background: #eee !important;
+        color: #111 !important;
+    }
+
+    .mbti-legal .ml-closing-contact {
+        padding-top: 2.5mm !important;
+        border-top-color: #ccc !important;
+        color: #222 !important;
+        font-size: 9pt !important;
+    }
+
+    .mbti-legal .ml-closing-contact span,
+    .mbti-legal .ml-closing-contact i {
+        color: #222 !important;
+    }
+
+    .mbti-legal .ml-btn {
+        display: none !important;
+    }
+
+    .mbti-legal .ml-pagefoot {
+        padding-top: 3mm !important;
+        color: #444 !important;
+        font-size: 8pt !important;
+        border-top: 1px solid #ccc;
+        margin-top: 3mm;
+    }
+
+    .mbti-legal .ml-pagefoot-brand,
+    .mbti-legal .ml-pagefoot-brand i {
+        color: #222 !important;
+    }
+
+    .mbti-legal a,
+    .mbti-legal .ml-meta-v a,
+    .mbti-legal .ml-closing-contact a {
+        color: #111 !important;
+        text-decoration: underline !important;
+        border-bottom: none !important;
+    }
+
+    .mbti-legal .ml-card:hover,
+    .mbti-legal .ml-glance-card:hover {
+        transform: none !important;
+    }
+}
+
+</style>
+
+<div class="mbti-legal">
+    <!-- 深空背景：星点 / 网格 / 极光 -->
+    <div class="ml-sky" aria-hidden="true">
+        <span class="ml-stars ml-stars--a"></span>
+        <span class="ml-stars ml-stars--b"></span>
+        <span class="ml-grid"></span>
+        <span class="ml-aurora ml-aurora--a"></span>
+        <span class="ml-aurora ml-aurora--b"></span>
+        <span class="ml-aurora ml-aurora--c"></span>
+    </div>
+
+    <div class="ml-shell">
+        <!-- ==================== 主视觉 ==================== -->
+        <header class="ml-hero">
+            <div class="ml-hero-copy">
+                <div class="ml-eyebrow">
+                    <span class="ml-eyebrow-dot" aria-hidden="true"></span>
+                    <span>心象 EIDOLON · 人格星图</span>
+                    <span class="ml-eyebrow-sep">/</span>
+                    <span>法律与隐私</span>
+                </div>
+                <h1 class="ml-title">隐私声明</h1>
+                <div class="ml-hero-en">Privacy Statement · EIDOLON</div>
+                <p class="ml-hero-lead">星图描绘的是你，而<strong>数据的所有权始终属于你</strong>。在开始这场自我探索之前，我们想先把几件事坦诚地说清楚：我们收集什么、为什么收集、交给谁、保存多久，以及你可以如何掌控。</p>
+                <div class="ml-chips">
+                    <span class="ml-chip"><i class="bi bi-tag" aria-hidden="true"></i> 版本 v1.0</span>
+                    <span class="ml-chip"><i class="bi bi-calendar3" aria-hidden="true"></i> 生效日期 2026年12月19日</span>
+                    <span class="ml-chip"><i class="bi bi-clock-history" aria-hidden="true"></i> 正文约 10,000 字</span>
+                </div>
+            </div>
+            <div class="ml-orbit" aria-hidden="true">
+                <span class="ml-orbit-ring ml-orbit-ring--outer"></span>
+                <span class="ml-orbit-ring ml-orbit-ring--mid"></span>
+                <span class="ml-orbit-ring ml-orbit-ring--inner"></span>
+                <span class="ml-orbit-dot ml-orbit-dot--a"></span>
+                <span class="ml-orbit-dot ml-orbit-dot--b"></span>
+                <span class="ml-orbit-core"><i class="bi bi-shield-lock"></i></span>
+            </div>
+        </header>
+
+        <!-- ==================== 版本 / 生效日期 / 适用范围 高亮盒 ==================== -->
+        <section class="ml-meta" aria-label="声明基本信息">
+            <div class="ml-meta-grid">
+                <div class="ml-meta-item">
+                    <div class="ml-meta-k"><i class="bi bi-tag" aria-hidden="true"></i> 版本</div>
+                    <div class="ml-meta-v">v1.0</div>
+                </div>
+                <div class="ml-meta-item">
+                    <div class="ml-meta-k"><i class="bi bi-calendar3" aria-hidden="true"></i> 生效日期</div>
+                    <div class="ml-meta-v">2026年12月19日</div>
+                </div>
+                <div class="ml-meta-item">
+                    <div class="ml-meta-k"><i class="bi bi-person" aria-hidden="true"></i> 运营者</div>
+                    <div class="ml-meta-v">Chris hopper（个人技术博客与实验项目）</div>
+                </div>
+                <div class="ml-meta-item">
+                    <div class="ml-meta-k"><i class="bi bi-envelope" aria-hidden="true"></i> 联系邮箱</div>
+                    <div class="ml-meta-v"><a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a></div>
+                </div>
+            </div>
+            <div class="ml-meta-scope">
+                <i class="bi bi-bounding-box-circles" aria-hidden="true"></i>
+                <p><strong>适用范围</strong>本站「心象 EIDOLON · 人格星图」功能，包括标准版、完整版与 AI 智能体版测评，以及「我的星图」（<a href="/Mbti/Me">/Mbti/Me</a>）、「成员光谱」（<a href="/Mbti/Spectrum">/Mbti/Spectrum</a>）与首页头衔展示区等与本功能相关的页面和服务。本站为 Chris hopper 运营的个人技术博客与实验项目，并非公司或商业机构。</p>
+            </div>
+        </section>
+
+        <!-- ==================== 三句话速览 ==================== -->
+        <div class="ml-glance-wrap">
+            <div class="ml-glance-head"><i class="bi bi-stars" aria-hidden="true"></i> 三句话速览 · IN BRIEF</div>
+            <div class="ml-glance">
+                <a class="ml-glance-card" href="#ml-sec-03">
+                    <span class="ml-glance-top"><span class="ml-glance-no">01</span><i class="bi bi-collection ml-glance-ico" aria-hidden="true"></i></span>
+                    <strong>只取所需</strong>
+                    <span class="ml-glance-desc">账号标识、作答与结果、AI 调用与同意记录；不采集精确位置、通讯录、生物识别、证件、银行卡或健康医疗记录。</span>
+                </a>
+                <a class="ml-glance-card" href="#ml-sec-05">
+                    <span class="ml-glance-top"><span class="ml-glance-no">02</span><i class="bi bi-shield-check ml-glance-ico" aria-hidden="true"></i></span>
+                    <strong>边界清晰</strong>
+                    <span class="ml-glance-desc">完整报告默认仅你与管理员可见；公开的「成员光谱」只展示你选择展示的有限头衔信息，且可随时隐藏。</span>
+                </a>
+                <a class="ml-glance-card" href="#ml-sec-09">
+                    <span class="ml-glance-top"><span class="ml-glance-no">03</span><i class="bi bi-sliders2 ml-glance-ico" aria-hidden="true"></i></span>
+                    <strong>由你掌控</strong>
+                    <span class="ml-glance-desc">在「我的星图」随时调整展示范围、导出 JSON、一键删除测评数据，或撤回同意；删除测评数据不会删除账号。</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ==================== 目录 + 正文 ==================== -->
+        <div class="ml-layout">
+            <aside class="ml-toc" aria-label="本页目录">
+                <div class="ml-toc-inner">
+                <div class="ml-toc-head"><span class="ml-toc-k">CONTENTS</span><span class="ml-toc-title">目录</span></div>
+                <nav class="ml-toc-nav" aria-label="章节导航">
+                    <a href="#ml-sec-01"><span class="ml-toc-num">01</span><span class="ml-toc-text">引言与适用范围</span></a>
+                    <a href="#ml-sec-02"><span class="ml-toc-num">02</span><span class="ml-toc-text">运营者与同意基础</span></a>
+                    <a href="#ml-sec-03"><span class="ml-toc-num">03</span><span class="ml-toc-text">我们收集哪些信息</span></a>
+                    <a href="#ml-sec-04"><span class="ml-toc-num">04</span><span class="ml-toc-text">我们如何使用信息</span></a>
+                    <a href="#ml-sec-05"><span class="ml-toc-num">05</span><span class="ml-toc-text">共享、委托与公开范围</span></a>
+                    <a href="#ml-sec-06"><span class="ml-toc-num">06</span><span class="ml-toc-text">AI 处理与自动化推演</span></a>
+                    <a href="#ml-sec-07"><span class="ml-toc-num">07</span><span class="ml-toc-text">存储地点、期限与安全</span></a>
+                    <a href="#ml-sec-08"><span class="ml-toc-num">08</span><span class="ml-toc-text">Cookie 与必要技术数据</span></a>
+                    <a href="#ml-sec-09"><span class="ml-toc-num">09</span><span class="ml-toc-text">你的权利与操作方式</span></a>
+                    <a href="#ml-sec-10"><span class="ml-toc-num">10</span><span class="ml-toc-text">未成年人保护</span></a>
+                    <a href="#ml-sec-11"><span class="ml-toc-num">11</span><span class="ml-toc-text">跨境传输与第三方服务</span></a>
+                    <a href="#ml-sec-12"><span class="ml-toc-num">12</span><span class="ml-toc-text">声明的更新与联系我们</span></a>
+                </nav>
+                <div class="ml-toc-foot"><i class="bi bi-clock-history" aria-hidden="true"></i> v1.0 · 生效日期 2026.12.19</div>
+            </div>
+            </aside>
+
+            <div class="ml-content">
+                <details class="ml-toc-mobile">
+                    <summary>
+                        <span class="ml-toc-mobile-left"><i class="bi bi-list" aria-hidden="true"></i> 本页目录 <small><span class="ml-toc-toggle-closed">共 12 章 · 点击展开</span><span class="ml-toc-toggle-open">共 12 章 · 点击收起</span></small></span>
+                        <i class="bi bi-chevron-down ml-toc-mobile-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <nav class="ml-toc-mobile-grid" aria-label="章节目录">
+                        <a href="#ml-sec-01"><span class="ml-toc-num">01</span><span class="ml-toc-text">引言与适用范围</span></a>
+                        <a href="#ml-sec-02"><span class="ml-toc-num">02</span><span class="ml-toc-text">运营者与同意基础</span></a>
+                        <a href="#ml-sec-03"><span class="ml-toc-num">03</span><span class="ml-toc-text">我们收集哪些信息</span></a>
+                        <a href="#ml-sec-04"><span class="ml-toc-num">04</span><span class="ml-toc-text">我们如何使用信息</span></a>
+                        <a href="#ml-sec-05"><span class="ml-toc-num">05</span><span class="ml-toc-text">共享、委托与公开范围</span></a>
+                        <a href="#ml-sec-06"><span class="ml-toc-num">06</span><span class="ml-toc-text">AI 处理与自动化推演</span></a>
+                        <a href="#ml-sec-07"><span class="ml-toc-num">07</span><span class="ml-toc-text">存储地点、期限与安全</span></a>
+                        <a href="#ml-sec-08"><span class="ml-toc-num">08</span><span class="ml-toc-text">Cookie 与必要技术数据</span></a>
+                        <a href="#ml-sec-09"><span class="ml-toc-num">09</span><span class="ml-toc-text">你的权利与操作方式</span></a>
+                        <a href="#ml-sec-10"><span class="ml-toc-num">10</span><span class="ml-toc-text">未成年人保护</span></a>
+                        <a href="#ml-sec-11"><span class="ml-toc-num">11</span><span class="ml-toc-text">跨境传输与第三方服务</span></a>
+                        <a href="#ml-sec-12"><span class="ml-toc-num">12</span><span class="ml-toc-text">声明的更新与联系我们</span></a>
+                    </nav>
+                </details>
+
+                <!-- ==================== 01 ==================== -->
+                <section class="ml-section" id="ml-sec-01" aria-labelledby="ml-h-01">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">01</span><span class="ml-sec-en">Scope &amp; Introduction</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-01">引言与适用范围</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">01</span>
+                    </div>
+                    <p class="ml-lead">谢谢你愿意在描绘星图之前，先看看星图背后的数据规则。我们尽量不用晦涩的法条堆砌来消耗你的耐心，而是把每一件与你有关的事，具体、坦白地写在这里。</p>
+                    <p>本站为个人技术博客与实验项目，由 <strong>Chris hopper</strong> 独立运营，并非公司、医疗机构或商业测评机构。「心象 EIDOLON · 人格星图」（以下简称「本功能」）是一个用于自我探索的趣味人格测评与交叉推演实验。我们希望在为你提供这份体验的同时，把个人信息的处理边界讲清楚。</p>
+                    <p>本声明适用于本功能涉及的全部个人信息处理活动，包括：标准版（40 道主轴题 + 2 道效度题）、完整版（80 道主轴题 + 4 道效度题）与 AI 智能体版（约 20–40 题，5/10/15 分钟，自适应出题与默认最多 2 道边界追问）测评；人格类型、头衔、解读报告与多体系推演结果；「我的星图」「成员光谱」及首页头衔展示区；以及为支撑上述功能而产生的 AI 调用日志、同意记录与管理员备注。</p>
+                    <p>本声明不适用于：站点既有账号、博客、留言等其他功能的数据处理——它们按原站点机制及相关规则进行；也不适用于第三方网站或第三方服务（包括 AI 模型服务商、站点托管与基础设施服务商），它们对数据的处理适用其各自的隐私政策。如本声明与原站点的一般性说明存在不一致，就本功能数据的处理，以本声明为准。</p>
+                    <div class="ml-callout ml-callout--cyan">
+                        <div class="ml-callout-h"><i class="bi bi-book" aria-hidden="true"></i> 阅读提示</div>
+                        <p>本声明与《<a href="/Mbti/Disclaimer">免责声明</a>》互为姊妹篇：前者说明“数据如何被对待”，后者说明“结果应当如何被理解”。在开始测评前，请两页都读一读。</p>
+                    </div>
+                    <p>我们深知，人格测评的结果可能反映你的行为偏好、情绪模式与关系倾向，带有相当的私密性。因此我们以更谨慎的标准对待这些信息：只收集运行功能所必需的内容，默认不公开，把展示范围、导出与删除的选择权交给你。</p>
+                </section>
+
+                <!-- ==================== 02 ==================== -->
+                <section class="ml-section" id="ml-sec-02" aria-labelledby="ml-h-02">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">02</span><span class="ml-sec-en">Who We Are &amp; Consent</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-02">运营者与同意基础</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">02</span>
+                    </div>
+                    <p class="ml-lead">个人信息处理者是谁？你的同意如何作出、又如何撤回？这一章把“谁在负责”和“你同意了什么”说清楚。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-person" aria-hidden="true"></i> 谁在处理你的信息</h3>
+                    <p>就本功能而言，个人信息处理者为运营者 <strong>Chris hopper</strong>（个人技术博客与实验项目）。我们未委托任何公司代为运营本功能。我们遵循《中华人民共和国个人信息保护法》《网络安全法》《数据安全法》等适用法律处理你的个人信息。如你对个人信息处理有任何疑问、请求或投诉，请发送邮件至 <a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a>；我们会在合理期限内响应（详见第 12 章）。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-check2-square" aria-hidden="true"></i> 你的同意如何作出</h3>
+                    <p>本功能以你的同意为主要合法性基础。首次开始任一种测评前，页面弹窗会请你阅读并主动勾选同意《隐私声明》与《免责声明》；<strong>未勾选不会开始测评，也不会记录你的作答</strong>。我们会保存同意记录，包括所同意的版本、时间、是否接受，以及提交同意时的浏览器 User-Agent（见第 03 章）。</p>
+                    <p>本功能在配置模型密钥时可能调用第三方模型服务（详见第 06 章）；若具体处理涉及向境外提供个人信息，我们会在开始测评前以显著方式向你告知境外接收方等事项，并通过开始测评前的勾选取得你的单独同意（详见第 11 章）。<strong>未取得你的同意，我们不会将你的个人信息传输至境外。</strong></p>
+                    <p>除同意外，为提供你主动请求的测评服务所必需的处理、为履行法定义务或保障服务安全所必需的处理，也可能构成法律依据。我们不会超出本声明所述目的处理你的信息；如处理目的、方式或范围发生变更，我们会重新告知并依法取得同意。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> 你可以拒绝，也可以随时撤回</h3>
+                    <p>同意是自愿的。你可以拒绝同意，代价只是无法使用本功能；站点其他不依赖该同意的功能不受影响。你也可以随时撤回同意：在「我的星图」一键删除测评数据，或发送邮件至 <a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a> 并说明“撤回同意”。</p>
+                    <p>撤回后，我们会停止基于该同意的处理并删除你的测评数据；通过「我的星图」一键删除时，同意记录也会一并删除。撤回不影响撤回前基于同意已进行的处理的合法性，也不影响你使用站点其他功能。若你仅通过邮件撤回，为证明此前已合法取得同意，我们可能保留同意记录本身（例如版本、时间与 User-Agent）；法律要求保留的其他信息除外。</p>
+                    <div class="ml-callout">
+                        <div class="ml-callout-h"><i class="bi bi-lightbulb" aria-hidden="true"></i> 一句话总结</div>
+                        <p>不勾选，不开始；想撤回，随时可以。撤回之后，我们停止处理并删除你的测评数据，但<strong>不会注销你的站点账号</strong>。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 03 ==================== -->
+                <section class="ml-section" id="ml-sec-03" aria-labelledby="ml-h-03">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">03</span><span class="ml-sec-en">Data We Collect</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-03">我们收集哪些信息</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">03</span>
+                    </div>
+                    <p class="ml-lead">我们只收集运行本功能、保障安全与核算成本所必需的信息。以下按类别列出，包括一些你也许没有意识到会被记录的“过程信号”。</p>
+
+                    <div class="ml-cards">
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-person-badge" aria-hidden="true"></i></span> 账号标识</div>
+                            <p>用户 ID、用户名；可能包括由站点既有账号系统提供的邮箱、头像。我们不会额外要求你填写真实姓名、手机号或身份证号。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-pencil-square" aria-hidden="true"></i></span> 作答内容</div>
+                            <p>每道题的题目、选项、分值，以及维度、面向等标签；包括 MBTI 主轴题、效度题、其他体系的交叉题，以及 AI 自适应题与默认最多 2 道边界追问的作答。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-stopwatch" aria-hidden="true"></i></span> 作答过程与质量指标</div>
+                            <p>服务端记录的每道题作答时间、客户端上报的用时（仅作为辅助校验）、答题节奏，以及注意力校验、一致性与规律性等指标。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-stars" aria-hidden="true"></i></span> 测评结果与推演</div>
+                            <p>生成的人格类型、头衔、解读报告、各体系推演结果（MBTI、大五人格、DISC、九型人格倾向、霍兰德职业兴趣、依恋风格）及可信度指标。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-cpu" aria-hidden="true"></i></span> AI 调用日志</div>
+                            <p>发送给模型的提示词与返回内容（含本地推演引擎的简要结果）、模型名、输入/输出 token 数、估算费用、延迟与错误信息；用于成本审计、故障排查与安全审计。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-patch-check" aria-hidden="true"></i></span> 同意记录</div>
+                            <p>所同意的声明版本、同意时间、是否接受，以及提交同意时的浏览器 User-Agent；用于证明我们已依法取得你的同意。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-sliders2" aria-hidden="true"></i></span> 展示设置与运营记录</div>
+                            <p>头衔展示范围（公开 / 仅登录用户 / 仅自己）、佩戴的头衔、管理员备注，以及每周配额、星钥资格与有效期等运营记录。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-shield-check" aria-hidden="true"></i></span> 必要技术数据</div>
+                            <p>会话 Cookie（登录态、防伪）以及维持服务安全运行所必需的访问与错误日志（如访问时间、请求路径、IP 地址、浏览器信息等）。</p>
+                        </div>
+                    </div>
+
+                    <h3 class="ml-sub"><i class="bi bi-slash-circle" aria-hidden="true"></i> 我们目前不采集的信息</h3>
+                    <p>我们目前不采集你的精确地理位置、通讯录、生物识别信息、身份证件信息、银行卡信息，以及健康或医疗记录；也不接入广告、第三方统计或跨站追踪分析工具。</p>
+                    <div class="ml-tags">
+                        <span class="ml-tag ml-tag--no"><i class="bi bi-x-lg" aria-hidden="true"></i> 精确地理位置</span>
+                        <span class="ml-tag ml-tag--no"><i class="bi bi-x-lg" aria-hidden="true"></i> 通讯录</span>
+                        <span class="ml-tag ml-tag--no"><i class="bi bi-x-lg" aria-hidden="true"></i> 生物识别信息</span>
+                        <span class="ml-tag ml-tag--no"><i class="bi bi-x-lg" aria-hidden="true"></i> 身份证件信息</span>
+                        <span class="ml-tag ml-tag--no"><i class="bi bi-x-lg" aria-hidden="true"></i> 银行卡信息</span>
+                        <span class="ml-tag ml-tag--no"><i class="bi bi-x-lg" aria-hidden="true"></i> 健康 / 医疗记录</span>
+                    </div>
+                    <p>以上列举并非穷尽。为保障服务安全、排查故障与履行法定义务，服务器可能自动记录必要的访问与错误日志；这类日志仅用于安全防护、故障排查与合规目的，不用于广告或跨站追踪。若未来确需新增采集类型或扩大处理范围，我们会依法更新本声明并另行告知、取得同意。</p>
+                    <div class="ml-callout ml-callout--cyan">
+                        <div class="ml-callout-h"><i class="bi bi-info-circle" aria-hidden="true"></i> 关于“作答过程”</div>
+                        <p>答题用时、作答节奏与注意力校验会被用于评估本次作答的可信度（见第 04 章与《免责声明》第 05 章）。它们来自你的作答行为，而不是对你身份、能力或道德的判断。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 04 ==================== -->
+                <section class="ml-section" id="ml-sec-04" aria-labelledby="ml-h-04">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">04</span><span class="ml-sec-en">How We Use It</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-04">我们如何使用信息</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">04</span>
+                    </div>
+                    <p class="ml-lead">所有的处理都围绕同一个目标：让你安全、准确地完成测评，并读懂属于自己的那份报告。具体而言，我们会将信息用于：</p>
+                    <ol class="ml-list ml-list--num">
+                        <li><strong>提供测评与生成结果</strong>：计算维度倾向、类型、头衔、解读报告与多体系推演结果，保存作答进度与结果，供你在「我的星图」查看。</li>
+                        <li><strong>AI 出题与解读</strong>：在配置模型密钥时，AI 智能体版会调用模型生成自适应题目、边界追问与解读；标准版与完整版的解读报告也可能由模型增强。我们会将必要的题目、作答摘要、得分结构、结构化结果与提示词发送给模型服务（详见第 06 章）。</li>
+                        <li><strong>评估作答质量</strong>：根据作答时间、注意力校验、一致性与规律性等信号计算可信度指标，对明显过快或异常的作答降低权重，帮助你判断本次结果的参考价值。</li>
+                        <li><strong>配额、星钥与成本核算</strong>：校验每周基础测评次数、星钥解锁资格及有效期，统计 AI 调用的 token 与估算费用，供管理员进行成本管理。</li>
+                        <li><strong>结果展示</strong>：仅按你的展示范围设置，在「成员光谱」与首页展示区展示你选择公开的头衔信息（详见第 05 章）。</li>
+                        <li><strong>安全、审计与合规</strong>：进行登录与防伪校验，防范滥用、刷测与异常请求，开展管理员操作核查与故障排查，响应你的权利请求，履行法定义务并处理争议。</li>
+                    </ol>
+                    <p>其中，普通用户默认每周拥有 1 次基础测评机会（标准版或完整版），管理员可调整全局默认或按用户单独设置，管理员账号不受此限制；完成标准版或完整版后可获得 AI 智能体版的星钥解锁资格，星钥默认 7 天内有效、管理员可调整，正常使用星钥不额外占用下周基础次数；若被 AI 行为风控异常终止，则会按第 06 章规则扣除本次次数且星钥不返还。上述规则属于服务运营安排，可能调整，详见《<a href="/Mbti/Disclaimer">免责声明</a>》第 05 章。</p>
+                    <p>我们不会将你的个人信息出售、出租，或用于广告投放、跨站追踪，也不会用于与本功能无关的营销。管理员仅在运营、技术支持、安全审计与处理你的请求所必需时访问相关数据。</p>
+                    <p>本功能中的计分、推演与可信度计算属于自动化处理，但结果不用于对你作出具有法律效力或重大影响的决定，也不会被用于对你进行资格评估。若未来拟用于此类场景，我们会另行告知并依法提供说明与拒绝方式（见第 06、09 章）。</p>
+                    <div class="ml-callout">
+                        <div class="ml-callout-h"><i class="bi bi-lightbulb" aria-hidden="true"></i> 目的限定</div>
+                        <p>如果我们要把信息用于本声明未载明的目的，会先告诉你并依法重新取得同意——不会悄悄“顺便”使用。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 05 ==================== -->
+                <section class="ml-section" id="ml-sec-05" aria-labelledby="ml-h-05">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">05</span><span class="ml-sec-en">Sharing &amp; Public Visibility</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-05">共享、委托与公开范围</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">05</span>
+                    </div>
+                    <p class="ml-lead">我们不会出售你的个人信息，也没有接入广告或第三方追踪分析。数据只会在以下必要场景中流转；其中，公开墙的展示范围完全由你决定。</p>
+
+                    <div class="ml-flow" role="group" aria-label="数据流向示意">
+                        <div class="ml-flow-node ml-flow-node--you">
+                            <span class="ml-flow-no">01</span>
+                            <i class="bi bi-pencil-square ml-flow-ico" aria-hidden="true"></i>
+                            <strong>你在本站作答</strong>
+                            <span class="ml-flow-desc">题目选项、用时与账号标识</span>
+                        </div>
+                        <i class="bi bi-arrow-right ml-flow-arrow" aria-hidden="true"></i>
+                        <div class="ml-flow-node">
+                            <span class="ml-flow-no">02</span>
+                            <i class="bi bi-server ml-flow-ico" aria-hidden="true"></i>
+                            <strong>站点服务器</strong>
+                            <span class="ml-flow-desc">计分、可信度与结果；存入 SQLite 数据库</span>
+                        </div>
+                        <i class="bi bi-arrow-right ml-flow-arrow" aria-hidden="true"></i>
+                        <div class="ml-flow-node ml-flow-node--ai">
+                            <span class="ml-flow-no">03</span>
+                            <i class="bi bi-cpu ml-flow-ico" aria-hidden="true"></i>
+                            <strong>模型服务（配置密钥时）</strong>
+                            <span class="ml-flow-desc">AI 版出题与追问；各模式报告解读增强</span>
+                        </div>
+                        <i class="bi bi-arrow-right ml-flow-arrow" aria-hidden="true"></i>
+                        <div class="ml-flow-node ml-flow-node--you">
+                            <span class="ml-flow-no">04</span>
+                            <i class="bi bi-stars ml-flow-ico" aria-hidden="true"></i>
+                            <strong>你的星图与展示</strong>
+                            <span class="ml-flow-desc">完整报告仅你与管理员可见；公开墙按你的设置展示</span>
+                        </div>
+                    </div>
+                    <p class="ml-flow-cap"><i class="bi bi-info-circle" aria-hidden="true"></i><span>说明：配置模型密钥时，AI 智能体版会经模型服务生成题目与追问，标准版与完整版的解读报告也可能由模型增强；未配置密钥时回退至本地规则推演且不向第三方发送；调用失败时也会回退本地结果，但请求可能已发出。公开墙只展示你选择展示的有限信息。</span></p>
+
+                    <h3 class="ml-sub"><i class="bi bi-broadcast" aria-hidden="true"></i> 公开的「成员光谱」与首页展示区</h3>
+                    <p>只有在你选择公开（或在登录用户范围内）时，以下信息才会展示在「成员光谱」和首页展示区：<strong>用户名、头像（如已审核通过）、头衔（含副标题与标语）、MBTI 类型、稀有度与点亮日期</strong>。</p>
+                    <p>头衔展示范围<strong>默认为“公开”</strong>，你可以在「我的星图」（<a href="/Mbti/Me">/Mbti/Me</a>）随时改为“仅登录用户”或“仅自己”。改为“仅自己”后，你的展示信息会即时从公开墙隐藏；在“仅登录用户”范围内，只有已登录的站点用户可以看到。</p>
+                    <p>完整报告、逐题答案、原始分数、AI 对话与可信度明细<strong>默认不公开</strong>，仅你本人与管理员可见。公开墙不会展示你的邮箱等账号信息。</p>
+                    <div class="ml-callout">
+                        <div class="ml-callout-h"><i class="bi bi-broadcast" aria-hidden="true"></i> 请知悉</div>
+                        <p>选择“公开”意味着不特定的互联网访客都能看到上述有限信息。请结合自己的意愿决定展示范围；无论你选择什么，都可以随时更改。</p>
+                    </div>
+
+                    <h3 class="ml-sub"><i class="bi bi-hdd-rack" aria-hidden="true"></i> 站点与基础设施服务商（受托处理）</h3>
+                    <p>MBTI 功能数据存储在站点服务器上的 SQLite 数据库文件中；站点既有账号、博客等数据按原站点机制，可能存储在 Turso（LibSQL）云数据库。站点托管、服务器、数据库与邮件等基础设施服务商，可能为提供必要服务而处理相关数据。我们会以受托处理的方式要求其仅按我们的指示、出于约定目的处理，并采取必要的保护措施。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-cpu" aria-hidden="true"></i> AI 模型服务提供者</h3>
+                    <p>配置模型密钥时，AI 智能体版会调用 DeepSeek 兼容的大模型 API 生成自适应题目、边界追问与解读；标准版与完整版的解读报告也可能由模型服务增强。我们会将必要的题目、作答摘要、得分结构、结构化测评结果与提示词发送给模型服务。我们不会主动在提示词中加入你的登录密码、会话 Cookie 或防伪令牌。未配置密钥时，系统使用本地规则推演引擎，不向第三方发送；AI 服务失败或返回内容未通过校验时，也会回退至本地结果（失败的调用仍可能已向模型服务发送请求并留下日志）。AI 服务商可能位于境内或境外；涉及跨境时按第 11 章处理，第三方对其处理的个人信息适用其自身的隐私政策。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-person-gear" aria-hidden="true"></i> 管理员访问</h3>
+                    <p>为运营、技术支持、安全审计与处理你的请求，管理员可以查看完整测评内容、作答明细、可信度指标、AI 调用与 token/费用统计，并可添加管理员备注、删除记录或调整配额与星钥规则。管理员权限与普通用户隔离，其访问受权限控制，关键操作会写入服务器日志；管理员账号不受每周测评次数限制，仅用于运营与测试。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-bank" aria-hidden="true"></i> 法定情形与其他</h3>
+                    <p>在法律法规要求、司法机关或行政机关依法提出要求，或为保护你、我们或他人的生命财产安全所必需时，我们可能依法提供必要信息。我们会审查要求的合法性，并在法律允许的范围内告知你。除上述情形及本声明另有说明外，未经你的同意，我们不会向第三方提供你的测评数据。</p>
+                    <p>如未来因运营需要发生合并、分立或类似变更，我们会依法告知你接收方的名称与联系方式，并要求其继续受本声明约束；如变更原处理目的或方式，将重新取得你的同意。</p>
+                </section>
+
+                <!-- ==================== 06 ==================== -->
+                <section class="ml-section" id="ml-sec-06" aria-labelledby="ml-h-06">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">06</span><span class="ml-sec-en">AI Processing &amp; Inference</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-06">AI 处理与自动化推演</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">06</span>
+                    </div>
+                    <p class="ml-lead">AI 是这套星图里最像“魔法”的部分，也是最需要说清楚的部分。我们既不想夸大它，也不想让你在不知情的情况下把数据交给它。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-robot" aria-hidden="true"></i> AI 智能体版如何工作</h3>
+                    <p>AI 智能体版约 20–40 题，支持 5、10、15 分钟三种目标时长。系统会根据你的作答自适应选择后续题目，并在维度倾向处于边界时进行边界追问（默认最多 2 道，管理员可在后台调整），以澄清你的偏好。配置了模型密钥时，必要的题目、作答摘要、得分结构与提示词会发送给 DeepSeek 兼容的大模型 API，用于生成题目、追问与解读。</p>
+                    <p>此外，在配置模型密钥时，<strong>标准版与完整版的解读报告也可能由模型服务增强</strong>：系统会将结构化的测评结果与提示词发送给模型服务，用于改写报告文字；两种模式的题目选取与计分仍由本地规则完成。也就是说，模型调用并不只发生在 AI 智能体版。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-cloud-slash" aria-hidden="true"></i> 未配置密钥或服务失败时</h3>
+                    <p>如果站点未配置模型密钥，系统会全程使用本地规则推演引擎完成计分、类型判断与解读，不向第三方模型发送数据。如果配置了密钥但 AI 调用失败、超时或返回内容未通过校验，系统会回退到本地规则推演结果；失败的调用仍可能已向模型服务发送请求，并留下第 03 章所述日志。本地推演与 AI 生成的结果可能在措辞、深度与结论上存在差异，我们不对两者的一致性作保证。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-journal-text" aria-hidden="true"></i> AI 调用日志</h3>
+                    <p>我们会记录每次 AI 调用的提示词与返回内容、模型名、输入/输出 token 数、估算费用、延迟与错误信息，用于成本审计、故障排查、安全审计、质量改进与争议处理。日志的保存期限见第 07 章。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-diagram-3" aria-hidden="true"></i> 自动化推演与你的选择</h3>
+                    <p>测评结果与可信度指标由程序按规则或结合模型生成，属于自动化处理；但它们不用于对你作出具有法律效力或重大影响的决定。你有权要求我们说明计分、推演与可信度指标的基本逻辑（见第 09 章）。</p>
+                    <p>三种模式的题目选取与计分均由本地规则完成；在配置模型密钥时，三种模式的解读报告都可能调用模型服务进行增强，AI 智能体版还会由模型生成部分题目与追问。若站点未配置模型密钥，全部环节均由本地规则推演引擎完成，不向第三方模型发送数据。若你不希望将相关数据发送给第三方模型服务商，请先通过联系邮箱确认当前运行配置，或在开始测评前不要勾选同意。</p>
+                    <p>我们不会将你的数据用于训练自己的模型。第三方模型服务商是否将数据用于其自身目的，取决于其隐私政策与合同安排，我们无法代其作出承诺。</p>
+
+                    <span class="ml-anchor" id="integrity" aria-hidden="true"></span>
+                    <h3 class="ml-sub"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> AI 行为风控、异常终止与次数扣除</h3>
+                    <p>为维护测评公平与结果可信度，系统运行 AI 行为风控：结合本次作答的用时、方向校正后的选项反差，以及你此前有效测评的作答方向进行自动判断。</p>
+                    <p>若在极短时间内出现连续、强烈的极端反差，或与历史有效测评相比出现多处大幅反转并伴随明显反常模式，AI 有权立即终止本次测评。终止后不生成报告、头衔或新的 AI 星钥；本次已消耗的基础次数不予返还。若被终止的是 AI 智能体版，星钥已消耗且不返还，同时本次会额外扣除 1 次本周基础次数（因此本周已用次数可能超过上限，超出部分在下次周重置时恢复）。管理员账号不适用本规则。</p>
+                    <p>该判定属于自动化行为风控，不是对你人格、诚信或心理状态的诊断或定性；阈值不对外公开。若你被终止，可在终止说明页查看摘要并通过联系邮箱申请复核；管理员可核查量化记录并决定是否撤回记录、返还次数。终止记录、判定类别与原因会随你的测评数据一并保存，仅你本人与管理员可见，并可通过第 09 章方式导出或删除。</p>
+
+                    <div class="ml-callout ml-callout--cyan">
+                        <div class="ml-callout-h"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> 请勿输入不必要的敏感信息</div>
+                        <p>请勿在作答或追问中输入他人的隐私、身份证号、银行卡号、健康病历或密码。如你主动输入，这些内容可能被记录，并随提示词发送给模型服务商。关于 AI 生成内容的局限，请参阅《<a href="/Mbti/Disclaimer#ml-sec-06">免责声明</a>》相关章节。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 07 ==================== -->
+                <section class="ml-section" id="ml-sec-07" aria-labelledby="ml-h-07">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">07</span><span class="ml-sec-en">Storage, Retention &amp; Security</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-07">存储地点、期限与安全</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">07</span>
+                    </div>
+                    <p class="ml-lead">你的数据存放在哪里、会保留多久、我们如何保护它——这三个问题，我们逐一回答，也把做不到的部分如实说明。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-geo-alt" aria-hidden="true"></i> 存储地点</h3>
+                    <p>MBTI 功能数据（作答、结果、头衔、可信度指标、AI 调用日志、同意记录与展示设置等）存储在站点服务器上的 SQLite 数据库文件中。站点既有账号、博客等数据按原站点机制，可能存储在 Turso（LibSQL）云数据库。配置模型密钥时，必要信息会发送给模型服务提供者（详见第 06 章）。站点服务器、云服务与模型服务可能位于中华人民共和国境内或境外；如涉及跨境传输，按第 11 章处理。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-hourglass-split" aria-hidden="true"></i> 保存期限</h3>
+                    <p>我们只在实现目的所必需的最短期间内保留你的信息。具体规则如下：</p>
+                    <p class="ml-table-hint"><i class="bi bi-arrows-move" aria-hidden="true"></i> 表格可左右滑动查看完整内容。</p>
+                    <div class="ml-table-wrap" role="region" aria-label="数据留存期限表" tabindex="0">
+                        <table class="ml-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">数据类别</th>
+                                    <th scope="col">保存期限</th>
+                                    <th scope="col">说明</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>测评数据<small>（作答、结果、报告、头衔、可信度指标、展示设置、管理员备注）</small></td>
+                                    <td>保留至你主动删除、账号注销或管理员依规删除。在「我的星图」一键删除<strong>即时生效</strong>。</td>
+                                    <td>我们不会为测评数据承诺固定的自动到期清理时限；原则上不超过实现目的所必需的期间，一般不超过 365 天，法律另有规定或为处理争议所必需的除外。</td>
+                                </tr>
+                                <tr>
+                                    <td>AI 调用日志<small>（提示词/返回内容、模型、token、费用、延迟、错误）</small></td>
+                                    <td>通常不超过 <strong>180 天</strong>，除非法律要求或争议处理需要；你主动删除时会随测评数据一并删除。</td>
+                                    <td>用于成本审计、故障排查、安全审计与质量改进。你在「我的星图」一键删除时，与账号关联的 AI 调用日志会一并删除；管理员为成本审计而导出留存的记录，通常不超过 180 天，法律另有要求或为处理争议所必需的除外。</td>
+                                </tr>
+                                <tr>
+                                    <td>同意记录<small>（版本、时间、User-Agent 等）</small></td>
+                                    <td>功能存续期间及法律要求的期限内；你主动删除测评数据时会一并删除。</td>
+                                    <td>用于证明同意与撤回情况。通过「我的星图」一键删除时，同意记录会一并删除；如你仅通过邮件撤回同意，我们可能保留同意记录本身，但不再据此处理你的测评数据。</td>
+                                </tr>
+                                <tr>
+                                    <td>必要会话 Cookie</td>
+                                    <td>通常在会话结束或登录状态失效时失效，具体以站点会话配置为准。</td>
+                                    <td>用于维持登录态与防止跨站请求伪造。</td>
+                                </tr>
+                                <tr>
+                                    <td>服务器安全与错误日志</td>
+                                    <td>原则上为实现目的所必需的最短期间，一般不超过 365 天，法律另有规定除外。</td>
+                                    <td>用于安全防护、故障排查与合规，不用于广告或跨站追踪。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>你可以在「我的星图」（<a href="/Mbti/Me">/Mbti/Me</a>）一键删除自己的测评数据：删除即时生效，且不会删除你的站点账号。一键删除会同时移除你的测评记录、逐题答案、结果与报告、头衔、可信度指标、AI 调用日志、同意记录、配额记录与展示设置；删除后，相关记录不再用于向你生成结果或公开展示，头衔也会从「成员光谱」移除。若你通过邮箱提出删除请求，我们会在核验身份后于合理期限内处理并告知结果。管理员也可依规删除或撤回记录。账号注销后，相关测评数据将按本声明删除；你也可以在注销前自行导出或删除。</p>
+                    <p>如存在备份或安全日志中的副本，其中可能残留的相关记录将仅在必要期限内保存、限制访问，且不用于其他目的。管理员为成本审计而导出留存的 AI 调用日志，通常不超过 180 天，除非法律要求或争议处理需要，见上表。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-shield-lock" aria-hidden="true"></i> 我们如何保护</h3>
+                    <ul class="ml-list ml-list--check">
+                        <li>生产环境使用 <strong>HTTPS</strong> 传输；</li>
+                        <li>实施登录会话控制与防伪校验，降低账号被冒用与请求伪造的风险；</li>
+                        <li>管理员权限隔离，关键操作记录于服务器日志；</li>
+                        <li>最小化采集，仅保留运行功能所需的信息；</li>
+                        <li>提供数据导出与删除渠道，让你随时掌控自己的数据；</li>
+                        <li>对 AI 调用日志的访问限于必要的管理员。</li>
+                    </ul>
+                    <p>我们想诚实地说：本站是个人技术博客与实验项目，虽然采取了上述合理措施，但没有任何技术或管理手段可以保证数据百分之百安全。我们不会用“绝对安全”这样的词来安慰你。如发生个人信息泄露、篡改或丢失，我们会按《个人信息保护法》等法律要求及时采取补救措施，并依法告知你、向监管部门报告。</p>
+                    <p>也请你配合保护账号安全：妥善保管密码，不要在公共设备上保持登录；如发现账号异常，请尽快通过联系邮箱告知我们。</p>
+                </section>
+
+                <!-- ==================== 08 ==================== -->
+                <section class="ml-section" id="ml-sec-08" aria-labelledby="ml-h-08">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">08</span><span class="ml-sec-en">Cookies &amp; Technical Data</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-08">Cookie 与必要技术数据</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">08</span>
+                    </div>
+                    <p class="ml-lead">本功能不接入广告、第三方统计或跨站追踪工具。我们使用必要技术数据，只为让登录、作答与安全校验正常工作。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-cookie" aria-hidden="true"></i> 必要 Cookie 与防伪令牌</h3>
+                    <p>为维持你的登录状态、识别会话并防止跨站请求伪造，本站会设置必要的会话 Cookie 与防伪令牌。它们不用于广告投放，也不用于跨站追踪。如果你在浏览器中禁用 Cookie，可能无法登录、提交作答或使用「我的星图」的部分功能。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-terminal" aria-hidden="true"></i> 服务器日志</h3>
+                    <p>为保障服务安全与稳定，服务器可能自动记录访问时间、请求路径、错误信息、IP 地址与浏览器 User-Agent 等必要日志，用于安全防护、故障排查与合规。同意记录中也会保存你提交同意时的 User-Agent（见第 03 章）。这些信息不会用于广告或跨站追踪。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-slash-circle" aria-hidden="true"></i> 我们不使用的技术</h3>
+                    <p>我们目前不使用第三方广告 Cookie、像素标签、行为分析 SDK 或其他跨站追踪技术。如未来因功能需要引入类似技术，我们会依法更新本声明并取得你的同意。</p>
+                    <div class="ml-callout ml-callout--cyan">
+                        <div class="ml-callout-h"><i class="bi bi-lightbulb" aria-hidden="true"></i> 小提示</div>
+                        <p>你可以在浏览器设置中查看、清除或阻止 Cookie；清除后需要重新登录。站点其他功能若使用 Cookie 或本地存储，按其原机制说明执行。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 09 ==================== -->
+                <section class="ml-section" id="ml-sec-09" aria-labelledby="ml-h-09">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">09</span><span class="ml-sec-en">Your Rights</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-09">你的权利与操作方式</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">09</span>
+                    </div>
+                    <p class="ml-lead">依《中华人民共和国个人信息保护法》等法律，你对自己的个人信息享有一系列权利。我们把“有哪些权利”和“具体怎么做”写在一起，让你不必翻找。</p>
+
+                    <div class="ml-cards">
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-eye" aria-hidden="true"></i></span> 知情与决定</div>
+                            <p>了解我们如何处理你的信息，并对处理目的、方式与范围作出决定；可以限制或拒绝处理。</p>
+                            <div class="ml-card-foot"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><span>阅读本声明；有疑问请邮件联系我们。</span></div>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-download" aria-hidden="true"></i></span> 查阅与复制</div>
+                            <p>查看你的测评结果与相关数据，并获取副本。</p>
+                            <div class="ml-card-foot"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><span>在「我的星图」查看，并导出 JSON。</span></div>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-pencil" aria-hidden="true"></i></span> 更正与补充</div>
+                            <p>发现信息不准确或不完整时，可要求我们更正、补充。</p>
+                            <div class="ml-card-foot"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><span>联系管理员；已提交的作答与生成结果可能无法直接编辑，我们会说明可行方式。</span></div>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-trash3" aria-hidden="true"></i></span> 删除</div>
+                            <p>删除你的测评数据；删除测评数据不会删除站点账号。</p>
+                            <div class="ml-card-foot"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><span>在「我的星图」一键删除，即时生效；会同步移除头衔、AI 调用日志、同意记录与配额记录，但不删除站点账号。</span></div>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span> 撤回同意</div>
+                            <p>随时撤回同意；撤回后我们停止相应处理并删除测评数据，不影响撤回前的处理。</p>
+                            <div class="ml-card-foot"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><span>在「我的星图」删除测评数据，或发邮件说明“撤回同意”。</span></div>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span> 要求解释与投诉</div>
+                            <p>要求说明计分、推演与可信度指标的基本逻辑；对处理有异议可投诉、举报或依法寻求救济。</p>
+                            <div class="ml-card-foot"><i class="bi bi-arrow-return-right" aria-hidden="true"></i><span>发邮件至 chris_hopper@@qq.com，或向履行个人信息保护职责的部门投诉。</span></div>
+                        </div>
+                    </div>
+
+                    <h3 class="ml-sub"><i class="bi bi-person-badge" aria-hidden="true"></i> 在「我的星图」你可以直接做什么</h3>
+                    <ul class="ml-list ml-list--check">
+                        <li>查看自己的测评记录与结果摘要；</li>
+                        <li>调整头衔展示范围（公开 / 仅登录用户 / 仅自己，默认公开），并佩戴或更换头衔；</li>
+                        <li>导出自己的测评数据（JSON 文件）；</li>
+                        <li>一键删除自己的测评数据（同时移除头衔、AI 调用日志、同意记录与配额记录；不删除站点账号）。</li>
+                    </ul>
+                    <p>「我的星图」需要登录后访问（<a href="/Mbti/Me">/Mbti/Me</a>）。导出文件可能包含作答明细、结果与可信度指标等，请妥善保管，避免在公共设备上留存。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> 撤回同意、账号注销与更正</h3>
+                    <p><strong>撤回同意：</strong>在「我的星图」一键删除测评数据，或发送邮件至 <a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a>，标题注明“撤回同意”。我们会在核实后停止基于该同意的处理并删除你的测评数据。通过「我的星图」一键删除时，与账号关联的 AI 调用日志、同意记录、配额与展示设置也会一并删除；若你仅通过邮件撤回，为证明此前处理合法，我们可能保留同意记录本身，但不再据此处理你的测评数据。撤回不影响撤回前基于同意已进行的处理。管理员为成本审计而导出留存的日志，按第 07 章期限处理。</p>
+                    <p><strong>账号、更正与注销：</strong>如需更正账号信息、注销站点账号或处理其他与账号相关的事项，请联系管理员。账号注销后，你的测评数据将按本声明删除。若你只删除测评数据，站点账号仍会保留，你仍可继续使用站点其他功能。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-envelope-check" aria-hidden="true"></i> 我们如何响应你的请求</h3>
+                    <p>为保护你的数据安全，我们可能需要先核验身份（例如通过注册邮箱或站内账号验证）后再处理请求。我们会在合理期限内响应并告知结果；对于无法核验身份、重复无理由或法律禁止的请求，我们可能无法处理，并会向你说明原因。</p>
+                    <p>如你认为我们的处理侵犯了你的合法权益，可以先联系我们，我们愿意沟通解决；你也可以向履行个人信息保护职责的部门投诉、举报，或依法向人民法院提起诉讼。</p>
+                    <div class="ml-callout">
+                        <div class="ml-callout-h"><i class="bi bi-lightning-charge" aria-hidden="true"></i> 最快捷的方式</div>
+                        <p>删除测评数据与导出 JSON 都可在「我的星图」自助完成，即时生效；其余请求请发邮件至 <a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a>。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 10 ==================== -->
+                <section class="ml-section" id="ml-sec-10" aria-labelledby="ml-h-10">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">10</span><span class="ml-sec-en">Minors</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-10">未成年人保护</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">10</span>
+                    </div>
+                    <p class="ml-lead">人格仍在生长，任何标签都不应成为限制一个年轻人的框框。我们对未成年人使用本功能持谨慎态度。</p>
+                    <ul class="ml-list">
+                        <li>本功能面向 <strong>18 岁及以上成年人</strong>。</li>
+                        <li><strong>14 至 18 周岁</strong>（含 14 周岁、未满 18 周岁）的未成年人，须在父母或其他监护人的同意与指导下使用本功能；监护人应帮助其理解《隐私声明》与《免责声明》，并对其使用行为进行监督。</li>
+                        <li><strong>未满 14 周岁的儿童不得使用本功能。</strong></li>
+                    </ul>
+                    <p>我们不会主动识别或核验你的年龄。但若我们通过合法途径发现你属于无监护人同意的 14–18 周岁未成年人，或未满 14 周岁而使用本功能，我们会删除相关测评数据，并视情况限制或终止该账号对本功能的使用。</p>
+                    <p>如果你是监护人，发现未成年人未经同意使用了本功能，请通过联系邮箱告知我们（可注明用户名或用户 ID），我们会在核实后删除相关数据并协助处理。未成年人的监护人可代为行使本声明第 09 章所述的相关权利。</p>
+                    <div class="ml-callout ml-callout--cyan">
+                        <div class="ml-callout-h"><i class="bi bi-info-circle" aria-hidden="true"></i> 给未成年人与监护人的话</div>
+                        <p>请勿隐瞒年龄或冒用他人账号使用本功能。如果你正在经历困扰，请先告诉信任的成年人，并寻求专业帮助——请参阅《<a href="/Mbti/Disclaimer#ml-sec-02">免责声明</a>》中的相关说明。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 11 ==================== -->
+                <section class="ml-section" id="ml-sec-11" aria-labelledby="ml-h-11">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">11</span><span class="ml-sec-en">Cross-border &amp; Third Parties</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-11">跨境传输与第三方服务</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">11</span>
+                    </div>
+                    <p class="ml-lead">AI 服务可能由境内或境外的第三方模型提供者处理。我们会在法律要求的范围内，把跨境传输这件事讲清楚，并在需要时取得你的单独同意。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-globe2" aria-hidden="true"></i> 境外接收方与单独同意</h3>
+                    <p>AI 服务可能由中华人民共和国境内或境外的第三方模型提供者处理。若某次处理涉及向境外提供你的个人信息，我们会按照《个人信息保护法》《网络安全法》《数据安全法》等法律要求，在开始测评前向你告知境外接收方的名称或姓名、联系方式、处理目的、处理方式、个人信息种类、保存期限，以及你行使权利的方式和程序，并取得你的单独同意。</p>
+                    <p>开始测评前的勾选，即包含你对我们已明确告知的相应 AI 处理及跨境传输的同意；<strong>我们不会在你未同意的情况下将个人信息传输至境外</strong>。如你不同意，请不要使用会触发该等传输的测评模式。在未配置模型密钥、全部使用本地推演引擎的情况下，我们不会向 AI 模型服务商发送数据。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-buildings" aria-hidden="true"></i> 第三方如何处理</h3>
+                    <p>AI 模型服务提供者、站点托管、数据库与邮件等基础设施服务商，均在各自提供服务的必要范围内处理数据。我们会在委托处理安排中要求其仅按约定目的处理并采取必要保护措施；但第三方对其处理活动适用其自身的隐私政策与安全措施，我们无法代其作出承诺。建议你在了解相关信息后作出选择。</p>
+                    <p>如果第三方 AI 服务因故障、政策或地域原因不可用，相关 AI 处理可能回退到本地规则推演或暂时无法提供 AI 结果，详见《<a href="/Mbti/Disclaimer">免责声明</a>》。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> 外部链接</h3>
+                    <p>本站可能包含指向第三方网站的链接。这些网站不受本声明约束，其信息处理适用各自的隐私政策；请在访问前自行查阅。</p>
+                    <div class="ml-callout">
+                        <div class="ml-callout-h"><i class="bi bi-question-circle" aria-hidden="true"></i> 有疑问？</div>
+                        <p>如果你对跨境传输有疑问，或希望了解具体模型服务提供者的信息，可通过联系邮箱向我们咨询。我们会在法律允许的范围内向你说明。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 12 ==================== -->
+                <section class="ml-section" id="ml-sec-12" aria-labelledby="ml-h-12">
+                    <div class="ml-sec-head">
+                        <div>
+                            <div class="ml-sec-kicker"><span class="ml-sec-index">12</span><span class="ml-sec-en">Updates &amp; Contact</span></div>
+                            <h2 class="ml-sec-title" id="ml-h-12">声明的更新与联系我们</h2>
+                        </div>
+                        <span class="ml-sec-ghost" aria-hidden="true">12</span>
+                    </div>
+                    <p class="ml-lead">功能会迭代，法律会更新，这份声明也可能随之修订。无论如何变化，我们都会把版本与生效日期写在最显眼的位置。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> 声明的更新</h3>
+                    <p>我们可能因功能迭代、安全需要或法律变化更新本声明。更新后的版本将在本页发布，并同步更新版本号与生效日期；对于重大变更（例如新增收集的数据类型、改变处理目的、扩大共享范围或跨境传输安排），我们会在功能入口或页面显著位置提示，并在法律要求时重新取得你的同意。</p>
+                    <p>如你在更新后继续使用本功能，即表示你接受更新后的声明；如你不同意，请停止使用并按第 09 章删除测评数据、撤回同意。</p>
+
+                    <h3 class="ml-sub"><i class="bi bi-envelope-paper" aria-hidden="true"></i> 联系我们</h3>
+                    <p>如果你对本声明有任何疑问、意见或投诉，或希望行使第 09 章所述的权利，请通过以下方式联系我们。为便于快速定位，请在邮件中注明你的用户名（或用户 ID）与请求类型；请勿在邮件中发送登录密码、验证码等敏感凭证。</p>
+                    <div class="ml-cards">
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-envelope" aria-hidden="true"></i></span> 电子邮件</div>
+                            <p><a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a><br>建议注明：用户名 / 用户 ID、请求类型与具体说明。</p>
+                        </div>
+                        <div class="ml-card">
+                            <div class="ml-card-h"><span class="ml-ico"><i class="bi bi-person" aria-hidden="true"></i></span> 运营者</div>
+                            <p>Chris hopper · 个人技术博客与实验项目<br>我们会在合理期限内响应你的请求。</p>
+                        </div>
+                    </div>
+                    <p>本功能的隐私与数据请求请联系 <strong>chris_hopper@@qq.com</strong>；如遇其他联系方式自称本站工作人员并索要密码或验证码，请提高警惕。如你对我们的回复不满意，可向履行个人信息保护职责的部门投诉或依法寻求救济。</p>
+                    <div class="ml-quote">
+                        <p>我们宁愿把边界说得啰嗦一点，也不愿你事后才发现自己交出了什么。星图的每一颗星都值得被认真对待，而画出星图的你，永远比星图更重要。</p>
+                    </div>
+                </section>
+
+                <!-- ==================== 结尾与行动 ==================== -->
+                <section class="ml-closing" aria-labelledby="ml-closing-title">
+                    <div class="ml-closing-head">
+                        <div class="ml-closing-k"><i class="bi bi-stars" aria-hidden="true"></i> Keep Control In Your Hands</div>
+                        <h2 id="ml-closing-title">把选择，握在你自己手里。</h2>
+                        <p>你可以随时在「我的星图」调整头衔展示范围、导出数据或一键删除测评数据。若对本声明有任何疑问，欢迎直接写信给我们——我们会认真读，也会认真回。</p>
+                    </div>
+                    <div class="ml-readcheck">
+                        <span class="ml-readcheck-mark" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+                        <div>
+                            <strong>我已阅读并理解本声明</strong>
+                            <p class="ml-readcheck-note">这是一条阅读提示，不是同意按钮。实际的同意将在你开始测评时，由弹窗中的勾选完成；不勾选不会开始测评，也不会记录你的作答。</p>
+                        </div>
+                    </div>
+                    <div class="ml-actions">
+                        <a class="ml-btn ml-btn--primary" href="/Mbti"><i class="bi bi-arrow-left" aria-hidden="true"></i> 返回人格星图</a>
+                        <a class="ml-btn ml-btn--ghost" href="/Mbti/Disclaimer"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> 查看免责声明</a>
+                        <a class="ml-btn ml-btn--soft" href="/Mbti/Me"><i class="bi bi-person-badge" aria-hidden="true"></i> 我的星图（登录后）</a>
+                        <a class="ml-btn ml-btn--ghost" href="/Mbti/Spectrum"><i class="bi bi-stars" aria-hidden="true"></i> 成员光谱</a>
+                    </div>
+                    <div class="ml-closing-contact">
+                        <span><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:chris_hopper@@qq.com">chris_hopper@@qq.com</a></span>
+                        <span><i class="bi bi-person" aria-hidden="true"></i> Chris hopper · 个人技术博客与实验项目</span>
+                        <span><i class="bi bi-clock-history" aria-hidden="true"></i> 版本 v1.0 · 生效日期 2026年12月19日</span>
+                    </div>
+                </section>
+
+                <div class="ml-pagefoot">
+                    <span class="ml-pagefoot-brand"><i class="bi bi-command" aria-hidden="true"></i> 心象 EIDOLON · 人格星图</span>
+                    <span>隐私声明 · 版本 v1.0 · 生效日期 2026年12月19日</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

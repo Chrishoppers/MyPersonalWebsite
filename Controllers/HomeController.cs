@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Services;
+using MyPersonalWebsite.Services.Mbti;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -14,10 +15,14 @@ namespace MyPersonalWebsite.Controllers
     public class HomeController : Controller
     {
         private readonly DataSyncService _dataSync;
+        private readonly MbtiService _mbtiService;
+        private readonly MbtiLocalAuthService _localAuth;
 
-        public HomeController(DataSyncService dataSync)
+        public HomeController(DataSyncService dataSync, MbtiService mbtiService, MbtiLocalAuthService localAuth)
         {
             _dataSync = dataSync;
+            _mbtiService = mbtiService;
+            _localAuth = localAuth;
         }
 
         public async Task<IActionResult> Index()
@@ -27,6 +32,26 @@ namespace MyPersonalWebsite.Controllers
 
             ViewBag.LatestBlogs = latestBlogs;
             ViewBag.Projects = new List<Project>();
+
+            // 心象 EIDOLON · 首页展示数据（失败不影响既有首页）
+            try
+            {
+                var uid = HttpContext.Session.GetInt32("UserId");
+                var isAdmin = (HttpContext.Session.GetInt32("IsAdmin") ?? 0) == 1;
+                var settings = await _mbtiService.GetSettingsAsync();
+                ViewBag.MbtiBannerEnabled = settings.HomeBannerEnabled;
+                ViewBag.MbtiAiEnabled = settings.AiEnabled;
+                if (settings.HomeBannerEnabled)
+                {
+                    ViewBag.MbtiSpectrum = await _mbtiService.GetSpectrumAsync(uid, isAdmin, 6);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"首页人格星图数据加载失败: {ex.Message}");
+                ViewBag.MbtiBannerEnabled = false;
+                ViewBag.MbtiSpectrum = null;
+            }
 
             return View();
         }
@@ -71,6 +96,11 @@ namespace MyPersonalWebsite.Controllers
             }
 
             var user = await _dataSync.GetUserByIdAsync(userId.Value);
+            if (user == null && _localAuth.IsEnabled)
+            {
+                var local = await _localAuth.GetByIdAsync(userId.Value);
+                if (local != null) user = _localAuth.ToSiteUser(local);
+            }
             if (user == null)
             {
                 return RedirectToAction("Login", "Auth");

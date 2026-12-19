@@ -1,0 +1,135 @@
+@using MyPersonalWebsite.Models
+@model MbtiSpectrumResult
+@{
+    ViewData["Title"] = "成员光谱 · 心象 EIDOLON";
+    var cards = Model?.Cards ?? new List<MbtiSpectrumCard>();
+    var filteredOn = false;
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/mbti.css" />
+}
+
+<div class="eidolon-page" id="eidolonSpectrum" data-page="spectrum">
+    <canvas class="e-stars" aria-hidden="true"></canvas>
+    <div class="e-ambient e-ambient--a" aria-hidden="true"></div>
+    <div class="e-ambient e-ambient--b" aria-hidden="true"></div>
+
+    <section class="e-spectrum-hero">
+        <div class="eidolon-container">
+            <div class="e-breadcrumb"><a href="/Mbti">← 返回心象人格星图</a></div>
+            <div class="e-eyebrow"><span class="e-pulse"></span> THE CONSTELLATION · 成员光谱</div>
+            <h1>已点亮的星名<span>EVERYONE VISIBLE</span></h1>
+            <p class="e-section-lead">每一枚公开的头衔，都是一个人愿意让世界看见的自我切片。这里只展示用户名、头像（如已通过审核）、头衔、MBTI 类型、稀有度与点亮日期；<strong style="color:rgba(245,241,232,.82);font-weight:500;">完整报告、逐题答案与可信度明细从不会公开</strong>。头衔是否出现、以何种范围出现，由每位探索者自己决定。</p>
+            <div class="e-spectrum-stats">
+                <div class="e-spectrum-stat"><strong>@Model.TotalExplorers</strong><span>位探索者完成过星图</span></div>
+                <div class="e-spectrum-stat"><strong>@Model.TotalAssessments</strong><span>次完整探索</span></div>
+                <div class="e-spectrum-stat"><strong>@Model.VisibleCount</strong><span>枚公开可见头衔</span></div>
+                <div class="e-spectrum-stat"><strong>@Model.PublicProfiles</strong><span>位选择公开的成员</span></div>
+            </div>
+            <div class="e-spectrum-hero__cta">
+                @if (Model.LoggedIn)
+                {
+                    <a href="/Mbti/Me" class="e-btn e-btn--gold">管理我的头衔与可见范围 <span>→</span></a>
+                    <a href="/Mbti#modes" class="e-btn e-btn--ghost">开始新的探索</a>
+                }
+                else
+                {
+                    <a href="/Auth/Login?returnUrl=/Mbti" class="e-btn e-btn--gold">登录并点亮我的星图 <span>→</span></a>
+                    <a href="/Mbti" class="e-btn e-btn--ghost">了解人格星图</a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="eidolon-section" style="padding-top:1rem;">
+        <div class="eidolon-container">
+            @if (!Model.WallEnabled)
+            {
+                <div class="e-wall-empty">
+                    <div class="e-wall-empty__orb"><span>✦</span></div>
+                    <div>
+                        <h3>成员光谱暂时收起</h3>
+                        <p>管理员暂时关闭了公开成员光谱。你仍然可以在「我的星图」中查看和管理自己的头衔与展示范围。</p>
+                        <a href="/Mbti" class="e-btn e-btn--gold e-btn--sm">返回人格星图 <span>→</span></a>
+                    </div>
+                </div>
+            }
+            else if (cards.Count == 0)
+            {
+                <div class="e-wall-empty">
+                    <div class="e-wall-empty__orb"><span>✦</span></div>
+                    <div>
+                        <h3>第一颗星，还在等你点亮。</h3>
+                        <p>这里还没有公开的头衔。完成一次探索，你的专属星名就会出现在这片光谱里；你也可以选择只让登录用户或自己看见。</p>
+                        @if (Model.LoggedIn)
+                        {
+                            <a href="/Mbti#modes" class="e-btn e-btn--gold e-btn--sm">成为第一位探索者 <span>→</span></a>
+                        }
+                        else
+                        {
+                            <a href="/Auth/Login?returnUrl=/Mbti" class="e-btn e-btn--gold e-btn--sm">登录并开启探索 <span>→</span></a>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="e-spectrum-toolbar" id="spectrumToolbar" role="search" aria-label="筛选成员光谱">
+                    <div class="e-filters">
+                        <div class="e-filter-group" role="group" aria-label="能量朝向筛选">
+                            <span class="e-filter-group__label">能量</span>
+                            <button type="button" class="e-filter-btn is-active" data-axis="EI" data-letter="">全部</button>
+                            <button type="button" class="e-filter-btn" data-axis="EI" data-letter="E">E 外向</button>
+                            <button type="button" class="e-filter-btn" data-axis="EI" data-letter="I">I 内向</button>
+                        </div>
+                        <div class="e-filter-group" role="group" aria-label="信息感知筛选">
+                            <span class="e-filter-group__label">感知</span>
+                            <button type="button" class="e-filter-btn is-active" data-axis="SN" data-letter="">全部</button>
+                            <button type="button" class="e-filter-btn" data-axis="SN" data-letter="S">S 实感</button>
+                            <button type="button" class="e-filter-btn" data-axis="SN" data-letter="N">N 直觉</button>
+                        </div>
+                        <div class="e-filter-group" role="group" aria-label="决策方式筛选">
+                            <span class="e-filter-group__label">决策</span>
+                            <button type="button" class="e-filter-btn is-active" data-axis="TF" data-letter="">全部</button>
+                            <button type="button" class="e-filter-btn" data-axis="TF" data-letter="T">T 思考</button>
+                            <button type="button" class="e-filter-btn" data-axis="TF" data-letter="F">F 情感</button>
+                        </div>
+                        <div class="e-filter-group" role="group" aria-label="生活态度筛选">
+                            <span class="e-filter-group__label">态度</span>
+                            <button type="button" class="e-filter-btn is-active" data-axis="JP" data-letter="">全部</button>
+                            <button type="button" class="e-filter-btn" data-axis="JP" data-letter="J">J 判断</button>
+                            <button type="button" class="e-filter-btn" data-axis="JP" data-letter="P">P 知觉</button>
+                        </div>
+                    </div>
+                    <div class="e-filter-search">
+                        <input type="search" id="spectrumSearch" placeholder="搜索名字、头衔或 MBTI…" aria-label="搜索成员光谱" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="e-filter-result" id="spectrumResultCount" aria-live="polite">正在显示 @cards.Count / @cards.Count 位探索者</div>
+                <div class="e-spectrum-grid" id="spectrumGrid">
+                    @await Html.PartialAsync("_MbtiSpectrumCards", cards)
+                </div>
+                <div class="e-wall-empty" id="spectrumNoMatch" hidden>
+                    <div class="e-wall-empty__orb"><span>✧</span></div>
+                    <div>
+                        <h3>这片星域暂时没有匹配的星名</h3>
+                        <p>换一个筛选条件，或清空搜索词再看看。也可以由你成为这里的新星。</p>
+                        <a href="/Mbti#modes" class="e-btn e-btn--gold e-btn--sm">点亮我的头衔 <span>→</span></a>
+                    </div>
+                </div>
+            }
+            <div class="e-spectrum-note">
+                <span>✦ 头像取自站点已审核通过的头像；未设置头像时以名字首字母星徽代替。<br />✦ 点击筛选即时生效；本页不加载任何完整报告或个人联系方式。</span>
+                <span><a href="/Mbti/Privacy">隐私声明</a> · <a href="/Mbti/Disclaimer">免责声明</a></span>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/mbti.js"></script>
+}

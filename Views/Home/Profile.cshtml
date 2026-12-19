@@ -320,12 +320,68 @@
             height: 80px;
         }
     }
+
+    /* 心象 EIDOLON · 头衔展示 */
+    .mbti-profile-card {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        flex-wrap: wrap;
+        padding: 0.95rem 1.05rem;
+        margin-bottom: 1.4rem;
+        border-radius: 18px;
+        border: 1px solid rgba(242, 207, 141, 0.22);
+        background:
+            radial-gradient(320px 140px at 92% 0%, rgba(242, 207, 141, 0.14), transparent 70%),
+            linear-gradient(135deg, rgba(20, 21, 46, 0.8), rgba(8, 9, 23, 0.86));
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+    }
+    .mbti-profile-card[hidden] { display: none !important; }
+    .mbti-profile-card__orb {
+        width: 46px; height: 46px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; color: #1c1508; font-size: 1rem;
+        background: radial-gradient(circle at 35% 30%, #fff4d9, #f2cf8d 48%, #b98b46 100%);
+        box-shadow: 0 0 26px rgba(242, 207, 141, 0.34);
+    }
+    .mbti-profile-card__main { flex: 1; min-width: 170px; }
+    .mbti-profile-card__eyebrow {
+        font-family: "Manrope", ui-monospace, monospace; font-size: 0.56rem;
+        letter-spacing: 0.2em; color: #f2cf8d; margin-bottom: 0.15rem;
+    }
+    .mbti-profile-card__title {
+        font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+        font-size: 1.22rem; color: #f5f1e8; line-height: 1.45;
+    }
+    .mbti-profile-card__title small {
+        font-family: "Manrope", ui-monospace, monospace; font-size: 0.62rem;
+        letter-spacing: 0.13em; color: #f2cf8d; margin-left: 0.45rem; vertical-align: middle;
+    }
+    .mbti-profile-card__sub { font-size: 0.7rem; color: rgba(255,255,255,0.38); margin-top: 0.15rem; line-height: 1.6; }
+    .mbti-profile-card__link {
+        flex-shrink: 0; color: #f2cf8d !important; text-decoration: none !important;
+        font-size: 0.72rem; padding: 0.4rem 0.75rem; border-radius: 9px;
+        border: 1px solid rgba(242, 207, 141, 0.25); background: rgba(242, 207, 141, 0.06);
+        transition: all 0.25s ease;
+    }
+    .mbti-profile-card__link:hover { background: rgba(242, 207, 141, 0.14); }
 </style>
 
 <div class="profile-container">
     <div class="profile-card">
 
         <h2>👤 个人信息</h2>
+
+        <!-- 心象 EIDOLON 头衔（由 /api/mbti/overview 动态加载；失败不影响个人资料） -->
+        <div class="mbti-profile-card" id="mbtiProfileCard" hidden>
+            <div class="mbti-profile-card__orb" aria-hidden="true">✦</div>
+            <div class="mbti-profile-card__main">
+                <div class="mbti-profile-card__eyebrow">EIDOLON · 人格星图</div>
+                <div class="mbti-profile-card__title" id="mbtiProfileTitle"></div>
+                <div class="mbti-profile-card__sub" id="mbtiProfileSub"></div>
+            </div>
+            <a href="/Mbti/Me" class="mbti-profile-card__link" id="mbtiProfileLink">管理头衔 →</a>
+        </div>
 
         <!-- ===== Toast 通知 ===== -->
         @if (!string.IsNullOrEmpty(avatarSuccess))
@@ -577,5 +633,42 @@ fetch('/Admin/GetStreakEmailStatus')
             // ⭐ 自动提交表单
             document.getElementById('avatarForm').submit();
         });
+
+        // ===== 心象 EIDOLON · 当前佩戴头衔 =====
+        (function () {
+            var card = document.getElementById('mbtiProfileCard');
+            if (!card) return;
+            fetch('/api/mbti/overview', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (ov) {
+                    if (!ov || !ov.loggedIn) return;
+                    var titles = ov.titles || [];
+                    var profile = ov.profile || {};
+                    var eq = titles.filter(function (t) { return t.isEquipped; })[0]
+                        || titles.filter(function (t) { return t.id === profile.equippedTitleId; })[0]
+                        || titles[0];
+                    var titleEl = document.getElementById('mbtiProfileTitle');
+                    var subEl = document.getElementById('mbtiProfileSub');
+                    var linkEl = document.getElementById('mbtiProfileLink');
+                    titleEl.textContent = '';
+                    if (eq) {
+                        titleEl.appendChild(document.createTextNode(eq.title));
+                        var small = document.createElement('small');
+                        small.textContent = eq.mbtiType;
+                        titleEl.appendChild(small);
+                        subEl.textContent = (eq.rarityLabel || eq.rarity) + ' · ' + (eq.tagline || '')
+                            + ' · 展示范围：' + (profile.visibilityLabel || '所有人可见');
+                        linkEl.textContent = '管理头衔 →';
+                        linkEl.setAttribute('href', '/Mbti/Me');
+                    } else {
+                        titleEl.textContent = '尚未点亮人格头衔';
+                        subEl.textContent = '完成一次探索，收下一枚只属于你的星名。默认所有人可见，也可设为仅自己可见。';
+                        linkEl.textContent = '去开启星图 →';
+                        linkEl.setAttribute('href', '/Mbti');
+                    }
+                    card.hidden = false;
+                })
+                .catch(function () { /* 头衔是增强信息，加载失败不影响个人资料页 */ });
+        })();
     </script>
 }

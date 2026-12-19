@@ -1,0 +1,37 @@
+@model List<MyPersonalWebsite.Models.MbtiSpectrumCard>
+@foreach (var card in Model)
+{
+    <article class="e-wall-card rarity-@(card.Rarity.ToLowerInvariant())" data-type="@card.MbtiType" data-search="@(card.Username + " " + card.Title + " " + card.MbtiType + " " + card.Tagline + " " + card.Subtitle)" tabindex="0">
+        @if (card.IsSelf)
+        {
+            <span class="e-wall-card__self">我的星位</span>
+        }
+        <span class="e-wall-card__watermark" aria-hidden="true">@card.MbtiType</span>
+        <div class="e-wall-card__top">
+            <div class="e-wall-card__who">
+                @if (!string.IsNullOrEmpty(card.AvatarUrl))
+                {
+                    <img class="e-wall-card__avatar" src="@card.AvatarUrl" alt="@card.Username 的头像" loading="lazy" />
+                }
+                else
+                {
+                    <span class="e-wall-card__avatar e-wall-card__avatar--letter">@(string.IsNullOrEmpty(card.Username) ? "?" : card.Username.Substring(0, 1).ToUpperInvariant())</span>
+                }
+                <div>
+                    <div class="e-wall-card__name">@card.Username</div>
+                    <div class="e-wall-card__meta">@card.AwardedAtLabel 点亮</div>
+                </div>
+            </div>
+            <span class="e-rarity-pill">@(string.IsNullOrWhiteSpace(card.RarityLabel) ? card.Rarity : card.RarityLabel)</span>
+        </div>
+        <div class="e-wall-card__body">
+            <span class="e-wall-card__type">@card.MbtiType</span>
+            <h3 class="e-wall-card__title">@card.Title</h3>
+            <p class="e-wall-card__tag">@card.Tagline</p>
+        </div>
+        <div class="e-wall-card__foot">
+            <span>@(string.IsNullOrWhiteSpace(card.Subtitle) ? "人格星图" : card.Subtitle)</span>
+            <span class="e-wall-card__seal">@(card.Source == "admin" ? "✦ 管理员授予" : (card.Visibility == "members" ? "◐ 登录可见" : "✦ 星图认证"))</span>
+        </div>
+    </article>
+}

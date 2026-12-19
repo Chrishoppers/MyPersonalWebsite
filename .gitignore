@@ -432,3 +432,12 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# ===== 心象 EIDOLON · 本地运行数据 / 测试产物（不应提交） =====
+App_Data/
+.dataprotection-keys/
+scripts/__pycache__/
+scripts/mock_ai_fail.flag
+scripts/mock_ai_calls.log
+scripts/demo-journey.log
+scripts/ego-shots/

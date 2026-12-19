@@ -1,0 +1,97 @@
+@model MyPersonalWebsite.Models.MbtiSpectrumResult?
+@{
+    var cards = Model?.Cards?.Take(3).ToList() ?? new List<MyPersonalWebsite.Models.MbtiSpectrumCard>();
+    var explorers = Model?.TotalExplorers ?? 0;
+    var titles = Model?.TotalTitles ?? 0;
+    var loggedIn = Context.Session.GetInt32("UserId").HasValue;
+}
+
+<section class="eidolon-home e-reveal" id="eidolonHome" aria-labelledby="eidolonHomeTitle">
+    <div class="eidolon-home__bg" aria-hidden="true"></div>
+    <canvas class="e-stars" id="eidolonHomeStars" aria-hidden="true"></canvas>
+    <div class="eidolon-home__veil" aria-hidden="true"></div>
+    <div class="eidolon-home__inner">
+        <div class="eidolon-home__copy">
+            <div class="e-eyebrow"><span class="e-pulse"></span> EIDOLON · 人格星图 <span class="e-eyebrow__tag">NEW</span></div>
+            <h2 id="eidolonHomeTitle">你并非一种类型，<br /><em>而是一片星云。</em></h2>
+            <p>AI 智能体 × 六重人格镜像 × 专属可见头衔。用 5–15 分钟，收下一张只属于你的人格星图，让一枚不落俗套的头衔替此刻的你发光。</p>
+            <div class="eidolon-home__chips">
+                <span>标准版 · 42 题</span>
+                <span>完整版 · 84 题</span>
+                <span>AI 智能体 · 6 大体系</span>
+                <span>每周 1 次 · 管理员可调</span>
+            </div>
+            <div class="eidolon-home__actions">
+                <a href="/Mbti" class="e-btn e-btn--gold">开启人格星图 <span>→</span></a>
+                <a href="/Mbti/Spectrum" class="e-btn e-btn--ghost">成员光谱</a>
+            </div>
+            <div class="eidolon-home__stats">
+                <div class="eidolon-home__stat"><strong>@explorers</strong><span>位探索者已点亮</span></div>
+                <div class="eidolon-home__stat"><strong>@titles</strong><span>枚头衔已诞生</span></div>
+                <div class="eidolon-home__stat"><strong>6</strong><span>重人格镜像</span></div>
+                <div class="eidolon-home__stat"><strong>1</strong><span>周一次的沉浸探索</span></div>
+            </div>
+        </div>
+        <div class="eidolon-home__visual" aria-hidden="true">
+            <div class="home-orbit home-orbit--1"></div>
+            <div class="home-orbit home-orbit--2"></div>
+            <div class="home-orbit home-orbit--3"></div>
+            <div class="home-core">✦</div>
+            <div class="home-type home-type--1">INFJ <small>深海提灯人</small></div>
+            <div class="home-type home-type--2">ENTP <small>奇点辩论家</small></div>
+            <div class="home-type home-type--3">ISFP <small>暮色炼金师</small></div>
+        </div>
+    </div>
+    @if (cards.Count > 0)
+    {
+        <div class="eidolon-home__wall">
+            <div class="eidolon-home__wall-head">
+                <h3><span>✦</span> 成员光谱 · 此刻被点亮的星名</h3>
+                <a href="/Mbti/Spectrum">查看全部 @(Model?.VisibleCount ?? cards.Count) 位 →</a>
+            </div>
+            <div class="eidolon-home__wall-cards">
+                @foreach (var card in cards)
+                {
+                    <article class="e-wall-card rarity-@(card.Rarity.ToLowerInvariant())">
+                        <span class="e-wall-card__watermark" aria-hidden="true">@card.MbtiType</span>
+                        <div class="e-wall-card__top">
+                            <div class="e-wall-card__who">
+                                @if (!string.IsNullOrEmpty(card.AvatarUrl))
+                                {
+                                    <img class="e-wall-card__avatar" src="@card.AvatarUrl" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="e-wall-card__avatar e-wall-card__avatar--letter">@(string.IsNullOrEmpty(card.Username) ? "?" : card.Username.Substring(0, 1).ToUpperInvariant())</span>
+                                }
+                                <div>
+                                    <div class="e-wall-card__name">@card.Username</div>
+                                    <div class="e-wall-card__meta">@card.AwardedAtLabel 点亮</div>
+                                </div>
+                            </div>
+                            <span class="e-rarity-pill">@card.Rarity</span>
+                        </div>
+                        <div class="e-wall-card__body">
+                            <span class="e-wall-card__type">@card.MbtiType</span>
+                            <h3 class="e-wall-card__title">@card.Title</h3>
+                            <p class="e-wall-card__tag">@card.Tagline</p>
+                        </div>
+                        <div class="e-wall-card__foot">
+                            <span>@(string.IsNullOrWhiteSpace(card.Subtitle) ? "人格星图" : card.Subtitle)</span>
+                            <span class="e-wall-card__seal">✦</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="eidolon-home__wall">
+            <div class="eidolon-home__wall-head">
+                <h3><span>✦</span> 第一颗星，还在等你点亮。</h3>
+                <a href="/Mbti/Spectrum">成员光谱 →</a>
+            </div>
+        </div>
+    }
+</section>

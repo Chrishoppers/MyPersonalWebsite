@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Services;
+using MyPersonalWebsite.Services.Mbti;
 using MyPersonalWebsite.Hubs;
 using System;
 using System.Collections.Generic;
@@ -20,13 +21,15 @@ namespace MyPersonalWebsite.Controllers
         private readonly BrevoEmailService _emailService;
         private readonly IHubContext<MessageHub> _messageHub;
         private readonly HxdaDb _hxdaDb;
+        private readonly MbtiService _mbtiService;
 
-        public AdminController(DataSyncService dataSync, BrevoEmailService emailService, IHubContext<MessageHub> messageHub, HxdaDb hxdaDb)
+        public AdminController(DataSyncService dataSync, BrevoEmailService emailService, IHubContext<MessageHub> messageHub, HxdaDb hxdaDb, MbtiService mbtiService)
         {
             _dataSync = dataSync;
             _emailService = emailService;
             _messageHub = messageHub;
             _hxdaDb = hxdaDb;
+            _mbtiService = mbtiService;
         }
 
         // ============================================================
@@ -1015,7 +1018,7 @@ namespace MyPersonalWebsite.Controllers
                     user.Username,
                     "reject",
                     "您的账号审核未通过，请重新注册或联系管理员。",
-                    "如有疑问，请联系管理员 2908685235@qq.com"
+                    "如有疑问，请联系管理员 chris_hopper@qq.com"
                 );
             }
             catch (Exception ex)
@@ -1932,6 +1935,17 @@ namespace MyPersonalWebsite.Controllers
             user.DeleteNote = note;
 
             await _dataSync.UpdateUserAsync(user);
+
+            // 依隐私声明：账号注销时同步清理该用户的人格星图测评数据（报告、答案、头衔、AI 日志、同意记录与配额）。
+            try
+            {
+                await _mbtiService.DeleteMyDataAsync(id);
+                Console.WriteLine($"🧹 已同步清理用户 {user.Username} 的人格星图数据");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"清理人格星图数据失败（用户 {id}）: {ex.Message}");
+            }
 
             try
             {

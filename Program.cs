@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.DataProtection;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Services;
+using MyPersonalWebsite.Services.Mbti;
 using MyPersonalWebsite.Hubs;
 using MyPersonalWebsite.Services.BoardGame;
 using System.Globalization;
@@ -65,13 +66,33 @@ builder.Services.AddControllersWithViews()
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
+
+// 心象 EIDOLON · 人格星图：独立 SQLite 数据库（与既有站点数据隔离，避免迁移冲突）
+var mbtiDbPath = builder.Configuration["Mbti:DatabasePath"] ?? "App_Data/mbti.db";
+if (!Path.IsPathRooted(mbtiDbPath))
+    mbtiDbPath = Path.Combine(builder.Environment.ContentRootPath, mbtiDbPath);
+try { Directory.CreateDirectory(Path.GetDirectoryName(mbtiDbPath) ?? builder.Environment.ContentRootPath); } catch { }
+builder.Services.AddDbContext<MbtiDbContext>(options =>
+    options.UseSqlite($"Data Source={mbtiDbPath}")
+);
 builder.Services.AddControllersWithViews();
 // ============================================================
 // DataProtection 使用文件存储（每次部署不会丢失 Session）
 // ============================================================
 var keysDirectory = "/app/keys";
-if (!Directory.Exists(keysDirectory))
+if (OperatingSystem.IsWindows() || !Directory.Exists("/app"))
+    keysDirectory = Path.Combine(builder.Environment.ContentRootPath, ".dataprotection-keys");
+try
 {
+    Directory.CreateDirectory(keysDirectory);
+    // 探测目录是否可写；不可写时回退到系统临时目录，避免 Session 全面 500。
+    var probe = Path.Combine(keysDirectory, ".write-test-" + Guid.NewGuid().ToString("N"));
+    File.WriteAllText(probe, "ok");
+    File.Delete(probe);
+}
+catch
+{
+    keysDirectory = Path.Combine(Path.GetTempPath(), "chris-hopper-dataprotection-keys");
     try { Directory.CreateDirectory(keysDirectory); } catch { }
 }
 
@@ -136,6 +157,19 @@ builder.Services.AddScoped<ChatModerationService>();
 builder.Services.AddScoped<QrCodeService>();
 builder.Services.AddScoped<CasualGameService>();
 builder.Services.AddScoped<MyPersonalWebsite.Services.Tarot.TarotService>();
+
+// ⭐ 心象 EIDOLON · 人格星图
+builder.Services.AddSingleton<MbtiQuestionBank>();
+builder.Services.AddScoped<MbtiScoringService>();
+builder.Services.AddScoped<MbtiReportBuilder>();
+builder.Services.AddScoped<MbtiLocalAuthService>();
+builder.Services.AddScoped<MbtiBootstrapService>();
+builder.Services.AddScoped<MbtiService>();
+builder.Services.AddScoped<MbtiAdminService>();
+builder.Services.AddHttpClient<MbtiAiClient>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(150);
+});
 
 // ⭐ 平台验证服务（新增）
 builder.Services.AddScoped<PlatformVerifyService>();
@@ -208,6 +242,15 @@ using (var scope = app.Services.CreateScope())
         await EnsureAboutMeDataAsync(dataSync);
         await SeedDailyQuestionBankAsync(dataSync);
         Console.WriteLine("✅ 每日一问题库已就绪");
+
+        try
+        {
+            await scope.ServiceProvider.GetRequiredService<MbtiBootstrapService>().InitializeAsync();
+        }
+        catch (Exception mbtiEx)
+        {
+            Console.WriteLine($"⚠️ 人格星图初始化失败: {mbtiEx.Message}");
+        }
     }
     catch (Exception ex)
     {

@@ -2,6 +2,13 @@
     ViewData["Title"] = "首页";
 }
 
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/mbti.css" />
+}
+
 <style>
     .hero-gradient {
         background: linear-gradient(135deg, rgba(108,60,225,0.06) 0%, rgba(236,72,153,0.03) 50%, rgba(245,158,11,0.02) 100%);
@@ -121,6 +128,11 @@
         <a href="/Home/About" class="btn-glow">了解更多 →</a>
     </div>
 
+    @if (ViewBag.MbtiBannerEnabled == true)
+    {
+        @await Html.PartialAsync("_MbtiHomeShowcase", ViewBag.MbtiSpectrum as MyPersonalWebsite.Models.MbtiSpectrumResult)
+    }
+
     <!-- ===== AI 塔罗牌占卜入口 ===== -->
     <a href="/Tarot" class="tarot-entry">
         <div class="tarot-entry-icon">🔮</div>
@@ -210,3 +222,7 @@
     </div>
 
 </div>
+
+@section Scripts {
+    <script src="~/js/mbti.js"></script>
+}

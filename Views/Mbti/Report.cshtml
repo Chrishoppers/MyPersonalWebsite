@@ -1,0 +1,609 @@
+@using MyPersonalWebsite.Models
+@using MyPersonalWebsite.Services.Mbti
+@model MbtiReportViewData
+@{
+    ViewData["Title"] = $"{Model.Report!.Mbti.Title} · 我的星图";
+    var r = Model.Report!;
+    var s = Model.Session!;
+    var mbti = r.Mbti;
+    var dims = mbti.Dimensions;
+    var rarityClass = "rarity-" + (mbti.Rarity ?? "R").ToLowerInvariant();
+    var followedAxes = r.FollowUpNotes.Select(n => n.Axis).ToHashSet();
+    var visLabel = MbtiCatalog.VisibilityLabel(Model.Visibility);
+    var isAi = r.Mode == MbtiCatalog.ModeAi;
+    var sys = r.Systems;
+    var hasSystems = sys != null && (sys.BigFive != null || sys.Disc != null || sys.Enneagram != null || sys.Holland != null || sys.Attachment != null);
+    var shareText = $"我在「心象 EIDOLON」测出的人格头衔是「{mbti.Title}」· {mbti.Type}。你并非一种类型，而是一片星云。来开启你的星图：/Mbti";
+    var circumference = 2 * Math.PI * 52;
+    var validOffset = circumference * (1 - Math.Clamp(r.Validity.Score, 0, 100) / 100.0);
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/mbti.css" />
+    <link rel="stylesheet" href="~/css/mbti-report.css" />
+}
+
+<div class="eidolon-page report-page @rarityClass" id="reportPage" data-rarity="@mbti.Rarity">
+    <canvas class="e-stars" id="reportStars" aria-hidden="true"></canvas>
+    <div class="e-ambient e-ambient--a" aria-hidden="true"></div>
+    <div class="e-ambient e-ambient--b" aria-hidden="true"></div>
+    <div class="e-ambient e-ambient--c" aria-hidden="true"></div>
+
+    <div class="eidolon-container report-topbar">
+        <div class="e-breadcrumb">
+            @if (Model.IsAdminViewer)
+            {
+                <a href="/Admin/Mbti?session=@s.PublicId">← 返回管理控制台</a>
+                <span class="report-crumb-sep">/</span>
+                <a href="/Admin/Mbti">管理员视图</a>
+            }
+            else
+            {
+                <a href="/Mbti/Me">← 我的星图</a>
+                <span class="report-crumb-sep">/</span>
+                <a href="/Mbti">心象 EIDOLON</a>
+            }
+        </div>
+        <div class="report-topbar__meta">
+            <span>NO. @s.PublicId.Substring(0, 8).ToUpperInvariant()</span>
+            <span>@r.GeneratedAt</span>
+        </div>
+    </div>
+
+    @if (Model.IsAdminViewer)
+    {
+        <div class="eidolon-container">
+            <div class="report-admin-banner">
+                <span class="report-admin-banner__tag">ADMIN VIEW</span>
+                <span>你正在以管理员身份查看 <strong>@s.Username</strong> 的完整报告。逐题答案、可信度明细与 AI 日志请前往控制台记录详情。</span>
+                <a href="/Admin/Mbti?session=@s.PublicId">控制台详情 →</a>
+            </div>
+        </div>
+    }
+
+    <!-- ================= HERO ================= -->
+    <section class="report-hero">
+        <div class="report-hero__halo" aria-hidden="true"></div>
+        <div class="eidolon-container report-hero__grid">
+            <div class="report-hero__copy">
+                <div class="e-eyebrow"><span class="e-pulse"></span> EIDOLON PERSONALITY ATLAS · @r.ModeLabel</div>
+                <div class="report-owner">@s.Username 的专属星图 <span>·</span> @r.GeneratedAt 落笔</div>
+                <h1 class="report-title">@mbti.Title</h1>
+                <div class="report-type-row">
+                    <span class="report-code">@mbti.Type</span>
+                    <span class="report-typename">@mbti.TypeName</span>
+                    <span class="report-rarity">@mbti.RarityLabel</span>
+                    <span class="report-engine-pill">✦ @r.EngineLabel</span>
+                </div>
+                <p class="report-tagline">@mbti.Tagline</p>
+                <p class="report-headline">@r.Headline</p>
+                <div class="report-tags">
+                    @foreach (var tag in r.Tags)
+                    {
+                        <span>@tag</span>
+                    }
+                </div>
+                <div class="report-hero__actions">
+                    @if (Model.IsOwner)
+                    {
+                        <button type="button" class="e-btn e-btn--gold" id="reportCopyBtn" data-share="@shareText">复制分享文案</button>
+                        <button type="button" class="e-btn e-btn--ghost" id="reportPrintBtn">打印 / 保存 PDF</button>
+                        <a href="/Mbti/Me" class="e-btn e-btn--ghost">管理头衔与可见范围</a>
+                    }
+                    else
+                    {
+                        <a href="/Admin/Mbti?session=@s.PublicId" class="e-btn e-btn--gold">查看逐题作答与 AI 日志 →</a>
+                        <button type="button" class="e-btn e-btn--ghost" id="reportPrintBtn">打印 / 保存 PDF</button>
+                    }
+                </div>
+                <div class="report-hero__fineprint">
+                    <span>✦ 仅供自我探索与沟通参考，不构成医疗或心理诊断，也不应作为招聘、录取、信贷、保险等高风险决策依据。</span>
+                    <a href="/Mbti/Disclaimer">完整免责声明 →</a>
+                </div>
+            </div>
+            <div class="report-sigil" aria-hidden="true">
+                <div class="report-sigil__orbit report-sigil__orbit--1"></div>
+                <div class="report-sigil__orbit report-sigil__orbit--2"></div>
+                <div class="report-sigil__orbit report-sigil__orbit--3"></div>
+                <div class="report-sigil__core">
+                    <div class="report-sigil__letters">
+                        @foreach (var ch in mbti.Type.ToCharArray())
+                        {
+                            <span>@ch</span>
+                        }
+                    </div>
+                    <div class="report-sigil__line"></div>
+                    <div class="report-sigil__sub">@mbti.RarityLabel</div>
+                </div>
+                <div class="report-sigil__star report-sigil__star--1">✦</div>
+                <div class="report-sigil__star report-sigil__star--2">✧</div>
+                <div class="report-sigil__star report-sigil__star--3">✦</div>
+                <div class="report-sigil__caption">YOUR INNER CONSTELLATION · @mbti.Type</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="eidolon-container report-body">
+
+        <!-- 头衔展示条 -->
+        <div class="report-titlebar">
+            <div class="report-titlebar__crest">✦</div>
+            <div class="report-titlebar__main">
+                <div class="e-eyebrow">CELESTIAL NAME AWARDED</div>
+                <h2>@mbti.Title <span>@mbti.Type</span></h2>
+                <p>@mbti.Essence</p>
+            </div>
+            <div class="report-titlebar__meta">
+                <span class="e-rarity-pill">@mbti.RarityLabel</span>
+                <span class="report-titlebar__vis">展示范围：<b>@visLabel</b></span>
+                @if (Model.IsOwner)
+                {
+                    <a href="/Mbti/Me" class="e-text-link">调整可见范围 →</a>
+                }
+            </div>
+        </div>
+
+        <!-- 01 速写 -->
+        <section class="report-section" id="portrait">
+            <div class="report-section__head">
+                <div class="report-section__kicker"><span>01</span> THE PORTRAIT</div>
+                <h2>你的星图速写</h2>
+                <p class="report-section__lead">这不是一份判词，而是一张此刻的星图——它描摹你如何发光，也提醒你光落下的方向。</p>
+            </div>
+            <div class="report-portrait">
+                <div class="report-portrait__mark" aria-hidden="true">“</div>
+                <p class="report-portrait__summary">@r.Summary</p>
+                <p class="report-portrait__body">@r.Portrait</p>
+                <div class="report-portrait__quote">
+                    <span class="report-portrait__quote-star">✦</span>
+                    <span>@mbti.Quote</span>
+                </div>
+            </div>
+            <div class="report-keywords">
+                @foreach (var kw in mbti.Keywords)
+                {
+                    <span>#@kw</span>
+                }
+            </div>
+        </section>
+
+        <!-- 02 四维 -->
+        <section class="report-section" id="dimensions">
+            <div class="report-section__head">
+                <div class="report-section__kicker"><span>02</span> THE FOUR AXES</div>
+                <h2>四维坐标 · 你的主光与辅光</h2>
+                <p class="report-section__lead">百分比代表你在这两端之间的当前偏好强度，而非能力高低。清晰度越低，越说明你可以在两端之间自由切换；标记为「边界」的维度，AI 已通过追加情境题协助确认。</p>
+            </div>
+            <div class="report-dims">
+                @foreach (var d in dims)
+                {
+                    var prefLeft = d.Preference == d.Left.Substring(d.Left.Length - 1);
+                    <article class="report-dim @(d.IsBorderline ? "is-borderline" : "")" data-axis="@d.Axis">
+                        <div class="report-dim__head">
+                            <div>
+                                <div class="report-dim__label">@d.Label <span>AXIS @d.Axis</span></div>
+                                <h3>@d.PreferenceLabel</h3>
+                            </div>
+                            <div class="report-dim__clarity">
+                                <span>清晰度</span>
+                                <b>@d.Clarity</b>
+                            </div>
+                        </div>
+                        <div class="report-dimbar" data-left="@d.LeftPercent" data-right="@d.RightPercent">
+                            <div class="report-dimbar__labels">
+                                <span class="@(d.LeftPercent >= d.RightPercent ? "is-strong" : "")">@d.Left</span>
+                                <span class="@(d.RightPercent > d.LeftPercent ? "is-strong" : "")">@d.Right</span>
+                            </div>
+                            <div class="report-dimbar__track">
+                                <div class="report-dimbar__side report-dimbar__side--left" data-width="@d.LeftPercent"></div>
+                                <div class="report-dimbar__side report-dimbar__side--right" data-width="@d.RightPercent"></div>
+                            </div>
+                            <div class="report-dimbar__nums">
+                                <span>@d.LeftPercent%</span>
+                                <span>@d.RightPercent%</span>
+                            </div>
+                        </div>
+                        <p class="report-dim__summary">@d.Summary</p>
+                        @if (d.Facets != null && d.Facets.Count > 0)
+                        {
+                            <div class="report-facets">
+                                <div class="report-facets__label">面向细部 <span>@d.Facets.Count 个面向</span></div>
+                                <div class="report-facets__grid">
+                                    @foreach (var f in d.Facets)
+                                    {
+                                        var fp = Math.Max(f.LeftPercent, f.RightPercent);
+                                        <div class="report-facet">
+                                            <div class="report-facet__top"><span>@f.Name</span><em>@f.Preference · @fp%</em></div>
+                                            <div class="report-facet__track"><i data-width="@fp" class="@(f.LeftPercent >= f.RightPercent ? "is-left" : "is-right")"></i></div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        <div class="report-dim__foot">
+                            @if (d.FollowUpAsked)
+                            {
+                                <span class="report-flag report-flag--follow">✦ 边界偏好 · AI 已追加情境题确认</span>
+                            }
+                            else if (d.IsBorderline)
+                            {
+                                <span class="report-flag">◐ 流动偏好 · 可在两端之间切换</span>
+                            }
+                            else
+                            {
+                                <span class="report-flag report-flag--quiet">覆盖面向：@d.FacetNote</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <!-- 03 AI 深度解读 -->
+        <section class="report-section" id="narrative">
+            <div class="report-section__head">
+                <div class="report-section__kicker"><span>03</span> THE READING</div>
+                <h2>AI 深度解读 · 写给此刻的你</h2>
+                <p class="report-section__lead">由 @r.EngineLabel 基于你的作答结构与分数写成。它不替你下定义，只提供几个可以带走的视角。</p>
+            </div>
+            <div class="report-chapters">
+                @for (var i = 0; i < r.Chapters.Count; i++)
+                {
+                    var ch = r.Chapters[i];
+                    <article class="report-chapter">
+                        <div class="report-chapter__side">
+                            <span class="report-chapter__num">0@(i + 1)</span>
+                            <span class="report-chapter__icon">@ch.Icon</span>
+                        </div>
+                        <div class="report-chapter__content">
+                            <h3>@ch.Title</h3>
+                            <p>@ch.Content</p>
+                        </div>
+                    </article>
+                }
+            </div>
+            <div class="report-engine-note">
+                <span>✦</span>
+                @if (r.Engine == "deepseek")
+                {
+                    <span>报告解读由 <strong>@r.EngineLabel</strong> 生成，模型为 <code>@(string.IsNullOrWhiteSpace(s.ModelName) ? "DeepSeek" : s.ModelName)</code>。AI 生成文本可能存在疏漏或偏差，请以你的真实体验为准。</span>
+                }
+                else
+                {
+                    <span>当前报告由 <strong>@r.EngineLabel</strong> 生成（未配置实时模型密钥或实时模型未成功返回时的自动兜底）。本地引擎同样基于完整题库与作答质量权重建模，但语言表达不如实时大模型灵活。</span>
+                }
+            </div>
+        </section>
+
+        <!-- 天赋 / 阴影 / 成长 -->
+        <section class="report-section" id="gifts">
+            <div class="report-section__head">
+                <div class="report-section__kicker"><span>04</span> LIGHT &amp; SHADOW</div>
+                <h2>天赋是光，盲点是光的背面</h2>
+                <p class="report-section__lead">不必急着修掉“缺点”。先看见它们如何保护过你，再决定要不要换一种更自在的方式。</p>
+            </div>
+            <div class="report-triptych">
+                <div class="report-listcard report-listcard--light">
+                    <div class="report-listcard__head"><span class="report-listcard__icon">⚡</span><h3>天赋锋芒</h3><span>STRENGTHS</span></div>
+                    <ul>
+                        @foreach (var item in mbti.Strengths)
+                        {
+                            <li><i>✦</i><span>@item</span></li>
+                        }
+                    </ul>
+                </div>
+                <div class="report-listcard report-listcard--shadow">
+                    <div class="report-listcard__head"><span class="report-listcard__icon">🌑</span><h3>阴影低语</h3><span>BLIND SPOTS</span></div>
+                    <ul>
+                        @foreach (var item in mbti.Blindspots)
+                        {
+                            <li><i>◐</i><span>@item</span></li>
+                        }
+                    </ul>
+                </div>
+                <div class="report-listcard report-listcard--growth">
+                    <div class="report-listcard__head"><span class="report-listcard__icon">🌱</span><h3>进化航线</h3><span>GROWTH</span></div>
+                    <ul>
+                        @foreach (var item in mbti.Growth)
+                        {
+                            <li><i>↗</i><span>@item</span></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="report-life">
+                <div class="report-life__card">
+                    <div class="report-life__label">IN WORK &amp; STUDY</div>
+                    <h3>你的工作与学习方式</h3>
+                    <p>@mbti.WorkStyle</p>
+                </div>
+                <div class="report-life__card">
+                    <div class="report-life__label">IN RELATIONSHIPS</div>
+                    <h3>你的亲密与友谊</h3>
+                    <p>@mbti.Relationships</p>
+                </div>
+            </div>
+            <div class="report-functions">
+                <span class="report-functions__label">你的认知功能栈</span>
+                @foreach (var f in mbti.FunctionStack)
+                {
+                    <span class="report-functions__item" title="@f.Description"><b>@f.Code</b> @f.Name <em>@f.Role</em></span>
+                }
+            </div>
+        </section>
+
+        @if (isAi && hasSystems)
+        {
+            <!-- 六重镜像 -->
+            <section class="report-section" id="systems">
+                <div class="report-section__head">
+                    <div class="report-section__kicker"><span>05</span> THE SIX MIRRORS</div>
+                    <h2>六重镜像 · 多体系星图</h2>
+                    <p class="report-section__lead">同一组作答，被投进六面不同的镜子。它们互相印证，也可能互相拉扯——那些张力，往往正是你最真实、最立体的地方。</p>
+                </div>
+                <div class="report-systems">
+                        <!-- Big Five -->
+                        @if (sys.BigFive != null)
+                        {
+                            <article class="report-system" data-system="bigFive">
+                                <div class="report-system__head">
+                                    <div><div class="report-system__kicker">MIRROR 01 · OCEAN</div><h3>大五人格 <span>交叉映射</span></h3></div>
+                                    <span class="report-system__badge">AI 交叉推演</span>
+                                </div>
+                                <p class="report-system__summary">@sys.BigFive.Summary</p>
+                                <div class="report-traits">
+                                    @foreach (var t in sys.BigFive.Traits)
+                                    {
+                                        <div class="report-trait">
+                                            <div class="report-trait__top"><span>@t.Label</span><b>@t.Value</b></div>
+                                            <div class="report-trait__track"><i data-width="@t.Value"></i></div>
+                                            <p>@t.Blurb</p>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="report-system__note">@sys.BigFive.Note</p>
+                            </article>
+                        }
+                        <!-- DISC -->
+                        @if (sys.Disc != null)
+                        {
+                            <article class="report-system" data-system="disc">
+                                <div class="report-system__head">
+                                    <div><div class="report-system__kicker">MIRROR 02 · DISC</div><h3>DISC 行为风格</h3></div>
+                                    <span class="report-system__badge">AI 交叉推演</span>
+                                </div>
+                                <div class="report-disc">
+                                    <div class="report-disc__code">@sys.Disc.Code</div>
+                                    <div class="report-disc__label">主导 <b>@sys.Disc.Primary</b> · 辅助 <b>@sys.Disc.Secondary</b></div>
+                                </div>
+                                <p class="report-system__summary">@sys.Disc.Summary</p>
+                                <div class="report-traits">
+                                    @foreach (var t in sys.Disc.Styles)
+                                    {
+                                        <div class="report-trait">
+                                            <div class="report-trait__top"><span>@t.Label</span><b>@t.Value</b></div>
+                                            <div class="report-trait__track"><i data-width="@t.Value"></i></div>
+                                            <p>@t.Blurb</p>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="report-system__note">@sys.Disc.Note</p>
+                            </article>
+                        }
+                        <!-- Enneagram -->
+                        @if (sys.Enneagram != null)
+                        {
+                            <article class="report-system" data-system="enneagram">
+                                <div class="report-system__head">
+                                    <div><div class="report-system__kicker">MIRROR 03 · ENNEAGRAM</div><h3>九型人格 <span>动机倾向</span></h3></div>
+                                    <span class="report-system__badge">AI 启发式</span>
+                                </div>
+                                <p class="report-system__summary">@sys.Enneagram.Summary</p>
+                                <div class="report-enn">
+                                    @for (var i = 0; i < sys.Enneagram.Top.Count; i++)
+                                    {
+                                        var e = sys.Enneagram.Top[i];
+                                        <div class="report-enn__item">
+                                            <div class="report-enn__rank">0@(i + 1)</div>
+                                            <div class="report-enn__main">
+                                                <div class="report-enn__name"><b>@e.Code@e.Wing</b> @e.Name <em>@e.Score%</em></div>
+                                                <div class="report-enn__track"><i data-width="@e.Score"></i></div>
+                                                <p>@e.Summary</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="report-system__note">@sys.Enneagram.Note</p>
+                            </article>
+                        }
+                        <!-- Holland -->
+                        @if (sys.Holland != null)
+                        {
+                            <article class="report-system" data-system="holland">
+                                <div class="report-system__head">
+                                    <div><div class="report-system__kicker">MIRROR 04 · RIASEC</div><h3>霍兰德职业兴趣</h3></div>
+                                    <span class="report-system__badge">AI 快速采样</span>
+                                </div>
+                                <div class="report-disc">
+                                    <div class="report-disc__code report-disc__code--holland">@sys.Holland.Code</div>
+                                    <div class="report-disc__label">兴趣代码 · 前三位</div>
+                                </div>
+                                <p class="report-system__summary">@sys.Holland.Summary</p>
+                                <div class="report-traits report-traits--holland">
+                                    @foreach (var t in sys.Holland.Types)
+                                    {
+                                        <div class="report-trait report-trait--compact">
+                                            <div class="report-trait__top"><span>@t.Label</span><b>@t.Value</b></div>
+                                            <div class="report-trait__track"><i data-width="@t.Value"></i></div>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="report-system__note">@sys.Holland.Note</p>
+                            </article>
+                        }
+                        <!-- Attachment -->
+                        @if (sys.Attachment != null)
+                        {
+                            <article class="report-system" data-system="attachment">
+                                <div class="report-system__head">
+                                    <div><div class="report-system__kicker">MIRROR 05 · ATTACHMENT</div><h3>依恋风格 <span>关系趋势</span></h3></div>
+                                    <span class="report-system__badge">AI 趋势参考</span>
+                                </div>
+                                <div class="report-attach">
+                                    <div class="report-attach__style">@sys.Attachment.Style</div>
+                                    <div class="report-attach__gauges">
+                                        <div class="report-trait report-trait--gauge">
+                                            <div class="report-trait__top"><span>依恋焦虑</span><b>@sys.Attachment.Anxiety</b></div>
+                                            <div class="report-trait__track"><i data-width="@sys.Attachment.Anxiety"></i></div>
+                                        </div>
+                                        <div class="report-trait report-trait--gauge">
+                                            <div class="report-trait__top"><span>依恋回避</span><b>@sys.Attachment.Avoidance</b></div>
+                                            <div class="report-trait__track"><i data-width="@sys.Attachment.Avoidance"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="report-system__summary">@sys.Attachment.Summary</p>
+                                <p class="report-system__note">@sys.Attachment.Note</p>
+                            </article>
+                        }
+                    </div>
+                <div class="report-systems-disclaimer">
+                    <span>ⓘ</span> 多体系结果均为基于同一次作答的 AI 交叉推演与倾向参考，并非完整标准量表或临床评估。九型、霍兰德与依恋尤其只是轻量采样，请勿据此给自我或他人贴标签。
+                </div>
+            </section>
+        }
+
+        <!-- 可信度 -->
+        <section class="report-section" id="validity">
+            <div class="report-section__head">
+                <div class="report-section__kicker"><span>@(isAi && hasSystems ? "06" : "05")</span> RESPONSE QUALITY</div>
+                <h2>作答可信度 · 这份星图的清晰度</h2>
+                <p class="report-section__lead">系统依据服务端记录的作答用时、注意力校验题、连续相同选项与作答变异度，为每一题分配质量权重。它不是测谎仪，也不判断你的诚信；它只决定这份报告应当被多认真地当作“此刻的参考”。</p>
+            </div>
+            <div class="report-validity">
+                <div class="report-validity__score">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="report-ring-bg" cx="60" cy="60" r="52"></circle>
+                        <circle class="report-ring-fg" id="validityRing" cx="60" cy="60" r="52" stroke-dasharray="@circumference.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" stroke-dashoffset="@validOffset.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" data-circ="@circumference.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" data-score="@r.Validity.Score"></circle>
+                    </svg>
+                    <div class="report-validity__scoretext">
+                        <strong>@r.Validity.Score</strong>
+                        <span>/ 100</span>
+                        <em>@r.Validity.Label</em>
+                    </div>
+                </div>
+                <div class="report-validity__main">
+                    <p class="report-validity__lead">
+                        @if (r.Validity.Level == "high")
+                        {
+                            <span>这份星图的作答质量较高，四维偏好与解读具有较好的参考价值。</span>
+                        }
+                        else if (r.Validity.Level == "medium")
+                        {
+                            <span>这份星图整体可读，但有部分回答的权重被下调。建议把它当作一份阶段性的参考，并在状态更专注时再次探索。</span>
+                        }
+                        else
+                        {
+                            <span>这份星图的可信度偏低，部分答案可能受到过快作答或规律性选择的影响。请把它当作一份不稳定的初步速写，而不是关于你的结论。</span>
+                        }
+                    </p>
+                    <div class="report-validity__metrics">
+                        <div><span>注意力校验</span><b>@r.Validity.AttentionPassed / @r.Validity.AttentionTotal</b></div>
+                        <div><span>平均每题用时</span><b>@(r.Validity.AverageResponseMs >= 1000 ? (r.Validity.AverageResponseMs / 1000.0).ToString("0.0") + " s" : r.Validity.AverageResponseMs + " ms")</b></div>
+                        <div><span>偏快作答（极快 / 偏快）</span><b>@(r.Validity.VeryFastAnswerCount + r.Validity.FastAnswerCount) 题 · @r.Validity.VeryFastAnswerCount / @r.Validity.FastAnswerCount</b></div>
+                        <div><span>最长连续同选</span><b>@r.Validity.LongestSameRun 题</b></div>
+                        <div><span>信心系数</span><b>@r.Validity.ConfidenceFactor.ToString("0.00")</b></div>
+                    </div>
+                    <ul class="report-validity__notes">
+                        @foreach (var note in r.Validity.Notes)
+                        {
+                            <li><i>✦</i><span>@note</span></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            @if (r.FollowUpNotes.Count > 0)
+            {
+                <div class="report-followups">
+                    <div class="report-followups__head">
+                        <div>
+                            <div class="report-system__kicker">AI BOUNDARY PROBES</div>
+                            <h3>AI 边界追问记录 <span>@r.FollowUpNotes.Count 个维度曾被温柔地再确认</span></h3>
+                        </div>
+                        <span class="report-system__badge">已计入最终分数</span>
+                    </div>
+                    @foreach (var n in r.FollowUpNotes)
+                    {
+                        <div class="report-followup">
+                            <span class="report-followup__axis">@n.Label</span>
+                            <p>@n.Text</p>
+                        </div>
+                    }
+                    <p class="report-system__note">追问只在某个维度接近两端之间时触发，最多 @r.FollowUpNotes.Count 个维度；追问答案以更高权重计入最终偏好，不会额外消耗每周基础次数。</p>
+                </div>
+            }
+            <div class="report-validity__disclaimer">
+                <span>ⓘ</span> 可信度只反映作答过程信号的统计特征，可能受网络延迟、阅读速度、环境干扰等影响；它不能证明任何人在“说谎”或“作假”。请勿用可信度分数评价自己或他人。
+            </div>
+        </section>
+
+        <!-- 分享 / 收束 -->
+        <section class="report-section report-share" id="share">
+            <div class="report-share__card">
+                <div class="report-share__copy">
+                    <div class="e-eyebrow">YOUR CELESTIAL NAME</div>
+                    <h2>@mbti.Title <span>@mbti.Type</span></h2>
+                    <p>@mbti.Tagline</p>
+                    <div class="report-share__meta">
+                        <span class="e-rarity-pill">@mbti.RarityLabel</span>
+                        <span>@r.ModeLabel</span>
+                        <span>可信度 @r.Validity.Score</span>
+                        <span>@r.GeneratedAt</span>
+                    </div>
+                </div>
+                <div class="report-share__actions">
+                    @if (Model.IsOwner)
+                    {
+                        <button type="button" class="e-btn e-btn--gold" id="reportCopyBtnBottom" data-share="@shareText">复制分享文案</button>
+                        <button type="button" class="e-btn e-btn--ghost" id="reportPrintBtnBottom">打印 / 保存 PDF</button>
+                        <a href="/Mbti/Me" class="e-btn e-btn--ghost">管理头衔</a>
+                        <a href="/Mbti/Spectrum" class="e-btn e-btn--ghost">成员光谱</a>
+                    }
+                    else
+                    {
+                        <a href="/Admin/Mbti?session=@s.PublicId" class="e-btn e-btn--gold">返回控制台详情 →</a>
+                    }
+                </div>
+            </div>
+            <div class="report-disclaimer">
+                <div class="report-disclaimer__mark">✦</div>
+                <div>
+                    <h3>关于这份星图的边界</h3>
+                    <p>@r.Disclaimer</p>
+                    <p>MBTI 在学术界存在争议，类型不是固定不变的本质；大五、DISC、九型倾向、霍兰德与依恋均为交叉推演或轻量采样，不是临床或标准全量评估。你可以在「我的星图」随时隐藏或切换头衔展示范围、导出或删除全部测评数据。</p>
+                    <div class="report-disclaimer__links">
+                        <a href="/Mbti/Privacy">隐私声明</a><span>·</span>
+                        <a href="/Mbti/Disclaimer">免责声明</a><span>·</span>
+                        <a href="/Mbti/Spectrum">成员光谱</a><span>·</span>
+                        <a href="/Mbti">心象 EIDOLON</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="report-footer">
+            <span>EIDOLON · 心象人格星图</span>
+            <span>报告编号 @s.PublicId</span>
+            <span>生成方式：@r.EngineLabel</span>
+        </div>
+    </div>
+</div>
+
+<div class="e-toast-stack" id="eToastStack" aria-live="polite"></div>
+
+@section Scripts {
+    <script src="~/js/mbti-report.js"></script>
+}

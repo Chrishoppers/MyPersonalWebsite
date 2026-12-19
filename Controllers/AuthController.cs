@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Helpers;
 using MyPersonalWebsite.Services;
+using MyPersonalWebsite.Services.Mbti;
 using System;
 using System.Linq;
 using System.IO;
@@ -18,19 +19,22 @@ namespace MyPersonalWebsite.Controllers
         private readonly RateLimitService _rateLimitService;
         private readonly AppDbContext _context;
         private readonly SvgCaptchaService _svgCaptchaService;
+        private readonly MbtiLocalAuthService _localAuth;
 
         public AuthController(
             DataSyncService dataSync,
             BrevoEmailService emailService,
             RateLimitService rateLimitService,
             AppDbContext context,
-            SvgCaptchaService svgCaptchaService)
+            SvgCaptchaService svgCaptchaService,
+            MbtiLocalAuthService localAuth)
         {
             _dataSync = dataSync;
             _emailService = emailService;
             _rateLimitService = rateLimitService;
             _context = context;
             _svgCaptchaService = svgCaptchaService;
+            _localAuth = localAuth;
         }
 
         // ============================================================
@@ -264,6 +268,7 @@ namespace MyPersonalWebsite.Controllers
         public IActionResult Login(string? returnUrl = null)
         {
             ViewBag.ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+            ViewBag.LocalDemoEnabled = _localAuth.IsEnabled;
             return View();
         }
 
@@ -279,10 +284,37 @@ namespace MyPersonalWebsite.Controllers
 public async Task<IActionResult> Login(string username, string password, string? returnUrl = null)
 {
     ViewBag.ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
-    var user = await _dataSync.GetUserByUsernameAsync(username);
-    if (user == null)
+    ViewBag.LocalDemoEnabled = _localAuth.IsEnabled;
+    User? user = null;
+    try
     {
-        user = await _dataSync.GetUserByEmailAsync(username);
+        user = await _dataSync.GetUserByUsernameAsync(username);
+        if (user == null)
+        {
+            user = await _dataSync.GetUserByEmailAsync(username);
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"站点账号查询失败: {ex.Message}");
+    }
+
+    // 本地演示回退：仅当 Development 且未配置 Turso 时启用（生产环境永不生效）。
+    if (user == null && _localAuth.IsEnabled)
+    {
+        var local = await _localAuth.ValidateAsync(username, password);
+        if (local != null)
+        {
+            HttpContext.Session.SetInt32("UserId", local.Id);
+            HttpContext.Session.SetString("Username", local.Username);
+            HttpContext.Session.SetString("UserEmail", local.Email);
+            HttpContext.Session.SetInt32("IsAdmin", local.IsAdmin ? 1 : 0);
+            HttpContext.Session.SetInt32("IsRestricted", 0);
+            TempData["Message"] = "已使用本地演示账号登录";
+            if (Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl!);
+            if (local.IsAdmin) return RedirectToAction("Dashboard", "Admin");
+            return RedirectToAction("Index", "Home");
+        }
     }
 
     if (user == null)

@@ -1,0 +1,22 @@
+const task = await useTaskSpace("eidolon aura visual qa");
+const page = task.page("p1");
+await page.goto("http://127.0.0.1:5088/Mbti/Spectrum");
+await page.waitForSelector("#spectrumGrid .e-wall-card");
+await page.waitForTimeout(1500);
+console.log("META_INFO", JSON.stringify(await page.evaluate(() => {
+  const meta = document.querySelector(".e-wall-card__meta");
+  const parent = meta.parentElement;
+  const who = meta.closest(".e-wall-card__who");
+  const card = meta.closest(".e-wall-card");
+  const info = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], sh: e.scrollHeight, ch: e.clientHeight, ff: cs.fontFamily, fs: cs.fontSize, lh: cs.lineHeight, ov: cs.overflow, pos: cs.position, display: cs.display, transform: cs.transform }; };
+  return { meta: info(meta), parent: info(parent), who: info(who), card: info(card), text: meta.textContent };
+}), null, 2));
+await page.evaluate(() => { const s = document.createElement("style"); s.id = "d1"; s.textContent = ".e-wall-card__meta { font-family: var(--e-sans) !important; }"; document.head.appendChild(s); });
+await page.waitForTimeout(400);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/fx-diag-meta-sans.png" });
+await page.evaluate(() => { document.getElementById("d1").remove(); const s = document.createElement("style"); s.id = "d2"; s.textContent = ".fx-tilt { overflow: visible !important; }"; document.head.appendChild(s); });
+await page.waitForTimeout(400);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/fx-diag-tilt-visible.png" });
+await page.evaluate(() => { document.getElementById("d2").remove(); const s = document.createElement("style"); s.id = "d3"; s.textContent = ".e-wall-card__meta { font-family: var(--e-sans) !important; } .e-wall-card:hover .e-wall-card__seal { transform: none !important; }"; document.head.appendChild(s); });
+await page.waitForTimeout(400);
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/scripts/ego-shots/fx-diag-meta-sans-seal.png" });

@@ -190,7 +190,7 @@ namespace MyPersonalWebsite.Services
                 {
                     Id = 1,
                     Username = "admin",
-                    Email = "2908685235@qq.com",
+                    Email = "chris_hopper@qq.com",
                     PasswordHash = "AQAAAAIAAYagAAAAEJ4Zj6zVqZMjSx5k5r5WYg==",
                     IsEmailVerified = true,
                     IsAdmin = true,

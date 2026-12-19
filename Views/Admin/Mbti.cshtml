@@ -1,0 +1,366 @@
+@{
+    ViewData["Title"] = "人格星图 · 管理控制台";
+    Layout = "_Layout";
+    var adminName = ViewBag.AdminName as string;
+    if (string.IsNullOrWhiteSpace(adminName)) { adminName = "管理员"; }
+}
+
+<link rel="stylesheet" href="~/css/mbti-admin.css" asp-append-version="true" />
+
+<div class="mbti-admin" id="mbtiAdmin" data-mbta-admin-name="@adminName">
+    <!-- 深空星图背景：极光 + 星点 + 观测网格（纯 CSS / 内联 SVG，无外部图片） -->
+    <div class="mbta-bg" aria-hidden="true">
+        <span class="mbta-glow mbta-glow-a"></span>
+        <span class="mbta-glow mbta-glow-b"></span>
+        <span class="mbta-glow mbta-glow-c"></span>
+        <svg class="mbta-stars" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <g fill="#cfd6ff">
+                <circle cx="92" cy="74" r="1.3" opacity=".65" />
+                <circle cx="214" cy="172" r="1" opacity=".45" />
+                <circle cx="366" cy="58" r="1.5" opacity=".55" />
+                <circle cx="522" cy="138" r="1" opacity=".4" />
+                <circle cx="677" cy="82" r="1.2" opacity=".5" />
+                <circle cx="812" cy="196" r="1" opacity=".38" />
+                <circle cx="955" cy="64" r="1.5" opacity=".6" />
+                <circle cx="1120" cy="148" r="1.1" opacity=".45" />
+                <circle cx="1266" cy="72" r="1.3" opacity=".55" />
+                <circle cx="1432" cy="160" r="1" opacity=".4" />
+                <circle cx="1538" cy="92" r="1.4" opacity=".6" />
+                <circle cx="118" cy="298" r="1" opacity=".35" />
+                <circle cx="298" cy="366" r="1.2" opacity=".45" />
+                <circle cx="472" cy="304" r="1" opacity=".35" />
+                <circle cx="636" cy="418" r="1.3" opacity=".5" />
+                <circle cx="884" cy="352" r="1" opacity=".35" />
+                <circle cx="1042" cy="432" r="1.2" opacity=".45" />
+                <circle cx="1218" cy="330" r="1" opacity=".4" />
+                <circle cx="1388" cy="402" r="1.4" opacity=".5" />
+                <circle cx="1512" cy="316" r="1" opacity=".35" />
+                <circle cx="66" cy="532" r="1.2" opacity=".4" />
+                <circle cx="242" cy="614" r="1" opacity=".35" />
+                <circle cx="416" cy="548" r="1.3" opacity=".45" />
+                <circle cx="592" cy="672" r="1" opacity=".32" />
+                <circle cx="770" cy="588" r="1.4" opacity=".5" />
+                <circle cx="948" cy="694" r="1" opacity=".35" />
+                <circle cx="1126" cy="602" r="1.2" opacity=".42" />
+                <circle cx="1312" cy="686" r="1" opacity=".35" />
+                <circle cx="1478" cy="592" r="1.3" opacity=".45" />
+                <circle cx="178" cy="806" r="1.2" opacity=".4" />
+                <circle cx="384" cy="846" r="1" opacity=".32" />
+                <circle cx="610" cy="806" r="1.3" opacity=".42" />
+                <circle cx="858" cy="844" r="1" opacity=".3" />
+                <circle cx="1090" cy="812" r="1.2" opacity=".38" />
+                <circle cx="1336" cy="836" r="1" opacity=".32" />
+                <circle cx="1544" cy="800" r="1.3" opacity=".4" />
+            </g>
+            <g fill="#9fe8ff">
+                <circle cx="164" cy="226" r="1.6" opacity=".7" />
+                <circle cx="748" cy="124" r="1.8" opacity=".6" />
+                <circle cx="1188" cy="228" r="1.5" opacity=".6" />
+                <circle cx="1380" cy="252" r="1.9" opacity=".65" />
+                <circle cx="884" cy="504" r="1.6" opacity=".5" />
+                <circle cx="332" cy="486" r="1.7" opacity=".55" />
+                <circle cx="1016" cy="742" r="1.6" opacity=".5" />
+                <circle cx="700" cy="760" r="1.4" opacity=".45" />
+                <circle cx="1466" cy="470" r="1.6" opacity=".55" />
+                <circle cx="84" cy="690" r="1.5" opacity=".5" />
+            </g>
+            <g fill="#f6d691">
+                <circle cx="482" cy="222" r="1.8" opacity=".7" />
+                <circle cx="1028" cy="282" r="1.5" opacity=".6" />
+                <circle cx="1430" cy="716" r="1.8" opacity=".6" />
+                <circle cx="252" cy="448" r="1.4" opacity=".5" />
+                <circle cx="1236" cy="520" r="1.6" opacity=".5" />
+                <circle cx="798" cy="316" r="1.3" opacity=".45" />
+                <circle cx="564" cy="742" r="1.5" opacity=".5" />
+            </g>
+        </svg>
+        <span class="mbta-grid-overlay"></span>
+    </div>
+
+    <div class="mbta-shell">
+        <!-- ===== 顶部标题区 ===== -->
+        <header class="mbta-hero">
+            <div class="mbta-hero-main">
+                <div class="mbta-eyebrow">
+                    <span class="mbta-eyebrow-dot" aria-hidden="true"></span>
+                    <span class="mbta-eyebrow-en">EIDOLON MISSION CONTROL</span>
+                    <span class="mbta-eyebrow-line" aria-hidden="true"></span>
+                    <span class="mbta-eyebrow-cn">人格星图 · 管理控制台</span>
+                </div>
+                <h1 class="mbta-title">
+                    人格星图 <span class="mbta-title-sep" aria-hidden="true">·</span>
+                    <span class="mbta-title-grad">控制台</span>
+                </h1>
+                <p class="mbta-sub">
+                    观测每一次人格测绘，校准星图背后的秩序。
+                    <span class="mbta-sub-en">Assessments, signals &amp; guardianship — all in one orbit.</span>
+                </p>
+                <div class="mbta-hero-meta">
+                    <span class="mbta-meta-chip">
+                        <i class="bi bi-broadcast" aria-hidden="true"></i>
+                        <span>数据快照</span>
+                        <strong id="mbtaGeneratedAt">—</strong>
+                    </span>
+                    <span class="mbta-meta-chip mbta-meta-soft">
+                        <i class="bi bi-shield-lock" aria-hidden="true"></i> 管理员会话 · 仅授权可见
+                    </span>
+                    <span class="mbta-meta-chip mbta-meta-soft">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i> 时间均为北京时间
+                    </span>
+                </div>
+            </div>
+
+            <div class="mbta-hero-side">
+                <div class="mbta-admin-chip" title="当前管理员">
+                    <span class="mbta-admin-avatar" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+                    <span class="mbta-admin-copy">
+                        <span class="mbta-admin-role">ADMINISTRATOR</span>
+                        <strong class="mbta-admin-name">@adminName</strong>
+                    </span>
+                </div>
+                <div class="mbta-actions">
+                    <button class="mbta-btn mbta-btn-ghost" type="button" data-mbta-action="refresh-all" id="mbtaRefreshBtn" title="重新拉取全部数据">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>刷新</span>
+                    </button>
+
+                    <details class="mbta-export-menu" id="mbtaExportMenu">
+                        <summary class="mbta-btn mbta-btn-ghost" aria-haspopup="menu">
+                            <i class="bi bi-box-arrow-down" aria-hidden="true"></i><span>导出</span>
+                            <i class="bi bi-chevron-down mbta-caret" aria-hidden="true"></i>
+                        </summary>
+                        <div class="mbta-export-pop" role="menu" aria-label="导出数据">
+                            <div class="mbta-export-pop-head">
+                                <span>DATA EXPORT</span><small>CSV · UTF-8</small>
+                            </div>
+                            <a class="mbta-export-item" role="menuitem" href="/api/mbti/admin/export/sessions">
+                                <span class="mbta-export-ico" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
+                                <span class="mbta-export-copy"><strong>测评记录</strong><small>全部场次、状态、头衔与备注</small></span>
+                            </a>
+                            <a class="mbta-export-item" role="menuitem" href="/api/mbti/admin/export/tokens">
+                                <span class="mbta-export-ico" aria-hidden="true"><i class="bi bi-hexagon-half"></i></span>
+                                <span class="mbta-export-copy"><strong>Token 用量</strong><small>按用户汇总的实时模型消耗</small></span>
+                            </a>
+                            <a class="mbta-export-item" role="menuitem" href="/api/mbti/admin/export/ai-logs">
+                                <span class="mbta-export-ico" aria-hidden="true"><i class="bi bi-terminal"></i></span>
+                                <span class="mbta-export-copy"><strong>AI 调用日志</strong><small>逐次调用的 Token、耗时与错误</small></span>
+                            </a>
+                            <a class="mbta-export-item" role="menuitem" href="/api/mbti/admin/export/answers">
+                                <span class="mbta-export-ico" aria-hidden="true"><i class="bi bi-list-check"></i></span>
+                                <span class="mbta-export-copy"><strong>逐题作答</strong><small>全部记录（或详情内导出单场）</small></span>
+                            </a>
+                        </div>
+                    </details>
+
+                    <a class="mbta-btn mbta-btn-ghost" href="/Mbti" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>查看前台</span>
+                    </a>
+                    <a class="mbta-btn mbta-btn-ghost" href="/Admin/Dashboard">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>返回管理后台</span>
+                    </a>
+                    <a class="mbta-btn mbta-btn-ghost mbta-btn-exit" href="/Auth/Logout">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>退出</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== 五个分区标签页 ===== -->
+        <nav class="mbta-tabs" role="tablist" aria-label="人格星图控制台分区">
+            <button class="mbta-tab mbta-is-active" id="mbtaTab-overview" type="button" role="tab" aria-selected="true" aria-controls="mbtaPanel-overview" tabindex="0" data-mbta-tab="overview">
+                <i class="bi bi-stars" aria-hidden="true"></i><span>总览</span>
+            </button>
+            <button class="mbta-tab" id="mbtaTab-sessions" type="button" role="tab" aria-selected="false" aria-controls="mbtaPanel-sessions" tabindex="-1" data-mbta-tab="sessions">
+                <i class="bi bi-journal-text" aria-hidden="true"></i><span>测评记录</span>
+                <span class="mbta-tab-badge" id="mbtaTabCount-sessions" hidden></span>
+            </button>
+            <button class="mbta-tab" id="mbtaTab-users" type="button" role="tab" aria-selected="false" aria-controls="mbtaPanel-users" tabindex="-1" data-mbta-tab="users">
+                <i class="bi bi-people" aria-hidden="true"></i><span>配额与用户</span>
+                <span class="mbta-tab-badge" id="mbtaTabCount-users" hidden></span>
+            </button>
+            <button class="mbta-tab" id="mbtaTab-ai" type="button" role="tab" aria-selected="false" aria-controls="mbtaPanel-ai" tabindex="-1" data-mbta-tab="ai">
+                <i class="bi bi-cpu" aria-hidden="true"></i><span>AI 用量与日志</span>
+            </button>
+            <button class="mbta-tab" id="mbtaTab-settings" type="button" role="tab" aria-selected="false" aria-controls="mbtaPanel-settings" tabindex="-1" data-mbta-tab="settings">
+                <i class="bi bi-sliders2" aria-hidden="true"></i><span>系统设置</span>
+            </button>
+        </nav>
+
+        <noscript>
+            <div class="mbta-noscript">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                此控制台需要启用 JavaScript 才能加载数据与操作，请启用后刷新页面。
+            </div>
+        </noscript>
+
+        <div class="mbta-panels">
+            <section class="mbta-panel" id="mbtaPanel-overview" role="tabpanel" aria-labelledby="mbtaTab-overview" tabindex="0">
+                <div class="mbta-initial-skel" aria-hidden="true">
+                    <div class="mbta-skel-kpis">
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                        <div class="mbta-skel mbta-skel-kpi"></div>
+                    </div>
+                    <div class="mbta-grid">
+                        <div class="mbta-skel mbta-skel-chart mbta-span-8"></div>
+                        <div class="mbta-skel mbta-skel-chart mbta-span-4"></div>
+                    </div>
+                    <div class="mbta-skel mbta-skel-table"></div>
+                </div>
+                <p class="mbta-loading-line" role="status"><span class="mbta-spinner" aria-hidden="true"></span> 正在接入星图数据…</p>
+            </section>
+
+            <section class="mbta-panel" id="mbtaPanel-sessions" role="tabpanel" aria-labelledby="mbtaTab-sessions" tabindex="0" hidden>
+                <div class="mbta-initial-skel" aria-hidden="true">
+                    <div class="mbta-skel mbta-skel-toolbar"></div>
+                    <div class="mbta-skel mbta-skel-table"></div>
+                </div>
+                <p class="mbta-loading-line" role="status"><span class="mbta-spinner" aria-hidden="true"></span> 正在加载测评记录…</p>
+            </section>
+
+            <section class="mbta-panel" id="mbtaPanel-users" role="tabpanel" aria-labelledby="mbtaTab-users" tabindex="0" hidden>
+                <div class="mbta-initial-skel" aria-hidden="true">
+                    <div class="mbta-skel mbta-skel-toolbar"></div>
+                    <div class="mbta-skel mbta-skel-row"></div>
+                    <div class="mbta-skel mbta-skel-row"></div>
+                    <div class="mbta-skel mbta-skel-row"></div>
+                </div>
+                <p class="mbta-loading-line" role="status"><span class="mbta-spinner" aria-hidden="true"></span> 正在加载配额与用户…</p>
+            </section>
+
+            <section class="mbta-panel" id="mbtaPanel-ai" role="tabpanel" aria-labelledby="mbtaTab-ai" tabindex="0" hidden>
+                <div class="mbta-initial-skel" aria-hidden="true">
+                    <div class="mbta-skel mbta-skel-chart"></div>
+                    <div class="mbta-skel mbta-skel-table"></div>
+                </div>
+                <p class="mbta-loading-line" role="status"><span class="mbta-spinner" aria-hidden="true"></span> 正在加载 AI 用量与日志…</p>
+            </section>
+
+            <section class="mbta-panel" id="mbtaPanel-settings" role="tabpanel" aria-labelledby="mbtaTab-settings" tabindex="0" hidden>
+                <div class="mbta-initial-skel" aria-hidden="true">
+                    <div class="mbta-skel mbta-skel-toolbar"></div>
+                    <div class="mbta-skel mbta-skel-chart"></div>
+                </div>
+                <p class="mbta-loading-line" role="status"><span class="mbta-spinner" aria-hidden="true"></span> 正在加载系统设置…</p>
+            </section>
+        </div>
+
+        <footer class="mbta-footer">
+            <span>EIDOLON · PERSONA STARGRAPH ADMIN</span>
+            <span class="mbta-footer-dot" aria-hidden="true"></span>
+            <span>所有时间均为北京时间（UTC+8）</span>
+            <span class="mbta-footer-dot" aria-hidden="true"></span>
+            <span>数据仅在管理员会话内可见</span>
+            <span class="mbta-footer-dot" aria-hidden="true"></span>
+            <a href="/Mbti/Spectrum" target="_blank" rel="noopener noreferrer">查看公开成员光谱 <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </footer>
+    </div>
+
+    <!-- ===== 记录详情抽屉 ===== -->
+    <div class="mbta-drawer-layer" id="mbtaDrawerLayer" hidden>
+        <div class="mbta-drawer-backdrop" data-mbta-action="close-drawer" aria-hidden="true"></div>
+        <aside class="mbta-drawer" id="mbtaDrawer" role="dialog" aria-modal="true" aria-labelledby="mbtaDrawerTitle" tabindex="-1">
+            <div class="mbta-drawer-inner" id="mbtaDrawerInner"></div>
+        </aside>
+    </div>
+
+    <!-- ===== 授予自定义头衔弹窗 ===== -->
+    <div class="mbta-modal-layer" id="mbtaTitleModal" hidden>
+        <div class="mbta-modal-backdrop" data-mbta-action="close-title-modal" aria-hidden="true"></div>
+        <div class="mbta-modal mbta-title-modal" role="dialog" aria-modal="true" aria-labelledby="mbtaTitleModalHeading" tabindex="-1">
+            <div class="mbta-modal-head">
+                <div>
+                    <div class="mbta-eyebrow mbta-eyebrow-sm">
+                        <span class="mbta-eyebrow-dot" aria-hidden="true"></span>
+                        <span class="mbta-eyebrow-en">ADMIN AWARD</span>
+                    </div>
+                    <h2 class="mbta-modal-title" id="mbtaTitleModalHeading">授予自定义头衔</h2>
+                    <p class="mbta-modal-sub" id="mbtaTitleModalSub">为所选探索者授予一枚专属星核头衔，并立即佩戴。</p>
+                </div>
+                <button type="button" class="mbta-icon-btn" data-mbta-action="close-title-modal" aria-label="关闭授予头衔弹窗">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <form id="mbtaTitleForm" class="mbta-form" novalidate>
+                <input type="hidden" id="mbtaTitleUserId" value="" />
+                <div class="mbta-form-grid">
+                    <label class="mbta-field mbta-col-2" for="mbtaTitleInput">
+                        <span class="mbta-field-label">头衔名称 <em>*</em></span>
+                        <input class="mbta-input" id="mbtaTitleInput" type="text" maxlength="24" autocomplete="off" placeholder="例如：星海摆渡人" required />
+                        <span class="mbta-field-hint">2–24 个字。将替换该用户先前的管理员头衔，并立即设为佩戴状态。</span>
+                    </label>
+                    <label class="mbta-field mbta-col-2" for="mbtaTitleSubtitle">
+                        <span class="mbta-field-label">副标题</span>
+                        <input class="mbta-input" id="mbtaTitleSubtitle" type="text" maxlength="40" autocomplete="off" placeholder="留空则默认为「人格类型 · 管理员授予」" />
+                    </label>
+                    <label class="mbta-field" for="mbtaTitleType">
+                        <span class="mbta-field-label">人格类型 <em>*</em></span>
+                        <select class="mbta-select" id="mbtaTitleType">
+                            <option value="INTJ">INTJ · 建筑师</option>
+                            <option value="INTP">INTP · 逻辑学家</option>
+                            <option value="ENTJ">ENTJ · 指挥官</option>
+                            <option value="ENTP">ENTP · 辩论家</option>
+                            <option value="INFJ">INFJ · 提倡者</option>
+                            <option value="INFP">INFP · 调停者</option>
+                            <option value="ENFJ">ENFJ · 主人公</option>
+                            <option value="ENFP">ENFP · 竞选者</option>
+                            <option value="ISTJ">ISTJ · 物流师</option>
+                            <option value="ISFJ">ISFJ · 守卫者</option>
+                            <option value="ESTJ">ESTJ · 总经理</option>
+                            <option value="ESFJ">ESFJ · 执政官</option>
+                            <option value="ISTP">ISTP · 鉴赏家</option>
+                            <option value="ISFP">ISFP · 探险家</option>
+                            <option value="ESTP">ESTP · 企业家</option>
+                            <option value="ESFP">ESFP · 表演者</option>
+                        </select>
+                    </label>
+                    <label class="mbta-field" for="mbtaTitleRarity">
+                        <span class="mbta-field-label">稀有度 <em>*</em></span>
+                        <select class="mbta-select" id="mbtaTitleRarity">
+                            <option value="SSR">SSR · 稀有星核</option>
+                            <option value="SR">SR · 闪耀星核</option>
+                            <option value="R">R · 独特星核</option>
+                        </select>
+                    </label>
+                    <label class="mbta-field mbta-col-2" for="mbtaTitleNote">
+                        <span class="mbta-field-label">授予备注</span>
+                        <input class="mbta-input" id="mbtaTitleNote" type="text" maxlength="200" autocomplete="off" placeholder="可选，仅用于记录授予原因（最多 200 字）" />
+                    </label>
+                </div>
+                <div class="mbta-modal-actions">
+                    <button type="button" class="mbta-btn mbta-btn-ghost" data-mbta-action="close-title-modal">取消</button>
+                    <button type="submit" class="mbta-btn mbta-btn-primary" id="mbtaTitleSubmit">
+                        <i class="bi bi-award" aria-hidden="true"></i><span>授予并佩戴</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== 通用确认弹窗（撤回 / 重置配额等） ===== -->
+    <div class="mbta-modal-layer" id="mbtaConfirmModal" hidden>
+        <div class="mbta-modal-backdrop" data-mbta-action="confirm-cancel" aria-hidden="true"></div>
+        <div class="mbta-modal mbta-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="mbtaConfirmTitle" aria-describedby="mbtaConfirmMsg" tabindex="-1">
+            <div class="mbta-confirm-icon" id="mbtaConfirmIcon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></div>
+            <h2 class="mbta-modal-title" id="mbtaConfirmTitle">确认操作</h2>
+            <div class="mbta-confirm-msg" id="mbtaConfirmMsg"></div>
+            <div class="mbta-modal-actions">
+                <button type="button" class="mbta-btn mbta-btn-ghost" data-mbta-action="confirm-cancel" id="mbtaConfirmCancel">取消</button>
+                <button type="button" class="mbta-btn mbta-btn-danger" data-mbta-action="confirm-ok" id="mbtaConfirmOk">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 自定义 Toast 容器 ===== -->
+    <div class="mbta-toasts" id="mbtaToasts" role="region" aria-label="操作提示" aria-live="polite"></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/mbti-admin.js" asp-append-version="true"></script>
+}

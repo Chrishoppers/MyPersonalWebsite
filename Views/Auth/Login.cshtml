@@ -174,6 +174,56 @@
         color: #8B5CF6;
     }
 
+    .demo-box {
+        margin: 0 0 1.4rem;
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        border: 1px dashed rgba(139,92,246,0.35);
+        background: linear-gradient(135deg, rgba(139,92,246,0.10), rgba(6,182,212,0.06));
+    }
+    .demo-box .demo-title {
+        color: #c4b5fd;
+        font-weight: 700;
+        font-size: 0.84rem;
+        margin-bottom: 0.25rem;
+    }
+    .demo-box .demo-desc {
+        color: rgba(255,255,255,0.42);
+        font-size: 0.72rem;
+        line-height: 1.65;
+        margin-bottom: 0.55rem;
+    }
+    .demo-box .demo-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+    .demo-box .demo-btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 0.5rem 0.7rem;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.10);
+        background: rgba(255,255,255,0.05);
+        color: #fff;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+    .demo-box .demo-btn:hover {
+        background: rgba(139,92,246,0.22);
+        border-color: rgba(139,92,246,0.4);
+        transform: translateY(-1px);
+    }
+    .demo-box .demo-hint {
+        color: rgba(255,255,255,0.28);
+        font-size: 0.68rem;
+        line-height: 1.6;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
     @@media (max-width: 480px) {
         .auth-card {
             padding: 2rem 1.5rem;
@@ -188,6 +238,19 @@
             <h2>🔐 登录</h2>
         </div>
         <p class="subtitle">欢迎回来</p>
+
+        @if (ViewBag.LocalDemoEnabled == true)
+        {
+            <div class="demo-box">
+                <div class="demo-title">🧪 本地演示模式 · 未配置 Turso</div>
+                <div class="demo-desc">当前是开发环境本地演示回退。生产环境配置 Turso 后，此区域与演示账号不会启用。</div>
+                <div class="demo-actions">
+                    <button type="button" class="demo-btn" onclick="fillDemo('admin')">👑 管理员演示</button>
+                    <button type="button" class="demo-btn" onclick="fillDemo('demo')">👤 普通用户演示</button>
+                </div>
+                <div class="demo-hint">admin / admin123456&nbsp;&nbsp;·&nbsp;&nbsp;demo / demo123456</div>
+            </div>
+        }
 
         @if (TempData["Message"] != null)
         {
@@ -246,5 +309,24 @@
             btn.disabled = true;
             btn.textContent = '⏳ 登录中...';
         });
+
+        function fillDemo(role) {
+            var u = document.querySelector('input[name="username"]');
+            var p = document.querySelector('input[name="password"]');
+            if (!u || !p) return;
+            u.value = role === 'admin' ? 'admin' : 'demo';
+            p.value = role === 'admin' ? 'admin123456' : 'demo123456';
+            u.focus();
+        }
+
+        // 方便本地演示与验收：/Auth/Login?demo=admin 或 ?demo=demo 自动填充并登录。
+        (function () {
+            try {
+                var demo = new URLSearchParams(location.search).get('demo');
+                if (demo !== 'admin' && demo !== 'demo') return;
+                fillDemo(demo);
+                setTimeout(function () { document.getElementById('loginForm').requestSubmit(); }, 180);
+            } catch (e) { }
+        })();
     </script>
 }

@@ -32,6 +32,10 @@
     <Content Include="wwwroot\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- 心象 EIDOLON 题库 / 文案库（运行期从 ContentRoot/Data 读取，发布时随包复制） -->
+    <Content Include="Data\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <!-- ✅ 配置文件随输出复制（EnableDefaultContentItems=false 时需手动包含） -->
     <Content Include="appsettings.json;appsettings.Development.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
