@@ -456,14 +456,15 @@
             };
             let passUnlocked = form.dataset.passVerified === 'true';
             let scanBusy = false;
-            let cameraReader = null;
+            let cameraSession = null;
             let cameraStarting = false;
+            let cameraRequestSerial = 0;
 
-            function scanHints() {
+            function scanHints(format, fast) {
                 if (typeof ZXing === 'undefined') return null;
                 return new Map([
-                    [ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.CODE_128]],
-                    [ZXing.DecodeHintType.TRY_HARDER, true]
+                    [ZXing.DecodeHintType.POSSIBLE_FORMATS, format ? [format] : [ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.CODE_128]],
+                    [ZXing.DecodeHintType.TRY_HARDER, !fast]
                 ]);
             }
 
@@ -512,10 +513,10 @@
                 if (scanGate) scanGate.hidden = passUnlocked;
                 if (verifiedBanner) verifiedBanner.hidden = !passUnlocked;
                 if (startScanBtn) {
-                    startScanBtn.disabled = passUnlocked || !!cameraReader || cameraStarting || scanBusy;
+                    startScanBtn.disabled = passUnlocked || !!cameraSession || cameraStarting || scanBusy;
                     startScanBtn.innerHTML = passUnlocked
                         ? '<i class="bi bi-check2-circle"></i> 双重验证完成'
-                        : (cameraReader ? '<i class="bi bi-camera-video"></i> 摄像头扫描中…' : '<i class="bi bi-camera"></i> 开启摄像头');
+                        : (cameraSession ? '<i class="bi bi-camera-video"></i> 摄像头扫描中…' : '<i class="bi bi-camera"></i> 开启摄像头');
                 }
                 if (uploadScanBtn) uploadScanBtn.disabled = passUnlocked || scanBusy;
                 if (closeScanBtn) closeScanBtn.textContent = passUnlocked ? '去填写注册资料 →' : '稍后再扫';
@@ -581,16 +582,18 @@
                         setScanStatus(result.message || '双重验证通过，注册表单已解锁。', 'success');
                         unlockRegistration();
                     } else if (result.success) {
-                        if (cameraReader) setScanViewport('scanning'); else setScanViewport('idle');
+                        if (cameraSession) setScanViewport('scanning'); else setScanViewport('idle');
                         refreshScanUi();
-                        setScanStatus(result.message || (factor === 'qr' ? '二维码已通过，请继续扫描条形码。' : '验证通过。'), 'success');
+                        setScanStatus(result.message || (factor === 'qr'
+                            ? (cameraSession ? '二维码已通过，请将镜头对准同一张通行证上的 Code 128 条形码。' : '二维码已通过，请继续扫描条形码。')
+                            : '验证通过。'), 'success');
                     } else {
-                        if (cameraReader) setScanViewport('scanning'); else setScanViewport('idle');
+                        if (cameraSession) setScanViewport('scanning'); else setScanViewport('idle');
                         refreshScanUi();
                         setScanStatus(result.message || '验证失败，请确认扫描的是当前通行证对应的码。', 'error');
                     }
                 } catch (err) {
-                    if (cameraReader) setScanViewport('scanning'); else setScanViewport('idle');
+                    if (cameraSession) setScanViewport('scanning'); else setScanViewport('idle');
                     setScanStatus('验证请求失败，请检查网络后重试。', 'error');
                 } finally {
                     scanBusy = false;
@@ -599,11 +602,14 @@
             }
 
             async function stopPassCamera(nextViewportState) {
-                const reader = cameraReader;
-                cameraReader = null;
+                cameraRequestSerial++;
+                const session = cameraSession;
+                cameraSession = null;
                 cameraStarting = false;
-                if (reader) {
-                    try { reader.reset(); } catch (err) { }
+                if (session) {
+                    if (session.timer) window.clearTimeout(session.timer);
+                    session.timer = null;
+                    try { session.decoder.reset(); } catch (err) { }
                 }
                 if (scanVideo) {
                     const stream = scanVideo.srcObject;
@@ -615,8 +621,122 @@
                 refreshScanUi();
             }
 
+            function cameraFormatForCurrentStep() {
+                return scanVerified.qr && !scanVerified.barcode
+                    ? ZXing.BarcodeFormat.CODE_128
+                    : ZXing.BarcodeFormat.QR_CODE;
+            }
+
+            function syncCameraDecoder(session) {
+                const format = cameraFormatForCurrentStep();
+                if (session.format === format) return;
+                // The barcode is scanned in real time from a horizontal screen. Normal-speed
+                // single-format decoding is much faster; region fallbacks cover small frames.
+                session.decoder.setHints(scanHints(format, format === ZXing.BarcodeFormat.CODE_128));
+                session.format = format;
+            }
+
+            function decodeCameraCanvas(session, sourceCanvas) {
+                const luminance = new ZXing.HTMLCanvasElementLuminanceSource(sourceCanvas);
+                const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(luminance));
+                return session.decoder.decodeWithState(bitmap);
+            }
+
+            function decodeCameraBarcodeRegions(session, width, height) {
+                // A barcode may occupy only part of a wide camera frame (or be next to a QR code).
+                // Looking at smaller regions improves row sampling without changing the image content.
+                const regions = [
+                    [0.18, 0.10, 0.64, 0.80],
+                    [0.38, 0.12, 0.60, 0.76],
+                    [0.02, 0.12, 0.60, 0.76],
+                    [0.44, 0.00, 0.56, 0.55],
+                    [0.44, 0.45, 0.56, 0.55],
+                    [0.00, 0.00, 0.56, 0.55],
+                    [0.00, 0.45, 0.56, 0.55]
+                ];
+                function regionCanvas(region) {
+                    const sx = Math.round(width * region[0]);
+                    const sy = Math.round(height * region[1]);
+                    const sw = Math.max(1, Math.min(width - sx, Math.round(width * region[2])));
+                    const sh = Math.max(1, Math.min(height - sy, Math.round(height * region[3])));
+                    if (!session.cropCanvas) {
+                        session.cropCanvas = document.createElement('canvas');
+                        session.cropContext = session.cropCanvas.getContext('2d', { willReadFrequently: true });
+                    }
+                    if (session.cropCanvas.width !== sw || session.cropCanvas.height !== sh) {
+                        session.cropCanvas.width = sw;
+                        session.cropCanvas.height = sh;
+                    }
+                    session.cropContext.drawImage(session.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+                    return session.cropCanvas;
+                }
+                // Fast pass over every region. Clear camera frames decode here immediately.
+                for (const region of regions) {
+                    try {
+                        const result = decodeCameraCanvas(session, regionCanvas(region));
+                        if (result && result.getText()) return result;
+                    } catch (err) {
+                        /* Try the next region. */
+                    }
+                }
+                // Low-contrast or motion-blurred frames may need ZXing's more expensive
+                // TRY_HARDER scan. Rotate through regions so a frame never blocks the UI
+                // on all seven expensive attempts.
+                const cursor = (session.slowRegionCursor || 0) % regions.length;
+                session.slowRegionCursor = cursor + 1;
+                try {
+                    session.decoder.setHints(scanHints(ZXing.BarcodeFormat.CODE_128));
+                    try {
+                        const result = decodeCameraCanvas(session, regionCanvas(regions[cursor]));
+                        if (result && result.getText()) return result;
+                    } catch (err) {
+                        /* Try the next region on the next frame. */
+                    }
+                } finally {
+                    session.decoder.setHints(scanHints(ZXing.BarcodeFormat.CODE_128, true));
+                }
+                return null;
+            }
+
+            function decodeCameraFrame(session) {
+                if (cameraSession !== session) return;
+                if (!scanBusy && !passUnlocked && !scanVerified.barcode && scanVideo && scanVideo.readyState >= 2 && scanVideo.videoWidth > 0) {
+                    try {
+                        syncCameraDecoder(session);
+                        const scale = Math.min(1, 1280 / Math.max(scanVideo.videoWidth, scanVideo.videoHeight));
+                        const width = Math.max(1, Math.round(scanVideo.videoWidth * scale));
+                        const height = Math.max(1, Math.round(scanVideo.videoHeight * scale));
+                        if (session.canvas.width !== width || session.canvas.height !== height) {
+                            session.canvas.width = width;
+                            session.canvas.height = height;
+                        }
+                        session.context.drawImage(scanVideo, 0, 0, width, height);
+                        // Decode the frame ourselves instead of BrowserCodeReader's video path,
+                        // whose canvas source alternates normal/inverted frames.
+                        // A dedicated reader for the current step also prevents a visible QR
+                        // from masking the barcode after the first check succeeds.
+                        let result = null;
+                        try {
+                            result = decodeCameraCanvas(session, session.canvas);
+                        } catch (err) {
+                            if (session.format === ZXing.BarcodeFormat.CODE_128) {
+                                result = decodeCameraBarcodeRegions(session, width, height);
+                            }
+                        }
+                        if (result && result.getText()) {
+                            handleDecodedPassCode(result.getText(), 'camera');
+                        }
+                    } catch (err) {
+                        /* Most frames have no readable code yet. Keep the camera loop alive. */
+                    }
+                }
+                if (cameraSession === session) {
+                    session.timer = window.setTimeout(function () { decodeCameraFrame(session); }, 180);
+                }
+            }
+
             async function startPassCamera() {
-                if (passUnlocked || scanVerified.barcode || cameraStarting || cameraReader) return;
+                if (passUnlocked || scanVerified.barcode || cameraStarting || cameraSession) return;
                 if (typeof ZXing === 'undefined') {
                     setScanStatus('扫码组件未加载，请刷新页面重试，或使用下方“上传码图验证”。', 'error');
                     return;
@@ -625,28 +745,49 @@
                     setScanStatus('当前浏览器无法使用摄像头，请使用“上传码图验证”或换用手机浏览器。', 'error');
                     return;
                 }
+                const requestSerial = ++cameraRequestSerial;
                 cameraStarting = true;
                 refreshScanUi();
                 setScanViewport('requesting');
                 setScanStatus('正在请求摄像头权限，请在浏览器提示中点击“允许”…', 'info');
+                let stream = null;
                 try {
-                    const reader = new ZXing.BrowserMultiFormatReader(scanHints(), 220);
-                    cameraReader = reader;
-                    await reader.decodeFromConstraints(
-                        { audio: false, video: { facingMode: { ideal: 'environment' } } },
-                        scanVideo,
-                        function (result) {
-                            if (result && cameraReader === reader) {
-                                handleDecodedPassCode(result.getText(), 'camera');
-                            }
-                        });
-                    if (cameraReader === reader) {
-                        cameraStarting = false;
-                        setScanViewport(scanBusy ? 'verifying' : 'scanning');
-                        setScanStatus(scanVerified.qr ? '二维码已通过，请将通行证上的 Code 128 条形码放入取景框。' : '摄像头已开启，请将二维码放入取景框内。', 'info');
-                        refreshScanUi();
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                    });
+                    if (requestSerial !== cameraRequestSerial || passUnlocked || scanVerified.barcode) {
+                        if (stream && stream.getTracks) stream.getTracks().forEach(function (track) { track.stop(); });
+                        return;
                     }
+                    scanVideo.srcObject = stream;
+                    await scanVideo.play();
+                    if (requestSerial !== cameraRequestSerial || passUnlocked || scanVerified.barcode) {
+                        if (stream && stream.getTracks) stream.getTracks().forEach(function (track) { track.stop(); });
+                        if (scanVideo.srcObject === stream) scanVideo.srcObject = null;
+                        return;
+                    }
+                    const decoder = new ZXing.MultiFormatReader();
+                    const session = {
+                        stream: stream,
+                        decoder: decoder,
+                        format: null,
+                        timer: null,
+                        canvas: document.createElement('canvas')
+                    };
+                    session.context = session.canvas.getContext('2d', { willReadFrequently: true });
+                    syncCameraDecoder(session);
+                    cameraSession = session;
+                    cameraStarting = false;
+                    setScanViewport('scanning');
+                    setScanStatus(scanVerified.qr
+                        ? '二维码已通过，请将镜头对准同一张通行证上的 Code 128 条形码。'
+                        : '摄像头已开启，请将二维码放入取景框内；通过后会自动切换为条形码。', 'info');
+                    refreshScanUi();
+                    decodeCameraFrame(session);
                 } catch (err) {
+                    if (stream && stream.getTracks) stream.getTracks().forEach(function (track) { track.stop(); });
+                    if (requestSerial !== cameraRequestSerial) return;
                     await stopPassCamera('idle');
                     setScanStatus('无法开启摄像头（可能未授权或设备不可用）。请允许摄像头权限后重试，或改用“上传码图验证”。', 'error');
                 }
@@ -702,19 +843,45 @@
                 }
             }
 
+            function focusPassScanAction() {
+                if (!startScanBtn) return;
+                try { startScanBtn.focus({ preventScroll: true }); }
+                catch (err) { startScanBtn.focus(); }
+            }
+
+            function revealPassScanArea() {
+                if (!scanDialog || !scanDialog.open) return;
+                scanDialog.scrollTop = 0;
+                if (scanViewport) {
+                    const dialogRect = scanDialog.getBoundingClientRect();
+                    const viewRect = scanViewport.getBoundingClientRect();
+                    // On short screens the whole dialog cannot fit. Bring the actual
+                    // camera/upload viewport into view instead of leaving it below the fold.
+                    if (viewRect.top < dialogRect.top + 8 || viewRect.bottom > dialogRect.bottom - 8) {
+                        scanViewport.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+                    }
+                }
+                focusPassScanAction();
+            }
+
             function openPassScanDialog() {
                 if (!scanDialog || passUnlocked) return;
                 refreshScanUi();
+                const pageScrollY = window.scrollY;
                 if (!scanDialog.open) scanDialog.showModal();
                 setScanStatus(scanVerified.qr
                     ? '二维码已通过。请继续扫描同一张通行证上的 Code 128 条形码。'
                     : '请先扫描二维码；通过后再扫描 Code 128 条形码。', 'info');
                 setScanViewport('idle');
-                if (scanVerified.qr) {
-                    startScanBtn.focus();
-                } else {
-                    startScanBtn.focus();
-                }
+                const alignDialog = function () {
+                    if (!scanDialog.open) return;
+                    // Native dialogs can shift the page when focus moves into the top
+                    // layer. Keep the user's place on the registration page behind it.
+                    window.scrollTo(0, pageScrollY);
+                    revealPassScanArea();
+                };
+                window.requestAnimationFrame(alignDialog);
+                window.setTimeout(alignDialog, 80);
             }
 
             async function closePassScanDialog() {
