@@ -4,6 +4,20 @@ using Microsoft.Extensions.Configuration;
 
 namespace MyPersonalWebsite.Services
 {
+    /// <summary>
+    /// 一次 AI 调用的真实结果。与旧版 GetAIResponseAsync 不同，调用方可以区分
+    /// “模型真的作答了”与“网络/接口失败后的兜底文本”，并拿到 token 用量。
+    /// </summary>
+    public class AiResponseResult
+    {
+        public bool Success { get; set; }
+        public string Content { get; set; } = string.Empty;
+        public int PromptTokens { get; set; }
+        public int CompletionTokens { get; set; }
+        public int? StatusCode { get; set; }
+        public string? Error { get; set; }
+    }
+
     public class DeepSeekService
     {
         private readonly HttpClient _httpClient;
@@ -24,6 +38,23 @@ namespace MyPersonalWebsite.Services
         /// </summary>
         public async Task<string> GetAIResponseAsync(string userMessage, string? systemPrompt = null, int maxTokens = 800, double temperature = 0.6)
         {
+            var result = await GetAIResponseResultAsync(userMessage, systemPrompt, maxTokens, temperature);
+            return result.Success && !string.IsNullOrWhiteSpace(result.Content)
+                ? result.Content
+                : GetFallbackResponse(userMessage);
+        }
+
+        /// <summary>
+        /// 结构化 AI 调用：不返回狼人杀兜底文本，失败时 Success=false，便于业务层向用户准确报错。
+        /// </summary>
+        public async Task<AiResponseResult> GetAIResponseResultAsync(
+            string userMessage,
+            string? systemPrompt = null,
+            int maxTokens = 800,
+            double temperature = 0.6,
+            CancellationToken cancellationToken = default)
+        {
+            var result = new AiResponseResult();
             try
             {
                 // 若未提供 systemPrompt，则使用兼容旧行为的狼人杀默认提示
@@ -51,33 +82,71 @@ namespace MyPersonalWebsite.Services
                     _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
                 }
 
-                var response = await _httpClient.PostAsync(_apiUrl, content);
-                var responseBody = await response.Content.ReadAsStringAsync();
+                var response = await _httpClient.PostAsync(_apiUrl, content, cancellationToken);
+                var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                result.StatusCode = (int)response.StatusCode;
 
                 if (response.IsSuccessStatusCode)
                 {
-                    using var doc = JsonDocument.Parse(responseBody);
-                    var root = doc.RootElement;
                     try
                     {
-                        var result = root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-                        return result ?? GetFallbackResponse(userMessage);
+                        using var doc = JsonDocument.Parse(responseBody);
+                        var root = doc.RootElement;
+                        var answer = root.GetProperty("choices")[0]
+                            .GetProperty("message")
+                            .GetProperty("content")
+                            .GetString();
+
+                        if (!string.IsNullOrWhiteSpace(answer))
+                        {
+                            result.Content = answer;
+                            result.Success = true;
+                        }
+                        else
+                        {
+                            result.Error = "AI 返回了空内容";
+                        }
+
+                        if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
+                        {
+                            if (usage.TryGetProperty("prompt_tokens", out var promptTokens) &&
+                                promptTokens.TryGetInt32(out var promptValue))
+                                result.PromptTokens = promptValue;
+                            if (usage.TryGetProperty("completion_tokens", out var completionTokens) &&
+                                completionTokens.TryGetInt32(out var completionValue))
+                                result.CompletionTokens = completionValue;
+                        }
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // 如果返回格式不符合预期，直接返回原始文本
-                        return responseBody;
+                        result.Error = "AI 响应格式异常: " + ex.Message;
+                        Console.WriteLine($"DeepSeek 响应解析失败: {ex.Message}");
                     }
+
+                    return result;
                 }
 
                 Console.WriteLine($"DeepSeek API 错误: {responseBody}");
-                return GetFallbackResponse(userMessage);
+                result.Error = $"DeepSeek HTTP {(int)response.StatusCode}: {Truncate(responseBody, 500)}";
+                return result;
+            }
+            catch (OperationCanceledException)
+            {
+                result.Error = "DeepSeek 请求已取消或超时";
+                return result;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"DeepSeek 请求失败: {ex.Message}");
-                return GetFallbackResponse(userMessage);
+                result.Error = "DeepSeek 请求失败: " + Truncate(ex.Message, 300);
+                return result;
             }
+        }
+
+        private static string Truncate(string? value, int maxLength)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            return value.Length <= maxLength ? value : value.Substring(0, maxLength) + "…";
         }
 
         private string GetFallbackResponse(string userMessage)

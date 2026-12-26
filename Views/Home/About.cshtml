@@ -2,279 +2,122 @@
     ViewData["Title"] = "关于我";
     var sections = ViewBag.Sections as List<MyPersonalWebsite.Models.AboutMe>;
     var socialSection = sections?.FirstOrDefault(s => s.SectionKey == "social");
-    var socialLinks = socialSection?.Content?.Split('|') ?? new string[0];
-    var userId = Context.Session.GetInt32("UserId");
-    var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
-    var currentUser = ViewBag.CurrentUser as MyPersonalWebsite.Models.User;
-    // ⭐ 获取管理员信息
+    var socialLinks = socialSection?.Content?.Split('|', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
     var adminUser = ViewBag.AdminUser as MyPersonalWebsite.Models.User;
+    var storySections = sections?.Where(s => s.SectionKey != "social").ToList() ?? new List<MyPersonalWebsite.Models.AboutMe>();
+    var socialIcons = new Dictionary<string, string> {
+        { "github", "bi-github" }, { "twitter", "bi-twitter-x" },
+        { "linkedin", "bi-linkedin" }, { "discord", "bi-discord" }
+    };
 }
 
-<link rel="stylesheet" href="~/css/about.css" />
-
-<style>
-    .about-container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 1rem 0;
-    }
-
-    .about-header {
-        text-align: center;
-        margin-bottom: 2.5rem;
-    }
-
-    .about-header h1 {
-        font-size: 2.8rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 0.3rem;
-    }
-
-    .about-header p {
-        color: rgba(255,255,255,0.3);
-        font-size: 1rem;
-    }
-
-    .about-card {
-        background: rgba(255,255,255,0.02);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255,255,255,0.04);
-        border-radius: 20px;
-        padding: 2rem 2.2rem;
-        margin-bottom: 1.5rem;
-        transition: all 0.3s ease;
-    }
-
-    .about-card:hover {
-        background: rgba(255,255,255,0.03);
-        border-color: rgba(108,60,225,0.08);
-    }
-
-    .about-card .card-icon {
-        font-size: 1.8rem;
-        margin-bottom: 0.3rem;
-    }
-
-    .about-card h4 {
-        color: #fff;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        font-size: 1.1rem;
-    }
-
-    .about-card p {
-        color: rgba(255,255,255,0.5);
-        line-height: 1.7;
-        margin-bottom: 0;
-        white-space: pre-wrap;
-    }
-
-    .profile-card {
-        background: rgba(255,255,255,0.02);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255,255,255,0.04);
-        border-radius: 20px;
-        padding: 2rem 1.5rem;
-        text-align: center;
-        transition: all 0.3s ease;
-        height: 100%;
-    }
-
-    .profile-card:hover {
-        background: rgba(255,255,255,0.03);
-        border-color: rgba(108,60,225,0.08);
-        transform: translateY(-4px);
-    }
-
-    .profile-card .avatar-container {
-        width: 120px;
-        height: 120px;
-        margin: 0 auto 1rem;
-        border-radius: 50%;
-        overflow: hidden;
-        border: 2px solid rgba(255,255,255,0.06);
-    }
-
-    .profile-card .avatar-container img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .profile-card .avatar-container .avatar-placeholder {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 3rem;
-        font-weight: 700;
-        color: rgba(255,255,255,0.3);
-        background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(236,72,153,0.15));
-    }
-
-    .profile-card h5 {
-        color: #fff;
-        font-weight: 600;
-        font-size: 1.2rem;
-        margin-bottom: 0.2rem;
-    }
-
-    .profile-card .role {
-        color: rgba(255,255,255,0.3);
-        font-size: 0.9rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .profile-card .social-links {
-        display: flex;
-        justify-content: center;
-        gap: 0.8rem;
-        flex-wrap: wrap;
-        margin-top: 0.5rem;
-    }
-
-    .profile-card .social-links a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.04);
-        color: rgba(255,255,255,0.4);
-        transition: all 0.3s ease;
-        text-decoration: none;
-        font-size: 1rem;
-    }
-
-    .profile-card .social-links a:hover {
-        background: rgba(108,60,225,0.1);
-        border-color: rgba(108,60,225,0.15);
-        color: #8B5CF6;
-        transform: translateY(-3px);
-    }
-
-    .toast-container {
-        position: fixed;
-        bottom: 2rem;
-        right: 2rem;
-        z-index: 2000;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        align-items: flex-end;
-    }
-
-    .toast-msg {
-        padding: 0.8rem 1.8rem;
-        border-radius: 40px;
-        color: #fff;
-        font-weight: 500;
-        animation: slideUp 0.4s ease;
-        font-size: 0.9rem;
-        backdrop-filter: blur(10px);
-        background: rgba(0,0,0,0.6);
-        border: 1px solid rgba(255,255,255,0.04);
-    }
-
-    .toast-msg.success { background: rgba(40,167,69,0.8); }
-    .toast-msg.error { background: rgba(220,53,69,0.8); }
-    .toast-msg.info { background: rgba(79,172,254,0.8); }
-
-    @@keyframes slideUp {
-        from { opacity: 0; transform: translateY(20px) scale(0.95); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @@media (max-width: 768px) {
-        .about-header h1 { font-size: 2rem; }
-        .about-card { padding: 1.5rem; }
-        .profile-card .avatar-container { width: 90px; height: 90px; }
-        .about-container { padding: 0.5rem 0; }
-    }
-</style>
-
-<div class="about-container">
-
-    <div class="about-header">
-        <h1>✨ 关于我</h1>
-        <p>了解我的故事、技能和愿景</p>
+<section class="eui-masthead" aria-labelledby="aboutTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">01 / The Builder · 关于我</span>
+        <h1 class="eui-masthead__title" id="aboutTitle">在代码与想象之间，<br /><em>持续建造。</em></h1>
+        <p class="eui-masthead__lead">你好，我是 Chris hopper。这里是我的一点故事、几件在意的事，以及一封随时可以寄出的邀请。</p>
     </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">C.<small>ABOUT · 2026</small></div>
+</section>
 
-    <div class="row g-4">
+<div class="eui-page eui-about-page">
+    <div class="eui-about-grid">
+        <div>
+            <article class="eui-panel eui-panel--gold eui-about-story">
+                <span class="eui-eyebrow">你好，很高兴在这里遇见你</span>
+                <h2 style="margin-top:1rem;">我相信，好奇心是一个人<em>最浪漫的坐标。</em></h2>
+                <p>我总是被那些“为什么”和“如果这样会怎样”吸引：一段程序怎样变成有温度的界面，一个念头怎样从脑海里的微光，长成可以被运行、被触碰、被分享的小宇宙。</p>
+                <p>所以我在这里记录学习、思考与作品，也在其中探索自己。全栈开发让我把想法落到地面，创意实验让我保留一点不切实际的浪漫，而人格探索则让我继续认识那个正在建造的人。</p>
+                <p>这里不需要你成为谁，也不必急着得到答案。愿每一颗路过的小星球，都能分到一点安静、一点灵感，和一句“原来还可以这样”。</p>
 
-        <div class="col-md-8">
-            @if (sections != null)
-            {
-                foreach (var sec in sections.Where(s => s.SectionKey != "social"))
+                @if (storySections.Any())
                 {
-                    <div class="about-card">
-                        <div class="card-icon">@sec.Title.Split(' ').FirstOrDefault()</div>
-                        <h4>@sec.Title</h4>
-                        <p>@Html.Raw(sec.Content.Replace("\n", "<br />"))</p>
+                    <div class="eui-about-admin-notes">
+                        @foreach (var sec in storySections)
+                        {
+                            <section class="eui-about-note">
+                                <h3>@sec.Title</h3>
+                                <div>@Html.Raw(sec.Content.Replace("\n", "<br />"))</div>
+                            </section>
+                        }
                     </div>
                 }
-            }
+
+                <span class="eui-about-sign"><i class="bi bi-stars"></i> BUILD · PLAY · REFLECT</span>
+            </article>
         </div>
 
-        <div class="col-md-4">
-            <div class="profile-card">
-
-                <!-- ⭐ 显示管理员的头像 -->
-                <div class="avatar-container">
+        <aside>
+            <div class="eui-panel eui-about-card">
+                <div class="eui-about-card__orb">
                     @if (adminUser != null && !string.IsNullOrEmpty(adminUser.AvatarUrl) && adminUser.IsAvatarApproved)
                     {
                         <img src="@adminUser.AvatarUrl" alt="@adminUser.Username" />
                     }
-                    else if (adminUser != null && !string.IsNullOrEmpty(adminUser.AvatarUrl) && !adminUser.IsAvatarApproved)
-                    {
-                        <img src="@adminUser.AvatarUrl" alt="@adminUser.Username" style="opacity:0.3;filter:grayscale(1);" />
-                    }
                     else
                     {
-                        <div class="avatar-placeholder">ch</div>
+                        <span>@(string.IsNullOrWhiteSpace(adminUser?.Username) ? "ch" : adminUser.Username.Substring(0, Math.Min(2, adminUser.Username.Length)).ToLowerInvariant())</span>
                     }
                 </div>
-
-                <h5>@(adminUser?.Username ?? "Chris hopper")</h5>
-                <div class="role">👑 管理员</div>
-
-                <div class="social-links">
-                    @foreach (var link in socialLinks)
-                    {
-                        var parts = link.Split(':');
-                        if (parts.Length == 2)
+                <h2>@(adminUser?.Username ?? "Chris hopper")</h2>
+                <div class="eui-about-card__role">网站建造者 · 全栈开发 / 创意实验</div>
+                <div class="eui-chip-row eui-about-card__chips">
+                    <span class="eui-chip eui-chip--gold"><i class="bi bi-code-slash"></i> 全栈开发</span>
+                    <span class="eui-chip"><i class="bi bi-lightbulb"></i> 创意实验</span>
+                    <span class="eui-chip"><i class="bi bi-stars"></i> 人格探索</span>
+                </div>
+                <div class="eui-btn-row" style="justify-content:center;">
+                    <a class="eui-btn eui-btn--gold eui-btn--sm" href="/Home/Contact">发来一束信号 <i class="bi bi-arrow-up-right"></i></a>
+                </div>
+                @if (socialLinks.Length > 0)
+                {
+                    <div class="eui-about-card__social">
+                        @foreach (var link in socialLinks)
                         {
-                            var icon = parts[0].ToLower();
-                            var url = parts[1];
-                            var iconMap = new Dictionary<string, string> {
-                                { "github", "bi-github" },
-                                { "twitter", "bi-twitter-x" },
-                                { "linkedin", "bi-linkedin" },
-                                { "discord", "bi-discord" }
-                            };
-                            var iconClass = iconMap.ContainsKey(icon) ? iconMap[icon] : "bi-link-45deg";
-                            <a href="@url" target="_blank" title="@icon">
-                                <i class="bi @iconClass"></i>
-                            </a>
+                            var parts = link.Split(':');
+                            if (parts.Length == 2)
+                            {
+                                var icon = parts[0].ToLowerInvariant();
+                                var iconClass = socialIcons.ContainsKey(icon) ? socialIcons[icon] : "bi-link-45deg";
+                                <a href="@parts[1]" target="_blank" rel="noopener" title="@icon" aria-label="@icon"><i class="bi @iconClass"></i></a>
+                            }
                         }
-                    }
-                </div>
-
-                <div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.03);">
-                    <span style="color:rgba(255,255,255,0.15);font-size:0.7rem;">✨ 持续学习 · 不断成长</span>
-                </div>
-
+                    </div>
+                }
+                <div class="eui-about-card__motto">STILL CURIOUS · STILL BUILDING</div>
             </div>
-        </div>
-
+        </aside>
     </div>
-</div>
 
-<div class="toast-container" id="toastContainer"></div>
+    <section class="eui-values" aria-labelledby="valuesTitle">
+        <div class="eui-values__head">
+            <h2 id="valuesTitle">我的三枚建造坐标</h2>
+            <p>THE COORDINATES</p>
+        </div>
+        <div class="eui-values__grid">
+            <article class="eui-panel eui-value">
+                <span class="eui-value__num">01</span>
+                <i class="bi bi-braces"></i>
+                <h3>用理性，把想法落地</h3>
+                <p>写代码、理结构、解决问题。把脑海里的一个念头，一步步变成真正可以运行、可以使用的作品。</p>
+            </article>
+            <article class="eui-panel eui-value">
+                <span class="eui-value__num">02</span>
+                <i class="bi bi-moon-stars"></i>
+                <h3>为想象，留一点空间</h3>
+                <p>技术之外，也在意一束光、一行字与一次交互。好的体验不只被使用，也会在某一刻轻轻击中你。</p>
+            </article>
+            <article class="eui-panel eui-value">
+                <span class="eui-value__num">03</span>
+                <i class="bi bi-compass"></i>
+                <h3>朝自己，一直探索</h3>
+                <p>认识自己是一段没有终点的旅程。借由阅读、记录与对话，慢慢拼出属于自己的内在星图。</p>
+            </article>
+        </div>
+        <div class="eui-values__actions">
+            <a class="eui-btn eui-btn--gold" href="/Blog">读我的手记 <i class="bi bi-arrow-up-right"></i></a>
+            <a class="eui-btn eui-btn--ghost" href="/Game">去游戏星港 <i class="bi bi-arrow-right"></i></a>
+            <a class="eui-btn eui-btn--ghost" href="/Home/Contact">和我聊聊 <i class="bi bi-chat-dots"></i></a>
+        </div>
+    </section>
+</div>

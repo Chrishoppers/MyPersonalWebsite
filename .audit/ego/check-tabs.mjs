@@ -1,0 +1,1 @@
+﻿const t=await useTaskSpace("site-upgrade-qa-20261226"); const p=t.page("p1"); console.log(await p.url(), await p.title(), await p.evaluate(()=>({path:location.pathname,h:document.querySelector('h1')?.innerText,hasAdmin:!!document.querySelector('.eui-star-admin')}))); const d=await useTaskSpace("site-upgrade-qa-demo-20261226"); console.log(await d.tabs());

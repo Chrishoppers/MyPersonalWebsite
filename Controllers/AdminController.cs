@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
 using MyPersonalWebsite.Models;
 using MyPersonalWebsite.Services;
+using MyPersonalWebsite.Services.BoardGame;
 using MyPersonalWebsite.Services.Mbti;
 using MyPersonalWebsite.Hubs;
 using System;
@@ -22,14 +23,26 @@ namespace MyPersonalWebsite.Controllers
         private readonly IHubContext<MessageHub> _messageHub;
         private readonly HxdaDb _hxdaDb;
         private readonly MbtiService _mbtiService;
+        private readonly RegistrationPassService _registrationPassService;
+        private readonly QrCodeService _qrCodeService;
+        private readonly Code128BarcodeService _barcodeService;
+        private readonly IConfiguration _configuration;
 
-        public AdminController(DataSyncService dataSync, BrevoEmailService emailService, IHubContext<MessageHub> messageHub, HxdaDb hxdaDb, MbtiService mbtiService)
+        public AdminController(
+            DataSyncService dataSync, BrevoEmailService emailService,
+            IHubContext<MessageHub> messageHub, HxdaDb hxdaDb, MbtiService mbtiService,
+            RegistrationPassService registrationPassService, QrCodeService qrCodeService,
+            Code128BarcodeService barcodeService, IConfiguration configuration)
         {
             _dataSync = dataSync;
             _emailService = emailService;
             _messageHub = messageHub;
             _hxdaDb = hxdaDb;
             _mbtiService = mbtiService;
+            _registrationPassService = registrationPassService;
+            _qrCodeService = qrCodeService;
+            _barcodeService = barcodeService;
+            _configuration = configuration;
         }
 
         // ============================================================
@@ -444,144 +457,85 @@ namespace MyPersonalWebsite.Controllers
         }
 
         // ============================================================
-        // 💀 恐怖效果释放（可广播到所有在线用户 / 指定单个用户）
+        // ✦ 星语台：实时在线列表与管理员消息
         // ============================================================
         [HttpPost]
-        public async Task<IActionResult> BroadcastHorror(string type, string message, int targetUserId = 0, int intensity = 0, int duration = 0)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SendOnlineMessage(string? message, int targetUserId = 0)
         {
             if ((HttpContext.Session.GetInt32("IsAdmin") ?? 0) != 1)
-                return Unauthorized();
+                return Json(new { success = false, error = "需要管理员权限" });
+
+            var text = message?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(text))
+                return Json(new { success = false, error = "请先写一条消息" });
+            if (text.Length > 500)
+                return Json(new { success = false, error = "消息请控制在 500 字以内" });
 
             try
             {
-                string eventName;
-                string payload;
+                var online = MessageHub.GetOnlineUsers();
+                var recipients = targetUserId > 0
+                    ? online.Where(u => u.Id == targetUserId).ToList()
+                    : online;
+                if (recipients.Count == 0)
+                    return Json(new { success = false, error = targetUserId > 0 ? "对方刚刚离线，请刷新在线名单" : "当前没有在线用户" });
 
-                switch (type)
-                {
-                    case "invasion":
-                        eventName = "HorrorInvasion";
-                        payload = string.IsNullOrEmpty(message) ? "💀 你逃不掉的..." : message;
-                        break;
-                    case "ghost":
-                        eventName = "GhostEvent";
-                        payload = string.IsNullOrEmpty(message) ? "👻 幽灵出没！" : message;
-                        break;
-                    case "shake":
-                        eventName = "ShakeEvent";
-                        payload = "";
-                        break;
-                    case "jumpscare":
-                        eventName = "JumpScareEvent";
-                        payload = string.IsNullOrEmpty(message) ? "💀 它 在 你 身 后 ！ ！ ！" : message;
-                        break;
-                    case "blood":
-                        eventName = "BloodEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "eyes":
-                        eventName = "EyesEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "whisper":
-                        eventName = "WhisperEvent";
-                        payload = string.IsNullOrEmpty(message) ? "我 看 见 你 了 ..." : message;
-                        break;
-                    case "darkness":
-                        eventName = "DarknessEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "creepyface":
-                        eventName = "CreepyFaceEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "cursed":
-                        eventName = "CursedEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "crawl":
-                        eventName = "CrawlEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "invert":
-                        eventName = "InvertEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "knock":
-                        eventName = "KnockEvent";
-                        payload = string.IsNullOrEmpty(message) ? "谁 在 敲 门 ..." : message;
-                        break;
-                    case "fakepopup":
-                        eventName = "FakePopupEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "cursorchaos":
-                        eventName = "CursorChaosEvent";
-                        payload = string.IsNullOrEmpty(message) ? "" : message;
-                        break;
-                    case "pagecollapse":
-                        eventName = "PageCollapseEvent";
-                        payload = string.IsNullOrEmpty(message) ? "你 的 页 面 要 塌 了 ..." : message;
-                        break;
-                    default:
-                        eventName = "HorrorInvasion";
-                        payload = string.IsNullOrEmpty(message) ? "💀 你逃不掉的..." : message;
-                        break;
-                }
+                var connectionIds = recipients.SelectMany(u => MessageHub.GetConnectionIds(u.Id)).Distinct().ToList();
+                if (connectionIds.Count == 0)
+                    return Json(new { success = false, error = "对方刚刚离线，请刷新在线名单" });
 
-                var payloadObj = new
+                var payload = new
                 {
-                    message = payload,
-                    intensity = Math.Max(0, Math.Min(100, intensity)),
-                    duration = Math.Max(0, Math.Min(60, duration))
+                    id = Guid.NewGuid().ToString("N"),
+                    message = text,
+                    sender = "星语台",
+                    sentAt = DateTime.Now.ToString("HH:mm"),
+                    targetUserId = recipients.Count == 1 ? recipients[0].Id : 0
                 };
+                await _messageHub.Clients.Clients(connectionIds).SendAsync("ReceiveAdminMessage", payload);
 
-                // 指定单个用户
-                if (targetUserId > 0)
+                return Json(new
                 {
-                    var connId = MessageHub.GetConnectionId(targetUserId);
-                    if (string.IsNullOrEmpty(connId))
-                        return Json(new { success = false, error = "目标用户不在线" });
-                    await _messageHub.Clients.Client(connId).SendAsync(eventName, payloadObj);
-                }
-                else
-                {
-                    await _messageHub.Clients.All.SendAsync(eventName, payloadObj);
-                }
-
-                return Json(new { success = true });
+                    success = true,
+                    recipients = recipients.Count,
+                    connections = connectionIds.Count,
+                    targetName = recipients.Count == 1 ? recipients[0].Username : "全部在线用户"
+                });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                return Json(new { success = false, error = "发送失败：" + ex.Message });
             }
         }
 
-        // ============================================================
-        // 🟢 获取当前在线用户（实时，仅管理员）
-        // ============================================================
+        // 在线名单仅管理员可读取。用户名取自服务器端登录会话；
+        // 备注信息仅在 DataSync 中存在同名账号时补充，避免混淆本地与远程账号。
         [HttpGet]
         public async Task<IActionResult> GetOnlineUsers()
         {
             if ((HttpContext.Session.GetInt32("IsAdmin") ?? 0) != 1)
                 return Json(new { success = false, message = "权限不足" });
 
-            var onlineIds = MessageHub.GetOnlineUserIds();
+            var online = MessageHub.GetOnlineUsers();
             var result = new List<object>();
-
-            foreach (var id in onlineIds)
+            foreach (var presence in online)
             {
-                var user = await _dataSync.GetUserByIdAsync(id);
-                if (user == null || user.IsDeleted)
-                    continue;
-
-                result.Add(new
+                string realName = "";
+                string tag = "";
+                try
                 {
-                    id = user.Id,
-                    username = user.Username,
-                    realName = user.RealName ?? "",
-                    tag = user.Tag ?? ""
-                });
+                    var profile = await _dataSync.GetUserByIdAsync(presence.Id);
+                    if (profile != null && !profile.IsDeleted
+                        && string.Equals(profile.Username, presence.Username, StringComparison.OrdinalIgnoreCase))
+                    {
+                        realName = profile.RealName ?? "";
+                        tag = profile.Tag ?? "";
+                    }
+                }
+                catch { /* Presence must remain available even if profile sync is offline. */ }
+
+                result.Add(new { id = presence.Id, username = presence.Username, realName, tag });
             }
 
             return Json(new { success = true, users = result });
@@ -2683,6 +2637,149 @@ namespace MyPersonalWebsite.Controllers
             }
         }
    
+        // ============================================================
+        // 扫码注册通行证（管理员）
+        // ============================================================
+
+        [HttpGet]
+        public async Task<IActionResult> RegistrationPasses()
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            var model = new RegistrationPassesViewModel
+            {
+                Passes = await _registrationPassService.GetRecentAsync(),
+                Message = TempData["RegistrationPassMessage"] as string,
+                Error = TempData["RegistrationPassError"] as string
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GenerateRegistrationPass(
+            string? username, string? email, string? realName, string? tag,
+            string? adminNote, int validityDays = 7)
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            var model = new RegistrationPassesViewModel
+            {
+                Username = username,
+                Email = email,
+                RealName = realName,
+                Tag = tag,
+                AdminNote = adminNote,
+                ValidityDays = validityDays
+            };
+
+            try
+            {
+                var createdBy = HttpContext.Session.GetString("Username") ?? "管理员";
+                var result = await _registrationPassService.CreateAsync(
+                    username, email, realName, tag, adminNote, validityDays, createdBy);
+                if (!result.Success || result.Pass == null)
+                {
+                    model.Error = result.Error ?? "生成失败，请检查填写内容";
+                    model.Passes = await _registrationPassService.GetRecentAsync();
+                    return View("RegistrationPasses", model);
+                }
+
+                TempData["RegistrationPassMessage"] = "注册通行证已生成，请让用户扫描二维码或打开注册链接。";
+                return RedirectToAction(nameof(RegistrationPassDetail), new { id = result.Pass.Id });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"生成注册通行证失败: {ex.Message}");
+                model.Error = "生成失败，请稍后重试";
+                model.Passes = await _registrationPassService.GetRecentAsync();
+                return View("RegistrationPasses", model);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RegistrationPassDetail(int id)
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            var pass = await _registrationPassService.GetByIdAsync(id);
+            if (pass == null)
+            {
+                TempData["RegistrationPassError"] = "注册通行证不存在或已被删除";
+                return RedirectToAction(nameof(RegistrationPasses));
+            }
+
+            var registerUrl = BuildRegistrationUrl(pass.Token);
+            ViewBag.RegisterUrl = registerUrl;
+            ViewBag.QrDataUrl = _qrCodeService.GeneratePngBase64(registerUrl, 10);
+            // 一维条码与二维码都编码同一个可打开的注册短链，避免扫码后只得到一段令牌文本。
+            ViewBag.BarcodeDataUrl = "data:image/png;base64," +
+                                     Convert.ToBase64String(_barcodeService.GeneratePng(registerUrl, 2, 170, 16));
+            ViewBag.StatusMessage = TempData["RegistrationPassMessage"] as string;
+            ViewBag.ErrorMessage = TempData["RegistrationPassError"] as string;
+            return View(pass);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RegistrationPassQr(int id)
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            var pass = await _registrationPassService.GetByIdAsync(id);
+            if (pass == null) return NotFound();
+            var dataUrl = _qrCodeService.GeneratePngBase64(BuildRegistrationUrl(pass.Token), 12);
+            var comma = dataUrl.IndexOf(',');
+            if (comma < 0) return NotFound();
+            Response.Headers.CacheControl = "no-store";
+            return File(Convert.FromBase64String(dataUrl[(comma + 1)..]), "image/png");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RegistrationPassBarcode(int id)
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            var pass = await _registrationPassService.GetByIdAsync(id);
+            if (pass == null) return NotFound();
+            Response.Headers.CacheControl = "no-store";
+            var registerUrl = BuildRegistrationUrl(pass.Token);
+            return File(_barcodeService.GeneratePng(registerUrl, 2, 170, 16), "image/png");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RevokeRegistrationPass(int id)
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            try
+            {
+                var revokedBy = HttpContext.Session.GetString("Username") ?? "管理员";
+                var result = await _registrationPassService.RevokeAsync(id, revokedBy);
+                if (result.Success)
+                    TempData["RegistrationPassMessage"] = result.Message;
+                else
+                    TempData["RegistrationPassError"] = result.Message;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"撤销注册通行证失败: {ex.Message}");
+                TempData["RegistrationPassError"] = "撤销失败，请稍后重试";
+            }
+            return RedirectToAction(nameof(RegistrationPassDetail), new { id });
+        }
+
+        private bool IsAdminLoggedIn() => HttpContext.Session.GetInt32("IsAdmin") == 1;
+
+        private string BuildRegistrationUrl(string token)
+        {
+            var relative = Url.Action("ShortRegistrationInvite", "Auth", new { token }) ?? $"/r/{token}";
+            // 优先读取站点级 PublicBaseUrl（便于本地或反向代理覆盖）；未配置时复用
+            // appsettings.json 中 BoardGame:PublicBaseUrl 的站点公网地址。
+            var configured = (_configuration["PublicBaseUrl"] ?? _configuration["BoardGame:PublicBaseUrl"] ?? string.Empty)
+                .Trim().TrimEnd('/');
+            if (Uri.TryCreate(configured, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return configured + relative;
+            }
+            return $"{Request.Scheme}://{Request.Host}{relative}";
+        }
+
         // ============================================================
         // 辅助类
         // ============================================================

@@ -7,6 +7,7 @@ using MyPersonalWebsite.Services.Mbti;
 using System;
 using System.Linq;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 
@@ -20,6 +21,8 @@ namespace MyPersonalWebsite.Controllers
         private readonly AppDbContext _context;
         private readonly SvgCaptchaService _svgCaptchaService;
         private readonly MbtiLocalAuthService _localAuth;
+        private readonly RegistrationPassService _registrationPassService;
+        private readonly EmailVerificationService _emailVerificationService;
 
         public AuthController(
             DataSyncService dataSync,
@@ -27,7 +30,9 @@ namespace MyPersonalWebsite.Controllers
             RateLimitService rateLimitService,
             AppDbContext context,
             SvgCaptchaService svgCaptchaService,
-            MbtiLocalAuthService localAuth)
+            MbtiLocalAuthService localAuth,
+            RegistrationPassService registrationPassService,
+            EmailVerificationService emailVerificationService)
         {
             _dataSync = dataSync;
             _emailService = emailService;
@@ -35,14 +40,36 @@ namespace MyPersonalWebsite.Controllers
             _context = context;
             _svgCaptchaService = svgCaptchaService;
             _localAuth = localAuth;
+            _registrationPassService = registrationPassService;
+            _emailVerificationService = emailVerificationService;
+        }
+
+        // ============================================================
+        // 扫码注册短链：/r/{token} → 注册邀请页
+        // 二维码与 Code 128 条形码都编码这个短链，便于手机扫码和打印。
+        // ============================================================
+        [HttpGet("/r/{token}")]
+        public IActionResult ShortRegistrationInvite(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return RedirectToAction(nameof(Register));
+            return RedirectToAction(nameof(Register), new { pass = token });
         }
 
         // ============================================================
         // 注册 GET
         // ============================================================
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> Register(string? pass = null)
         {
+            if (!string.IsNullOrWhiteSpace(pass))
+            {
+                var invitation = await _registrationPassService.GetByTokenAsync(pass);
+                ViewBag.IsInvite = true;
+                ViewBag.InviteToken = pass;
+                ViewBag.Invite = invitation;
+                ViewBag.PassInvalid = RegistrationPassService.GetInvalidMessage(invitation);
+                return View();
+            }
             return View();
         }
 
@@ -51,8 +78,36 @@ namespace MyPersonalWebsite.Controllers
         // ============================================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(string username, string email, string password, string? svgCaptcha, IFormFile? avatar)
+        public async Task<IActionResult> Register(
+            string? username, string? email, string? password, string? svgCaptcha,
+            IFormFile? avatar, string? pass = null, string? confirmPassword = null)
         {
+            // 扫码邀请注册：用户只需设置密码、上传头像，由服务端按通行证资料自动通过并登录。
+            if (!string.IsNullOrWhiteSpace(pass))
+                return await RegisterInvitationAsync(pass, password, confirmPassword, avatar);
+
+            username = (username ?? string.Empty).Trim();
+            email = (email ?? string.Empty).Trim();
+            if (username.Length == 0 || email.Length == 0)
+            {
+                ModelState.AddModelError("", "请填写用户名和邮箱");
+                ViewBag.ResetCaptcha = true;
+                return View();
+            }
+            if (string.IsNullOrEmpty(password) || password.Length < 6)
+            {
+                ModelState.AddModelError("", "密码至少需要 6 位");
+                ViewBag.ResetCaptcha = true;
+                return View();
+            }
+            if (username.Equals("admin", StringComparison.OrdinalIgnoreCase) ||
+                username.Equals("demo", StringComparison.OrdinalIgnoreCase))
+            {
+                ModelState.AddModelError("", "该用户名为系统保留名，请更换");
+                ViewBag.ResetCaptcha = true;
+                return View();
+            }
+
             // 仅使用本地 SVG 图形验证码
             if (string.IsNullOrEmpty(svgCaptcha) || !_svgCaptchaService.VerifyCaptcha(svgCaptcha))
             {
@@ -71,7 +126,7 @@ namespace MyPersonalWebsite.Controllers
             }
 
             // 检查用户名是否已存在
-            var existingUser = await _dataSync.GetUserByUsernameAsync(username);
+            var existingUser = await FindUserByUsernameForRegistrationAsync(username);
             if (existingUser != null)
             {
                 ModelState.AddModelError("", "用户名已被使用，请更换");
@@ -79,7 +134,7 @@ namespace MyPersonalWebsite.Controllers
             }
 
             // 检查邮箱是否已注册
-            existingUser = await _dataSync.GetUserByEmailAsync(email);
+            existingUser = await FindUserByEmailForRegistrationAsync(email);
             if (existingUser != null)
             {
                 ModelState.AddModelError("", "邮箱已被注册，请更换");
@@ -98,10 +153,19 @@ namespace MyPersonalWebsite.Controllers
     
 
             // 生成验证码
-            var code = new Random().Next(100000, 999999).ToString();
+            var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
             // 头像转 Base64（最大 5MB）
-            string? avatarData = null;
+            var (avatarData, avatarError) = await TryReadAvatarDataAsync(avatar);
+            if (avatarError != null)
+            {
+                ModelState.AddModelError("", avatarError);
+                ViewBag.ResetCaptcha = true;
+                return View();
+            }
+
+            /* 头像验证统一由 TryReadAvatarDataAsync 按文件头完成。 */
+            /*
             if (avatar != null && avatar.Length > 0)
             {
                 var allowedTypes = new[] { "image/jpeg", "image/png", "image/gif", "image/webp" };
@@ -122,6 +186,7 @@ namespace MyPersonalWebsite.Controllers
                 var base64 = Convert.ToBase64String(imageBytes);
                 avatarData = $"data:{avatar.ContentType};base64,{base64}";
             }
+            */
 
             // 创建用户
             var newUser = new User
@@ -145,16 +210,57 @@ namespace MyPersonalWebsite.Controllers
         RestrictionReason = isFromQR ? "通过二维码注册" : null
             };
 
-            await _dataSync.AddUserAsync(newUser);
-
-            // 发送验证码邮件
             try
             {
-                await _emailService.SendVerificationCodeAsync(email, code);
+                if (_dataSync.IsAvailable)
+                {
+                    await _dataSync.AddUserAsync(newUser);
+                }
+                else
+                {
+                    _context.Users.Add(newUser);
+                    await _context.SaveChangesAsync();
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"验证码邮件发送失败: {ex.Message}");
+                Console.WriteLine($"注册：保存用户失败 {ex.Message}");
+                ModelState.AddModelError("", "注册信息保存失败，请稍后重试");
+                ViewBag.ResetCaptcha = true;
+                return View();
+            }
+
+            var demoMode = _emailVerificationService.IsDemoMode;
+            var emailSent = false;
+            if (demoMode)
+            {
+                TempData["LocalDemoCode"] = code;
+            }
+            else
+            {
+                try
+                {
+                    emailSent = await _emailService.SendVerificationCodeAsync(email, code);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"验证码邮件发送失败: {ex.Message}");
+                }
+                if (!emailSent)
+                    TempData["ResendError"] = "验证码邮件发送失败。你可以稍后在验证页面重新发送。";
+            }
+
+            // 仅在验证码确实发出（或本地 demo 已展示）后开始 60 秒冷却，避免首次发信失败也锁住重试。
+            if (demoMode || emailSent)
+            {
+                try
+                {
+                    await _emailVerificationService.RecordInitialSendAsync(email);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"注册：记录验证码重发状态失败 {ex.Message}");
+                }
             }
 
             TempData["RegisterEmail"] = email;
@@ -168,14 +274,12 @@ namespace MyPersonalWebsite.Controllers
         // 验证邮箱 GET
         // ============================================================
         [HttpGet]
-        public IActionResult VerifyEmail(string email)
+        public async Task<IActionResult> VerifyEmail(string? email)
         {
-            if (string.IsNullOrEmpty(email))
-            {
-                email = TempData["RegisterEmail"] as string ?? "";
-            }
-            ViewBag.Email = email;
-            return View();
+            email = (email ?? string.Empty).Trim();
+            if (email.Length == 0)
+                email = TempData["RegisterEmail"] as string ?? string.Empty;
+            return View(await BuildVerifyEmailViewModelAsync(email));
         }
 
         // ============================================================
@@ -183,26 +287,24 @@ namespace MyPersonalWebsite.Controllers
         // ============================================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifyEmail(string email, string code)
+        public async Task<IActionResult> VerifyEmail(string? email, string? code)
         {
-            if (string.IsNullOrEmpty(email))
-            {
-                email = TempData["RegisterEmail"] as string ?? "";
-            }
+            email = (email ?? string.Empty).Trim();
+            code = (code ?? string.Empty).Trim();
+            if (email.Length == 0)
+                email = TempData["RegisterEmail"] as string ?? string.Empty;
 
-            if (string.IsNullOrEmpty(email))
+            if (email.Length == 0)
             {
                 ModelState.AddModelError("", "邮箱地址丢失，请重新注册");
-                ViewBag.Email = email;
-                return View();
+                return View(await BuildVerifyEmailViewModelAsync(email, errorMessage: "邮箱地址丢失，请重新注册"));
             }
 
-            var user = await _dataSync.GetUserByEmailAsync(email);
+            var user = await FindUserByEmailForVerificationAsync(email);
             if (user == null)
             {
                 ModelState.AddModelError("", "用户不存在或已被系统自动清理");
-                ViewBag.Email = email;
-                return View();
+                return View(await BuildVerifyEmailViewModelAsync(email, errorMessage: "用户不存在或已被系统自动清理"));
             }
 
             if (user.IsEmailVerified)
@@ -211,26 +313,37 @@ namespace MyPersonalWebsite.Controllers
                 return RedirectToAction("RegisterSuccess");
             }
 
-            if (user.VerificationCodeExpiry < DateTime.Now)
+            if (user.VerificationCodeExpiry == null || user.VerificationCodeExpiry < DateTime.Now)
             {
-                await _dataSync.DeleteUser(user.Id);
+                await RemoveUserForVerificationAsync(user);
+                try { await _emailVerificationService.RemoveStateAsync(email); }
+                catch (Exception ex) { Console.WriteLine($"清理验证码状态失败: {ex.Message}"); }
                 ModelState.AddModelError("", "验证码已过期，请重新注册");
-                ViewBag.Email = email;
-                return View();
+                return View(await BuildVerifyEmailViewModelAsync(email, errorMessage: "验证码已过期，请重新注册"));
             }
 
-            if (user.VerificationCode != code)
+            if (string.IsNullOrEmpty(user.VerificationCode) ||
+                !string.Equals(user.VerificationCode, code, StringComparison.Ordinal))
             {
                 ModelState.AddModelError("", "验证码错误");
-                ViewBag.Email = email;
-                return View();
+                return View(await BuildVerifyEmailViewModelAsync(email, errorMessage: "验证码错误"));
             }
 
             // 验证通过
             user.IsEmailVerified = true;
             user.VerificationCode = null;
             user.VerificationCodeExpiry = null;
-            await _dataSync.UpdateUserAsync(user);
+            try
+            {
+                await UpdateUserForVerificationAsync(user);
+                await _emailVerificationService.RemoveStateAsync(email);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"保存邮箱验证状态失败: {ex.Message}");
+                ModelState.AddModelError("", "验证失败，请稍后重试");
+                return View(await BuildVerifyEmailViewModelAsync(email, errorMessage: "验证失败，请稍后重试"));
+            }
 
             // 发送管理员审核邮件
             try
@@ -250,6 +363,54 @@ namespace MyPersonalWebsite.Controllers
 
             TempData["RegisterEmail"] = email;
             return RedirectToAction("RegisterSuccess");
+        }
+
+        // ============================================================
+        // 重新发送邮箱验证码（60 秒冷却、最多 3 次）
+        // ============================================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendVerificationCode(string? email)
+        {
+            email = (email ?? string.Empty).Trim();
+            EmailResendResult result;
+            try
+            {
+                result = await _emailVerificationService.ResendAsync(email);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"重新发送验证码失败: {ex.Message}");
+                result = new EmailResendResult { Success = false, Message = "发送失败，请稍后重试" };
+            }
+
+            var wantsJson = string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest",
+                                StringComparison.OrdinalIgnoreCase) ||
+                            Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase);
+            if (wantsJson)
+            {
+                return Json(new
+                {
+                    success = result.Success,
+                    message = result.Message,
+                    resendCount = result.ResendCount,
+                    remainingResends = result.RemainingResends,
+                    cooldownSeconds = result.CooldownSeconds,
+                    demoCode = result.DemoCode
+                });
+            }
+
+            if (result.Success)
+            {
+                TempData["ResendMessage"] = result.Message;
+                if (!string.IsNullOrEmpty(result.DemoCode))
+                    TempData["LocalDemoCode"] = result.DemoCode;
+            }
+            else
+            {
+                TempData["ResendError"] = result.Message;
+            }
+            return RedirectToAction("VerifyEmail", new { email });
         }
 
         // ============================================================
@@ -317,6 +478,14 @@ public async Task<IActionResult> Login(string username, string password, string?
         }
     }
 
+    // 未配置云端同步时，正式注册的站内用户保存在本地 SQLite；登录也必须回退到本地查询。
+    if (user == null && !_dataSync.IsAvailable)
+    {
+        var normalized = (username ?? string.Empty).Trim().ToLower();
+        user = await _context.Users.FirstOrDefaultAsync(u =>
+            !u.IsDeleted && (u.Username.ToLower() == normalized || u.Email.ToLower() == normalized));
+    }
+
     if (user == null)
     {
         ModelState.AddModelError("", "用户名或密码错误");
@@ -342,7 +511,13 @@ public async Task<IActionResult> Login(string username, string password, string?
             // 封禁已过期，自动解封
             user.IsBanned = false;
             user.BanExpiry = null;
-            await _dataSync.UpdateUserAsync(user);
+            if (_dataSync.IsAvailable)
+                await _dataSync.UpdateUserAsync(user);
+            else
+            {
+                _context.Users.Update(user);
+                await _context.SaveChangesAsync();
+            }
         }
         else
         {
@@ -370,7 +545,13 @@ public async Task<IActionResult> Login(string username, string password, string?
     }
 
     user.LastLoginAt = DateTime.Now;
-    await _dataSync.UpdateUserAsync(user);
+    if (_dataSync.IsAvailable)
+        await _dataSync.UpdateUserAsync(user);
+    else
+    {
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+    }
 
     // ⭐⭐⭐ 关键修复：设置 Session ⭐⭐⭐
     HttpContext.Session.SetInt32("UserId", user.Id);
@@ -650,6 +831,206 @@ public async Task<IActionResult> AutoLogin(string token)
 
             TempData["Message"] = "密码重置成功！请用新密码登录";
             return RedirectToAction("Login");
+        }
+
+        // ============================================================
+        // 扫码邀请注册与邮箱验证辅助方法
+        // ============================================================
+        private async Task<IActionResult> RegisterInvitationAsync(
+            string pass, string? password, string? confirmPassword, IFormFile? avatar)
+        {
+            var invitation = await _registrationPassService.GetByTokenAsync(pass);
+            SetInvitationView(pass, invitation);
+
+            if (!string.IsNullOrEmpty(RegistrationPassService.GetInvalidMessage(invitation)))
+            {
+                ModelState.AddModelError("", RegistrationPassService.GetInvalidMessage(invitation)!);
+                return View();
+            }
+            if (string.IsNullOrEmpty(password) || password.Length < 6)
+            {
+                ModelState.AddModelError("", "密码至少需要 6 位");
+                return View();
+            }
+            if (password.Length > 128)
+            {
+                ModelState.AddModelError("", "密码不能超过 128 位");
+                return View();
+            }
+            if (!string.Equals(password, confirmPassword, StringComparison.Ordinal))
+            {
+                ModelState.AddModelError("", "两次输入的密码不一致");
+                return View();
+            }
+            if (avatar == null || avatar.Length == 0)
+            {
+                ModelState.AddModelError("", "请上传头像");
+                return View();
+            }
+
+            var (avatarData, avatarError) = await TryReadAvatarDataAsync(avatar);
+            if (avatarError != null || avatarData == null)
+            {
+                ModelState.AddModelError("", avatarError ?? "头像处理失败，请重新选择");
+                return View();
+            }
+
+            var result = await _registrationPassService.RedeemAsync(pass, password, avatarData);
+            if (!result.Success || result.User == null)
+            {
+                SetInvitationView(pass, await _registrationPassService.GetByTokenAsync(pass));
+                ModelState.AddModelError("", result.Error ?? "注册失败，请稍后重试");
+                return View();
+            }
+
+            var user = result.User;
+            HttpContext.Session.SetInt32("UserId", user.Id);
+            HttpContext.Session.SetString("Username", user.Username);
+            HttpContext.Session.SetString("UserEmail", user.Email);
+            HttpContext.Session.SetInt32("IsAdmin", user.IsAdmin ? 1 : 0);
+            HttpContext.Session.SetInt32("IsRestricted", user.IsRestricted ? 1 : 0);
+            TempData["Message"] = "注册成功，已自动通过审核并登录";
+            if (user.IsRestricted) return RedirectToAction("Index", "Resource");
+            if (user.IsAdmin) return RedirectToAction("Dashboard", "Admin");
+            return RedirectToAction("Index", "Home");
+        }
+
+        private void SetInvitationView(string pass, RegistrationPass? invitation)
+        {
+            ViewBag.IsInvite = true;
+            ViewBag.InviteToken = pass;
+            ViewBag.Invite = invitation;
+            ViewBag.PassInvalid = RegistrationPassService.GetInvalidMessage(invitation);
+        }
+
+        private static async Task<(string? Data, string? Error)> TryReadAvatarDataAsync(IFormFile? avatar)
+        {
+            if (avatar == null || avatar.Length == 0) return (null, null);
+            if (avatar.Length > 5 * 1024 * 1024)
+            {
+                return (null, "头像大小不能超过 5MB");
+            }
+
+            try
+            {
+                using var stream = new MemoryStream();
+                await avatar.CopyToAsync(stream);
+                var bytes = stream.ToArray();
+                string? mime = null;
+                if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
+                    mime = "image/jpeg";
+                else if (bytes.Length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47
+                         && bytes[4] == 0x0D && bytes[5] == 0x0A && bytes[6] == 0x1A && bytes[7] == 0x0A)
+                    mime = "image/png";
+                else if (bytes.Length >= 6 && bytes[0] == (byte)'G' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F'
+                         && bytes[3] == (byte)'8' && (bytes[4] == (byte)'7' || bytes[4] == (byte)'9') && bytes[5] == (byte)'a')
+                    mime = "image/gif";
+                else if (bytes.Length >= 12 && bytes[0] == (byte)'R' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F'
+                         && bytes[3] == (byte)'F' && bytes[8] == (byte)'W' && bytes[9] == (byte)'E'
+                         && bytes[10] == (byte)'B' && bytes[11] == (byte)'P')
+                    mime = "image/webp";
+
+                if (mime == null)
+                {
+                    return (null, "仅支持 JPG、PNG、GIF 或 WebP 格式的图片");
+                }
+                return ($"data:{mime};base64,{Convert.ToBase64String(bytes)}", null);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"读取头像失败: {ex.Message}");
+                return (null, "头像读取失败，请重新选择图片");
+            }
+        }
+
+        private async Task<User?> FindUserByUsernameForRegistrationAsync(string username)
+        {
+            if (_dataSync.IsAvailable)
+                return await _dataSync.GetUserByUsernameAsync(username);
+            var users = await _context.Users.Where(u => !u.IsDeleted).ToListAsync();
+            return users.FirstOrDefault(u =>
+                string.Equals(u.Username, username, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private async Task<User?> FindUserByEmailForRegistrationAsync(string email)
+        {
+            if (_dataSync.IsAvailable)
+                return await _dataSync.GetUserByEmailAsync(email);
+            var users = await _context.Users.Where(u => !u.IsDeleted).ToListAsync();
+            return users.FirstOrDefault(u =>
+                string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private async Task<User?> FindUserByEmailForVerificationAsync(string email)
+        {
+            if (_dataSync.IsAvailable)
+                return await _dataSync.GetUserByEmailAsync(email);
+            var users = await _context.Users.Where(u => !u.IsDeleted).ToListAsync();
+            return users.FirstOrDefault(u =>
+                string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private async Task UpdateUserForVerificationAsync(User user)
+        {
+            if (_dataSync.IsAvailable)
+            {
+                await _dataSync.UpdateUserAsync(user);
+            }
+            else
+            {
+                _context.Users.Update(user);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        private async Task RemoveUserForVerificationAsync(User user)
+        {
+            if (_dataSync.IsAvailable)
+            {
+                await _dataSync.DeleteUser(user.Id);
+            }
+            else
+            {
+                _context.Users.Remove(user);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        private async Task<EmailVerificationViewModel> BuildVerifyEmailViewModelAsync(
+            string email, string? demoCode = null, string? statusMessage = null, string? errorMessage = null)
+        {
+            email = (email ?? string.Empty).Trim();
+            demoCode ??= TempData["LocalDemoCode"] as string;
+            statusMessage ??= TempData["ResendMessage"] as string;
+            errorMessage ??= TempData["ResendError"] as string;
+            var snapshot = await _emailVerificationService.GetSnapshotAsync(email);
+            // 本地演示模式没有真实邮件：从当前待验证用户恢复最新验证码，刷新页面也不会丢失。
+            if (string.IsNullOrEmpty(demoCode) && _emailVerificationService.IsDemoMode && email.Length > 0)
+            {
+                try
+                {
+                    var pendingUser = await FindUserByEmailForVerificationAsync(email);
+                    if (pendingUser != null && !pendingUser.IsEmailVerified &&
+                        pendingUser.VerificationCodeExpiry >= DateTime.Now)
+                    {
+                        demoCode = pendingUser.VerificationCode;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"恢复本地演示验证码失败: {ex.Message}");
+                }
+            }
+            return new EmailVerificationViewModel
+            {
+                Email = email,
+                DemoCode = demoCode,
+                StatusMessage = statusMessage,
+                ErrorMessage = errorMessage,
+                ResendCount = snapshot.ResendCount,
+                RemainingResends = snapshot.RemainingResends,
+                CooldownSeconds = snapshot.CooldownSeconds
+            };
         }
     }
 }

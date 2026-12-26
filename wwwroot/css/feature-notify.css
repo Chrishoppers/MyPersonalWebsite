@@ -77,6 +77,29 @@
     --fn-title: 'Inter', 'Microsoft YaHei', sans-serif;
     --fn-ui: 'Inter', 'Microsoft YaHei', sans-serif;
 }
+.fn-theme--nocturne {
+    --fn-a: #e3c78f; --fn-a2: #f6e7c8;
+    --fn-bg: #0a0a0f; --fn-bg2: #17121c;
+    --fn-text: #fbf4e6; --fn-soft: rgba(251, 244, 230, .74);
+    --fn-border: rgba(227, 199, 143, .32); --fn-glow: rgba(227, 199, 143, .18);
+    --fn-radius: 8px;
+    --fn-title: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --fn-ui: 'Cinzel', 'Cormorant Garamond', 'Noto Serif SC', serif;
+}
+.fn-theme--festival {
+    --fn-a: #efc987; --fn-a2: #ffe6b0;
+    --fn-bg: #190709; --fn-bg2: #34100f;
+    --fn-text: #fff5e2; --fn-soft: rgba(255, 240, 216, .80);
+    --fn-border: rgba(239, 201, 135, .40); --fn-glow: rgba(239, 167, 91, .25);
+    --fn-radius: 16px;
+    --fn-title: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --fn-ui: 'Cinzel', 'Cormorant Garamond', 'Noto Serif SC', serif;
+    --fn-art:
+        radial-gradient(ellipse at 50% -8%, rgba(255, 208, 128, .22), transparent 56%),
+        radial-gradient(ellipse at 102% 105%, rgba(208, 65, 43, .22), transparent 55%),
+        radial-gradient(ellipse at -2% 55%, rgba(142, 41, 26, .18), transparent 44%),
+        linear-gradient(155deg, #1c0809 0%, #2f0c0d 52%, #170708 100%);
+}
 
 /* ---------- 共享：光球 / 眉标 / 标题 / 正文 ---------- */
 .fn-orb {
@@ -119,6 +142,12 @@
     transition: gap .25s ease, color .25s ease;
 }
 .fn-cta i { font-size: .7rem; }
+.fn-quiet {
+    display: inline-flex; align-items: center; gap: .4rem;
+    color: var(--fn-a); font-family: var(--fn-ui, 'Inter', sans-serif);
+    font-size: .57rem; font-weight: 600; letter-spacing: .12em; white-space: nowrap;
+}
+.fn-quiet::before { content: ''; width: 15px; height: 1px; background: linear-gradient(90deg, transparent, var(--fn-a)); opacity: .75; }
 
 /* ---------- 铃铛下拉里的功能通知 ---------- */
 .notif-item.fn-item {
@@ -225,6 +254,16 @@
 }
 .fn-card:hover .fn-card__cta { background: linear-gradient(135deg, var(--fn-a), var(--fn-a2)); color: #141020; border-color: transparent; gap: .65rem; }
 .fn-card__cta i { font-size: .8rem; }
+.fn-card__quietmark {
+    display: inline-flex; align-items: center; gap: .75rem;
+    color: var(--fn-a); font-family: var(--fn-ui, 'Inter', sans-serif);
+    font-size: .6rem; font-weight: 600; letter-spacing: .2em; white-space: nowrap;
+}
+.fn-card__quietmark::before, .fn-card__quietmark::after {
+    content: ''; width: 30px; height: 1px; opacity: .72;
+    background: linear-gradient(90deg, transparent, var(--fn-a));
+}
+.fn-card__quietmark::after { transform: scaleX(-1); }
 
 /* ---------- 通知附件（我的通知 / 下拉铃铛共用） ---------- */
 .fn-atts { position: relative; z-index: 1; display: flex; flex-direction: column; gap: .4rem; margin-top: .9rem; }
@@ -328,6 +367,176 @@
 .fn-theme--message .fn-orb { border-radius: 14px 14px 14px 5px; box-shadow: 0 8px 22px rgba(125, 211, 252, .3); }
 .fn-theme--message .fn-title { font-weight: 700; letter-spacing: .01em; }
 
+/* ---------- 曜夜公告 · 没有落点的黑金信笺 ----------
+   这封公告刻意不画 CTA：Art Deco 放射细线、内嵌金边与菱形火漆，
+   让一张纯阅读的信笺自己就足够完整。 */
+.fn-theme--nocturne.fn-card, .fn-theme--nocturne.fn-item {
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(227, 199, 143, .10), transparent 56%),
+        linear-gradient(135deg, #09090e 0%, #161019 58%, #0b0a11 100%);
+    border-color: rgba(227, 199, 143, .32);
+}
+.fn-theme--nocturne.fn-card {
+    padding: 2.05rem 2rem 1.4rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 248, 232, .08);
+}
+.fn-theme--nocturne.fn-card::before {
+    right: auto; left: 50%; top: -220px; width: 560px; height: 560px;
+    transform: translateX(-50%);
+    background:
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 38px, rgba(227, 199, 143, .11) 39px 40px, transparent 41px 72px),
+        radial-gradient(circle at 50% 50%, rgba(227, 199, 143, .16), transparent 48%);
+    opacity: .8;
+}
+.fn-theme--nocturne.fn-card::after {
+    left: .58rem; right: .58rem; top: .58rem; bottom: .58rem; height: auto;
+    border: 1px solid rgba(227, 199, 143, .22); border-radius: 3px;
+    background: none; opacity: 1; pointer-events: none;
+}
+.fn-theme--nocturne .fn-orb {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(140deg, #fff1d4 0%, #d7b579 46%, #987346 100%);
+    color: #1c150e;
+    box-shadow: none;
+    text-shadow: none;
+    filter: drop-shadow(0 0 12px rgba(227, 199, 143, .34));
+}
+.fn-tpl.fn-theme--nocturne.is-active .fn-orb { filter: drop-shadow(0 0 15px rgba(227, 199, 143, .7)); }
+.fn-theme--nocturne.fn-card .fn-card__head { flex-direction: column; align-items: center; gap: .8rem; text-align: center; }
+.fn-theme--nocturne.fn-card .fn-card__meta { flex: none; }
+.fn-theme--nocturne.fn-card .fn-eyebrow { justify-content: center; flex-wrap: wrap; font-size: .6rem; letter-spacing: .26em; }
+.fn-theme--nocturne.fn-card .fn-title {
+    margin-top: .52rem; font-size: clamp(1.75rem, 3.4vw, 2.18rem);
+    font-weight: 600; line-height: 1.42; letter-spacing: .09em;
+}
+.fn-theme--nocturne.fn-card .fn-msg {
+    margin-top: 1.1rem; padding: 0 .15rem;
+    font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    font-size: .93rem; line-height: 2.06; letter-spacing: .045em;
+    color: rgba(251, 244, 230, .76);
+}
+.fn-theme--nocturne.fn-card .fn-card__foot {
+    flex-direction: column-reverse; align-items: center; justify-content: center;
+    gap: .55rem; margin-top: 1.4rem; padding-top: 1rem;
+    border-top-color: rgba(227, 199, 143, .2);
+}
+.fn-theme--nocturne.fn-card .fn-card__time { font-size: .6rem; letter-spacing: .16em; opacity: .48; }
+.fn-theme--nocturne.fn-card .fn-atts { margin-top: 1.15rem; text-align: left; }
+.fn-theme--nocturne.fn-card .fn-att { border-color: rgba(227, 199, 143, .2); background: rgba(227, 199, 143, .045); }
+.fn-theme--nocturne.fn-card .fn-att:hover, .fn-theme--nocturne.fn-card .fn-att:focus-visible {
+    border-color: rgba(227, 199, 143, .5); background: rgba(227, 199, 143, .095);
+}
+.fn-theme--nocturne.fn-item { border-radius: 6px; padding: .88rem .86rem .8rem; }
+.fn-theme--nocturne.fn-item::before {
+    right: auto; left: -60px; top: -58px; width: 190px; height: 190px;
+    background:
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 16px, rgba(227, 199, 143, .11) 17px 18px, transparent 19px 31px),
+        radial-gradient(circle at 50% 50%, rgba(227, 199, 143, .17), transparent 70%);
+}
+.fn-theme--nocturne.fn-item::after {
+    content: ''; position: absolute; inset: .28rem; border: 1px solid rgba(227, 199, 143, .15);
+    border-radius: 3px; pointer-events: none;
+}
+.fn-theme--nocturne.fn-item .fn-orb { width: 34px; height: 34px; font-size: 1rem; margin-top: .1rem; }
+.fn-theme--nocturne.fn-item .fn-title { font-weight: 600; letter-spacing: .045em; }
+.fn-theme--nocturne.fn-item .fn-msg { font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif; letter-spacing: .03em; }
+.fn-theme--nocturne.fn-item .fn-quiet { letter-spacing: .09em; }
+.fn-theme--nocturne .fn-hist__glyph {
+    border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    filter: drop-shadow(0 0 8px rgba(227, 199, 143, .3));
+}
+
+/* ---------- 节日祝福 · 朱砂鎏金的岁时贺笺 ----------
+   底纹是暗红洒金与两簇细线烟花，金印居中、字句也居中；
+   它和「曜夜公告」一样没有落点，只留下「岁岁常欢 · 见字如面」。 */
+.fn-theme--festival.fn-card,
+.fn-theme--festival.fn-item,
+.fn-theme--festival.fn-card:hover,
+.fn-theme--festival.fn-item:hover {
+    background-image: var(--fn-art);
+    border-color: rgba(239, 201, 135, .4);
+}
+.fn-theme--festival.fn-card {
+    padding: 2.25rem 2.1rem 1.45rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 24px 58px rgba(20, 3, 4, .5), inset 0 1px 0 rgba(255, 242, 210, .09);
+}
+.fn-theme--festival.fn-card::before {
+    left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto;
+    background:
+        radial-gradient(circle at 92% 6%, transparent 0 24px, rgba(244, 210, 152, .20) 25px 26px, transparent 27px),
+        radial-gradient(circle at 92% 6%, transparent 0 38px, rgba(244, 210, 152, .12) 39px 40px, transparent 41px),
+        radial-gradient(circle at 92% 6%, transparent 0 56px, rgba(244, 210, 152, .08) 57px 58px, transparent 59px),
+        radial-gradient(circle at 6% 92%, transparent 0 24px, rgba(244, 210, 152, .16) 25px 26px, transparent 27px),
+        radial-gradient(circle at 6% 92%, transparent 0 40px, rgba(244, 210, 152, .09) 41px 42px, transparent 43px);
+    opacity: 1;
+}
+.fn-theme--festival.fn-card::after {
+    left: .62rem; right: .62rem; top: .62rem; bottom: .62rem; height: auto;
+    border: 1px solid rgba(239, 201, 135, .26); border-radius: 5px;
+    outline: 1px solid rgba(239, 201, 135, .09); outline-offset: 3px;
+    background: none; opacity: 1; pointer-events: none;
+}
+.fn-theme--festival .fn-orb {
+    background: radial-gradient(circle at 34% 28%, #fff5d6 0%, #f1d093 38%, #c7924f 76%, #8d5c30 100%);
+    color: #4a100f;
+    font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+    box-shadow: 0 0 0 1px rgba(255, 236, 190, .36), 0 0 0 6px rgba(239, 201, 135, .12), 0 0 0 7px rgba(239, 201, 135, .34), 0 0 32px rgba(239, 167, 91, .42);
+    text-shadow: 0 1px 0 rgba(255, 247, 220, .45);
+}
+.fn-tpl.fn-theme--festival.is-active .fn-orb {
+    box-shadow: 0 0 0 1px rgba(255, 236, 190, .45), 0 0 0 6px rgba(239, 201, 135, .16), 0 0 0 7px rgba(239, 201, 135, .45), 0 0 38px rgba(239, 167, 91, .7);
+}
+.fn-theme--festival.fn-card .fn-card__head { flex-direction: column; align-items: center; gap: .9rem; text-align: center; }
+.fn-theme--festival.fn-card .fn-card__meta { flex: none; }
+.fn-theme--festival.fn-card .fn-eyebrow { justify-content: center; flex-wrap: wrap; font-size: .6rem; letter-spacing: .24em; color: #f3d59e; }
+.fn-theme--festival.fn-card .fn-title {
+    margin-top: .55rem; color: #ffe9b8;
+    font-size: clamp(1.9rem, 3.6vw, 2.4rem); font-weight: 600;
+    line-height: 1.4; letter-spacing: .085em;
+    text-shadow: 0 0 26px rgba(239, 170, 92, .25);
+}
+.fn-theme--festival.fn-card .fn-msg {
+    margin-top: .1rem; padding: 0 .3rem;
+    font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    font-size: .93rem; line-height: 2.05; letter-spacing: .045em;
+    color: rgba(255, 240, 214, .8);
+}
+.fn-theme--festival.fn-card .fn-msg::before {
+    content: '✦  ✦  ✦'; display: block;
+    margin: .45rem 0 .75rem; padding-left: .55em;
+    color: rgba(239, 201, 135, .62); font-size: .54rem; letter-spacing: .58em; line-height: 1;
+}
+.fn-theme--festival.fn-card .fn-card__foot {
+    flex-direction: column-reverse; align-items: center; justify-content: center;
+    gap: .55rem; margin-top: 1.25rem; padding-top: 1rem;
+    border-top-color: rgba(239, 201, 135, .2);
+}
+.fn-theme--festival.fn-card .fn-card__time { font-size: .6rem; letter-spacing: .16em; opacity: .48; }
+.fn-theme--festival.fn-card .fn-atts { margin-top: 1.1rem; text-align: left; }
+.fn-theme--festival.fn-card .fn-att { border-color: rgba(239, 201, 135, .22); background: rgba(255, 211, 147, .055); }
+.fn-theme--festival.fn-card .fn-att:hover, .fn-theme--festival.fn-card .fn-att:focus-visible {
+    border-color: rgba(239, 201, 135, .52); background: rgba(255, 211, 147, .11);
+}
+.fn-theme--festival.fn-card .fn-card__quietmark { color: #f3d69d; letter-spacing: .22em; }
+.fn-theme--festival.fn-item { border-radius: 12px; padding: .86rem .82rem .8rem; }
+.fn-theme--festival.fn-item::after {
+    content: ''; position: absolute; inset: .26rem; border: 1px solid rgba(239, 201, 135, .17);
+    border-radius: 8px; pointer-events: none;
+}
+.fn-theme--festival.fn-item .fn-orb { width: 34px; height: 34px; font-size: 1rem; margin-top: .1rem; }
+.fn-theme--festival.fn-item .fn-title { color: #ffe7b2; font-weight: 600; letter-spacing: .045em; }
+.fn-theme--festival.fn-item .fn-msg { font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif; letter-spacing: .025em; }
+.fn-theme--festival.fn-item .fn-quiet { letter-spacing: .06em; font-size: .55rem; }
+.fn-theme--festival .fn-hist__glyph {
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(239, 201, 135, .18), 0 0 16px rgba(239, 167, 91, .35);
+}
+
 /* ---------- 移动端 ---------- */
 @media (max-width: 575.98px) {
     .notif-dropdown { position: fixed; left: 10px; right: 10px; top: 62px; width: auto; max-height: 78vh; margin-top: 0; }
@@ -340,6 +549,16 @@
     .fn-card .fn-msg { font-size: .88rem; line-height: 1.82; }
     .fn-card__foot { flex-wrap: wrap; }
     .fn-card__cta { padding: .46rem .9rem; font-size: .72rem; }
+    .fn-theme--nocturne.fn-card { padding: 1.75rem 1.05rem 1.2rem; border-radius: 7px; }
+    .fn-theme--nocturne.fn-card::after { left: .42rem; right: .42rem; top: .42rem; bottom: .42rem; }
+    .fn-theme--nocturne.fn-card .fn-title { font-size: 1.5rem; letter-spacing: .06em; }
+    .fn-theme--nocturne.fn-card .fn-msg { font-size: .88rem; line-height: 2; }
+    .fn-theme--festival.fn-card { padding: 1.85rem 1.05rem 1.2rem; border-radius: 10px; }
+    .fn-theme--festival.fn-card::after { left: .42rem; right: .42rem; top: .42rem; bottom: .42rem; }
+    .fn-theme--festival.fn-card .fn-title { font-size: 1.55rem; letter-spacing: .06em; }
+    .fn-theme--festival.fn-card .fn-msg { font-size: .88rem; line-height: 2; }
+    .fn-theme--festival.fn-item .fn-orb { width: 30px; height: 30px; font-size: .88rem; }
+    .fn-theme--festival.fn-item .fn-quiet { font-size: .5rem; letter-spacing: .02em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

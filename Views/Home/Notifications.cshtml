@@ -1,220 +1,119 @@
 @model List<MyPersonalWebsite.Models.Notification>
-
 @{
     ViewData["Title"] = "我的通知";
+    var featureList = Model.Where(n => !string.IsNullOrWhiteSpace(n.FeatureKey)).OrderByDescending(n => n.CreatedAt).ToList();
+    var legacyList = Model.Where(n => string.IsNullOrWhiteSpace(n.FeatureKey)).OrderByDescending(n => n.CreatedAt).ToList();
 }
+@Html.AntiForgeryToken()
 
-<style>
-    .notif-page {
-        max-width: 780px;
-        margin: 0 auto;
-        padding: 1rem;
-    }
+<section class="eui-masthead" aria-labelledby="inboxTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">Inbox · 我的通知</span>
+        <h1 class="eui-masthead__title" id="inboxTitle">每一封来信，<br /><em>都值得被看见。</em></h1>
+        <p class="eui-masthead__lead">来自人格星图与小站的专属信笺。点击卡片读取，有附件时可直接下载；有些信只供静读、没有落点，有些则会带你前往对应的功能。</p>
+    </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">N.<small>INBOX · @DateTime.Now.Year</small></div>
+</section>
 
-    .notif-page h2 {
-        color: #fff;
-        font-weight: 700;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        flex-wrap: wrap;
-    }
-
-    .notif-page h2 span {
-        font-size: 0.9rem;
-        font-weight: 400;
-        color: rgba(255,255,255,0.28);
-    }
-
-    .notif-page .page-sub {
-        color: rgba(255,255,255,0.36);
-        font-size: 0.82rem;
-        margin: -0.9rem 0 1.2rem;
-        letter-spacing: 0.04em;
-    }
-
-    .notif-card {
-        background: rgba(255,255,255,0.02);
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,0.04);
-        padding: 1.2rem 1.5rem;
-        margin-bottom: 0.8rem;
-        transition: all 0.3s ease;
-        cursor: pointer;
-    }
-
-    .notif-card:hover {
-        background: rgba(255,255,255,0.04);
-        border-color: rgba(255,255,255,0.06);
-    }
-
-    .notif-card.read {
-        opacity: 0.4;
-    }
-
-    .notif-card .notif-title {
-        color: #fff;
-        font-weight: 600;
-        font-size: 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .notif-card .notif-title .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        display: inline-block;
-        flex-shrink: 0;
-    }
-
-    .notif-card .notif-title .dot.info { background: #4facfe; }
-    .notif-card .notif-title .dot.success { background: #28a745; }
-    .notif-card .notif-title .dot.warning { background: #ffc107; }
-    .notif-card .notif-title .dot.danger { background: #dc3545; }
-
-    .notif-card .notif-msg {
-        color: rgba(255,255,255,0.5);
-        font-size: 0.9rem;
-        margin: 0.3rem 0 0.2rem;
-        line-height: 1.6;
-    }
-
-    .notif-card .notif-time {
-        color: rgba(255,255,255,0.12);
-        font-size: 0.7rem;
-    }
-
-    .notif-empty {
-        text-align: center;
-        padding: 4rem 2rem;
-        color: rgba(255,255,255,0.1);
-    }
-
-    .notif-empty .icon {
-        font-size: 4rem;
-        margin-bottom: 0.5rem;
-        opacity: 0.3;
-    }
-
-    .btn-back {
-        display: inline-block;
-        padding: 0.5rem 1.5rem;
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 40px;
-        background: rgba(255,255,255,0.02);
-        color: rgba(255,255,255,0.3);
-        text-decoration: none;
-        font-size: 0.85rem;
-        transition: all 0.3s ease;
-    }
-
-    .btn-back:hover {
-        background: rgba(255,255,255,0.04);
-        color: #fff;
-    }
-
-    .notif-legacy-note {
-        color: rgba(255,255,255,0.24);
-        font-size: 0.72rem;
-        margin: 1.2rem 0 0.4rem;
-        letter-spacing: 0.08em;
-    }
-
-    @@media (max-width: 575.98px) {
-        .notif-page { padding: 0.75rem; }
-        .notif-page h2 { font-size: 1.3rem; }
-        .btn-back { display: inline-block; }
-    }
-</style>
-
-<div class="notif-page">
-    <h2>
-        📬 我的通知
-        <span>共 @Model.Count 条</span>
-    </h2>
-    <p class="page-sub">来自人格星图与小站的专属信笺 · 点击卡片读取；有附件时可直接点击下载，已读后仍可回看并前往对应功能。</p>
-
-    <div style="margin-bottom:1rem;">
-        <a href="/" class="btn-back">← 返回首页</a>
+<div class="eui-page eui-notifications">
+    <div class="eui-notifications__bar">
+        <div>
+            <span class="eui-eyebrow">Your letters</span>
+            <h2>收件箱 <span>共 @Model.Count 条</span></h2>
+        </div>
+        <a href="/" class="eui-btn eui-btn--ghost eui-btn--sm"><i class="bi bi-arrow-left"></i> 返回首页</a>
     </div>
 
     @if (Model.Any())
     {
-        var featureList = Model.Where(n => !string.IsNullOrWhiteSpace(n.FeatureKey)).OrderByDescending(n => n.CreatedAt).ToList();
-        var legacyList = Model.Where(n => string.IsNullOrWhiteSpace(n.FeatureKey)).OrderByDescending(n => n.CreatedAt).ToList();
-
-        foreach (var n in featureList)
+        if (featureList.Any())
         {
-            var tpl = MyPersonalWebsite.Services.FeatureNotificationCatalog.Find(n.FeatureKey);
-            if (tpl == null)
-            {
-                legacyList.Add(n);
-                continue;
-            }
-            var action = string.IsNullOrWhiteSpace(n.ActionUrl) ? tpl.ActionUrl : n.ActionUrl;
-            var label = string.IsNullOrWhiteSpace(n.ActionLabel) ? tpl.ActionLabel : n.ActionLabel;
-            <article class="notif-card fn-card fn-theme--@tpl.Key @(n.IsRead ? "read" : "")"
-               data-id="@n.Id" data-action="@action" role="link" tabindex="0" aria-label="@n.Title">
-                <div class="fn-card__head">
-                    <span class="fn-orb">@tpl.Glyph</span>
-                    <span class="fn-card__meta">
-                        <span class="fn-eyebrow"><span class="fn-dot"></span>@tpl.Eyebrow@if (!n.IsRead) {<span class="fn-new">NEW</span>}</span>
-                        <span class="fn-title">@n.Title</span>
-                    </span>
-                </div>
-                <div class="fn-msg">@n.Message</div>
-                @if (n.Attachments != null && n.Attachments.Count > 0)
+            <div class="eui-notifications__list">
+                @foreach (var n in featureList)
                 {
-                    <div class="fn-atts" aria-label="附件">
-                        @foreach (var att in n.Attachments)
+                    var tpl = MyPersonalWebsite.Services.FeatureNotificationCatalog.Find(n.FeatureKey);
+                    if (tpl == null)
+                    {
+                        legacyList.Add(n);
+                        continue;
+                    }
+                    var action = string.IsNullOrWhiteSpace(n.ActionUrl) ? tpl.ActionUrl : n.ActionUrl;
+                    var label = string.IsNullOrWhiteSpace(n.ActionLabel) ? tpl.ActionLabel : n.ActionLabel;
+                    var hasAction = !string.IsNullOrWhiteSpace(action);
+                    <article class="notif-card fn-card fn-theme--@tpl.Key @(hasAction ? "" : "fn-card--linkless") @(n.IsRead ? "read" : "")"
+                       data-id="@n.Id" data-action="@action" role="@(hasAction ? "link" : "article")" tabindex="0" aria-label="@n.Title">
+                        <div class="fn-card__head">
+                            <span class="fn-orb">@tpl.Glyph</span>
+                            <span class="fn-card__meta">
+                                <span class="fn-eyebrow"><span class="fn-dot"></span>@tpl.Eyebrow@if (!n.IsRead) {<span class="fn-new">NEW</span>}</span>
+                                <span class="fn-title">@n.Title</span>
+                            </span>
+                        </div>
+                        <div class="fn-msg">@n.Message</div>
+                        @if (n.Attachments != null && n.Attachments.Count > 0)
                         {
-                            <a class="fn-att" href="@Url.Action("NotificationAttachment", "Home", new { notificationId = n.Id, attachmentId = att.Id })"
-                               data-notif-download download="@att.FileName" title="下载 @att.FileName" aria-label="下载附件 @att.FileName">
-                                <span class="fn-att__icon"><i class="bi bi-paperclip"></i></span>
-                                <span class="fn-att__main">
-                                    <span class="fn-att__name">@att.FileName</span>
-                                    <span class="fn-att__meta">@att.DisplaySize · 点击下载</span>
-                                </span>
-                                <i class="bi bi-download fn-att__dl"></i>
-                            </a>
+                            <div class="fn-atts" aria-label="附件">
+                                @foreach (var att in n.Attachments)
+                                {
+                                    <a class="fn-att" href="@Url.Action("NotificationAttachment", "Home", new { notificationId = n.Id, attachmentId = att.Id })"
+                                       data-notif-download download="@att.FileName" title="下载 @att.FileName" aria-label="下载附件 @att.FileName">
+                                        <span class="fn-att__icon"><i class="bi bi-paperclip"></i></span>
+                                        <span class="fn-att__main">
+                                            <span class="fn-att__name">@att.FileName</span>
+                                            <span class="fn-att__meta">@att.DisplaySize · 点击下载</span>
+                                        </span>
+                                        <i class="bi bi-download fn-att__dl"></i>
+                                    </a>
+                                }
+                            </div>
                         }
-                    </div>
+                        <div class="fn-card__foot">
+                            <span class="fn-card__time">@n.CreatedAt.ToString("yyyy.MM.dd · HH:mm")</span>
+                            @if (hasAction)
+                            {
+                                <span class="fn-card__cta">@label <i class="bi bi-arrow-right"></i></span>
+                            }
+                            else
+                            {
+                                <span class="fn-card__quietmark" aria-hidden="true">@(string.IsNullOrWhiteSpace(tpl.QuietLabel) ? "只此一笺 · 无需前往" : tpl.QuietLabel)</span>
+                            }
+                        </div>
+                    </article>
                 }
-                <div class="fn-card__foot">
-                    <span class="fn-card__time">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
-                    <span class="fn-card__cta">@label <i class="bi bi-arrow-right"></i></span>
-                </div>
-            </article>
+            </div>
         }
 
         if (legacyList.Any())
         {
             if (featureList.Any())
             {
-                <div class="notif-legacy-note">✦ 来自小站的其他消息</div>
+                <div class="eui-notifications__divider"><span>来自小站的其他消息</span></div>
             }
-            foreach (var n in legacyList.OrderByDescending(n => n.CreatedAt))
-            {
-                <div class="notif-card @(n.IsRead ? "read" : "")" data-id="@n.Id">
-                    <div class="notif-title">
-                        <span class="dot @n.Type"></span>
-                        @n.Title
+            <div class="eui-notifications__list">
+                @foreach (var n in legacyList.OrderByDescending(n => n.CreatedAt))
+                {
+                    <div class="notif-card @(n.IsRead ? "read" : "")" data-id="@n.Id">
+                        <div class="notif-title">
+                            <span class="dot @n.Type"></span>
+                            @n.Title
+                        </div>
+                        <div class="notif-msg">@n.Message</div>
+                        <div class="notif-time">@n.CreatedAt.ToString("yyyy.MM.dd · HH:mm")</div>
                     </div>
-                    <div class="notif-msg">@n.Message</div>
-                    <div class="notif-time">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
-                </div>
-            }
+                }
+            </div>
         }
     }
     else
     {
-        <div class="notif-empty">
-            <div class="icon">🔔</div>
-            <p>暂无通知</p>
+        <div class="eui-empty-state">
+            <span class="eui-empty-state__star"><i class="bi bi-envelope-paper"></i></span>
+            <h2>收件箱暂时很安静</h2>
+            <p>还没有新的信笺抵达。当星图更新、收到回复或有好消息时，我们会把来信放在这里等你拆阅。</p>
+            <div class="eui-btn-row" style="justify-content:center;">
+                <a class="eui-btn eui-btn--gold" href="/">回到首页看看 <i class="bi bi-arrow-right"></i></a>
+                <a class="eui-btn eui-btn--ghost" href="/Mbti">探索人格星图 <i class="bi bi-stars"></i></a>
+            </div>
         </div>
     }
 </div>
@@ -238,16 +137,11 @@
         var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
         fetch('/Home/MarkNotificationRead', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'RequestVerificationToken': token
-            },
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token },
             body: 'id=' + encodeURIComponent(id)
         })
         .then(function (r) { return r.json(); })
-        .then(function (data) {
-            if (data.success) card.classList.add('read');
-        })
+        .then(function (data) { if (data.success) card.classList.add('read'); })
         .catch(function () {})
         .then(function () {
             if (action && action.charAt(0) === '/' && action.charAt(1) !== '/' && action.indexOf('\\') === -1) {
@@ -257,7 +151,7 @@
     });
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        var card = e.target.closest('.notif-card.fn-card[role="link"]');
+        var card = e.target.closest('.notif-card.fn-card[tabindex="0"]');
         if (!card || e.target !== card) return;
         e.preventDefault();
         card.click();

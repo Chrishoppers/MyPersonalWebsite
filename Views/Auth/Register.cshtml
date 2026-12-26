@@ -1,379 +1,314 @@
+@using MyPersonalWebsite.Models
 @{
     ViewData["Title"] = "注册";
+    var isInvite = ViewBag.IsInvite == true;
+    var invite = isInvite ? ViewBag.Invite as RegistrationPass : null;
+    var passInvalid = isInvite ? ViewBag.PassInvalid as string : null;
+    var inviteToken = ViewBag.InviteToken as string ?? "";
+    var postedUsername = "";
+    var postedEmail = "";
+    if (!isInvite && Context.Request.HasFormContentType)
+    {
+        postedUsername = Context.Request.Form["username"].ToString();
+        postedEmail = Context.Request.Form["email"].ToString();
+    }
+    var inviteReady = isInvite && invite != null && string.IsNullOrEmpty(passInvalid);
 }
 
-<style>
-    .auth-container {
-        min-height: 80vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem 1.2rem;
-    }
-
-    .auth-card {
-        background: rgba(255,255,255,0.02);
-        backdrop-filter: blur(40px);
-        border: 1px solid rgba(255,255,255,0.04);
-        border-radius: 32px;
-        padding: 2.8rem 3rem;
-        max-width: 440px;
-        width: 100%;
-        box-shadow: 0 24px 80px rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
-    }
-
-    .auth-card:hover {
-        border-color: rgba(255,255,255,0.06);
-    }
-
-    .auth-card .logo {
-        text-align: center;
-        margin-bottom: 0.5rem;
-    }
-
-    .auth-card .logo h2 {
-        font-size: 1.8rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin: 0;
-    }
-
-    .auth-card .subtitle {
-        text-align: center;
-        color: rgba(255,255,255,0.2);
-        font-size: 0.85rem;
-        margin-bottom: 2rem;
-    }
-
-    .auth-card .form-group {
-        margin-bottom: 1.2rem;
-    }
-
-    .auth-card .form-group label {
-        display: block;
-        color: rgba(255,255,255,0.4);
-        font-size: 0.8rem;
-        font-weight: 500;
-        margin-bottom: 0.3rem;
-        letter-spacing: 0.04em;
-    }
-
-    .auth-card .form-group .input-wrapper {
-        position: relative;
-    }
-
-    .auth-card .form-group .input-wrapper .input-icon {
-        position: absolute;
-        left: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: rgba(255,255,255,0.08);
-        font-size: 1rem;
-    }
-
-    .auth-card .form-group input {
-        width: 100%;
-        padding: 0.8rem 1rem 0.8rem 2.8rem;
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,0.04);
-        background: rgba(255,255,255,0.02);
-        color: #fff;
-        font-size: 0.95rem;
-        transition: all 0.3s ease;
-        outline: none;
-    }
-
-    .auth-card .form-group input::placeholder {
-        color: rgba(255,255,255,0.08);
-    }
-
-    .auth-card .form-group input:focus {
-        border-color: rgba(108,60,225,0.15);
-        background: rgba(255,255,255,0.04);
-        box-shadow: 0 0 0 4px rgba(108,60,225,0.04);
-    }
-
-    .auth-card .form-group .hint {
-        color: rgba(255,255,255,0.06);
-        font-size: 0.7rem;
-        margin-top: 0.2rem;
-    }
-
-    /* 头像上传 */
-    .avatar-upload-area {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 0.5rem 0;
-    }
-
-    .avatar-upload-area .avatar-preview {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        overflow: hidden;
-        background: rgba(255,255,255,0.03);
-        border: 2px dashed rgba(255,255,255,0.06);
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        color: rgba(255,255,255,0.1);
-        transition: all 0.3s ease;
-    }
-
-    .avatar-upload-area .avatar-preview img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .avatar-upload-area .avatar-preview.has-image {
-        border-color: rgba(108,60,225,0.15);
-    }
-
-    .avatar-upload-area .upload-btn {
-        padding: 0.4rem 1.2rem;
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 30px;
-        background: rgba(255,255,255,0.02);
-        color: rgba(255,255,255,0.3);
-        font-size: 0.8rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .avatar-upload-area .upload-btn:hover {
-        background: rgba(255,255,255,0.04);
-        color: rgba(255,255,255,0.5);
-    }
-
-    .avatar-upload-area .file-input {
-        display: none;
-    }
-
-    .avatar-upload-area .hint-text {
-        color: rgba(255,255,255,0.08);
-        font-size: 0.65rem;
-    }
-
-    .auth-card .btn-primary {
-        width: 100%;
-        padding: 0.9rem;
-        border: none;
-        border-radius: 40px;
-        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
-        color: #fff;
-        font-weight: 600;
-        font-size: 0.95rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        margin-top: 0.5rem;
-    }
-
-    .auth-card .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 32px rgba(108,60,225,0.2);
-    }
-
-    .auth-card .btn-primary:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        transform: none;
-    }
-
-    .auth-card .footer-links {
-        text-align: center;
-        margin-top: 1.5rem;
-        color: rgba(255,255,255,0.12);
-        font-size: 0.85rem;
-    }
-
-    .auth-card .footer-links a {
-        color: rgba(139,92,246,0.6);
-        text-decoration: none;
-        transition: color 0.3s ease;
-    }
-
-    .auth-card .footer-links a:hover {
-        color: #8B5CF6;
-    }
-
-    .auth-card .alert {
-        padding: 0.6rem 1rem;
-        border-radius: 12px;
-        font-size: 0.85rem;
-        margin-bottom: 1rem;
-        background: rgba(220,53,69,0.06);
-        border: 1px solid rgba(220,53,69,0.06);
-        color: rgba(255,255,255,0.4);
-    }
-
-    .auth-card .alert-success {
-        background: rgba(40,167,69,0.06);
-        border-color: rgba(40,167,69,0.06);
-        color: rgba(255,255,255,0.4);
-    }
-
-    /* 本地 SVG 图形验证码 */
-    .svg-captcha-wrapper { display: flex; align-items: center; gap: 0.5rem; }
-    .svg-captcha-wrapper img { height: 52px; border-radius: 10px; cursor: pointer; flex-shrink: 0; background: #fff; border: 1px solid rgba(255,255,255,0.06); }
-    .svg-captcha-wrapper input { flex: 1; min-width: 0; padding: 0.75rem 0.9rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.03); color: #fff; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; outline: none; }
-    .svg-captcha-wrapper input:focus { border-color: rgba(108,60,225,0.2); }
-    .svg-captcha-wrapper .captcha-refresh { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.5); cursor: pointer; font-size: 1rem; }
-
-    /* 响应式 */
-    @@media (max-width: 480px) {
-        .auth-card {
-            padding: 2rem 1.5rem;
-        }
-        .avatar-upload-area {
-            flex-wrap: wrap;
-        }
-    }
-</style>
-
-<div class="auth-container">
-    <div class="auth-card">
-
-        <div class="logo">
-            <h2>✨ 注册</h2>
-        </div>
-        <p class="subtitle">创建你的账号</p>
-
-        @if (!ViewData.ModelState.IsValid)
+<section class="eui-auth eui-auth--register registration-page @(isInvite ? "registration-page--invite" : "")" aria-labelledby="registerTitle">
+    <div class="eui-auth__intro">
+        @if (isInvite)
         {
-            <div class="alert">
-                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    <p class="mb-0">@error.ErrorMessage</p>
-                }
-            </div>
+            <span class="eui-eyebrow eui-kicker">Invitation access · 专属扫码邀请</span>
+            <h1 id="registerTitle">账号资料已就绪，<br /><em>只差你的头像与密码。</em></h1>
+            <p>这是管理员为你生成的一次性注册入口。扫描二维码并完成下面两步，系统会自动完成邮箱验证与账号审核，提交后即可直接登录。</p>
+            <ol class="invite-steps" aria-label="扫码注册流程">
+                <li><span>01</span><div><strong>管理员预填资料</strong><small>用户名、邮箱等信息已经准备好，无需手动填写。</small></div></li>
+                <li><span>02</span><div><strong>设置密码并上传头像</strong><small>头像必填，仅支持常见图片格式且不超过 5MB。</small></div></li>
+                <li><span>03</span><div><strong>自动通过并登录</strong><small>无需等待审核或验证邮件，提交成功后直接进入站点。</small></div></li>
+            </ol>
+            <div class="eui-auth__quote"><span>“</span>链接仅可使用一次，请本人完成注册并妥善保管密码。</div>
         }
-
-        <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm">
-
-            <div class="form-group">
-                <label>用户名</label>
-                <div class="input-wrapper">
-                    <span class="input-icon"><i class="bi bi-person"></i></span>
-                    <input type="text" name="username" placeholder="输入用户名" required />
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>邮箱</label>
-                <div class="input-wrapper">
-                    <span class="input-icon"><i class="bi bi-envelope"></i></span>
-                    <input type="email" name="email" placeholder="输入邮箱" required />
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>密码</label>
-                <div class="input-wrapper">
-                    <span class="input-icon"><i class="bi bi-lock"></i></span>
-                    <input type="password" name="password" placeholder="至少 6 位" required minlength="6" />
-                </div>
-            </div>
-
-            <!-- 头像上传 -->
-            <div class="form-group">
-                <label>头像</label>
-                <div class="avatar-upload-area">
-                    <div class="avatar-preview" id="avatarPreview">
-                        <span><i class="bi bi-person"></i></span>
-                    </div>
-                    <div>
-                        <button type="button" class="upload-btn" onclick="document.getElementById('avatarInput').click()">
-                            📷 选择图片
-                        </button>
-                        <input type="file" id="avatarInput" name="avatar" class="file-input" accept="image/*" />
-                        <div class="hint-text">支持 JPG, PNG, GIF, WebP · 最大 5MB</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 本地图形验证码 -->
-            <div class="form-group">
-                <label>验证码</label>
-                <div class="svg-captcha-wrapper">
-                    <img id="svgCaptchaImg" src="/Captcha/Index" alt="图形验证码" title="点击刷新" onclick="refreshSvgCaptcha()" />
-                    <input type="text" id="svgCaptcha" name="svgCaptcha" placeholder="输入图中字符" maxlength="6" autocomplete="off" />
-                    <button type="button" class="captcha-refresh" onclick="refreshSvgCaptcha()">🔄</button>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-primary" id="submitBtn">注册</button>
-
-            <div class="footer-links">
-                已有账号？ <a href="/Auth/Login">立即登录</a>
-            </div>
-
-        </form>
-
+        else
+        {
+            <span class="eui-eyebrow eui-kicker">Begin your map · 创建账号</span>
+            <h1 id="registerTitle">从一颗好奇的星，<br /><em>开始你的宇宙。</em></h1>
+            <p>创建账号只需要一会儿。之后你可以保存人格星图、参与每日一问、和朋友对局，也可以在这里记录自己的成长。</p>
+            <ul class="eui-auth__points">
+                <li><i class="bi bi-stars"></i><span><strong>六重人格镜像</strong>MBTI、大五、DISC 等一次探索。</span></li>
+                <li><i class="bi bi-controller"></i><span><strong>游戏与思考</strong>把每一次登录变成一点轻松的收获。</span></li>
+                <li><i class="bi bi-people"></i><span><strong>在线连接</strong>看见谁在线，与同频的人打声招呼。</span></li>
+            </ul>
+            <div class="eui-auth__quote"><span>“</span>你不必先成为谁，才配开始探索自己。</div>
+        }
     </div>
-</div>
+
+    <div class="eui-auth__panel registration-panel">
+        @if (isInvite)
+        {
+            <div class="eui-auth__panel-head">
+                <span class="eui-auth__mini">One-time invitation · 一次性邀请</span>
+                <h2>@(inviteReady ? "完成注册" : "邀请不可用")</h2>
+                <p>@(inviteReady ? "核对管理员为你准备的资料，然后设置密码并上传头像。" : "这张扫码邀请已无法继续使用。")</p>
+            </div>
+
+            @if (!inviteReady)
+            {
+                <div class="eui-form-alert registration-alert" role="alert">
+                    <i class="bi bi-shield-exclamation"></i>
+                    <div>
+                        <strong>无法使用这张邀请</strong>
+                        <p>@(passInvalid ?? "注册通行证无效，请联系管理员重新生成")</p>
+                        @if (isInvite && inviteToken.Length == 0)
+                        {
+                            <p>注册链接缺少必要的邀请参数。</p>
+                        }
+                    </div>
+                </div>
+                <div class="registration-alt-actions">
+                    <a class="registration-btn registration-btn--primary" href="/Auth/Login"><i class="bi bi-box-arrow-in-right"></i> 前往登录</a>
+                    <a class="registration-btn registration-btn--ghost" href="/Auth/Register">普通注册</a>
+                </div>
+                <p class="registration-help">如需新的邀请，请联系管理员在后台重新生成二维码或注册链接。</p>
+            }
+            else
+            {
+                <div class="invite-identity" aria-label="管理员预填的账号资料">
+                    <div class="invite-identity__head">
+                        <span><i class="bi bi-patch-check-fill"></i> 管理员预填资料</span>
+                        <span class="invite-identity__badge">自动通过审核</span>
+                    </div>
+                    <dl class="invite-identity__grid">
+                        <div><dt>用户名</dt><dd>@invite.Username</dd></div>
+                        <div><dt>邮箱</dt><dd>@invite.Email</dd></div>
+                        @if (!string.IsNullOrWhiteSpace(invite.RealName))
+                        {
+                            <div><dt>真实姓名</dt><dd>@invite.RealName</dd></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(invite.Tag))
+                        {
+                            <div><dt>标签</dt><dd>@invite.Tag</dd></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(invite.AdminNote))
+                        {
+                            <div class="invite-identity__wide"><dt>管理员备注</dt><dd>@invite.AdminNote</dd></div>
+                        }
+                    </dl>
+                    <div class="invite-identity__expiry"><i class="bi bi-hourglass-split"></i> 邀请有效期至 @invite.ExpiresAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="eui-form-alert registration-alert" role="alert">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <div>
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors).Where(e => !string.IsNullOrWhiteSpace(e.ErrorMessage)))
+                            {
+                                <p>@error.ErrorMessage</p>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm" class="registration-form" data-mode="invite">
+                    <input type="hidden" name="pass" value="@inviteToken" />
+
+                    <div class="eui-field">
+                        <label for="regPassword">设置登录密码 <span>至少 6 位</span></label>
+                        <div class="eui-field__wrap registration-password-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" id="regPassword" name="password" placeholder="输入登录密码" autocomplete="new-password" required minlength="6" maxlength="128" />
+                            <button type="button" class="password-toggle" data-target="regPassword" aria-label="显示或隐藏密码"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="eui-field">
+                        <label for="regConfirmPassword">确认登录密码 <span>再输入一次</span></label>
+                        <div class="eui-field__wrap registration-password-wrap">
+                            <i class="bi bi-shield-lock"></i>
+                            <input type="password" id="regConfirmPassword" name="confirmPassword" placeholder="再次输入密码" autocomplete="new-password" required minlength="6" maxlength="128" />
+                            <button type="button" class="password-toggle" data-target="regConfirmPassword" aria-label="显示或隐藏密码"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="eui-field">
+                        <label for="avatarInput">上传头像 <span>必填</span></label>
+                        <div class="eui-avatar-upload registration-avatar">
+                            <div class="eui-avatar-preview" id="avatarPreview"><i class="bi bi-person"></i></div>
+                            <div class="registration-avatar__body">
+                                <button type="button" class="eui-upload-btn" id="chooseAvatarBtn" onclick="document.getElementById('avatarInput').click()"><i class="bi bi-camera"></i> 选择头像图片</button>
+                                <input type="file" id="avatarInput" name="avatar" class="eui-file-input" accept="image/jpeg,image/png,image/gif,image/webp" required />
+                                <div class="eui-field__hint">支持 JPG、PNG、GIF、WebP · 最大 5MB · 上传后自动通过头像审核</div>
+                                <div class="avatar-file-name" id="avatarFileName" aria-live="polite">尚未选择图片</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="eui-auth__submit" id="submitBtn">完成注册并直接登录 <i class="bi bi-arrow-right"></i></button>
+                    <p class="registration-help registration-help--center"><i class="bi bi-lightning-charge"></i> 提交后自动完成邮箱验证与管理员审核，无需等待。</p>
+                </form>
+
+                <div class="eui-auth__footer">已有账号？ <a href="/Auth/Login">直接登录 <i class="bi bi-arrow-up-right"></i></a></div>
+            }
+        }
+        else
+        {
+            <div class="eui-auth__panel-head">
+                <span class="eui-auth__mini">New star · 新成员登记</span>
+                <h2>注册</h2>
+                <p>填写下面几项，创建你的专属账号。</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="eui-form-alert registration-alert" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <div>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors).Where(e => !string.IsNullOrWhiteSpace(e.ErrorMessage)))
+                        {
+                            <p>@error.ErrorMessage</p>
+                        }
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm" class="registration-form" data-mode="normal">
+                <div class="eui-form-row">
+                    <div class="eui-field">
+                        <label for="regUser">用户名</label>
+                        <div class="eui-field__wrap"><i class="bi bi-person"></i><input type="text" id="regUser" name="username" value="@postedUsername" placeholder="输入用户名" autocomplete="username" required /></div>
+                    </div>
+                    <div class="eui-field">
+                        <label for="regEmail">邮箱</label>
+                        <div class="eui-field__wrap"><i class="bi bi-envelope"></i><input type="email" id="regEmail" name="email" value="@postedEmail" placeholder="输入邮箱" autocomplete="email" required /></div>
+                    </div>
+                </div>
+                <div class="eui-field">
+                    <label for="regPassword">密码</label>
+                    <div class="eui-field__wrap registration-password-wrap"><i class="bi bi-lock"></i><input type="password" id="regPassword" name="password" placeholder="至少 6 位" autocomplete="new-password" required minlength="6" /></div>
+                </div>
+                <div class="eui-field">
+                    <label for="avatarInput">头像 <span>可选</span></label>
+                    <div class="eui-avatar-upload registration-avatar">
+                        <div class="eui-avatar-preview" id="avatarPreview"><i class="bi bi-person"></i></div>
+                        <div class="registration-avatar__body">
+                            <button type="button" class="eui-upload-btn" id="chooseAvatarBtn" onclick="document.getElementById('avatarInput').click()"><i class="bi bi-camera"></i> 选择图片</button>
+                            <input type="file" id="avatarInput" name="avatar" class="eui-file-input" accept="image/jpeg,image/png,image/gif,image/webp" />
+                            <div class="eui-field__hint">支持 JPG、PNG、GIF、WebP · 最大 5MB</div>
+                            <div class="avatar-file-name" id="avatarFileName" aria-live="polite">尚未选择图片</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="eui-field">
+                    <label for="svgCaptcha">验证码</label>
+                    <div class="eui-captcha">
+                        <img id="svgCaptchaImg" src="/Captcha/Index" alt="图形验证码" title="点击刷新" onclick="refreshSvgCaptcha()" />
+                        <input type="text" id="svgCaptcha" name="svgCaptcha" placeholder="输入图中字符" maxlength="6" autocomplete="off" required />
+                        <button type="button" class="eui-captcha__refresh" onclick="refreshSvgCaptcha()" aria-label="刷新验证码" title="换一张"><i class="bi bi-arrow-repeat"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="eui-auth__submit" id="submitBtn">创建账号 <i class="bi bi-arrow-right"></i></button>
+                <div class="eui-auth__footer">已有账号？ <a href="/Auth/Login">直接登录 <i class="bi bi-arrow-up-right"></i></a></div>
+            </form>
+        }
+    </div>
+</section>
 
 <script>
-    // 头像预览
-    document.getElementById('avatarInput').addEventListener('change', function(e) {
-        const file = this.files[0];
-        if (!file) return;
-
+    (function () {
+        const form = document.getElementById('registerForm');
+        if (!form) return;
+        const isInvite = form.dataset.mode === 'invite';
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const fileName = document.getElementById('avatarFileName');
         const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        if (!allowedTypes.includes(file.type)) {
-            alert('只支持 JPG, PNG, GIF, WebP 格式');
-            this.value = '';
-            return;
+
+        if (avatarInput) {
+            avatarInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                fileName.textContent = '尚未选择图片';
+                if (!file) return;
+                if (!allowedTypes.includes(file.type)) {
+                    alert('只支持 JPG、PNG、GIF、WebP 格式');
+                    this.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('图片不能超过 5MB');
+                    this.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    avatarPreview.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = ev.target.result;
+                    img.alt = '头像预览';
+                    avatarPreview.appendChild(img);
+                    avatarPreview.classList.add('has-image');
+                };
+                reader.readAsDataURL(file);
+                fileName.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+            });
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            alert('图片不能超过 5MB');
-            this.value = '';
-            return;
+        document.querySelectorAll('.password-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const input = document.getElementById(button.dataset.target);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                button.innerHTML = '<i class="bi ' + (show ? 'bi-eye-slash' : 'bi-eye') + '"></i>';
+                button.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+            });
+        });
+
+        @if (!isInvite)
+        {
+            <text>
+            window.refreshSvgCaptcha = function () {
+                const img = document.getElementById('svgCaptchaImg');
+                const input = document.getElementById('svgCaptcha');
+                if (img) img.src = '/Captcha/Index?t=' + Date.now();
+                if (input) input.value = '';
+            };
+            </text>
+            if (ViewBag.ResetCaptcha == true)
+            {
+                <text>window.refreshSvgCaptcha();</text>
+            }
         }
 
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const preview = document.getElementById('avatarPreview');
-            preview.innerHTML = `<img src="${e.target.result}" alt="头像" />`;
-            preview.classList.add('has-image');
-        };
-        reader.readAsDataURL(file);
-    });
-
-    // 刷新本地图形验证码
-    function refreshSvgCaptcha() {
-        document.getElementById('svgCaptchaImg').src = '/Captcha/Index?t=' + Date.now();
-        document.getElementById('svgCaptcha').value = '';
-    }
-
-    // 提交表单
-    document.getElementById('registerForm').addEventListener('submit', function(e) {
-        const btn = document.getElementById('submitBtn');
-        const svg = document.getElementById('svgCaptcha').value;
-        
-        if (!svg) {
-            e.preventDefault();
-            alert('请填写图形验证码');
-            return false;
-        }
-        
-        btn.disabled = true;
-        btn.textContent = '⏳ 注册中...';
-    });
-
-    // 如果验证失败，重置验证码
-    @if (ViewBag.ResetCaptcha == true)
-    {
-        <text>
-            refreshSvgCaptcha();
-        </text>
-    }
+        form.addEventListener('submit', function (e) {
+            const password = document.getElementById('regPassword');
+            const confirm = document.getElementById('regConfirmPassword');
+            if (isInvite && password && confirm && password.value !== confirm.value) {
+                e.preventDefault();
+                alert('两次输入的密码不一致，请重新确认');
+                confirm.focus();
+                return;
+            }
+            if (isInvite && (!avatarInput || !avatarInput.files || !avatarInput.files.length)) {
+                e.preventDefault();
+                alert('请上传头像后再完成注册');
+                avatarInput && avatarInput.focus();
+                return;
+            }
+            if (!isInvite) {
+                const svg = document.getElementById('svgCaptcha');
+                if (svg && !svg.value) {
+                    e.preventDefault();
+                    alert('请填写图形验证码');
+                    return;
+                }
+            }
+            const btn = document.getElementById('submitBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = isInvite
+                    ? '正在完成注册与审核…'
+                    : '正在创建…';
+            }
+        });
+    })();
 </script>

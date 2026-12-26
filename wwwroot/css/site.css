@@ -195,12 +195,39 @@ body {
         }
 
     .nav-advanced .nav-brand {
-        font-size: 1.3rem;
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        margin-right: 1.25rem;
+        padding: 0;
+        border-radius: 4px;
+        line-height: 1;
+    }
+
+    .nav-advanced .nav-brand-logo {
+        display: block;
+        width: auto;
+        height: 42px;
+    }
+
+    .nav-advanced .nav-brand-mark {
+        display: block;
+        width: 38px;
+        height: 38px;
+        margin-right: 0.65rem;
+    }
+
+    .nav-advanced .nav-brand-label {
+        color: #F4F0E6;
+        font-size: 1.15rem;
         font-weight: 700;
-        background: var(--gradient-main);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+    }
+
+    .nav-advanced .nav-brand:focus-visible {
+        outline: 2px solid #F4C97B;
+        outline-offset: 5px;
     }
 
 /* ===== 响应式 ===== */

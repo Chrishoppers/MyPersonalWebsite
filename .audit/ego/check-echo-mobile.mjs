@@ -1,0 +1,3 @@
+﻿const task = await useTaskSpace("site-upgrade-qa-20261226");
+const p = task.page("p1");
+console.log(await p.evaluate(() => ({ status: document.querySelector("#seStatus")?.textContent, mode: document.querySelector(".se-mode.is-active")?.dataset.mode, btnPressed: [...document.querySelectorAll(".se-mode")].map(x=>x.getAttribute("aria-pressed")), round: document.querySelector("#seRound")?.textContent, start: document.querySelector("#seStartText")?.textContent, boards: document.getElementById("seBoard")?.className, resultHidden: document.querySelector("#seResult")?.hidden, iw: innerWidth, sw: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight })));

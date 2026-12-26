@@ -407,7 +407,8 @@
                 (settings.aiDurations || []).forEach(function (d) { if (Number(d.minutes) === state.minutes) meta = d; });
                 var minutesLabel = meta ? meta.label : (state.minutes + ' 分钟');
                 var questions = meta ? meta.questions : '';
-        summary = '<b>AI 智能体 · ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || '34') + ' 题 · 含 4 道注意力校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
+                var fallbackQuestions = state.minutes === 5 ? 44 : (state.minutes === 15 ? 76 : 60);
+        summary = '<b>AI 智能体 · ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || fallbackQuestions) + ' 题 · 含 4 道注意力校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
                     '<br>输出报告：MBTI 四维 + 大五交叉映射 + DISC + 九型倾向 + 霍兰德兴趣 + 依恋风格。' +
                     '<br>' + (unlimited ? '<span class="hl">管理员 · 不占用基础次数，也无需星钥。</span>' : (ov.unlock && ov.unlock.expiresAt ? '<span class="hl">本次使用 1 枚 AI 星钥（有效期至 ' + esc(fmtDate(ov.unlock.expiresAt)) + '），正常完成不占用每周基础次数；若被 AI 风控异常终止，仍会扣除本次次数。</span>' : '<span class="hl">本次使用 1 枚 AI 星钥，正常完成不占用每周基础次数。</span>'));
             } else {

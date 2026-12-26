@@ -1,0 +1,32 @@
+/* Chris hopper · The Hop Mark
+   The approved ivory + gold lockup is used as artwork, not re-typeset in CSS.
+   Header sizing (38 px desktop / 34 px compact) comes from unified.css. */
+
+.eui-header .eui-brand--lockup {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.eui-brand__logo {
+    display: block;
+    flex: none;
+    width: auto;
+}
+
+.eui-footer .eui-brand--lockup {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    text-decoration: none;
+}
+
+.eui-brand__logo--footer {
+    height: 38px;
+}

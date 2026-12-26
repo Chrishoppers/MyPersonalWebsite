@@ -1,0 +1,13 @@
+const demotask = await createTaskSpace("site-upgrade-qa-demo-20261226");
+const d = await demotask.newPage();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+await d.cdp("Emulation.setDeviceMetricsOverride", { width: 1180, height: 860, deviceScaleFactor: 1, mobile: false });
+await d.goto("http://127.0.0.1:5091/Auth/Login");
+await d.fill("input[name=username]", "demo");
+await d.fill("input[name=password]", "demo123456");
+await d.evaluate(() => document.querySelector("#loginBtn").click());
+await sleep(2500);
+console.log("demo in separate space", await d.url(), await d.title(), await d.evaluate(() => ({ hub: window.euiHub && window.euiHub.state, eui: window.EUI })));
+console.log(await demotask.tabs());
+const main = await useTaskSpace("site-upgrade-qa-20261226");
+console.log("main tab still", await main.page("p1").url());

@@ -1,0 +1,165 @@
+@{
+    ViewData["Title"] = "星轨回响";
+    ViewData["Description"] = "星轨回响：用四枚星符记住一条逐渐变长的光轨，在专注与节奏里完成今日航程。";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/star-echo.css" asp-append-version="true" />
+}
+
+<section class="eui-masthead se-masthead" aria-labelledby="echoTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">NEW SIGNAL · 星轨回响</span>
+        <h1 class="eui-masthead__title" id="echoTitle">把注意力，<br /><em>交给一束光。</em></h1>
+        <p class="eui-masthead__lead">四枚星符会依次亮起。记住它们的颜色、声音与顺序，再照着光轨回应。每一段都只比上一段长一步——不必着急，先听，再回答。</p>
+    </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">✦<small>STAR ECHO · 2026</small></div>
+</section>
+
+<div class="eui-page se-page">
+    <section class="se-game" id="starEchoGame" aria-labelledby="seGameTitle">
+        <div class="se-game__glow" aria-hidden="true"></div>
+        <header class="se-head">
+            <div class="se-head__copy">
+                <span class="se-eyebrow"><i class="bi bi-broadcast"></i> LIVE FREQUENCY</span>
+                <h2 id="seGameTitle">听一束光，记一条<em>星轨。</em></h2>
+                <p id="seModeNote">自由航行：没有终点，看看这一次能记住多长的星轨。</p>
+            </div>
+            <div class="se-mode-switch" role="group" aria-label="选择游戏模式">
+                <button type="button" class="se-mode is-active" data-mode="free" aria-pressed="true">自由航行<small>无尽星轨</small></button>
+                <button type="button" class="se-mode" data-mode="daily" aria-pressed="false">今日航程<small>12 段 · 每日星图</small></button>
+            </div>
+        </header>
+
+        <div class="se-dashboard" aria-label="本局数据">
+            <div class="se-stat">
+                <span class="se-stat__label">当前段位</span>
+                <strong id="seRound">—</strong>
+                <small id="seRoundFoot">尚未启航</small>
+            </div>
+            <div class="se-stat">
+                <span class="se-stat__label">本局得分</span>
+                <strong id="seScore">0</strong>
+                <small>每成功回应 +10</small>
+            </div>
+            <div class="se-stat">
+                <span class="se-stat__label">最佳记录</span>
+                <strong id="seBest">0</strong>
+                <small id="seBestFoot">等待第一束光</small>
+            </div>
+            <div class="se-stat se-stat--shield">
+                <span class="se-stat__label">星盾余额</span>
+                <strong id="seShield" aria-label="还剩三枚星盾">✦ ✦ ✦</strong>
+                <small id="seShieldFoot">答错会消耗一枚</small>
+            </div>
+        </div>
+
+        <div class="se-stage">
+            <div class="se-board-shell" id="seBoardShell">
+                <div class="se-board" id="seBoard" aria-label="四枚回声星符">
+                    <button type="button" class="se-pad se-pad--0" data-pad="0" aria-label="第一颗星，琥珀，键盘 A 或 1">
+                        <span class="se-pad__halo" aria-hidden="true"></span>
+                        <span class="se-pad__glyph" aria-hidden="true">✦</span>
+                        <span class="se-pad__meta" aria-hidden="true">A <i>·</i> 1</span>
+                        <span class="se-pad__name" aria-hidden="true">琥珀</span>
+                    </button>
+                    <button type="button" class="se-pad se-pad--1" data-pad="1" aria-label="第二颗星，晴空，键盘 S 或 2">
+                        <span class="se-pad__halo" aria-hidden="true"></span>
+                        <span class="se-pad__glyph" aria-hidden="true">◈</span>
+                        <span class="se-pad__meta" aria-hidden="true">S <i>·</i> 2</span>
+                        <span class="se-pad__name" aria-hidden="true">晴空</span>
+                    </button>
+                    <button type="button" class="se-pad se-pad--2" data-pad="2" aria-label="第三颗星，朝霞，键盘 K 或 3">
+                        <span class="se-pad__halo" aria-hidden="true"></span>
+                        <span class="se-pad__glyph" aria-hidden="true">✧</span>
+                        <span class="se-pad__meta" aria-hidden="true">K <i>·</i> 3</span>
+                        <span class="se-pad__name" aria-hidden="true">朝霞</span>
+                    </button>
+                    <button type="button" class="se-pad se-pad--3" data-pad="3" aria-label="第四颗星，极光，键盘 L 或 4">
+                        <span class="se-pad__halo" aria-hidden="true"></span>
+                        <span class="se-pad__glyph" aria-hidden="true">❖</span>
+                        <span class="se-pad__meta" aria-hidden="true">L <i>·</i> 4</span>
+                        <span class="se-pad__name" aria-hidden="true">极光</span>
+                    </button>
+                    <div class="se-core" aria-hidden="true">
+                        <span id="seCoreLabel">STANDBY</span>
+                        <strong id="seCoreGlyph">✧</strong>
+                        <small id="seCoreNote">等待启航</small>
+                    </div>
+                    <div class="se-lock" id="seLock" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+            </div>
+
+            <div class="se-console">
+                <div class="se-console__status">
+                    <span class="se-status-dot" id="seStatusDot" aria-hidden="true"></span>
+                    <div>
+                        <span class="se-console__label">回声频道</span>
+                        <p id="seStatus" role="status" aria-live="polite">准备好了吗？点击「开启星轨」，第一束光就会亮起。</p>
+                    </div>
+                </div>
+                <div class="se-console__actions">
+                    <button type="button" class="se-btn se-btn--gold" id="seStart"><i class="bi bi-play-fill"></i><span id="seStartText">开启星轨</span></button>
+                    <button type="button" class="se-btn se-btn--ghost" id="seReplay" disabled><i class="bi bi-arrow-repeat"></i> 重听本段</button>
+                    <button type="button" class="se-btn se-btn--icon" id="seSound" aria-pressed="false" aria-label="关闭声音" title="声音：开"><i class="bi bi-volume-up"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="se-result" id="seResult" hidden>
+            <div class="se-result__sigil" id="seResultSigil" aria-hidden="true">✦</div>
+            <div class="se-result__copy">
+                <span class="se-result__kick" id="seResultKick">航程记录</span>
+                <h3 id="seResultTitle">干得漂亮，星图记得你。</h3>
+                <p id="seResultText"></p>
+            </div>
+            <div class="se-result__actions">
+                <button type="button" class="se-btn se-btn--gold" id="seAgain"><i class="bi bi-arrow-clockwise"></i> 再来一局</button>
+                <button type="button" class="se-btn se-btn--ghost" id="seShare"><i class="bi bi-clipboard"></i> 复制今日战绩</button>
+            </div>
+        </div>
+
+        <footer class="se-foot">
+            <span><i class="bi bi-keyboard"></i> 键盘：A / S / K / L 或 1 / 2 / 3 / 4</span>
+            <span><i class="bi bi-ear"></i> 声音是一种辅助，关掉也能靠眼睛记住星轨</span>
+            <span><i class="bi bi-shield-check"></i> 三枚星盾：答错后同一段会再播放一次</span>
+        </footer>
+    </section>
+
+    <section class="se-guide" aria-labelledby="seGuideTitle">
+        <div class="se-guide__intro">
+            <span class="eui-eyebrow">A SMALL PRACTICE</span>
+            <h2 id="seGuideTitle">不是比谁手快，<br />是练习<em>把注意力带回来。</em></h2>
+            <p>星轨回响改编自经典的序列记忆游戏。我们给它加上三种长度、三枚可重来的星盾，以及一段每天不同、只属于今天的航程。</p>
+        </div>
+        <div class="se-guide__cards">
+            <article class="se-guide-card">
+                <span class="se-guide-card__no">01</span>
+                <i class="bi bi-eye"></i>
+                <h3>先看见，再回应</h3>
+                <p>播放时不用急着点。可以试着把四枚星符想成四个方位，或把相邻的光点编成一个小故事。</p>
+            </article>
+            <article class="se-guide-card">
+                <span class="se-guide-card__no">02</span>
+                <i class="bi bi-stars"></i>
+                <h3>专注也会走神</h3>
+                <p>答错并不结束。丢掉一枚星盾后，同一段星轨会再亮一次——给自己一次重新对齐的机会。</p>
+            </article>
+            <article class="se-guide-card">
+                <span class="se-guide-card__no">03</span>
+                <i class="bi bi-sunrise"></i>
+                <h3>每天一小段航程</h3>
+                <p>今日航程固定为 12 段，星图由日期生成，所有人在同一天会遇到同一条星轨。明天再来，又是新的。</p>
+            </article>
+        </div>
+    </section>
+
+    <div class="se-back">
+        <a href="/Game" class="se-back__link"><i class="bi bi-arrow-left"></i> 回到游戏星港</a>
+        <span>慢慢来，记住一束光就已经很好。</span>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/star-echo.js" asp-append-version="true"></script>
+}

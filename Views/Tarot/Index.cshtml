@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "🔮 塔罗牌占卜";
+    ViewData["Title"] = "塔罗牌占卜 · 游戏星港";
     var username = Context.Session.GetString("Username") ?? "玩家";
 }
 
@@ -601,7 +601,7 @@
 
     <div class="tarot-wrap">
         <header class="tarot-head">
-            <h1>🔮 塔罗牌占卜</h1>
+        <h1>塔罗牌占卜</h1>
             <div class="subtitle">静心 · 提问 · 洗牌 · 抽牌 · 聆听牌灵的启示</div>
             <button class="history-btn" id="historyBtn">📜 我的记录</button>
             @if ((Context.Session.GetInt32("IsAdmin") ?? 0) == 1)

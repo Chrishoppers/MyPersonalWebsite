@@ -31,6 +31,9 @@ namespace MyPersonalWebsite.Services
             PropertyNameCaseInsensitive = true
         };
 
+        /// <summary>当前请求是否已连接 Turso（否则用户等主数据退回本地 SQLite）。</summary>
+        public bool IsAvailable => _tursoAvailable;
+
         public DataSyncService(TursoService tursoService, IConfiguration configuration, IHostEnvironment environment)
         {
             _tursoService = tursoService;

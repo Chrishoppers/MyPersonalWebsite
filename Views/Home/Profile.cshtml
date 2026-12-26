@@ -367,10 +367,23 @@
     .mbti-profile-card__link:hover { background: rgba(242, 207, 141, 0.14); }
 </style>
 
-<div class="profile-container">
+<section class="eui-masthead" aria-labelledby="profileTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">Profile · 个人中心</span>
+        <h1 class="eui-masthead__title" id="profileTitle">这是你的坐标，<br /><em>也是你的专属星图。</em></h1>
+        <p class="eui-masthead__lead">在这里管理头像、昵称与账号信息，查看你的心象头衔，也能随时回到人格星图、收件箱和建造时间线。</p>
+    </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">P.<small>PERSONAL SPACE · 2026</small></div>
+</section>
+
+<div class="profile-container eui-profile-page">
     <div class="profile-card">
 
-        <h2>👤 个人信息</h2>
+        <div class="eui-profile-head">
+            <span class="eui-eyebrow">Your identity</span>
+            <h2>个人资料</h2>
+            <p>你的每一次更新都会经过审核，确保这片小宇宙真实而有序。</p>
+        </div>
 
         <!-- 心象 EIDOLON 头衔（由 /api/mbti/overview 动态加载；失败不影响个人资料） -->
         <div class="mbti-profile-card" id="mbtiProfileCard" hidden>
@@ -597,6 +610,11 @@ fetch('/Admin/GetStreakEmailStatus')
     .catch(() => {});
 </script>
 
+        <div class="eui-profile-links">
+            <a href="/Mbti/Me"><i class="bi bi-stars"></i><span><strong>人格星图</strong><small>查看我的六重镜像与头衔</small></span><i class="bi bi-arrow-up-right"></i></a>
+            <a href="/Home/Notifications"><i class="bi bi-envelope-paper"></i><span><strong>我的通知</strong><small>收阅来自星图的每一封来信</small></span><i class="bi bi-arrow-up-right"></i></a>
+            <a href="/Home/Changelog"><i class="bi bi-clock-history"></i><span><strong>更新日志</strong><small>看看这座网站如何一点点长大</small></span><i class="bi bi-arrow-up-right"></i></a>
+        </div>
     </div>
 </div>
 

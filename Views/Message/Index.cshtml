@@ -327,24 +327,34 @@
     }
 </style>
 
+<section class="eui-masthead" aria-labelledby="messageWallTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">Echo wall · 留言星环</span>
+        <h1 class="eui-masthead__title" id="messageWallTitle">让此刻的心情，<br /><em>成为一颗流动的星。</em></h1>
+        <p class="eui-masthead__lead">路过的你，留下一句话再走吧。来自不同时刻的心情，会在这里相遇、发光，汇成一片只属于访客的小宇宙。</p>
+    </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">M.<small>ECHO WALL · 2026</small></div>
+</section>
+
 <!-- ===== 弹幕舞台 ===== -->
-<div class="danmaku-container">
+<div class="danmaku-container eui-page eui-message-page">
 
     <!-- 头部 -->
     <div class="danmaku-header">
         <div>
-            <h1>💬 弹幕留言墙</h1>
+            <span class="eui-eyebrow">Live messages</span>
+            <h2>星光正在流动 <small>弹幕留言墙</small></h2>
             <div class="stats">
                 共 <strong id="totalCount">0</strong> 条弹幕 · 
                 <span id="rowCount">0</span> 行
             </div>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <a href="/Message/Create" class="btn-danmaku">✍️ 发送弹幕</a>
-            <button class="btn-danmaku secondary" onclick="refreshDanmaku()">🔄 刷新</button>
+            <a href="/Message/Create" class="btn-danmaku"><i class="bi bi-pencil-square"></i> 发送弹幕</a>
+            <button class="btn-danmaku secondary" onclick="refreshDanmaku()"><i class="bi bi-arrow-repeat"></i> 刷新</button>
             @if (isAdmin == 1)
             {
-                <a href="/Admin/Messages" class="btn-danmaku secondary" style="color:rgba(255,255,255,0.3);">⚙️ 管理</a>
+                <a href="/Admin/Messages" class="btn-danmaku secondary"><i class="bi bi-sliders"></i> 管理</a>
             }
         </div>
     </div>
@@ -355,8 +365,9 @@
             <!-- 弹幕由 JavaScript 动态渲染 -->
         </div>
         <div class="danmaku-empty" id="emptyState">
-            <div class="icon">💬</div>
-            <p>还没有弹幕，快来发第一条！</p>
+            <div class="icon"><i class="bi bi-chat-square-heart"></i></div>
+            <p>这里还很安静，来做第一个留下回声的人。</p>
+            <a href="/Message/Create" class="eui-btn eui-btn--gold eui-btn--sm">写下第一条留言 <i class="bi bi-arrow-right"></i></a>
         </div>
     </div>
 

@@ -4,112 +4,98 @@ using System.Threading.Tasks;
 
 namespace MyPersonalWebsite.Hubs
 {
+    /// <summary>
+    /// Site-wide presence and messaging hub. Presence is derived only from the
+    /// authenticated server-side session, never from a userId supplied by a client.
+    /// </summary>
     public class MessageHub : Hub
     {
-        private static readonly ConcurrentDictionary<string, int> _onlineUsers = new();
-        private static readonly ConcurrentDictionary<int, string> _userConnections = new();
+        public sealed record OnlineUser(int Id, string Username);
 
-        // ===== 在线用户跟踪 =====
-        public async Task UserOnline(int userId)
+        private static readonly object PresenceLock = new();
+        private static readonly Dictionary<int, HashSet<string>> ConnectionsByUser = new();
+        private static readonly Dictionary<string, int> UsersByConnection = new();
+        private static readonly Dictionary<int, string> Usernames = new();
+
+        public override async Task OnConnectedAsync()
         {
-            var connectionId = Context.ConnectionId;
+            var http = Context.GetHttpContext();
+            var userId = http?.Session.GetInt32("UserId");
+            var username = http?.Session.GetString("Username");
 
-            if (_userConnections.TryGetValue(userId, out var oldConnectionId))
+            if (userId is int uid && uid > 0)
             {
-                _onlineUsers.TryRemove(oldConnectionId, out _);
-                _userConnections.TryRemove(userId, out _);
+                lock (PresenceLock)
+                {
+                    if (!ConnectionsByUser.TryGetValue(uid, out var userConnections))
+                    {
+                        userConnections = new HashSet<string>();
+                        ConnectionsByUser[uid] = userConnections;
+                    }
+                    userConnections.Add(Context.ConnectionId);
+                    UsersByConnection[Context.ConnectionId] = uid;
+                    Usernames[uid] = string.IsNullOrWhiteSpace(username) ? "访客" : username!;
+                }
+                await BroadcastOnlineUsers();
             }
 
-            _onlineUsers[connectionId] = userId;
-            _userConnections[userId] = connectionId;
-
-            await BroadcastOnlineUsers();
+            await base.OnConnectedAsync();
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            var connectionId = Context.ConnectionId;
-
-            if (_onlineUsers.TryRemove(connectionId, out var userId))
+            bool changed = false;
+            lock (PresenceLock)
             {
-                _userConnections.TryRemove(userId, out _);
+                if (UsersByConnection.Remove(Context.ConnectionId, out var uid)
+                    && ConnectionsByUser.TryGetValue(uid, out var userConnections))
+                {
+                    userConnections.Remove(Context.ConnectionId);
+                    if (userConnections.Count == 0)
+                    {
+                        ConnectionsByUser.Remove(uid);
+                        Usernames.Remove(uid);
+                    }
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
                 await BroadcastOnlineUsers();
             }
 
             await base.OnDisconnectedAsync(exception);
         }
 
-        public async Task<List<int>> GetOnlineUsers()
+        /// <summary>Snapshot of distinct signed-in people currently connected.</summary>
+        public static List<OnlineUser> GetOnlineUsers()
         {
-            return _userConnections.Keys.ToList();
+            lock (PresenceLock)
+            {
+                return ConnectionsByUser.Keys
+                    .Select(id => new OnlineUser(id, Usernames.TryGetValue(id, out var name) ? name : "访客"))
+                    .OrderBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
         }
 
-        // ⭐ 供控制器读取在线状态（静态）
         public static List<int> GetOnlineUserIds()
-        {
-            return _userConnections.Keys.ToList();
-        }
+            => GetOnlineUsers().Select(u => u.Id).ToList();
 
-        public static string? GetConnectionId(int userId)
+        /// <summary>All active connections for the selected user (supports multiple tabs).</summary>
+        public static List<string> GetConnectionIds(int userId)
         {
-            return _userConnections.TryGetValue(userId, out var connId) ? connId : null;
-        }
-
-        private async Task BroadcastOnlineUsers()
-        {
-            var onlineUserIds = _userConnections.Keys.ToList();
-            await Clients.All.SendAsync("OnlineUsersUpdated", onlineUserIds);
-        }
-
-        // ============================================================
-        // ⭐ 恐怖控制方法
-        // ============================================================
-
-        // 全部用户
-        public async Task TriggerHorror(string message)
-        {
-            await Clients.All.SendAsync("HorrorInvasion", message);
-        }
-
-        // ⭐ 指定单个用户
-        public async Task TriggerHorrorToUser(int userId, string message)
-        {
-            if (_userConnections.TryGetValue(userId, out var connectionId))
+            lock (PresenceLock)
             {
-                await Clients.Client(connectionId).SendAsync("HorrorInvasion", message);
+                return ConnectionsByUser.TryGetValue(userId, out var ids) ? ids.ToList() : new List<string>();
             }
         }
 
-        // 指定多个用户
-        public async Task TriggerHorrorToUsers(List<int> userIds, string message)
-        {
-            var connectionIds = new List<string>();
-            foreach (var id in userIds)
-            {
-                if (_userConnections.TryGetValue(id, out var connId))
-                {
-                    connectionIds.Add(connId);
-                }
-            }
-            if (connectionIds.Count > 0)
-            {
-                await Clients.Clients(connectionIds).SendAsync("HorrorInvasion", message);
-            }
-        }
+        private Task BroadcastOnlineUsers()
+            => Clients.All.SendAsync("OnlineUsersUpdated", GetOnlineUserIds());
 
-        public async Task TriggerGhost(string message)
-        {
-            await Clients.All.SendAsync("GhostEvent", message);
-        }
-
-        public async Task TriggerShake(string intensity)
-        {
-            await Clients.All.SendAsync("ShakeEvent", intensity);
-        }
-
-        // ============================================================
-        // 原有方法
-        // ============================================================
+        // Existing public chat feature.
         public async Task SendNewMessage(string username, string content)
         {
             await Clients.All.SendAsync("ReceiveMessage", username, content);

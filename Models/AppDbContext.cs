@@ -20,6 +20,11 @@ namespace MyPersonalWebsite.Models
         public DbSet<BlogLike> BlogLikes { get; set; }
         public DbSet<MessageLike> MessageLikes { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<RegistrationPass> RegistrationPasses { get; set; }
+        public DbSet<EmailVerificationState> EmailVerificationStates { get; set; }
+        public DbSet<SolverSettings> SolverSettings { get; set; }
+        public DbSet<SolverUserPolicy> SolverUserPolicies { get; set; }
+        public DbSet<SolverUsageRecord> SolverUsageRecords { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -36,6 +41,25 @@ namespace MyPersonalWebsite.Models
             modelBuilder.Entity<MessageLike>()
                 .HasIndex(l => new { l.MessageId, l.UserId })
                 .IsUnique();
+
+            // 管理端一次性扫码注册通行证：令牌唯一
+            modelBuilder.Entity<RegistrationPass>()
+                .HasIndex(p => p.Token)
+                .IsUnique();
+
+            // 邮箱验证码重发状态：每个邮箱一条记录
+            modelBuilder.Entity<EmailVerificationState>()
+                .HasIndex(s => s.Email)
+                .IsUnique();
+
+            // 智能拍题：每个用户只有一条个人策略，记录按用户/时间查询
+            modelBuilder.Entity<SolverUserPolicy>()
+                .HasIndex(p => p.UserId)
+                .IsUnique();
+            modelBuilder.Entity<SolverUsageRecord>()
+                .HasIndex(r => new { r.UserId, r.CreatedAt });
+            modelBuilder.Entity<SolverUsageRecord>()
+                .HasIndex(r => r.CreatedAt);
 
             // ============================================================
             // 管理员种子数据

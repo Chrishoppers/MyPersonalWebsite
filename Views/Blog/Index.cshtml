@@ -1,250 +1,98 @@
 @model List<MyPersonalWebsite.Models.Blog>
-
 @{
-    ViewData["Title"] = "博客列表";
+    ViewData["Title"] = "博客 · 思考与手记";
+    var hasPosts = Model != null && Model.Any();
+    var likedIds = ViewBag.LikedIds as HashSet<int>;
+    var currentUserId = ViewBag.CurrentUserId as int?;
 }
+@Html.AntiForgeryToken()
 
-<style>
-    .blog-list-container {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 1rem 0;
-    }
-
-    .blog-list-header {
-        text-align: center;
-        margin-bottom: 2.5rem;
-    }
-
-    .blog-list-header h2 {
-        font-size: 2.5rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 0.3rem;
-    }
-
-    .blog-list-header p {
-        color: rgba(255,255,255,0.3);
-        font-size: 1rem;
-    }
-
-    /* 博客卡片 - 深色高级感 */
-    .blog-card {
-        background: rgba(255,255,255,0.03);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(255,255,255,0.04);
-        border-radius: 20px;
-        padding: 1.8rem 2rem;
-        margin-bottom: 1.5rem;
-        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .blog-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: linear-gradient(135deg, #8B5CF6, #EC4899);
-        opacity: 0;
-        transition: opacity 0.4s ease;
-    }
-
-    .blog-card:hover {
-        background: rgba(255,255,255,0.05);
-        transform: translateY(-4px);
-        border-color: rgba(108,60,225,0.1);
-        box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-    }
-
-    .blog-card:hover::before {
-        opacity: 1;
-    }
-
-    .blog-card .cover-image {
-        width: 100%;
-        height: 200px;
-        border-radius: 12px;
-        object-fit: cover;
-        margin-bottom: 1rem;
-        background: rgba(255,255,255,0.02);
-        border: 1px solid rgba(255,255,255,0.04);
-    }
-
-    .blog-card .cover-image-placeholder {
-        width: 100%;
-        height: 200px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, rgba(108,60,225,0.05), rgba(236,72,153,0.05));
-        border: 1px solid rgba(255,255,255,0.04);
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: rgba(255,255,255,0.1);
-        font-size: 0.9rem;
-    }
-
-    .blog-card .title {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 0.3rem;
-        text-decoration: none;
-    }
-
-    .blog-card .title a {
-        color: #fff;
-        text-decoration: none;
-        transition: color 0.3s ease;
-    }
-
-    .blog-card .title a:hover {
-        color: #8B5CF6;
-    }
-
-    .blog-card .meta {
-        color: rgba(255,255,255,0.25);
-        font-size: 0.8rem;
-        margin-bottom: 0.8rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .blog-card .summary {
-        color: rgba(255,255,255,0.5);
-        line-height: 1.7;
-        font-size: 0.95rem;
-        margin-bottom: 1rem;
-    }
-
-    .blog-card .actions {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .blog-card .actions .btn-read {
-        padding: 0.5rem 1.5rem;
-        border: 1px solid rgba(108,60,225,0.2);
-        border-radius: 40px;
-        background: rgba(108,60,225,0.05);
-        color: #8B5CF6;
-        text-decoration: none;
-        font-weight: 500;
-        font-size: 0.85rem;
-        transition: all 0.3s ease;
-    }
-
-    .blog-card .actions .btn-read:hover {
-        background: rgba(108,60,225,0.12);
-        transform: scale(1.02);
-    }
-
-    .blog-card .actions .like-btn {
-        background: none;
-        border: none;
-        color: rgba(255,255,255,0.2);
-        cursor: pointer;
-        font-size: 0.85rem;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-    }
-
-    .blog-card .actions .like-btn:hover {
-        color: #EC4899;
-    }
-
-    .blog-card .actions .like-btn.liked {
-        color: #EC4899;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 4rem 2rem;
-        background: rgba(255,255,255,0.02);
-        border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.04);
-        color: rgba(255,255,255,0.2);
-    }
-
-    .empty-state .icon {
-        font-size: 3rem;
-        margin-bottom: 0.5rem;
-        opacity: 0.3;
-    }
-</style>
-
-<div class="blog-list-container">
-    <div class="blog-list-header">
-        <h2>📖 所有文章</h2>
-        <p>分享技术、思考与成长</p>
+<section class="eui-masthead" aria-labelledby="journalTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">02 / Journal · 思考与手记</span>
+        <h1 class="eui-masthead__title" id="journalTitle">把沿途的思考，<br /><em>写进星图。</em></h1>
+        <p class="eui-masthead__lead">关于技术、成长与生活的观察。有些是认真整理的笔记，有些只是一闪而过的念头；愿它们都能成为某颗星星的光。</p>
     </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">J.<small>JOURNAL · @DateTime.Now.Year</small></div>
+</section>
 
-    @if (Model != null && Model.Any())
+<div class="eui-page eui-journal">
+    @if (hasPosts)
     {
-        foreach (var blog in Model)
-        {
-            var isLiked = ViewBag.LikedIds != null && ((HashSet<int>)ViewBag.LikedIds).Contains(blog.Id);
-            var currentUserId = ViewBag.CurrentUserId as int?;
-
-            <div class="blog-card">
-                @if (!string.IsNullOrEmpty(blog.CoverImageUrl))
-                {
-                    <img class="cover-image" src="@blog.CoverImageUrl" alt="@blog.Title" />
-                }
-                else
-                {
-                    <div class="cover-image-placeholder">📷 暂无封面</div>
-                }
-
-                <div class="title">
-                    <a href="/Blog/Details/@blog.Id">@blog.Title</a>
-                </div>
-
-                <div class="meta">
-                    <span><i class="bi bi-calendar3"></i> @blog.PublishDate.ToString("yyyy年MM月dd日")</span>
-                    <span><i class="bi bi-heart"></i> @blog.LikeCount</span>
-                </div>
-
-                <div class="summary">@blog.Summary</div>
-
-                <div class="actions">
-                    <a href="/Blog/Details/@blog.Id" class="btn-read">阅读全文 →</a>
-
-                    @if (currentUserId.HasValue)
-                    {
-                        <button class="like-btn @(isLiked ? "liked" : "")" onclick="toggleLike(@blog.Id, this)">
-                            <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
-                            <span class="like-count" id="likeCount-@blog.Id">@blog.LikeCount</span>
-                        </button>
-                    }
-                    else
-                    {
-                        <span class="like-btn" style="cursor:default;opacity:0.4;">
-                            <i class="bi bi-heart"></i> @blog.LikeCount
-                        </span>
-                    }
-                </div>
-            </div>
-        }
+        <div class="eui-journal__bar">
+            <h2>最近的手记</h2>
+            <span>@Model!.Count.ToString("D2") STORIES IN ORBIT</span>
+        </div>
+        <div class="eui-journal-grid">
+            @foreach (var blog in Model)
+            {
+                var isLiked = likedIds != null && likedIds.Contains(blog.Id);
+                <article class="eui-panel eui-blog-card">
+                    <div class="eui-blog-card__media">
+                        @if (!string.IsNullOrEmpty(blog.CoverImageUrl))
+                        {
+                            <img src="@blog.CoverImageUrl" alt="@blog.Title" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span aria-hidden="true">C.</span>
+                        }
+                    </div>
+                    <div class="eui-blog-card__body">
+                        <div class="eui-blog-card__meta">
+                            <span><i class="bi bi-calendar3"></i> @blog.PublishDate.ToString("yyyy.MM.dd")</span>
+                            <span>CH · JOURNAL</span>
+                        </div>
+                        <h2><a href="/Blog/Details/@blog.Id">@blog.Title</a></h2>
+                        <p>@blog.Summary</p>
+                        <div class="eui-blog-card__foot">
+                            <a href="/Blog/Details/@blog.Id" class="eui-text-link">阅读全文 <i class="bi bi-arrow-up-right"></i></a>
+                            @if (currentUserId.HasValue)
+                            {
+                                <button type="button" class="like-btn @(isLiked ? "liked" : "")" onclick="toggleLike(@blog.Id, this)" aria-label="喜欢这篇文章">
+                                    <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                                    <span class="like-count" id="likeCount-@blog.Id">@blog.LikeCount</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="like-btn"><i class="bi bi-heart"></i> @blog.LikeCount</span>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
     }
     else
     {
-        <div class="empty-state">
-            <div class="icon">📝</div>
-            <p>还没有博客，敬请期待！</p>
-        </div>
+        <section class="eui-panel eui-journal-empty" aria-labelledby="journalEmptyTitle">
+            <div class="eui-journal-empty__copy">
+                <span class="eui-eyebrow">Notes in progress</span>
+                <h2 id="journalEmptyTitle">第一篇手记，<em>正在路上。</em></h2>
+                <p>这里将收纳工程手记、学习笔记与偶尔的胡思乱想。空白不是停笔，是为下一颗灵感留好坐标。</p>
+                <div class="eui-journal-empty__topics">
+                    <span class="eui-chip"><i class="bi bi-code-slash"></i> 工程手记</span>
+                    <span class="eui-chip"><i class="bi bi-book"></i> 学习笔记</span>
+                    <span class="eui-chip"><i class="bi bi-pen"></i> 设计观察</span>
+                    <span class="eui-chip"><i class="bi bi-cup-hot"></i> 生活片段</span>
+                </div>
+                <div class="eui-btn-row">
+                    <a class="eui-btn eui-btn--gold" href="/">回到星图首页 <i class="bi bi-arrow-right"></i></a>
+                    <a class="eui-btn eui-btn--ghost" href="/Home/About">先认识一下我 <i class="bi bi-person"></i></a>
+                </div>
+            </div>
+            <div class="eui-journal-empty__art" aria-hidden="true">
+                <span>C.</span>
+                <i></i><i></i>
+            </div>
+        </section>
     }
+
+    <div class="eui-game-note" style="margin-top:1rem;">
+        <span><i class="bi bi-quote" style="color:var(--eui-gold);margin-right:.4rem;"></i>文字是安静的信号，写给未来某一天的你。</span>
+        <a href="/Message/Index">也去留言星环看看 <i class="bi bi-arrow-up-right"></i></a>
+    </div>
 </div>
 
 <script>
@@ -268,6 +116,7 @@
                     btn.querySelector('i').className = 'bi bi-heart';
                 }
             }
-        });
+        })
+        .catch(err => console.error('点赞失败:', err));
     }
 </script>

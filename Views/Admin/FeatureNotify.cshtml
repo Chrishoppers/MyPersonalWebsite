@@ -4,13 +4,14 @@
 @using MyPersonalWebsite.Models
 @using MyPersonalWebsite.Services
 @{
-    ViewData["Title"] = "新功能通知";
+    ViewData["Title"] = "通知信笺";
     var jsonOpts = new JsonSerializerOptions
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
     var templatesJson = JsonSerializer.Serialize(Model.Templates, jsonOpts);
+    var festivalPresetsJson = JsonSerializer.Serialize(FestivalGreetingCatalog.All, jsonOpts);
     var recipientsJson = JsonSerializer.Serialize(Model.Recipients.Select(r => new
     {
         id = r.Id,
@@ -66,7 +67,7 @@
     .fn-panel__title small { margin-left: auto; font-family: 'Inter', sans-serif; font-size: .65rem; font-weight: 400; color: rgba(235,232,255,.34); letter-spacing: .04em; }
 
     /* 模板选择 */
-    .fn-tplgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.35rem; }
+    .fn-tplgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.35rem; }
     .fn-tpl {
         position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
         padding: .72rem .72rem .7rem; border-radius: 14px; cursor: pointer; text-align: left;
@@ -84,6 +85,30 @@
     .fn-tpl .fn-orb { width: 32px; height: 32px; font-size: .98rem; box-shadow: 0 0 0 3px rgba(255,255,255,.05), 0 5px 16px var(--fn-glow); }
     .fn-tpl__name { font-family: var(--fn-title, 'Inter', sans-serif); font-size: .96rem; font-weight: 700; color: var(--fn-text); line-height: 1.2; letter-spacing: .02em; position: relative; z-index: 1; }
     .fn-tpl__kick { position: relative; z-index: 1; font-family: var(--fn-ui, 'Inter', sans-serif); font-size: .5rem; letter-spacing: .15em; text-transform: uppercase; color: var(--fn-a); opacity: .88; line-height: 1.4; }
+    .fn-linknote { display: flex; align-items: flex-start; gap: .55rem; margin: -.7rem 0 1.05rem; padding: .62rem .78rem; border-radius: 12px; border: 1px solid rgba(227,199,143,.24); background: linear-gradient(120deg, rgba(227,199,143,.09), rgba(227,199,143,.035)); color: rgba(248,238,223,.72); font-size: .68rem; line-height: 1.75; }
+    .fn-linknote[hidden] { display: none; }
+    .fn-linknote > i { flex: 0 0 auto; margin-top: .2rem; color: #e3c78f; font-size: .8rem; }
+    .fn-linknote b { color: #f3d9a8; font-weight: 600; }
+
+    /* 节日祝福：整行横幅模板 + 应景贺词灵感 */
+    .fn-tplgrid .fn-tpl[data-key="festival"] {
+        grid-column: 1 / -1; flex-direction: row; align-items: center; gap: .78rem;
+        padding: .82rem 2.1rem .82rem .95rem;
+        background-image: radial-gradient(circle at 96% 50%, rgba(255, 210, 128, .18), transparent 30%),
+            linear-gradient(110deg, var(--fn-bg), var(--fn-bg2));
+    }
+    .fn-tpl[data-key="festival"] .fn-orb { width: 37px; height: 37px; font-size: 1.08rem; }
+    .fn-tpl[data-key="festival"] .fn-tpl__name { font-size: 1.06rem; letter-spacing: .05em; }
+    .fn-tpl[data-key="festival"] .fn-tpl__kick { margin-left: auto; max-width: 46%; text-align: right; font-size: .58rem; letter-spacing: .12em; }
+    .fn-festbar { margin: -.55rem 0 1rem; padding: .68rem .75rem .72rem; border: 1px solid rgba(239, 201, 135, .2); border-radius: 13px; background: linear-gradient(120deg, rgba(90, 24, 19, .34), rgba(239, 201, 135, .035)); }
+    .fn-festbar[hidden] { display: none; }
+    .fn-festbar__head { display: flex; align-items: center; gap: .4rem; margin-bottom: .52rem; font-size: .66rem; letter-spacing: .04em; color: rgba(255, 228, 178, .7); }
+    .fn-festbar__head i { color: #efc987; font-size: .74rem; }
+    .fn-festbar__chips { display: flex; flex-wrap: wrap; gap: .38rem; }
+    .fn-festchip { appearance: none; border: 1px solid rgba(239, 201, 135, .18); border-radius: 999px; background: rgba(5, 7, 17, .28); color: rgba(255, 240, 216, .7); padding: .3rem .68rem; font-family: 'Inter', 'Microsoft YaHei', sans-serif; font-size: .66rem; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+    .fn-festchip:hover { border-color: rgba(239, 201, 135, .5); color: #fff5df; }
+    .fn-festchip:focus-visible { outline: 1px solid rgba(239, 201, 135, .7); outline-offset: 2px; }
+    .fn-festchip.is-active { border-color: rgba(239, 201, 135, .72); background: linear-gradient(120deg, rgba(239, 201, 135, .22), rgba(196, 86, 56, .2)); color: #fff3d6; box-shadow: inset 0 0 0 1px rgba(239, 201, 135, .12); }
 
     /* 表单 */
     .fn-field { margin-bottom: 1rem; }
@@ -198,7 +223,9 @@
         .fn-admin { padding: 1.4rem .6rem 3rem; }
         .fn-top { align-items: flex-start; }
         .fn-panel { padding: 1.05rem .9rem 1rem; border-radius: 18px; }
-        .fn-tplgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fn-tplgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .fn-tplgrid .fn-tpl[data-key="festival"] { gap: .6rem; padding-right: 2rem; }
+        .fn-tpl[data-key="festival"] .fn-tpl__kick { font-size: .5rem; letter-spacing: .08em; }
         .fn-modes { grid-template-columns: 1fr; }
         .fn-mode { flex-direction: row; align-items: center; justify-content: space-between; }
         .fn-sendbar { padding: .85rem .85rem; }
@@ -216,17 +243,17 @@
             <span class="sep">/</span>
             <a href="/Admin/Notifications">旧版通知管理</a>
             <span class="sep">/</span>
-            <span>新功能通知</span>
+            <span>通知信笺</span>
         </div>
 
         <div class="fn-top">
             <div>
-                <div class="fn-kicker">Notification Atelier · 新功能信笺</div>
-                <h1>让每个功能，<em>用自己的语气说话。</em></h1>
-                <p class="fn-lead">为一次更新选一件合适的信封：八种功能，八种气质。写下标题与正文，还可以附上任意类型的文件——寄出时，收件人会在站内铃铛和“我的通知”里看到这封信，同时收到一封邮件提醒。先看收件人视角的效果，再寄给全部用户、指定的人，或先寄给自己看看。</p>
+                <div class="fn-kicker">Notification Atelier · 信笺工坊</div>
+                <h1>让每一封通知，<em>都有自己的语气。</em></h1>
+                <p class="fn-lead">为一次通知选一件合适的信笺：有的自带落点，有的则完全没有功能链接，只供静读。写下标题与正文，还可以附上任意类型的文件——寄出时，收件人会在站内铃铛和“我的通知”里看到这封信，同时收到一封邮件提醒。先看收件人视角的效果，再寄给全部用户、指定的人，或先寄给自己看看。</p>
             </div>
             <div class="fn-top__tools">
-                <span class="fn-chip"><b>8</b> 种功能主题</span>
+                <span class="fn-chip"><b>@Model.Templates.Count</b> 种信笺气质</span>
                 <span class="fn-chip"><b>@totalRecipients</b> 位可收件用户</span>
                 @if (Model.EmailConfigured)
                 {
@@ -254,8 +281,16 @@
         <div class="fn-grid">
             <!-- 左：模板与文案 -->
             <section class="fn-panel">
-                <div class="fn-panel__title"><span>01</span> 选择功能 · 每一封都有自己的风格</div>
-                <div id="fnTemplateGrid" class="fn-tplgrid" role="listbox" aria-label="功能模板"></div>
+                <div class="fn-panel__title"><span>01</span> 选择信笺 · 每一封都有自己的风格</div>
+                <div id="fnTemplateGrid" class="fn-tplgrid" role="listbox" aria-label="通知信笺模板"></div>
+                <div id="fnLinkNote" class="fn-linknote" hidden>
+                    <i class="bi bi-feather"></i>
+                    <span id="fnLinkNoteText"></span>
+                </div>
+                <div id="fnFestivalBar" class="fn-festbar" hidden>
+                    <div class="fn-festbar__head"><i class="bi bi-stars"></i><span>节日祝福 · 选一个节日，一键换上应景的贺词</span></div>
+                    <div id="fnFestivalChips" class="fn-festbar__chips" role="group" aria-label="节日贺词灵感"></div>
+                </div>
 
                 <div class="fn-field">
                     <label for="fnTitle">标题 <span class="fn-counter"><span id="fnTitleCount">0</span> / 60</span></label>
@@ -265,7 +300,7 @@
 
                 <div class="fn-field" style="margin-bottom:.6rem;">
                     <label for="fnMessage">正文 <span class="fn-counter"><span id="fnMessageCount">0</span> / 500</span></label>
-                    <textarea id="fnMessage" rows="4" maxlength="500" placeholder="写下这次更新的心意……"></textarea>
+                    <textarea id="fnMessage" rows="4" maxlength="500" placeholder="写下这次想说的话……"></textarea>
                     <div class="fn-hint">支持换行，手机与下拉铃铛里都会保留分行；<b>留空</b>会自动使用模板正文。</div>
                 </div>
 
@@ -297,7 +332,7 @@
                 <div class="fn-previewwrap">
                     <div id="fnPreview"></div>
                 </div>
-                <div class="fn-previewnote">预览与收件人看到的信笺使用同一套主题。已添加的附件会显示在正文下方，收件人点击即可下载。寄出时会同步发送邮件提醒，邮件中也会列出标题、正文与附件文件名。发送后无法编辑，只可在“我的通知”里删除；如需修改文案或附件，请重新发送一封。</div>
+                <div class="fn-previewnote">预览与收件人看到的信笺使用同一套主题——没有落点的信笺（如「曜夜公告」「节日祝福」）不设功能入口，只供静读。已添加的附件会显示在正文下方，收件人点击即可下载。寄出时会同步发送邮件提醒，邮件中也会列出标题、正文与附件文件名。发送后无法编辑，只可在“我的通知”里删除；如需修改文案或附件，请重新发送一封。</div>
 
                 <div class="fn-panel__title" style="margin-top:1.35rem;"><span>03</span> 寄给谁</div>
                 <div class="fn-modes" id="fnModes" role="radiogroup" aria-label="收件范围">
@@ -336,7 +371,7 @@
             </div>
             <div class="fn-sendbar__actions">
                 <button type="button" class="fn-ghostbtn" id="fnReset"><i class="bi bi-arrow-counterclockwise"></i> 恢复模板文案</button>
-                <button type="button" class="fn-primarybtn" id="fnSend"><i class="bi bi-send"></i> 寄出这封新功能通知</button>
+                <button type="button" class="fn-primarybtn" id="fnSend"><i class="bi bi-send"></i> 寄出这封通知</button>
             </div>
         </div>
 
@@ -374,12 +409,12 @@
             }
             else
             {
-                <div class="fn-histempty">还没有寄出过新功能通知。选一个模板，先寄给自己看看效果吧 ✦</div>
+                <div class="fn-histempty">还没有寄出过通知。选一个信笺，先寄给自己看看效果吧 ✦</div>
             }
         </section>
 
         <div class="fn-footnote">
-            <span>每个功能的主题、默认文案与落点来自 FeatureNotificationCatalog；站内铃铛、“我的通知”与邮件提醒一起送达。</span>
+            <span>每个信笺的主题、默认文案与落点来自 FeatureNotificationCatalog；没有落点的信笺只供静读，不会出现任何功能链接。站内铃铛、“我的通知”与邮件提醒一起送达。</span>
             <span><a href="/Admin/Notifications">旧版通知管理</a> · <a href="/Admin/Mbti">人格星图控制台</a></span>
         </div>
     </div>
@@ -388,6 +423,7 @@
 <script>
     (function () {
         var templates = @Html.Raw(templatesJson);
+        var festivalPresets = @Html.Raw(festivalPresetsJson);
         var recipients = @Html.Raw(recipientsJson);
         var currentKey = templates.length ? templates[0].key : '';
         var selectedRecipients = {};
@@ -418,6 +454,11 @@
         var fileError = document.getElementById('fnFileError');
         var fileCount = document.getElementById('fnFileCount');
         var fileTotal = document.getElementById('fnFileTotal');
+        var linkNote = document.getElementById('fnLinkNote');
+        var linkNoteText = document.getElementById('fnLinkNoteText');
+        var festivalBar = document.getElementById('fnFestivalBar');
+        var festivalChips = document.getElementById('fnFestivalChips');
+        var festivalKey = festivalPresets.length ? festivalPresets[0].key : '';
         var attachLimits = {
             maxFiles: @NotificationAttachmentStore.MaxFiles,
             maxFileBytes: @NotificationAttachmentStore.MaxFileBytes,
@@ -514,6 +555,29 @@
             }
             return templates[0];
         }
+        function hasTemplateAction(t) {
+            return !!(t && t.actionUrl && String(t.actionUrl).trim());
+        }
+        function renderFestivalChips() {
+            festivalChips.innerHTML = festivalPresets.map(function (p) {
+                return '<button type="button" class="fn-festchip' + (p.key === festivalKey ? ' is-active' : '') + '" data-festival="' + esc(p.key) + '" aria-pressed="' + (p.key === festivalKey ? 'true' : 'false') + '">' + esc(p.name) + '</button>';
+            }).join('');
+        }
+        function applyFestivalPreset(key) {
+            var preset = null;
+            for (var i = 0; i < festivalPresets.length; i++) {
+                if (festivalPresets[i].key === key) { preset = festivalPresets[i]; break; }
+            }
+            if (!preset) return;
+            festivalKey = preset.key;
+            titleInput.value = preset.title || '';
+            messageInput.value = preset.message || '';
+            updateCounts();
+            renderPreview();
+            renderFestivalChips();
+            var active = festivalChips.querySelector('.fn-festchip.is-active');
+            if (active) active.focus({ preventScroll: true });
+        }
         function currentMode() {
             var checked = document.querySelector('input[name="fnMode"]:checked');
             return checked ? checked.value : 'all';
@@ -546,6 +610,15 @@
             }
             updateCounts();
             renderPreview();
+            var linkless = !hasTemplateAction(t);
+            linkNote.hidden = !linkless;
+            if (linkless) {
+                linkNoteText.innerHTML = '<b>「' + esc(t.name) + '」没有功能链接。</b>收件人点击卡片或铃铛里的这封信时，只会标记已读，不会跳往任何功能；邮件里也不会附上功能入口，附件仍可正常下载。';
+            }
+            var isFestival = t.key === 'festival';
+            if (isFestival && resetFields) festivalKey = festivalPresets.length ? festivalPresets[0].key : '';
+            festivalBar.hidden = !isFestival;
+            if (isFestival) renderFestivalChips();
         }
         function updateCounts() {
             titleCount.textContent = titleInput.value.length;
@@ -556,7 +629,8 @@
             if (!t) { preview.innerHTML = '<div class="fn-preview-empty">暂无模板</div>'; return; }
             var title = titleInput.value.trim() || t.title;
             var message = messageInput.value.trim() || t.message;
-            preview.innerHTML = '<div class="notif-card fn-card fn-theme--' + esc(t.key) + '" aria-hidden="true">' +
+            var hasAction = hasTemplateAction(t);
+            preview.innerHTML = '<div class="notif-card fn-card fn-theme--' + esc(t.key) + (hasAction ? '' : ' fn-card--linkless') + '" aria-hidden="true">' +
                 '<div class="fn-card__head">' +
                     '<span class="fn-orb">' + esc(t.glyph) + '</span>' +
                     '<span class="fn-card__meta">' +
@@ -568,7 +642,9 @@
                 previewAttachmentsHtml() +
                 '<div class="fn-card__foot">' +
                     '<span class="fn-card__time">刚刚 · 预览</span>' +
-                    '<span class="fn-card__cta">' + esc(t.actionLabel) + ' <i class="bi bi-arrow-right"></i></span>' +
+                    (hasAction
+                        ? '<span class="fn-card__cta">' + esc(t.actionLabel) + ' <i class="bi bi-arrow-right"></i></span>'
+                        : '<span class="fn-card__quietmark" aria-hidden="true">' + esc(t.quietLabel || '只此一笺 · 无需前往') + '</span>') +
                 '</div>' +
             '</div>';
         }
@@ -629,6 +705,11 @@
             applyTemplate(true);
             showResult(true, '已恢复为「' + tpl().name + '」模板的默认标题与正文。');
             resultBox.hidden = false;
+        });
+        festivalChips.addEventListener('click', function (e) {
+            var btn = e.target.closest('.fn-festchip');
+            if (!btn) return;
+            applyFestivalPreset(btn.getAttribute('data-festival'));
         });
         Array.prototype.forEach.call(modeRadios, function (r) {
             r.addEventListener('change', updateModeUI);
@@ -694,7 +775,7 @@
             var title = titleInput.value.trim();
             var message = messageInput.value.trim();
             if (mode !== 'self') {
-                var confirmText = '确定以「' + t.name + '」风格的标题寄出这封新功能通知吗？\n\n' + (title || t.title);
+                var confirmText = '确定以「' + t.name + '」风格的标题寄出这封通知吗？\n\n' + (title || t.title);
                 if (pendingFiles.length) confirmText += '\n\n将附带 ' + pendingFiles.length + ' 个附件（合计 ' + formatBytes(pendingTotalBytes()) + '）。';
                 confirmText += '\n\n寄出后还会向收件人发送邮件提醒。';
                 if (!window.confirm(confirmText)) return;
@@ -750,6 +831,7 @@
 
         renderTemplateGrid();
         renderRecipients();
+        renderFestivalChips();
         renderFiles();
         applyTemplate(true);
         updateModeUI();

@@ -1,0 +1,11 @@
+const task = await createTaskSpace("site-upgrade-qa-20261226");
+const page = task.page("p1");
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+await page.goto("http://127.0.0.1:5091/");
+await page.waitForSelector(".eui-hero");
+console.log("home", await page.evaluate(() => ({ title: document.title, width: innerWidth, scrollWidth: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight, header: document.querySelector('.eui-header').getBoundingClientRect().toJSON(), h1: getComputedStyle(document.querySelector('.eui-hero h1')).fontFamily, body: getComputedStyle(document.body).backgroundColor, footer: !!document.querySelector('.eui-footer') })));
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.audit/shots/after-home-desktop.png" });
+await page.evaluate(() => window.scrollTo(0, 900));
+await new Promise(r => setTimeout(r, 700));
+await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.audit/shots/after-home-worlds.png" });
+console.log(await task.tabs());

@@ -1,0 +1,13 @@
+const task = await createTaskSpace("eidolon-redesign");
+const page = task.page("p1");
+const shots = "C:/Users/CSH/Desktop/1/.audit/shots/";
+await page.goto("http://127.0.0.1:5187/");
+await page.screenshot({ path: shots + "before-home.png" });
+console.log("HOME", (await page.title()), (await page.url()));
+await page.goto("http://127.0.0.1:5187/Mbti");
+console.log("MBTI", (await page.title()), (await page.url()));
+await page.screenshot({ path: shots + "before-mbti.png" });
+await page.goto("http://127.0.0.1:5187/Auth/Login");
+await page.screenshot({ path: shots + "before-login.png" });
+console.log("LOGIN", (await page.title()), (await page.url()));
+console.log(await task.tabs());

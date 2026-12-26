@@ -27,7 +27,7 @@
 ## 使用规范
 
 - **留白**：完整标志四周至少留出 1 个圆点的直径；在横版标志里约等于标志高度的 20%。不要贴边，也不要让其他元素进入这块留白。
-- **最小尺寸**：横版完整标志建议宽度不小于 **220 px**；独立图形不小于 **24 px**。16–32 px 的浏览器标签页或小图标请使用自带圆角底瓦片的 favicon，不要直接缩小小的裸图形。
+- **最小尺寸**：横版完整标志建议宽度不小于 **180 px**（站内紧凑导航约 186 px）；独立图形不小于 **24 px**。16–32 px 的浏览器标签页或小图标请使用自带圆角底瓦片的 favicon，不要直接缩小小的裸图形。
 - **保持比例**：只做等比缩放，不拉伸、不旋转、不加投影、描边、发光或额外渐变。
 - **保持配色**：不随意更换圆点颜色，也不要把为浅色底设计的墨黑版本放到深色底上。徽章、压印等必须单色时，可以整套使用同一种墨色或月白（圆点也跟着用同色）。
 - **使用矢量源文件**：SVG 是主文件；PNG 是透明底位图导出，适合无法读取 SVG 的场景。
@@ -52,23 +52,13 @@
 | `chris-hopper-favicon-32.png` | 32 × 32 px 备用 PNG 图标 |
 | `chris-hopper-showcase.png` | 1800 × 1360 品牌提案总览图，可用于内部评审或分享 |
 
-## 后续接入（目前未改动现有页面）
+## 网站接入
 
-当前素材已经生成并放在素材目录，但网站导航里的 `bi-command` 示意图标、旧 favicon 与 `_Layout.cshtml` 都没有被修改。接入深色导航时，可在 `Views/Shared/_Layout.cshtml` 的导航品牌链接中使用：
+标志已直接接入主站，素材文件保留在 `wwwroot/images/brand/`：
 
-```html
-<a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-  <img src="~/images/brand/chris-hopper-logo-on-dark.svg"
-       alt="Chris hopper" height="38" />
-</a>
-```
+- **导航**：`Views/Shared/_Layout.cshtml` 的统一导航 `.eui-brand--lockup` 直接显示 `chris-hopper-logo-on-dark.svg` 完整字标，不再用 CSS 重排文字。图形以原始 548 × 100 比例呈现：桌面（≥ 992 px）高 38 px、宽约 208 px，紧凑屏（< 992 px）高 34 px、宽约 186 px；`alt="Chris hopper"` 在图形无法显示时提供名称。
+- **页脚**：同一份矢量完整字标用于 `.eui-brand--footer`，高 38 px、宽约 208 px，与导航使用一致的圆弧、圆点和 Manrope 字形。
+- **受限模式**：`.eui-brand__mark` 使用 `chris-hopper-mark-on-dark.svg` 独立图形（34 × 34 px），搭配 `.eui-brand__fallback` 的“资源专区”月白文字，保留入口含义。
+- **浏览器图标**：`Views/Shared/_Layout.cshtml` 的 `<head>` 声明 SVG 图标、ICO 备用图标与 180 px Apple Touch Icon；`wwwroot/favicon.ico` 已替换为新版圆角图标，供直接请求 `/favicon.ico` 的浏览器和独立布局页面回退使用。
 
-在 `Views/Shared/_Layout.cshtml` 的 `<head>` 中可声明新图标：
-
-```html
-<link rel="icon" type="image/svg+xml" href="~/images/brand/chris-hopper-favicon.svg" />
-<link rel="alternate icon" href="~/images/brand/chris-hopper-favicon.ico" />
-<link rel="apple-touch-icon" href="~/images/brand/chris-hopper-favicon-180.png" />
-```
-
-若还要兼容直接请求 `/favicon.ico` 的浏览器，可用新 ICO 替换原来的 `wwwroot/favicon.ico`。
+导航与页脚的响应式尺寸由 `wwwroot/css/unified.css` 定义，`wwwroot/css/brand.css` 仅补充标志容器的对齐并清除旧导航的边距样式，由统一布局在主题样式之后加载；不依赖旧版 `.nav-advanced` 样式。更换素材文件时保持文件名不变即可；若升级文件名，记得同步更新布局引用与根目录的 `favicon.ico`。

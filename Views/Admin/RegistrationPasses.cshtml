@@ -1,0 +1,206 @@
+@using MyPersonalWebsite.Models
+@model RegistrationPassesViewModel
+@{
+    ViewData["Title"] = "扫码注册邀请";
+    var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
+    if (isAdmin != 1)
+    {
+        Context.Response.Redirect("/Auth/Login");
+        return;
+    }
+    var nowUtc = DateTime.UtcNow;
+    var validityDays = Math.Clamp(Model.ValidityDays, 1, 30);
+    var activeCount = Model.Passes.Count(p => p.UsedAtUtc == null && p.RevokedAtUtc == null && p.ExpiresAtUtc > nowUtc);
+    var usedCount = Model.Passes.Count(p => p.UsedAtUtc != null);
+    var activeList = Model.Passes.Where(p => p.UsedAtUtc == null && p.RevokedAtUtc == null && p.ExpiresAtUtc > nowUtc).ToList();
+}
+
+<div class="eui-admin-page pass-admin-page">
+    <section class="eui-admin-hero">
+        <div class="eui-admin-hero__stars" aria-hidden="true"></div>
+        <div class="eui-admin-hero__copy">
+            <div class="eui-kicker"><span class="eui-pulse-dot"></span> INVITATION STUDIO · 一键通行</div>
+            <h1>扫码注册 <em>·</em> 邀请通行证</h1>
+            <p>输入用户资料，立即生成一码一链。用户扫码后只需设置密码、上传头像，系统会自动完成邮箱验证与账号审核，并直接登录。</p>
+            <div class="eui-admin-hero__chips">
+                <span><i class="bi bi-qr-code"></i> 动态二维码</span>
+                <span><i class="bi bi-upc-scan"></i> Code 128 条形码</span>
+                <span><i class="bi bi-lightning-charge"></i> 自动通过 · 直接登录</span>
+            </div>
+        </div>
+        <div class="eui-admin-hero__orb" aria-hidden="true">
+            <div class="eui-admin-hero__orb-ring"></div>
+            <div class="eui-admin-hero__orb-core"><i class="bi bi-person-plus"></i></div>
+            <span class="eui-admin-hero__orb-label">PASS<br />STUDIO</span>
+        </div>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message) || !string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <div class="pass-alerts">
+            @if (!string.IsNullOrWhiteSpace(Model.Message))
+            {
+                <div class="pass-alert" role="status"><i class="bi bi-check-circle"></i><span>@Model.Message</span></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Error))
+            {
+                <div class="pass-alert pass-alert--error" role="alert"><i class="bi bi-exclamation-circle"></i><span>@Model.Error</span></div>
+            }
+        </div>
+    }
+
+    <div class="pass-admin-grid">
+        <section class="eui-admin-section pass-form-section" aria-labelledby="passFormTitle">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">STEP 01 · PREPARE PROFILE</div>
+                    <h2 id="passFormTitle">录入用户资料</h2>
+                </div>
+                <span class="eui-panel-head__note">仅需填写用户名与邮箱</span>
+            </div>
+            <form asp-controller="Admin" asp-action="GenerateRegistrationPass" method="post" class="pass-form" id="passForm" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <div class="pass-field">
+                    <label for="passUsername">用户名 <span>2–30 位 · 必填</span></label>
+                    <input type="text" id="passUsername" name="username" value="@Model.Username" placeholder="例如：star_visitor" maxlength="30" required autocomplete="off" />
+                </div>
+                <div class="pass-field">
+                    <label for="passEmail">邮箱 <span>将自动通过邮箱验证</span></label>
+                    <input type="email" id="passEmail" name="email" value="@Model.Email" placeholder="name@example.com" maxlength="100" required autocomplete="off" />
+                </div>
+                <div class="pass-form-row">
+                    <div class="pass-field">
+                        <label for="passRealName">真实姓名 <span>选填</span></label>
+                        <input type="text" id="passRealName" name="realName" value="@Model.RealName" placeholder="真实姓名" maxlength="50" autocomplete="off" />
+                    </div>
+                    <div class="pass-field">
+                        <label for="passTag">用户标签 <span>选填</span></label>
+                        <input type="text" id="passTag" name="tag" value="@Model.Tag" placeholder="例如：新朋友" maxlength="40" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="pass-field">
+                    <label for="passAdminNote">管理员备注 <span>选填 · 仅注册页展示</span></label>
+                    <textarea id="passAdminNote" name="adminNote" rows="2" maxlength="300" placeholder="给这位新成员留一句话（会显示在注册页）">@Model.AdminNote</textarea>
+                </div>
+                <div class="pass-field">
+                    <label for="passValidity">邀请有效期 <span>1–30 天</span></label>
+                    <input type="number" id="passValidity" name="validityDays" value="@validityDays" min="1" max="30" step="1" required />
+                    <p class="pass-form-hint">有效期内且未使用、未撤销时，二维码、条形码与链接均可注册；每张邀请只能成功注册一次。</p>
+                </div>
+                <button type="submit" class="pass-submit" id="passSubmitBtn"><i class="bi bi-qr-code"></i> 生成二维码与条形码</button>
+            </form>
+            <div class="pass-flow-note" aria-label="自动注册流程">
+                <span><i class="bi bi-1-circle"></i><span>管理员生成邀请 → 用户扫描二维码或打开注册链接</span></span>
+                <span><i class="bi bi-2-circle"></i><span>资料自动带入，用户设置登录密码并上传头像</span></span>
+                <span><i class="bi bi-3-circle"></i><span>自动标记邮箱已验证、账号审核通过，立即登录</span></span>
+            </div>
+        </section>
+
+        <section class="eui-admin-section pass-list-section" aria-labelledby="passListTitle">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">STEP 02 · SHARE &amp; TRACK</div>
+                    <h2 id="passListTitle">注册通行证</h2>
+                </div>
+                <span class="eui-panel-head__note">可用 @activeCount 张 · 已使用 @usedCount 张 · 共 @Model.Passes.Count 张</span>
+            </div>
+
+            @if (Model.Passes.Count == 0)
+            {
+                <div class="pass-empty">
+                    <i class="bi bi-qr-code"></i>
+                    <span>还没有生成过注册邀请。</span>
+                    <small>在左侧填写用户资料，第一张通行证会出现在这里。</small>
+                </div>
+            }
+            else
+            {
+                <div class="pass-table-wrap">
+                    <table class="pass-table">
+                        <thead>
+                            <tr>
+                                <th>用户资料</th>
+                                <th>状态</th>
+                                <th>有效期 / 使用时间</th>
+                                <th>创建信息</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pass in Model.Passes)
+                            {
+                                var isUsed = pass.UsedAtUtc != null;
+                                var isRevoked = !isUsed && pass.RevokedAtUtc != null;
+                                var isExpired = !isUsed && !isRevoked && pass.ExpiresAtUtc <= nowUtc;
+                                var statusClass = isUsed ? "pass-status--used" : isExpired ? "pass-status--expired" : isRevoked ? "pass-status--revoked" : "";
+                                var statusLabel = isUsed ? "已使用" : isExpired ? "已过期" : isRevoked ? "已撤销" : "可使用";
+                                <tr>
+                                    <td>
+                                        <span class="pass-user">@pass.Username</span>
+                                        <small>@pass.Email</small>
+                                        @if (!string.IsNullOrWhiteSpace(pass.RealName) || !string.IsNullOrWhiteSpace(pass.Tag))
+                                        {
+                                            <div class="pass-sub" style="margin-top:.22rem">
+                                                @if (!string.IsNullOrWhiteSpace(pass.RealName)) { <span>@pass.RealName</span> }
+                                                @if (!string.IsNullOrWhiteSpace(pass.RealName) && !string.IsNullOrWhiteSpace(pass.Tag)) { <span> · </span> }
+                                                @if (!string.IsNullOrWhiteSpace(pass.Tag)) { <span>#@pass.Tag</span> }
+                                            </div>
+                                        }
+                                    </td>
+                                    <td><span class="pass-status @statusClass">@statusLabel</span></td>
+                                    <td>
+                                        <span class="pass-mono">@pass.ExpiresAtUtc.ToLocalTime().ToString("MM-dd HH:mm")</span>
+                                        <div class="pass-sub">
+                                            @if (isUsed)
+                                            {
+                                                <span>使用于 @(pass.UsedAtUtc!.Value.ToLocalTime().ToString("MM-dd HH:mm"))</span>
+                                            }
+                                            else if (isExpired)
+                                            {
+                                                <span>已过有效期</span>
+                                            }
+                                            else
+                                            {
+                                                <span>剩余 @Math.Max(0, (int)Math.Ceiling((pass.ExpiresAtUtc - nowUtc).TotalDays)) 天</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="pass-sub">@pass.CreatedBy</span>
+                                        <div class="pass-mono">@pass.CreatedAtUtc.ToLocalTime().ToString("MM-dd HH:mm")</div>
+                                    </td>
+                                    <td>
+                                        <div class="pass-row-actions">
+                                            <a href="/Admin/RegistrationPassDetail/@pass.Id" class="pass-mini-btn pass-mini-btn--primary" title="查看二维码、条形码与注册链接"><i class="bi bi-qr-code"></i> 查看码</a>
+                                            @if (!isUsed && !isRevoked)
+                                            {
+                                                <form asp-controller="Admin" asp-action="RevokeRegistrationPass" asp-route-id="@pass.Id" method="post" onsubmit="return confirm('确认撤销 @pass.Username 的注册通行证？撤销后二维码、条形码与链接会立即失效。');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="pass-mini-btn pass-mini-btn--danger" title="撤销通行证"><i class="bi bi-slash-circle"></i> 撤销</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="pass-detail-note"><i class="bi bi-info-circle"></i> 点击“查看码”可获取高清二维码、条形码原图、复制注册链接，或将注册入口直接发到聊天窗口。</p>
+            }
+        </section>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('passForm');
+        const btn = document.getElementById('passSubmitBtn');
+        if (!form || !btn) return;
+        form.addEventListener('submit', function () {
+            if (!form.checkValidity()) return;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> 正在生成通行证…';
+        });
+    })();
+</script>

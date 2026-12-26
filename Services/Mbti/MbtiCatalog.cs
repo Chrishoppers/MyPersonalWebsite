@@ -188,45 +188,54 @@ namespace MyPersonalWebsite.Services.Mbti
             void Mbti(string axis, int dir) => plan.Add(new MbtiPlanEntry { Type = "mbti", Kind = "mbti", System = "MBTI", Axis = axis, Direction = dir });
             void Cross(string system, string target, int dir) => plan.Add(new MbtiPlanEntry { Type = "cross", Kind = "cross", System = system, Target = target, Axis = target, Direction = dir });
 
+            // 每轴交替正/反向；奇数题量时相邻轴也交替起始方向，保证四个轴整体正反均衡。
+            void MbtiBlock(int perAxis)
+            {
+                var axes = new[] { "EI", "SN", "TF", "JP" };
+                for (var a = 0; a < axes.Length; a++)
+                {
+                    var start = (perAxis % 2 == 1 && a % 2 == 1) ? -1 : 1;
+                    for (var i = 0; i < perAxis; i++) Mbti(axes[a], i % 2 == 0 ? start : -start);
+                }
+            }
+            void Disc(int perTarget)
+            {
+                foreach (var t in new[] { "DISC_D", "DISC_I", "DISC_S", "DISC_C" })
+                    for (var i = 0; i < perTarget; i++) Cross("DISC", t, 1);
+            }
+            void Rias(int perTarget)
+            {
+                foreach (var t in new[] { "RIASEC_R", "RIASEC_I", "RIASEC_A", "RIASEC_S", "RIASEC_E", "RIASEC_C" })
+                    for (var i = 0; i < perTarget; i++) Cross("RIASEC", t, 1);
+            }
+            void BigN(int count)
+            {
+                for (var i = 0; i < count; i++) Cross("BIG_N", "BIG_N", i % 2 == 0 ? 1 : -1);
+            }
+            void Attach(int perTarget)
+            {
+                // 焦虑与回避两组各取相同题量，两组的方向相反交替，避免把依恋风格整体推向某一端。
+                for (var i = 0; i < perTarget; i++)
+                {
+                    Cross("ATTACH", "ATTACH_ANX", i % 2 == 0 ? 1 : -1);
+                    Cross("ATTACH", "ATTACH_AVOID", i % 2 == 0 ? -1 : 1);
+                }
+            }
+
             if (minutes >= 15)
             {
-                // 12 MBTI + 8 DISC + 6 RIASEC + 6 BIG_N + 6 ATTACH = 38
-                Mbti("EI", 1); Mbti("EI", -1); Mbti("EI", 1);
-                Mbti("SN", 1); Mbti("SN", -1); Mbti("SN", 1);
-                Mbti("TF", 1); Mbti("TF", -1); Mbti("TF", 1);
-                Mbti("JP", 1); Mbti("JP", -1); Mbti("JP", 1);
-                foreach (var t in new[] { "DISC_D", "DISC_I", "DISC_S", "DISC_C" }) { Cross("DISC", t, 1); Cross("DISC", t, 1); }
-                foreach (var t in new[] { "RIASEC_R", "RIASEC_I", "RIASEC_A", "RIASEC_S", "RIASEC_E", "RIASEC_C" }) Cross("RIASEC", t, 1);
-                for (int i = 0; i < 6; i++) Cross("BIG_N", "BIG_N", i % 2 == 0 ? 1 : -1);
-                for (int i = 0; i < 6; i++) Cross("ATTACH", i < 3 ? "ATTACH_ANX" : "ATTACH_AVOID", i % 3 == 2 ? -1 : 1);
+                // 24 MBTI + 16 DISC + 12 RIASEC + 10 BIG_N + 10 ATTACH = 72 内容题；+4 注意力 = 76 核心题
+                MbtiBlock(6); Disc(4); Rias(2); BigN(10); Attach(5);
             }
             else if (minutes >= 10)
             {
-                // 10 MBTI + 4 DISC + 6 RIASEC + 4 BIG_N + 6 ATTACH = 30
-                Mbti("EI", 1); Mbti("EI", -1); Mbti("EI", 1);
-                Mbti("SN", 1); Mbti("SN", -1);
-                Mbti("TF", 1); Mbti("TF", -1); Mbti("TF", 1);
-                Mbti("JP", 1); Mbti("JP", -1);
-                foreach (var t in new[] { "DISC_D", "DISC_I", "DISC_S", "DISC_C" }) Cross("DISC", t, 1);
-                foreach (var t in new[] { "RIASEC_R", "RIASEC_I", "RIASEC_A", "RIASEC_S", "RIASEC_E", "RIASEC_C" }) Cross("RIASEC", t, 1);
-                for (int i = 0; i < 4; i++) Cross("BIG_N", "BIG_N", i % 2 == 0 ? 1 : -1);
-                foreach (var t in new[] { "ATTACH_ANX", "ATTACH_ANX", "ATTACH_ANX", "ATTACH_AVOID", "ATTACH_AVOID", "ATTACH_AVOID" })
-                {
-                    var countSoFar = plan.Count(x => x.Target == t);
-                    Cross("ATTACH", t, countSoFar == 2 ? -1 : 1);
-                }
+                // 20 MBTI + 12 DISC + 12 RIASEC + 6 BIG_N + 6 ATTACH = 56 内容题；+4 注意力 = 60 核心题
+                MbtiBlock(5); Disc(3); Rias(2); BigN(6); Attach(3);
             }
             else
             {
-                // 8 MBTI + 4 DISC + 6 RIASEC + 2 BIG_N + 2 ATTACH = 22
-                Mbti("EI", 1); Mbti("EI", -1);
-                Mbti("SN", 1); Mbti("SN", -1);
-                Mbti("TF", 1); Mbti("TF", -1);
-                Mbti("JP", 1); Mbti("JP", -1);
-                foreach (var t in new[] { "DISC_D", "DISC_I", "DISC_S", "DISC_C" }) Cross("DISC", t, 1);
-                foreach (var t in new[] { "RIASEC_R", "RIASEC_I", "RIASEC_A", "RIASEC_S", "RIASEC_E", "RIASEC_C" }) Cross("RIASEC", t, 1);
-                Cross("BIG_N", "BIG_N", 1); Cross("BIG_N", "BIG_N", -1);
-                Cross("ATTACH", "ATTACH_ANX", 1); Cross("ATTACH", "ATTACH_AVOID", 1);
+                // 16 MBTI + 8 DISC + 6 RIASEC + 4 BIG_N + 6 ATTACH = 40 内容题；+4 注意力 = 44 核心题
+                MbtiBlock(4); Disc(2); Rias(1); BigN(4); Attach(3);
             }
             return plan;
         }
@@ -235,10 +244,10 @@ namespace MyPersonalWebsite.Services.Mbti
         {
             return minutes switch
             {
-                5 => (26, 8, "5 分钟 · 光年速写", "约 26 题 · 轻量扫描四维与多体系底色"),
-                10 => (34, 12, "10 分钟 · 星轨漫游", "约 34 题 · 兼顾稳定性与跨体系覆盖"),
-                15 => (42, 16, "15 分钟 · 深空测绘", "约 42 题 · 更充分的边界辨识与依恋/兴趣采样"),
-                _ => (34, 12, "10 分钟 · 星轨漫游", "约 34 题 · 兼顾稳定性与跨体系覆盖")
+                5 => (44, 14, "5 分钟 · 光年速写", "约 44 题 · 轻量扫描四维与多体系底色"),
+                10 => (60, 20, "10 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖"),
+                15 => (76, 26, "15 分钟 · 深空测绘", "约 76 题 · 更充分的边界辨识与依恋/兴趣采样"),
+                _ => (60, 20, "10 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖")
             };
         }
 

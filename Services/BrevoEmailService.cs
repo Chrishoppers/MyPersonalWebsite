@@ -126,7 +126,7 @@ namespace MyPersonalWebsite.Services
         // 1. 发送邮箱验证码
         // ============================================================
 
-        public async Task SendVerificationCodeAsync(string toEmail, string code)
+        public async Task<bool> SendVerificationCodeAsync(string toEmail, string code)
         {
             var html = $@"
                 <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #2a2a3e; border-radius: 16px; background: #0a0a0f; color: #e0e0e0;'>
@@ -142,7 +142,7 @@ namespace MyPersonalWebsite.Services
                 </div>
             ";
 
-            await SendEmailAsync(toEmail, "【Chris hopper 个人网站】邮箱验证码 ✌️", html);
+            return await SendEmailAsync(toEmail, "【Chris hopper 个人网站】邮箱验证码 ✌️", html);
         }
 
         // ============================================================

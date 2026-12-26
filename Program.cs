@@ -155,6 +155,9 @@ builder.Services.AddScoped<BoardGameService>();
 builder.Services.AddScoped<BoardGameAiService>();
 builder.Services.AddScoped<ChatModerationService>();
 builder.Services.AddScoped<QrCodeService>();
+builder.Services.AddSingleton<Code128BarcodeService>();
+builder.Services.AddScoped<RegistrationPassService>();
+builder.Services.AddScoped<EmailVerificationService>();
 builder.Services.AddScoped<CasualGameService>();
 builder.Services.AddScoped<MyPersonalWebsite.Services.Tarot.TarotService>();
 
@@ -205,6 +208,8 @@ builder.Services.AddScoped<IOcrService, CloudOcrService>();
 builder.Services.AddScoped<TesseractOcrService>();
 // Solver processing
 builder.Services.AddScoped<SolverProcessingService>();
+builder.Services.AddScoped<SolverManagementService>();
+builder.Services.AddSingleton<SolverQuotaGate>();
 
 // ⭐ PlatformVerifyService 的 HttpClient（带超时和 User-Agent）
 builder.Services.AddHttpClient<PlatformVerifyService>(client =>
@@ -244,6 +249,8 @@ using (var scope = app.Services.CreateScope())
 
         db.Database.EnsureCreated();
         Console.WriteLine("✅ 本地 SQLite 缓存已就绪");
+        await LocalSchemaUpgrader.EnsureAsync(db);
+        Console.WriteLine("✅ 本地扫码注册与邮箱重发数据表已就绪");
 
         await EnsureTursoTablesAsync(dataSync);
         await dataSync.EnsureAdminExistsAsync();
@@ -577,7 +584,10 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
         { "BoardGameChats", @"CREATE TABLE IF NOT EXISTS BoardGameChats (Id INTEGER PRIMARY KEY AUTOINCREMENT, RoomId INTEGER NOT NULL, SenderName TEXT, SenderIsGuest INTEGER DEFAULT 0, SenderSide TEXT, Content TEXT, HarmonyScore INTEGER DEFAULT 100, IsFlagged INTEGER DEFAULT 0, CreatedAt TEXT)" },
         { "BoardGamePrivacyAgreements", @"CREATE TABLE IF NOT EXISTS BoardGamePrivacyAgreements (Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER, GuestKey TEXT, Version TEXT NOT NULL, AgreedAt TEXT)" },
         { "TarotReadings", @"CREATE TABLE IF NOT EXISTS TarotReadings (Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER NOT NULL, Question TEXT, Spread TEXT, CardsJson TEXT, ResultJson TEXT, CreatedAt TEXT)" },
-        { "FeedbackReports", @"CREATE TABLE IF NOT EXISTS FeedbackReports (Id INTEGER PRIMARY KEY AUTOINCREMENT, Type TEXT NOT NULL DEFAULT 'feedback', Source TEXT DEFAULT '', Message TEXT DEFAULT '', StackTrace TEXT DEFAULT '', UserAgent TEXT DEFAULT '', UserId INTEGER, Username TEXT DEFAULT '', Status TEXT DEFAULT 'pending', AdminNote TEXT DEFAULT '', CreatedAt TEXT, ResolvedAt TEXT)" }
+        { "FeedbackReports", @"CREATE TABLE IF NOT EXISTS FeedbackReports (Id INTEGER PRIMARY KEY AUTOINCREMENT, Type TEXT NOT NULL DEFAULT 'feedback', Source TEXT DEFAULT '', Message TEXT DEFAULT '', StackTrace TEXT DEFAULT '', UserAgent TEXT DEFAULT '', UserId INTEGER, Username TEXT DEFAULT '', Status TEXT DEFAULT 'pending', AdminNote TEXT DEFAULT '', CreatedAt TEXT, ResolvedAt TEXT)" },
+        { "SolverSettings", @"CREATE TABLE IF NOT EXISTS SolverSettings (Id INTEGER PRIMARY KEY, IsEnabled INTEGER DEFAULT 1, DailyLimit INTEGER DEFAULT 10, MaxQuestionsPerRequest INTEGER DEFAULT 6, MaxImageSizeMb INTEGER DEFAULT 8, MaxQuestionChars INTEGER DEFAULT 3000, MaxTokensPerQuestion INTEGER DEFAULT 1500, SubjectScope TEXT, GradeScope TEXT, UserNotice TEXT, AnswerRequirements TEXT, UpdatedAt TEXT, UpdatedBy TEXT)" },
+        { "SolverUserPolicies", @"CREATE TABLE IF NOT EXISTS SolverUserPolicies (Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER NOT NULL UNIQUE, Username TEXT, DailyLimitOverride INTEGER, IsBlocked INTEGER DEFAULT 0, Note TEXT, UpdatedAt TEXT, UpdatedBy TEXT)" },
+        { "SolverUsageRecords", @"CREATE TABLE IF NOT EXISTS SolverUsageRecords (Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER NOT NULL, Username TEXT, RequestType TEXT, Source TEXT, ImageSizeBytes INTEGER DEFAULT 0, QuestionCount INTEGER DEFAULT 0, DetectedCount INTEGER DEFAULT 0, SuccessCount INTEGER DEFAULT 0, Status TEXT DEFAULT 'failed', QuotaConsumed INTEGER DEFAULT 0, PromptTokens INTEGER DEFAULT 0, CompletionTokens INTEGER DEFAULT 0, DurationMs INTEGER DEFAULT 0, OcrText TEXT, ProblemsJson TEXT, ErrorMessage TEXT, CreatedAt TEXT)" }
     };
 
     int successCount = 0;
@@ -615,6 +625,17 @@ async Task EnsureTursoTablesAsync(DataSyncService dataSync)
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN ActionUrl TEXT"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN ActionLabel TEXT"); } catch { }
     try { await dataSync.ExecuteSqlAsync("ALTER TABLE Notifications ADD COLUMN AttachmentsJson TEXT"); } catch { }
+
+    // 智能拍题：全站设置、个人策略与使用记录（生产 Turso 主库；幂等）
+    try
+    {
+        await dataSync.ExecuteSqlAsync(
+            "INSERT OR IGNORE INTO SolverSettings (Id, IsEnabled, DailyLimit, MaxQuestionsPerRequest, MaxImageSizeMb, MaxQuestionChars, MaxTokensPerQuestion, UpdatedAt, UpdatedBy) " +
+            "VALUES (1, 1, 10, 6, 8, 3000, 1500, datetime('now','localtime'), '系统')");
+    }
+    catch (Exception ex) { Console.WriteLine($"⚠️ 智能拍题默认设置初始化失败: {ex.Message}"); }
+    try { await dataSync.ExecuteSqlAsync("CREATE INDEX IF NOT EXISTS IX_SolverUsageRecords_User_CreatedAt ON SolverUsageRecords(UserId, CreatedAt)"); } catch { }
+    try { await dataSync.ExecuteSqlAsync("CREATE INDEX IF NOT EXISTS IX_SolverUsageRecords_CreatedAt ON SolverUsageRecords(CreatedAt)"); } catch { }
 
     Console.WriteLine($"📊 Turso 表检查完成: 成功 {successCount}");
 }

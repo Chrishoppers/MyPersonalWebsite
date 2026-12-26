@@ -1,0 +1,13 @@
+const task = await useTaskSpace("star-registration-manual");
+const page = task.page("p1");
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await new Promise(r => setTimeout(r, 500));
+await page.click("#submitBtn");
+await page.waitForFunction(() => location.pathname.includes("RegisterSuccess"), undefined, { timeout: 15000 });
+console.log("success url", await page.url());
+await new Promise(r => setTimeout(r, 1000));
+console.log("final url", await page.url(), await page.title());
+await page.evaluate(() => window.scrollTo(0, 0));
+console.log(await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.tmp-doc/shots/raw/invite-success-top.png" }));
+console.log(await page.evaluate(() => ({text: document.body.innerText.slice(0,1200), user: [...document.querySelectorAll("header a, nav a")].map(a=>a.innerText.trim()).filter(t=>t.includes("lin")||t.includes("Lin"))})));
+console.log(await page.snapshot());

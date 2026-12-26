@@ -52,26 +52,50 @@ EXPECTED_ID_TARGET = {
     "BIGN-04": "BIG_N",
     "BIGN-05": "BIG_N",
     "BIGN-06": "BIG_N",
+    "BIGN-07": "BIG_N",
+    "BIGN-08": "BIG_N",
+    "BIGN-09": "BIG_N",
+    "BIGN-10": "BIG_N",
+    "BIGN-11": "BIG_N",
+    "BIGN-12": "BIG_N",
     "DISC-D-01": "DISC_D",
     "DISC-D-02": "DISC_D",
+    "DISC-D-03": "DISC_D",
+    "DISC-D-04": "DISC_D",
     "DISC-I-01": "DISC_I",
     "DISC-I-02": "DISC_I",
+    "DISC-I-03": "DISC_I",
+    "DISC-I-04": "DISC_I",
     "DISC-S-01": "DISC_S",
     "DISC-S-02": "DISC_S",
+    "DISC-S-03": "DISC_S",
+    "DISC-S-04": "DISC_S",
     "DISC-C-01": "DISC_C",
     "DISC-C-02": "DISC_C",
+    "DISC-C-03": "DISC_C",
+    "DISC-C-04": "DISC_C",
     "RIASEC-R-01": "RIASEC_R",
+    "RIASEC-R-02": "RIASEC_R",
     "RIASEC-I-01": "RIASEC_I",
+    "RIASEC-I-02": "RIASEC_I",
     "RIASEC-A-01": "RIASEC_A",
+    "RIASEC-A-02": "RIASEC_A",
     "RIASEC-S-01": "RIASEC_S",
+    "RIASEC-S-02": "RIASEC_S",
     "RIASEC-E-01": "RIASEC_E",
+    "RIASEC-E-02": "RIASEC_E",
     "RIASEC-C-01": "RIASEC_C",
+    "RIASEC-C-02": "RIASEC_C",
     "ATTACH-ANX-01": "ATTACH_ANX",
     "ATTACH-ANX-02": "ATTACH_ANX",
     "ATTACH-ANX-03": "ATTACH_ANX",
+    "ATTACH-ANX-04": "ATTACH_ANX",
+    "ATTACH-ANX-05": "ATTACH_ANX",
     "ATTACH-AVOID-01": "ATTACH_AVOID",
     "ATTACH-AVOID-02": "ATTACH_AVOID",
     "ATTACH-AVOID-03": "ATTACH_AVOID",
+    "ATTACH-AVOID-04": "ATTACH_AVOID",
+    "ATTACH-AVOID-05": "ATTACH_AVOID",
 }
 EXPECTED_IDS = list(EXPECTED_ID_TARGET)
 EXPECTED_TARGET_COUNTS = dict(Counter(EXPECTED_ID_TARGET.values()))
@@ -81,19 +105,19 @@ EXPECTED_SYSTEM_COUNTS = dict(
 
 # 每个 target 的 direction 分布：+1 = 同意指向构念高分，-1 = 反向计分。
 EXPECTED_DIRECTION_COUNTS = {
-    "BIG_N": {1: 3, -1: 3},          # 3 正 3 反
-    "DISC_D": {1: 2},
-    "DISC_I": {1: 2},
-    "DISC_S": {1: 2},
-    "DISC_C": {1: 2},
-    "RIASEC_R": {1: 1},
-    "RIASEC_I": {1: 1},
-    "RIASEC_A": {1: 1},
-    "RIASEC_S": {1: 1},
-    "RIASEC_E": {1: 1},
-    "RIASEC_C": {1: 1},
-    "ATTACH_ANX": {1: 2, -1: 1},     # 2 正 1 反
-    "ATTACH_AVOID": {1: 2, -1: 1},   # 2 正 1 反
+    "BIG_N": {1: 6, -1: 6},          # 6 正 6 反，每个 facet 2 题
+    "DISC_D": {1: 4},
+    "DISC_I": {1: 4},
+    "DISC_S": {1: 4},
+    "DISC_C": {1: 4},
+    "RIASEC_R": {1: 2},
+    "RIASEC_I": {1: 2},
+    "RIASEC_A": {1: 2},
+    "RIASEC_S": {1: 2},
+    "RIASEC_E": {1: 2},
+    "RIASEC_C": {1: 2},
+    "ATTACH_ANX": {1: 3, -1: 2},     # 3 正 2 反
+    "ATTACH_AVOID": {1: 2, -1: 3},   # 2 正 3 反
 }
 
 # facet 约定
@@ -145,8 +169,8 @@ CHECKS = (
     ("ID", "id 唯一、在约定清单内、且与 target 一一对应"),
     ("TARGET", "system 与 target 取值合法且互相匹配"),
     ("COUNT", "总题量与各系统 / 各 target 题量符合约定"),
-    ("DIRECTION", "direction 合法且正反向分布符合约定（BIG_N 3+/3-；ATTACH 各 2+/1-；DISC/RIASEC 全 +）"),
-    ("FACET", "facet 合法且与 target / direction 对应（BIG_N 六种各 1 题）"),
+    ("DIRECTION", "direction 合法且正反向分布符合约定（BIG_N 6+/6-；ATTACH 焦虑 3+/2-、回避 2+/3-；DISC/RIASEC 全 +）"),
+    ("FACET", "facet 合法且与 target / direction 对应（BIG_N 六种各 2 题）"),
     ("TEXT", "题干唯一、16–44 汉字且不超过 56 字、第一人称、无系统名/类型字母/极端词/双重否定"),
 )
 
@@ -531,7 +555,7 @@ def validate_bank(data):
     ):
         warn("ID", "id 顺序与约定清单不同（不影响计分，仅作提醒）")
 
-    # ---- direction 分布：BIG_N 3 正 3 反；ATTACH 各维 2 正 1 反；DISC/RIASEC 全 + ----
+    # ---- direction 分布：BIG_N 6 正 6 反；ATTACH 焦虑 3+/2-、回避 2+/3-；DISC/RIASEC 全 + ----
     for target, expected_dirs in EXPECTED_DIRECTION_COUNTS.items():
         for direction, expected_n in expected_dirs.items():
             actual_n = actual_direction_counts.get((target, direction), 0)
@@ -547,13 +571,15 @@ def validate_bank(data):
                     f"target {target} 不应出现 direction={direction:+d}（应全部为 +1）",
                 )
 
-    # ---- BIG_N facet 覆盖：六种各 1 题 ----
-    expected_big_facets = Counter(BIGN_POSITIVE_FACETS + BIGN_STABILITY_FACETS)
+    # ---- BIG_N facet 覆盖：六种各 2 题（长题量下每个 facet 仍能被采样） ----
+    expected_big_facets = Counter(
+        {name: 2 for name in BIGN_POSITIVE_FACETS + BIGN_STABILITY_FACETS}
+    )
     actual_big_facets = Counter(actual_facets_by_target.get("BIG_N", Counter()))
     if actual_big_facets != expected_big_facets:
         add(
             "FACET",
-            "BIG_N 的 facet 应覆盖六种各 1 题"
+            "BIG_N 的 facet 应覆盖六种各 2 题"
             f"（{'、'.join(BIGN_POSITIVE_FACETS)} / {'、'.join(BIGN_STABILITY_FACETS)}），"
             f"实际为 {dict(actual_big_facets)}",
         )

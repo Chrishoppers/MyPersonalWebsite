@@ -2,7 +2,7 @@
 
 > 你并非一种类型，而是一片星云。
 
-> 文档版本：V1.0.2（2026-12-19）· 更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md)
+> 文档版本：V1.0.4（2026-12-26）· 历史更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md)；本轮 AI 题量扩容见第 19 节
 
 本文档说明本次为 Chris hopper 个人网站新增的「心象 EIDOLON · 人格星图」功能：它是什么、如何运行、管理员如何管理，以及如何在本地验收。功能入口为 **`/Mbti`**，管理控制台为 **`/Admin/Mbti`**。
 
@@ -12,7 +12,7 @@
 
 | 能力 | 实现位置 / 说明 |
 | --- | --- |
-| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（5 / 10 / 15 分钟，26 / 34 / 42 题） |
+| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（5 / 10 / 15 分钟，44 / 60 / 76 题，另最多 2 道追问） |
 | 详细 MBTI 计分 | 四维 × 四个面向（共 16 个面向），5 点量表；含反向题、注意力校验、边界追问 |
 | AI 智能出题 | AI 模式下逐题实时生成；在接近两端之间时追加 1–2 道更具体的情境题 |
 | AI 深度解读 | 所有模式在配置模型密钥时由大模型增强解读；无密钥或失败时自动回退本地心象推演引擎 |
@@ -39,11 +39,12 @@
 | --- | --- | --- | --- |
 | 标准版 · 星轨速测 | 40 道主轴题（每轴 10 题，覆盖 4 个面向）+ **4 道注意力校验** = **44 题** | 约 5–8 分钟 | 本周基础机会 |
 | 完整版 · 深空全析 | 80 道主轴题（每轴 20 题，每面向 5 题）+ **8 道注意力校验** = **88 题** | 约 12–18 分钟 | 本周基础机会 |
-| AI 智能体 · 超维共创 | 5 分钟 **26 题**（8 MBTI + 14 交叉体系 + 4 校验）；10 分钟 **34 题**（10 + 20 + 4）；15 分钟 **42 题**（12 + 26 + 4）；另最多 2 道边界追问 | 5 / 10 / 15 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
+| AI 智能体 · 超维共创 | 5 分钟 **44 题**（16 MBTI + 24 交叉体系 + 4 校验）；10 分钟 **60 题**（20 + 36 + 4）；15 分钟 **76 题**（24 + 48 + 4）；另最多 2 道边界追问 | 5 / 10 / 15 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
 
 - 边界追问不额外消耗机会；单次最多 2 题（后台可调 0–4）。
 - 中途离开会自动保存；再次点击任意模式会回到未完成的同一场测评，不重复消耗次数（同一用户同时只能有一场进行中的测评）。**单场测评自开始起超过 1 小时未完成会被自动撤回**（详见第 17 节）：记录保留、不生成报告/头衔，占用的配额与 AI 星钥释放。
-- AI 模式答满最低题数（5 分钟档 8 题、10 分钟档 12 题、15 分钟档 16 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
+- AI 模式答满最低题数（5 分钟档 14 题、10 分钟档 20 题、15 分钟档 26 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
+- AI 智能体题量已在 V1.0.4 扩容（详见第 19 节）：三档各含 4 道注意力校验；交叉体系题按比例从 50 题池中不重复抽取，方向与目标分布见第 19 节。
 - **过程不泄露**：`GET /api/mbti/sessions/{id}/state` 与答题接口只返回公开题目文本、序号、总题数与进度；不返回维度、方向、得分、边界判断或可信度。题目 key 为随机 GUID；测试过程中界面也不展示任何当前测算数据。此点已由自动化安全测试断言。
 
 ### 注意力校验 2.0（V1.0.2）
@@ -162,7 +163,7 @@
 - 表：`MbtiSettings`、`MbtiSessions`、`MbtiAnswers`、`MbtiProfiles`、`MbtiTitleAwards`、`MbtiUserQuotas`、`MbtiConsents`、`MbtiAiLogs`、`MbtiLocalAccounts`（仅本地演示登录）。
 - **生产云快照（2026-12-19 新增，解决容器重启丢数据）**：`MbtiTursoSnapshotStore` 在每次 MBTI 数据库 `SaveChangesAsync` 成功后，把 SQLite 整库（含所有用户的作答、报告、头衔、AI 日志、同意与配额）做 gzip 压缩并以 base64 分块写入站点 Turso 的专用表 `MbtiDbSnapshotMeta` / `MbtiDbSnapshotChunks`（最长保留最新一个版本）；应用启动时先调用 `RestoreAsync`，若云端存在快照则校验 gzip + SQLite 文件头后覆盖本地 `App_Data/mbti.db`，再执行 bootstrap。云快照失败只记录 `ILogger` 警告，不阻塞本地作答与写入。
 - 首次启动会 `EnsureCreated` 并种入默认设置；`MbtiBootstrapService` 初始化。
-- 题目/文案数据文件：`Data/mbti-core-bank.json`（80 主轴 + **16 注意力校验** + 8 追问）、`Data/mbti-cross-bank.json`（26 题）、`Data/mbti-types.json`（16 型头衔与四章解读）。这些文件通过 `MyPersonalWebsite.csproj` 的 Content 项随发布复制，运行期从 `ContentRoot/Data` 读取。若手动改题/改文案，请保持结构并通过 `scripts/validate_mbti_*.py` 校验。
+- 题目/文案数据文件：`Data/mbti-core-bank.json`（80 主轴 + **16 注意力校验** + 8 追问）、`Data/mbti-cross-bank.json`（50 题：大五 12、DISC 16、霍兰德 12、依恋 10）、`Data/mbti-types.json`（16 型头衔与四章解读）。这些文件通过 `MyPersonalWebsite.csproj` 的 Content 项随发布复制，运行期从 `ContentRoot/Data` 读取。若手动改题/改文案，请保持结构并通过 `scripts/validate_mbti_*.py` 校验。
 - 用户可见：`/Mbti/Me` 可导出 JSON、删除全部测评数据（删除后本人端即不可恢复且不重置本周次数）；`/Mbti/Privacy` 完整说明数据类别、AI 处理、公开字段、留存、权利与管理员审计保留等。
 - 公开光谱只展示用户选择可见的头衔与基础资料；完整报告、逐题答案、得分、可信度明细、AI 对话始终仅本人与管理员可见。
 - 管理员操作：可查看详情、添加备注、撤回/恢复或永久删除记录、授予自定义头衔、调整配额/星钥规则、查看 Token/费用与 AI 原文日志。关键管理操作由 `ILogger` 记录到服务器日志。
@@ -282,7 +283,7 @@
 
 CSV 说明：均为 UTF-8 BOM；`export/answers` 支持 `?publicId=` 只导出某场；`export/ai-logs` 含错误信息；`export/tokens` 按用户汇总实时模型 Token；`export/sessions` 新增终止时间、终止代码、终止判定、终止原因、是否扣除本周次数、是否消耗 AI 星钥列。查询 `GET /api/mbti/admin/sessions?status=terminated` 可筛出 AI 风控终止记录。
 
-> 另：`/Admin/FeatureNotify` 提供独立的新功能通知信笺（8 个功能主题、按主题渲染铃铛与通知中心），详见第 13 节。
+> 另：`/Admin/FeatureNotify` 提供独立的新功能通知信笺（10 个主题，其中「曜夜公告」「节日祝福」是无链接静读主题；按主题渲染铃铛与通知中心），详见第 13 节。
 
 ---
 
@@ -333,7 +334,8 @@ dotnet run --project MyPersonalWebsite.csproj
 | `scripts/ego/final-021-ai-loading.mjs` | V1.0.2 AI 过渡专项 QA：admin 开 AI 5 分钟、连续 9 题（2 注意力 + 7 普通）、430ms 时加载层/旧题未替换/选项锁定、新题耗时 ≥900ms、无错误、硬删除收尾 |
 | `scripts/ego/v103-*.mjs`、`v104-card-check.mjs`、`v105-desktop-check.mjs`、`v106-admin-ai-full.mjs`、`v107-tester-login.mjs`、`v108-viewuser-check.mjs` | **V1.0.3 专项 QA**：390/360 管理台（tabs、会话卡片、筛选、抽屉、用户卡、AI 日志卡）、1440 回归、跨用户数据（`tester` 全流程 + 管理员查看/筛选/抽屉/导出）、`tester` 密码登录与 Me 页、用户卡「查看测评」联动筛选、横向溢出检查 |
 | `scripts/tester_journey.py`、`scripts/_add_tester_account.py` | 本地演示第三账号 `tester` 初始化与真实节奏完成标准版（保留本机验证数据；不影响生产） |
-| `scripts/_test_attention_plan.py` | 读取标准 / 完整 / AI 三档 `PlanJson` 验证题量 44/88/26/34/42、注意力 4/8/4 与期望值覆盖，随后永久删除 admin 测试场次 |
+| `scripts/test_ai_question_counts.py` | **V1.0.4 AI 题量全流程 QA**（独立 5091 实例 + 隔离测试库）：AI 5/10/15 分钟计划 44/60/76、新配比与方向约束、注意力 4 题不重复、全答后核心题无重复且报告可用、提前生成门槛 14/20/26；自动永久删除测试场次 |
+| `scripts/_test_attention_plan.py` | 旧口径（V1.0.2/V1.0.3）临时探针：读取标准 / 完整 / AI 三档 `PlanJson` 验证 44/88/26/34/42、注意力 4/8/4；现已由上一个测试取代 |
 | `node --check wwwroot/js/mbti*.js wwwroot/js/eidolon-fx.js` | 前端脚本语法校验（全部通过） |
 
 > `scripts/ego/` 与 `scripts/ego-shots/` 为本次验收的浏览器脚本与截图；可按需删除，不影响站点运行。精选截图已整理到 `docs/screenshots/`（见文末画廊）。
@@ -441,9 +443,9 @@ dotnet run --project MyPersonalWebsite.csproj
 - **答题页不再启用鼠标追踪类 FX**：`eidolon-fx.js` 在 `testShell` 下跳过 `initCursor()` / `initSparks()`，不创建 `.fx-cursor-glow` / `.fx-cursor-dot`，点击不生成 `.fx-spark` / `.fx-ripple`；移除 `.test-card` 的 `.fx-glare` 追光；删除答题页的 `mountConstellation()` 调用（不再叠加第二层全屏 Canvas）。答题页保留 `.fx-aurora`、`.fx-grain`、顶部滚动进度和自有 `#testStars`。
 - **动态渲染不再补挂 FX**：`MutationObserver` 仅在 `!testShell` 时启用，逐题替换 DOM 不再反复扫描/挂载 FX 节点。
 - **交卷后恢复**：报告页及其他页面仍是完整 Aether FX；实测进入 `/Mbti/Report/...` 后 `cursorGlow=1`、`cursorGlowOn=1`、`cursorDotOn=1`、`constellation=1`、`glare=15`，星尘光标、追光与星轨粒子恢复。
-- **慢进度条**：`mbti-test.js` 新增 `progressAnim` 与 rAF `progressTick()`。真实题号 label 与 `aria-valuetext` 始终来自服务端；视觉值在每题内按 14 秒 `1-(1-t)^2.4` 缓爬到 `真实进度 + creepCap`（AI 26 题时约 +2.2%，上限 99.4%），切题后以约 430ms 时间常数平滑追赶新目标，约 30ms 写入一次填充/彗星/百分比/`aria-valuenow`；14 秒后自动停止 rAF，不空转。真实进度只增不减，视觉值绝不回退；`prefers-reduced-motion: reduce` 时绕过缓动，直接显示服务端真实百分比。
+- **慢进度条**：`mbti-test.js` 新增 `progressAnim` 与 rAF `progressTick()`。真实题号 label 与 `aria-valuetext` 始终来自服务端；视觉值在每题内按 14 秒 `1-(1-t)^2.4` 缓爬到 `真实进度 + creepCap`，其中 `creepCap = clamp(100 / planned * 0.6, 0.9, 2.2)`（V1.0.4 的 44 / 60 / 76 题分别约 +1.36% / +1.0% / +0.9%；旧 26 题时为 +2.2%），上限 99.4%。切题后以约 430ms 时间常数平滑追赶新目标，约 30ms 写入一次填充/彗星/百分比/`aria-valuenow`；14 秒后自动停止 rAF，不空转。真实进度只增不减，视觉值绝不回退；`prefers-reduced-motion: reduce` 时绕过缓动，直接显示服务端真实百分比。
 - **避免双重滞后**：`.test-progress-wrap.is-progress-smooth .test-progress__fill, .test-progress-wrap.is-progress-smooth .test-progress__comet { transition: none; }`，由 JS 单独驱动视觉进度，防止与原生 CSS transition 叠加。
-- **验证**（`scripts/ego/v110-test-progress-qa.mjs`，admin AI 5min 临时场次，1440×900）：
+- **验证**（`scripts/ego/v110-test-progress-qa.mjs`，admin AI 5min 临时场次，1440×900；以下数值为当时 26 题口径的实测记录，当前题量见第 19 节）：
   - 答题页 `cursorGlow=0, cursorDot=0, cursorGlowOn=0, sparks=0, ripples=0, glare=0, constellation=0`；`testStars=1, aurora=1, grain=1`，点击空白/选项后仍无星屑/涟漪。
   - 第 1 题保持静止 16 秒：视觉从 `0.39% → 0.81% → 1.58% → 2.02% → 2.2%`（文案 `0% → 1% → 2%`），题号 label 仍为“第 1 题 / 共 26 题”。
   - 答第 1 题切到 Q2：视觉值 `2.46% → 2.8% → 3.33% → 3.57% → 4.25% → 5.12%`（文案 `2% → 3% → 4% → 5%`，label 立即变为 Q2 / 26），平滑追赶且无闪烁回退。
@@ -470,7 +472,7 @@ dotnet run --project MyPersonalWebsite.csproj
 - 现在 `mbti-test.js` 对 **AI 模式的每一次下一题过渡**（普通内容题、注意力题一视同仁）设置 `AI_MIN_THINK_MS = 900`：从点击选项那一刻计时，若服务端/模型在 900ms 内已经返回，也会继续显示至少 900ms 的过渡层；模型更慢则自然等待更久。
 - 过渡层为原题目卡的毛玻璃遮罩 + 旋转星标 + 「AI 正在为你构思下一道题…」，旧题文本保留在底部并被压暗；选项和键盘 1–5 暂时锁定；顶部自动保存状态显示「正在保存这一次选择…」。服务端返回后以「模糊 → 清晰」的入场动画换上新题。
 - 最后一题提交后仍进入「正在编织你的星图」生成页，不会经过下一题过渡层。标准版 / 完整版不添加额外延迟。
-- 因为过渡对 **所有 AI 下一题** 统一生效，注意力题不再有“秒弹”这个可观察差异；`GetAiDurationMeta`、API 返回的题量仍是 26 / 34 / 42，不改任何计分、计时或防泄分逻辑。
+- 因为过渡对 **所有 AI 下一题** 统一生效，注意力题不再有“秒弹”这个可观察差异；本轮未改动任何计分、计时或防泄分逻辑。V1.0.2 当时的 API 题量为 26 / 34 / 42；V1.0.4 已扩容为 44 / 60 / 76（见第 19 节）。
 
 ### 12.3 全站下滑引导
 
@@ -481,6 +483,8 @@ dotnet run --project MyPersonalWebsite.csproj
 - 移动端：`bottom` 含 `env(safe-area-inset-bottom)`；≤520px 紧凑内边距；≤370px 额外抬高，避免与右下角站点聊天悬浮球相撞。`prefers-reduced-motion: reduce` 下关闭动画与过渡；`@media print` 强制隐藏。
 
 ### 12.4 本轮验证记录
+
+> 以下为 V1.0.2 当轮的验收记录（当时 AI 为 26 / 34 / 42 题）；V1.0.4 的当前题量与验收见第 19 节。
 
 - **题库校验**：`validate_mbti_core.py` 通过（104 题 = 80 主轴 + 16 注意力 + 8 追问；标准池 8 题）；`validate_mbti_cross.py`、`validate_mbti_types.py` 通过。
 - **构建 / 静态检查**：`dotnet build` 0 错误；`node --check` 覆盖 `mbti.js`、`mbti-test.js`、`mbti-admin.js`、`eidolon-fx.js`、`eidolon-scroll-cue.js`、`mbti-report.js` 全部通过。
@@ -508,7 +512,7 @@ dotnet run --project MyPersonalWebsite.csproj
 ### 13.2 管理员工作台 `/Admin/FeatureNotify`
 
 - 新入口：`/Admin/FeatureNotify`（标题「新功能通知 · 信笺工坊」）。可达路径：`/Admin/Dashboard` 的新卡片「✉️ 新功能通知 · 信笺工坊」、旧后台 `/Admin/Notifications` 的「✦ 新功能信笺」、或直接访问。旧链接 `/Admin/SendNotification` 现在 302 到新工作台；旧的 `/Admin/Notifications` 保留为完整历史表格视图。
-- **8 套功能主题**（`Services/FeatureNotificationCatalog.cs`，对应 `wwwroot/css/feature-notify.css` 的 `fn-theme--*` 变量、光球、底纹、边框和标题字体）：
+- **8 套功能主题 + 2 套无链接静读主题**（`Services/FeatureNotificationCatalog.cs`，对应 `wwwroot/css/feature-notify.css` 的 `fn-theme--*` 变量、光球、底纹、边框和标题字体；`nocturne` / `festival` 详见 13.6、13.7）：
 
 | key | 功能 | 主题气质 | 默认标题 | 行动按钮 → 目标 |
 | --- | --- | --- | --- | --- |
@@ -520,6 +524,8 @@ dotnet run --project MyPersonalWebsite.csproj
 | `train` | 训练场 | 蓝绿 · ⚡ | 新的训练计划，已加载 | 开始训练 → `/Train` |
 | `blog` | 博客 | 暖橙灯火 · ✎ | 灯下添了新文章 | 去读新文章 → `/Blog` |
 | `message` | 留言板 | 青绿 · ✉ | 留言板亮起了一盏小灯 | 去留言板看看 → `/Message/Index` |
+| `nocturne` | 曜夜公告 · 无链接 | 黑金夜笺 · ✧ | 今夜，有一封没有落点的信 | 无（静读，不跳转） |
+| `festival` | 节日祝福 · 无链接 | 朱砂鎏金贺笺 · 禧 | 愿你四时安好，岁岁常欢 | 无（静读，不跳转） |
 
 - **写信流程**：选功能 → 选模板默认文案（可改标题 ≤60 字 / 正文 ≤500 字，支持换行；清空则回退模板默认）→ 实时预览收件人视角（用户下拉铃铛与 `/Home/Notifications` 为同一套 `fn-card` 视觉）→ 选收件范围 → 寄出。
 - **收件范围**：全部有效用户（排除已停用 `IsBanned`）、指定收件人（管理员可多选；0 人时禁用寄出）、仅自己（管理员自己收一封预览；不打扰其他人）。发送前非「仅自己」会二次确认。
@@ -550,6 +556,20 @@ dotnet run --project MyPersonalWebsite.csproj
 - **响应式**：390×844 下 `/Home/Notifications`（卡片 366px、无横向溢出）、折叠菜单、通知铃铛 dropdown（370px 宽、位于顶部）正常；`/Admin/FeatureNotify` 390px 下 0 横向溢出、模板 2 列 5 行、预览卡标题用 `text-wrap: balance` 均衡换行、发送条/历史/页脚完整（body 高度约 2788px）；1440px 下页面无横向溢出。
 - **演示数据**：最终 `App_Data/local-notifications.json` 仅保留 2 条未读的「你的星图，又亮了一点」（userId 1=admin、userId 2=demo；FeatureKey=mbti、ActionUrl=/Mbti），分别对应 admin 与 demo 的铃铛 badge=1；测试用的 game 主题通知与自定义 mbti 测试通知均已通过清空接口移除，不留在最终演示里。没有改动 MBTI 报告/配额/头衔数据。
 - **未覆盖**：本轮未重新运行真实 DeepSeek 链路；通知的邮件外发不在本次范围内（仍为站内信 + 既有通知能力）。
+
+### 13.6 曜夜公告 · 无链接的静读主题（2026-12-26 增补）
+
+- `FeatureNotificationCatalog` 新增第 9 个主题 `nocturne`（曜夜公告 · 无链接私笺）：黑金居中版式（`fn-theme--nocturne`、菱形 ✧ 与同心光环、`.fn-card__quietmark` / `.fn-quiet` 的「只此一笺 · 无需前往」），默认标题《今夜，有一封没有落点的信》，`ActionUrl` 与 `ActionLabel` 为空。
+- 无链接通知的站内呈现改为非跳转容器：`/Home/Notifications` 为 `article.notif-card.fn-card.fn-theme--nocturne.fn-card--linkless`（`role="article"`），铃铛为 `div.notif-item.fn-item...fn-item--linkless`；不渲染 CTA 按钮，附件仍可点击下载。点击或键盘 Enter/Space 只在未读时调用 `/Home/MarkNotificationRead`，不改变当前页面；带 `ActionUrl` 的 8 个旧主题行为不变。`ActionUrl` 为空时邮件模板也省略功能入口，仅保留「查看这封通知」。
+- 验证：隔离构建 0 错误；44 项集成检查通过（模板、发送、邮件省略功能入口、站内持久化、已读不跳转、带链接主题回归）；1100×1250 浏览器实测管理员 3 列 9 模板与黑金预览、收件箱卡片、铃铛下拉框；点击卡片、键盘 Enter、铃铛内点击三种方式均仅标已读、留在 `/Home/Notifications`，刷新后已读持久；带链接的 `mbti` 卡片仍正常跳到 `/Mbti`。测试只使用临时站点数据，未改动根目录演示数据。
+
+### 13.7 节日祝福 · 岁时贺笺（2026-12-26 增补）
+
+- `FeatureNotificationCatalog` 新增第 10 个主题 `festival`（节日祝福 · 岁时贺笺）：朱砂暗红底洒金、细线烟花、圆形金印「禧」与居中宋体贺词；`ActionUrl` / `ActionLabel` 为空，和「曜夜公告」一样走无链接静读分支，但 `QuietLabel` 为「岁岁常欢 · 见字如面」。默认标题《愿你四时安好，岁岁常欢》。
+- 管理员工作台选中「节日祝福」后显示 8 个节日贺词预设（通用 / 春节 / 元宵 / 端午 / 中秋 / 国庆 / 元旦 / 圣诞，`#fnFestivalBar`、`#fnFestivalChips`）：点选一键替换标题与正文并同步预览；「恢复模板文案」回到通用预设；仍可手动修改后再点预设。预览不使用功能 CTA，只显示无链接印记。
+- 邮件提醒：`FeatureNotificationEmailBuilder` 为 festival 使用独立的暖红金配色、问候语「见字如面，」与节日默认文案；邮件只保留「查看这封通知」入口，不附功能链接。
+- 收件箱主题修复：`wwwroot/css/pages.css` 的通用紫色收件箱卡片规则此前会盖掉其它主题的底色、圆章与装饰，现仅作用于 `.fn-theme--mbti`；`nocturne`、`festival` 等主题在 `/Home/Notifications` 的真实卡片与管理员实时预览一致（`article.fn-card--linkless`、无 CTA、无功能链接，点击/回车仅标已读）。
+- 验证：隔离构建 0 错误；本地集成测试 37/37 通过（8 个预设、10 个模板、站内发送、邮件模板与 Mock Brevo 投递、无链接已读不跳转、带链接主题回归）；1100×1250 与 390×844 浏览器实测管理员预设切换/重置/寄出，收件箱金红贺笺、新月夜主题与铃铛无链接项均正常。测试只使用临时站点数据，未改动根目录演示数据。
 
 ---
 
@@ -770,3 +790,51 @@ dotnet run --project MyPersonalWebsite.csproj
 - 该语义是产品决策：用户端「不可恢复」与管理员审计保留并存；若未来需要真正物理删除（例如法律强制删除请求），请使用管理员「永久删除」或后台清理，并注意它将释放配额占用并让本周已用次数下降。
 - 管理员在记录抽屉看到的「用户已删除」仅为审计提示，不代表该记录被撤回：它仍占用用户本周配额；管理员「撤回记录」会释放配额，但不会恢复用户端可见性（`UserDeletedAtUtc` 不会被清空）。若管理员希望彻底移除，请使用「永久删除」。
 - 已删除的 AI 星钥解锁资格不会因管理员「撤回记录」或「恢复记录」而自动回来；用户需重新完成标准版/完整版获取新星钥（与现有星钥规则一致）。
+
+---
+
+## 19. AI 智能体题量扩容（V1.0.4，2026-12-26）
+
+> 用户反馈「AI 智能体部分题量太少了，给我增多」。本轮只增加 AI 智能体三档的核心题量与交叉体系题池，**不改变** 5 / 10 / 15 分钟时长、计分、可信度、AI 星钥、配额、风控与 1 小时超时规则；标准版 44 题、完整版 88 题保持不变。
+
+### 19.1 新题量（核心题，不含最多 2 道边界追问）
+
+| 时长档 | 核心题数 | MBTI 内容题 | 交叉体系题 | 注意力校验 | 至少答满可提前生成 | 全部答完（含最多 2 追问） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 分钟 · 光年速写 | **44** | 16 | 24 | 4 | 14 | 46 |
+| 10 分钟 · 深空探索 | **60** | 20 | 36 | 4 | 20 | 62 |
+| 15 分钟 · 超维共鸣 | **76** | 24 | 48 | 4 | 26 | 78 |
+
+- 相比 V1.0.3 的 26 / 34 / 42，三档核心题量分别增加 **18 / 26 / 34 题**，其中内容题由 22 / 30 / 38 增至 **40 / 56 / 72**。
+- 提前生成门槛（`minEarlyFinish`）从 8 / 12 / 16 调整为 **14 / 20 / 26**；时间到点自动收束、对局中无分数泄露等原有规则不变。
+- 交叉体系题仍保持「同一场不重复」；题量增加后，AI 版也能覆盖更完整的大五 / DISC / 霍兰德 / 依恋映射。
+
+### 19.2 交叉体系配比与题库
+
+- `Data/mbti-cross-bank.json` 由 26 题扩至 **50 题**：大五 `BIG_N` 12、DISC 16（D/I/S/C 各 4）、霍兰德 `RIASEC` 12（R/I/A/S/E/C 各 2）、依恋 `ATTACH` 10（焦虑 5 / 回避 5）。
+- 新题仍为 5 点同意度陈述句，按 `(value - 3) × direction` 计分；大五 facet 每项 2 题，DISC / 霍兰德保持全正向，依恋两个维度各保留正反双向（ANX 3 正 2 反、AVOID 2 正 3 反）。
+- AI 计划按档位取：
+  - 5 分钟：`BIG_N 4`（2 正 2 反）、DISC 每类 2（8）、RIASEC 每类 1（6）、依恋各 3（6）→ **24**；
+  - 10 分钟：`BIG_N 6`（3 正 3 反）、DISC 每类 3（12）、RIASEC 每类 2（12）、依恋各 3（6）→ **36**；
+  - 15 分钟：`BIG_N 10`（5 正 5 反）、DISC 每类 4（16）、RIASEC 每类 2（12）、依恋各 5（10）→ **48**。
+- 每档答题计划的正面 / 反面方向差不超过 1、四轴合计方向平衡；注意力仍为 4 题、不重复且每场同时包含指令陷阱题与期望 1、期望 5 的题。
+- 校验器 `scripts/validate_mbti_cross.py` 已同步：断言 50 题、四体系分布、方向分布与确定性 ID 重排；`scripts/validate_mbti_core.py`、`scripts/validate_mbti_types.py` 仍通过。
+
+### 19.3 实现与文案
+
+- 服务端：`Services/Mbti/MbtiCatalog.cs` 的 `GetAiDurationMeta` 返回 `(coreMin, minEarlyFinish, label, desc)`：5 分钟 `(44, 14, …)`、10 分钟 `(60, 20, …)`、15 分钟 `(76, 26, …)`；`BuildAiContentPlan` 改为按新档位产出 MBTI 内容题（16/20/24）与交叉体系题（24/36/48），并移除旧的 8/10/12 与 14/20/26 小配比。计划中核心题 `PlannedTarget = 44/60/76`，边界追问 `FollowUpTarget` 仍按 0–2 计。
+- 文案：着陆页模式卡（「5 / 10 / 15 分钟 · 44–76 题」）、开始确认弹窗、首页宣传条、隐私声明与免责声明、`/Mbti/Me` 配额说明均改为 44 / 60 / 76；`wwwroot/js/mbti.js` 的动态题量来自 `/api/mbti/overview` 的 `settings.aiDurations`（`{5:44,10:60,15:76}`，`minEarlyFinish` 对应 14/20/26），静态文案只作首屏占位。
+- 未改动：`MbtiScoringService` 计分公式、`MbtiIntegrityGuard` 风控阈值、`MbtiService` 计时/超时、AI 星钥与配额、报告结构（核心答案增加后仍生成完整报告）。
+
+### 19.4 验收记录（2026-12-26）
+
+- **题库校验**：`validate_mbti_core.py`、`validate_mbti_cross.py`（50 题，分布 12/16/12/10，方向 39 正 / 11 反）、`validate_mbti_types.py` 全部通过。
+- **构建**：`dotnet build MyPersonalWebsite.csproj -v minimal --nologo -o .qcount-build` → **0 errors / 10 warnings**（NuGet 安全公告既知）。因工作目录已有其他进程占用默认 `bin`，本轮用隔离输出 `.qcount-build` 构建并运行独立测试实例 5091；主站默认输出目录未覆盖，部署前需在常规环境重新构建发布。
+- **自动化**：`scripts/test_ai_question_counts.py`（独立实例 5091，隔离测试库 `App_Data/mbti-qcount-test.db`）最终 **`ALL AI QUESTION-COUNT CHECKS PASSED`**：
+  - `overview.settings.aiDurations` 返回 5→44 / 10→60 / 15→76，`minEarlyFinish` 14 / 20 / 26；
+  - AI 5 / 10 / 15 分钟三档生成的 `PlanJson` 分别为 44 / 60 / 76 核心题；MBTI 内容题 40 / 56 / 72 且每道唯一，注意力 4 题不重复；交叉体系配比、方向约束与目标分布全部通过（交叉体系三档分别为 24 / 36 / 48 题）；
+  - 全部答完：AI 5 min 共答 46 题（核心 40 内容 + 4 校验 + 2 追问）、10 min 61 题（56 + 4 + 1）、15 min 78 题（72 + 4 + 2）；报告均成功生成并含五体系，核心题无重复；
+  - 提前生成门槛：5 分钟档答 13 题时 `canEarlyFinish=false` 且 `POST finish` 返回 `too_early`，第 14 题后允许生成并成功返回报告；
+  - 三场临时会话已通过管理员接口永久删除，测试库无残留。
+- **说明**：本轮本地无 DeepSeek Key，三档均走本地心象推演引擎，故验证的是本地题库/动态计划/报告回退路径；实时 AI 出题与报告增强路径未在本轮复测（其服务端接口未改，计划结构对 AI 出题提示兼容）。SQLite `PlanJson` 里 `FollowUpTarget` 初始为 0，到核心结束才确定，属预期。
+- 相关更新：模式卡与开始弹窗的文案已同步（`Views/Mbti/Index.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`、`Views/Mbti/Me.cshtml`、`wwwroot/js/mbti.js`）。

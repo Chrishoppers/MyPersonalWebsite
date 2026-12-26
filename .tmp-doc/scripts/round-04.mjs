@@ -1,0 +1,13 @@
+const task = await useTaskSpace("star-registration-manual");
+const page = task.page("p1");
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await page.goto("http://127.0.0.1:5091/Admin/RegistrationPasses");
+await page.fill("loc=css:input[name='username']", "lin_an");
+await page.fill("loc=css:input[name='email']", "lin.an@example.com");
+await page.fill("loc=css:input[name='realName']", "林安");
+await page.fill("loc=css:input[name='tag']", "新成员");
+await page.fill("loc=css:textarea[name='adminNote']", "欢迎加入个人星图。请完成密码与头像设置，开启你的探索之旅。");
+await page.fill("loc=css:input[name='validityDays']", "7");
+await page.evaluate(() => window.scrollTo(0, 0));
+console.log(await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.tmp-doc/shots/raw/pass-form-filled.png" }));
+console.log(await page.evaluate(() => [...document.querySelectorAll("input,textarea")].map(e => ({name:e.name,value:e.value}))));

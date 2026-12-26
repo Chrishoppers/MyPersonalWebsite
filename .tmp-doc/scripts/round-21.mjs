@@ -1,0 +1,17 @@
+const task = await useTaskSpace("star-registration-manual");
+const page = task.page("p1");
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+await page.evaluate(() => window.scrollTo(0, 0));
+await new Promise(r => setTimeout(r, 500));
+console.log(await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.tmp-doc/shots/raw/verify-resend-1-wide.png" }));
+console.log("current", await page.evaluate(() => ({btn: document.querySelector("#resendBtn").innerText, badge: document.querySelector(".resend-badge")?.innerText})));
+await page.waitForFunction(() => { const b = document.querySelector("#resendBtn"); return b && !b.disabled; }, undefined, { timeout: 75000 });
+await page.evaluate(() => window.scrollTo(0, 0));
+console.log(await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.tmp-doc/shots/raw/verify-ready-wide.png" }));
+console.log("readyAgain", await page.evaluate(() => ({btn: document.querySelector("#resendBtn").innerText, badge: document.querySelector(".resend-badge")?.innerText, code: document.querySelector(".demo-code-box")?.innerText})));
+await page.click("#resendBtn");
+await page.waitForFunction(() => document.querySelector(".resend-badge")?.innerText.includes("2 / 3"), undefined, { timeout: 15000 });
+await new Promise(r => setTimeout(r, 500));
+await page.evaluate(() => window.scrollTo(0, 0));
+console.log(await page.screenshot({ path: "C:/Users/CSH/Desktop/1/.tmp-doc/shots/raw/verify-resend-2-wide.png" }));
+console.log("afterSecond", await page.evaluate(() => ({btn: document.querySelector("#resendBtn").innerText, badge: document.querySelector(".resend-badge")?.innerText, code: document.querySelector(".demo-code-box")?.innerText, body: document.querySelector(".resend-panel")?.innerText})));

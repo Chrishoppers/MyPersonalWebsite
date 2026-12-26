@@ -1,313 +1,83 @@
 @{
     ViewData["Title"] = "登录";
 }
+<section class="eui-auth" aria-labelledby="loginTitle">
+    <div class="eui-auth__intro">
+        <span class="eui-eyebrow eui-kicker">Welcome back · 登录</span>
+        <h1 id="loginTitle">欢迎回到<br /><em>你的星图。</em></h1>
+        <p>每一次回来，都是一次新的校准。登录后继续探索你的性格坐标、收藏的灵感，以及属于你的在线足迹。</p>
+        <ul class="eui-auth__points">
+            <li><i class="bi bi-stars"></i><span><strong>人格星图</strong>六重镜像与完整解读，随时续写。</span></li>
+            <li><i class="bi bi-broadcast"></i><span><strong>实时在线</strong>看见此刻在线的伙伴，也能给星语台发送消息。</span></li>
+            <li><i class="bi bi-bookmark-star"></i><span><strong>一路收藏</strong>把每一次好奇、每一段灵感留在自己的宇宙。</span></li>
+        </ul>
+        <div class="eui-auth__quote"><span>“</span>认识自己，是一场浪漫的长期主义。</div>
+    </div>
 
-<style>
-    .auth-container {
-        min-height: 80vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem 1.2rem;
-    }
-
-    .auth-card {
-        background: rgba(255,255,255,0.02);
-        backdrop-filter: blur(40px);
-        border: 1px solid rgba(255,255,255,0.04);
-        border-radius: 32px;
-        padding: 2.8rem 3rem;
-        max-width: 400px;
-        width: 100%;
-        box-shadow: 0 24px 80px rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
-    }
-
-    .auth-card:hover {
-        border-color: rgba(255,255,255,0.06);
-    }
-
-    .auth-card .logo {
-        text-align: center;
-        margin-bottom: 0.5rem;
-    }
-
-    .auth-card .logo h2 {
-        font-size: 1.8rem;
-        font-weight: 800;
-        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin: 0;
-    }
-
-    .auth-card .subtitle {
-        text-align: center;
-        color: rgba(255,255,255,0.2);
-        font-size: 0.85rem;
-        margin-bottom: 2rem;
-    }
-
-    .auth-card .form-group {
-        margin-bottom: 1.2rem;
-    }
-
-    .auth-card .form-group label {
-        display: block;
-        color: rgba(255,255,255,0.4);
-        font-size: 0.8rem;
-        font-weight: 500;
-        margin-bottom: 0.3rem;
-        letter-spacing: 0.04em;
-    }
-
-    .auth-card .form-group .input-wrapper {
-        position: relative;
-    }
-
-    .auth-card .form-group .input-wrapper .input-icon {
-        position: absolute;
-        left: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: rgba(255,255,255,0.08);
-        font-size: 1rem;
-    }
-
-    .auth-card .form-group input {
-        width: 100%;
-        padding: 0.8rem 1rem 0.8rem 2.8rem;
-        border-radius: 16px;
-        border: 1px solid rgba(255,255,255,0.04);
-        background: rgba(255,255,255,0.02);
-        color: #fff;
-        font-size: 0.95rem;
-        transition: all 0.3s ease;
-        outline: none;
-    }
-
-    .auth-card .form-group input::placeholder {
-        color: rgba(255,255,255,0.08);
-    }
-
-    .auth-card .form-group input:focus {
-        border-color: rgba(108,60,225,0.15);
-        background: rgba(255,255,255,0.04);
-        box-shadow: 0 0 0 4px rgba(108,60,225,0.04);
-    }
-
-    .auth-card .btn-primary {
-        width: 100%;
-        padding: 0.9rem;
-        border: none;
-        border-radius: 40px;
-        background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
-        color: #fff;
-        font-weight: 600;
-        font-size: 0.95rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        margin-top: 0.5rem;
-    }
-
-    .auth-card .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 32px rgba(108,60,225,0.2);
-    }
-
-    .auth-card .btn-primary:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        transform: none;
-    }
-
-    .auth-card .footer-links {
-        text-align: center;
-        margin-top: 1.5rem;
-        color: rgba(255,255,255,0.12);
-        font-size: 0.85rem;
-    }
-
-    .auth-card .footer-links a {
-        color: rgba(139,92,246,0.6);
-        text-decoration: none;
-        transition: color 0.3s ease;
-    }
-
-    .auth-card .footer-links a:hover {
-        color: #8B5CF6;
-    }
-
-    .auth-card .alert {
-        padding: 0.6rem 1rem;
-        border-radius: 12px;
-        font-size: 0.85rem;
-        margin-bottom: 1rem;
-        background: rgba(220,53,69,0.06);
-        border: 1px solid rgba(220,53,69,0.06);
-        color: rgba(255,255,255,0.4);
-    }
-
-    .auth-card .alert-success {
-        background: rgba(40,167,69,0.06);
-        border-color: rgba(40,167,69,0.06);
-        color: rgba(255,255,255,0.4);
-    }
-
-    .auth-card .form-options {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 0.5rem 0 1rem;
-        font-size: 0.8rem;
-        color: rgba(255,255,255,0.08);
-    }
-
-    .auth-card .form-options a {
-        color: rgba(139,92,246,0.4);
-        text-decoration: none;
-        transition: color 0.3s ease;
-    }
-
-    .auth-card .form-options a:hover {
-        color: #8B5CF6;
-    }
-
-    .demo-box {
-        margin: 0 0 1.4rem;
-        padding: 0.9rem 1rem;
-        border-radius: 16px;
-        border: 1px dashed rgba(139,92,246,0.35);
-        background: linear-gradient(135deg, rgba(139,92,246,0.10), rgba(6,182,212,0.06));
-    }
-    .demo-box .demo-title {
-        color: #c4b5fd;
-        font-weight: 700;
-        font-size: 0.84rem;
-        margin-bottom: 0.25rem;
-    }
-    .demo-box .demo-desc {
-        color: rgba(255,255,255,0.42);
-        font-size: 0.72rem;
-        line-height: 1.65;
-        margin-bottom: 0.55rem;
-    }
-    .demo-box .demo-actions {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-        margin-bottom: 0.5rem;
-    }
-    .demo-box .demo-btn {
-        flex: 1;
-        min-width: 120px;
-        padding: 0.5rem 0.7rem;
-        border-radius: 10px;
-        border: 1px solid rgba(255,255,255,0.10);
-        background: rgba(255,255,255,0.05);
-        color: #fff;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.25s ease;
-    }
-    .demo-box .demo-btn:hover {
-        background: rgba(139,92,246,0.22);
-        border-color: rgba(139,92,246,0.4);
-        transform: translateY(-1px);
-    }
-    .demo-box .demo-hint {
-        color: rgba(255,255,255,0.28);
-        font-size: 0.68rem;
-        line-height: 1.6;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    @@media (max-width: 480px) {
-        .auth-card {
-            padding: 2rem 1.5rem;
-        }
-    }
-</style>
-
-<div class="auth-container">
-    <div class="auth-card">
-
-        <div class="logo">
-            <h2>🔐 登录</h2>
+    <div class="eui-auth__panel">
+        <div class="eui-auth__panel-head">
+            <span class="eui-auth__mini">Star identity · Chris hopper</span>
+            <h2>登录</h2>
+            <p>欢迎回来，请输入你的账号信息。</p>
         </div>
-        <p class="subtitle">欢迎回来</p>
 
         @if (ViewBag.LocalDemoEnabled == true)
         {
-            <div class="demo-box">
-                <div class="demo-title">🧪 本地演示模式 · 未配置 Turso</div>
-                <div class="demo-desc">当前是开发环境本地演示回退。生产环境配置 Turso 后，此区域与演示账号不会启用。</div>
-                <div class="demo-actions">
-                    <button type="button" class="demo-btn" onclick="fillDemo('admin')">👑 管理员演示</button>
-                    <button type="button" class="demo-btn" onclick="fillDemo('demo')">👤 普通用户演示</button>
+            <div class="eui-demo-box">
+                <div class="eui-demo-box__title"><i class="bi bi-flask"></i> 本地演示模式 <span>未配置 Turso</span></div>
+                <p>当前是开发环境本地演示回退。生产环境配置 Turso 后，此区域与演示账号不会启用。</p>
+                <div class="eui-demo-box__actions">
+                    <button type="button" class="eui-demo-btn" onclick="fillDemo('admin')"><i class="bi bi-person-badge"></i> 管理员演示</button>
+                    <button type="button" class="eui-demo-btn" onclick="fillDemo('demo')"><i class="bi bi-person"></i> 普通用户演示</button>
                 </div>
-                <div class="demo-hint">admin / admin123456&nbsp;&nbsp;·&nbsp;&nbsp;demo / demo123456</div>
+                <code>admin / admin123456 · demo / demo123456</code>
             </div>
         }
 
         @if (TempData["Message"] != null)
         {
-            <div class="alert alert-success">@TempData["Message"]</div>
+            <div class="eui-form-alert eui-form-alert--success"><i class="bi bi-check-circle"></i> @TempData["Message"]</div>
         }
-
         @if (!ViewData.ModelState.IsValid)
         {
-            <div class="alert">
-                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    <p class="mb-0">@error.ErrorMessage</p>
-                }
+            <div class="eui-form-alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <div>@foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors)) { <p>@error.ErrorMessage</p> }</div>
             </div>
         }
 
         <form asp-action="Login" method="post" id="loginForm">
             <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
-
-            <div class="form-group">
-                <label>用户名或邮箱</label>
-                <div class="input-wrapper">
-                    <span class="input-icon"><i class="bi bi-person"></i></span>
-                    <input type="text" name="username" placeholder="输入用户名或邮箱" required />
+            <div class="eui-field">
+                <label for="loginUser">用户名或邮箱</label>
+                <div class="eui-field__wrap">
+                    <i class="bi bi-person"></i>
+                    <input type="text" id="loginUser" name="username" placeholder="输入用户名或邮箱" autocomplete="username" required />
                 </div>
             </div>
-
-            <div class="form-group">
-                <label>密码</label>
-                <div class="input-wrapper">
-                    <span class="input-icon"><i class="bi bi-lock"></i></span>
-                    <input type="password" name="password" placeholder="输入密码" required />
+            <div class="eui-field">
+                <label for="loginPass">密码</label>
+                <div class="eui-field__wrap">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" id="loginPass" name="password" placeholder="输入密码" autocomplete="current-password" required />
                 </div>
             </div>
-
-            <div class="form-options">
-                <span>记住我 <input type="checkbox" style="accent-color:#8B5CF6;background:transparent;vertical-align:middle;" /></span>
+            <div class="eui-auth__options">
+                <label class="eui-check"><input type="checkbox" /> <span>记住我</span></label>
                 <a href="/Auth/ForgotPassword">忘记密码？</a>
             </div>
-
-            <button type="submit" class="btn-primary" id="loginBtn">登录</button>
-
-            <div class="footer-links">
-                还没有账号？ <a href="/Auth/Register">立即注册</a>
-            </div>
-
+            <button type="submit" class="eui-auth__submit" id="loginBtn">登录 <i class="bi bi-arrow-right"></i></button>
+            <div class="eui-auth__footer">还没有账号？ <a href="/Auth/Register">创建账号 <i class="bi bi-arrow-up-right"></i></a></div>
         </form>
-
     </div>
-</div>
+</section>
 
 @section Scripts {
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
             const btn = document.getElementById('loginBtn');
             btn.disabled = true;
-            btn.textContent = '⏳ 登录中...';
+            btn.textContent = '正在进入星图…';
         });
 
         function fillDemo(role) {
@@ -319,7 +89,6 @@
             u.focus();
         }
 
-        // 方便本地演示与验收：/Auth/Login?demo=admin 或 ?demo=demo 自动填充并登录。
         (function () {
             try {
                 var demo = new URLSearchParams(location.search).get('demo');

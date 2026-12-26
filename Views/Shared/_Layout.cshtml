@@ -1,1514 +1,238 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
 @inject MyPersonalWebsite.Services.DataSyncService DataSync
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Chris hopper</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-
-    <style>
-        body { background: #0A0A0F; color: #FFFFFF; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        main { padding-top: 1.5rem; padding-bottom: 3rem; }
-        .container { max-width: 1200px; }
-        .navbar-nav .nav-link { display: flex; align-items: center; gap: 0.3rem; }
-        .nav-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
-        .nav-avatar-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.3); font-size: 0.7rem; font-weight: 600; flex-shrink: 0; }
-
-        .notif-badge { position: absolute; top: -4px; right: -6px; background: #EC4899; color: #fff; font-size: 0.6rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 20px; min-width: 18px; text-align: center; line-height: 1.4; border: 2px solid #0A0A0F; }
-        .notif-dropdown { position: absolute; top: 100%; right: 0; width: 400px; max-height: 480px; background: #1a1a2e; border-radius: 16px; border: 1px solid rgba(255,255,255,0.04); box-shadow: 0 20px 60px rgba(0,0,0,0.5); display: none; z-index: 1000; overflow: hidden; margin-top: 0.5rem; }
-        .notif-dropdown.show { display: block; animation: notifSlideDown 0.25s ease; }
-        @@keyframes notifSlideDown { from { opacity: 0; transform: translateY(-10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .notif-header { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: #fff; font-weight: 600; font-size: 0.95rem; }
-        .notif-mark-all { background: none; border: none; color: rgba(255,255,255,0.2); font-size: 0.75rem; cursor: pointer; transition: color 0.3s ease; }
-        .notif-mark-all:hover { color: #8B5CF6; }
-        .notif-list { max-height: 340px; overflow-y: auto; padding: 0.2rem 0; }
-        .notif-list::-webkit-scrollbar { width: 3px; }
-        .notif-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
-        .notif-item { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.8rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.02); cursor: pointer; transition: background 0.2s ease; }
-        .notif-item:hover { background: rgba(255,255,255,0.02); }
-        .notif-item.read { opacity: 0.4; }
-        .notif-item .notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 0.2rem; }
-        .notif-item .notif-dot.info { background: #4facfe; }
-        .notif-item .notif-dot.success { background: #28a745; }
-        .notif-item .notif-dot.warning { background: #ffc107; }
-        .notif-item .notif-dot.danger { background: #dc3545; }
-        .notif-item .notif-content { flex: 1; min-width: 0; }
-        .notif-item .notif-title { color: #fff; font-weight: 500; font-size: 0.85rem; }
-        .notif-item .notif-msg { color: rgba(255,255,255,0.4); font-size: 0.8rem; margin-top: 0.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .notif-item .notif-time { color: rgba(255,255,255,0.15); font-size: 0.65rem; margin-top: 0.2rem; }
-        .notif-empty { text-align: center; padding: 2rem; color: rgba(255,255,255,0.15); font-size: 0.9rem; }
-        .notif-footer { padding: 0.6rem 1.2rem; border-top: 1px solid rgba(255,255,255,0.04); text-align: center; }
-        .notif-footer a { color: rgba(255,255,255,0.2); text-decoration: none; font-size: 0.8rem; transition: color 0.3s ease; }
-        .notif-footer a:hover { color: #8B5CF6; }
-        .nav-item.dropdown { position: relative; }
-        .nav-link-bell { position: relative; cursor: pointer; padding: 0.5rem 0.8rem; border-radius: 40px; transition: all 0.3s ease; }
-        .nav-link-bell:hover { background: rgba(255,255,255,0.04); }
-
-        /* ⭐ 受限用户提示条 */
-        .restricted-banner {
-            background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(236,72,153,0.08));
-            border-bottom: 1px solid rgba(139,92,246,0.06);
-            padding: 0.3rem 0;
-            text-align: center;
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.2);
-        }
-        .restricted-banner strong {
-            color: #8B5CF6;
-        }
-        .restricted-banner .highlight {
-            color: #EC4899;
-        }
-        /* 全局高级滚动条 */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(244,208,122,0.4), rgba(139,92,246,0.4)); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(244,208,122,0.7), rgba(139,92,246,0.7)); }
-    </style>
-    @await RenderSectionAsync("Styles", required: false)
-    <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/eidolon-scroll-cue.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/feature-notify.css" asp-append-version="true" />
-</head>
-<body>
-
 @{
+    var currentPath = (Context.Request.Path.Value ?? "/").TrimEnd('/').ToLowerInvariant();
+    if (string.IsNullOrEmpty(currentPath)) currentPath = "/";
     var userId = Context.Session.GetInt32("UserId");
     var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
     var isRestricted = Context.Session.GetInt32("IsRestricted") ?? 0;
-    var username = Context.Session.GetString("Username");
+    var username = Context.Session.GetString("Username") ?? "旅人";
 
-    // 如果 session 中未反映最新受限状态，从数据库读取最新状态（以管理员修改能即时生效）
     try
     {
         if (userId.HasValue)
         {
-            var dbUser = DataSync.GetUserByIdAsync(userId.Value).Result;
-            if (dbUser != null)
-            {
-                isRestricted = dbUser.IsRestricted ? 1 : isRestricted;
-            }
+            var dbUser = await DataSync.GetUserByIdAsync(userId.Value);
+            if (dbUser != null) isRestricted = dbUser.IsRestricted ? 1 : isRestricted;
         }
     }
-    catch (Exception ex)
-    {
-        // 忽略异常，使用 session 值
-        Console.WriteLine($"检查受限状态失败: {ex.Message}");
-    }
+    catch (Exception ex) { Console.WriteLine($"检查受限状态失败: {ex.Message}"); }
 
-    // ⭐ 打印调试日志
-    if (isRestricted == 1)
-    {
-        Console.WriteLine($"🔒 受限用户访问: {Context.Request.Path}");
-    }
-
-    // ⭐ 受限用户允许的路径
-    var currentPath = Context.Request.Path.Value?.ToLower() ?? "";
     var allowedPaths = new[] { "/resource", "/auth", "/home/contact", "/home/about" };
     var isAllowedPath = allowedPaths.Any(p => currentPath.StartsWith(p, StringComparison.OrdinalIgnoreCase));
-
-    // ⭐ 如果是受限用户且不在允许路径中，重定向到资源大厅
     if (isRestricted == 1 && !isAllowedPath && !currentPath.Contains("/resource"))
     {
         Context.Response.Redirect("/Resource/Index");
         return;
     }
-}
 
-    <!-- ⭐ 受限用户顶部提示条 -->
+    var isHomePath = currentPath == "/home" || currentPath == "/home/index";
+    var isMbtiPath = currentPath == "/mbti" || currentPath.StartsWith("/mbti/");
+    var isMbtiZone = isHomePath || isMbtiPath;
+    var isAdminArea = currentPath.StartsWith("/admin");
+    var bodyClass = "eui-body" + (isMbtiZone ? " eui-mbti-zone" : "") + (isMbtiPath ? " eui-mbti-page" : "") + (isAdminArea ? " eui-admin-page" : "") + (isRestricted == 1 ? " eui-restricted" : "");
+
+    string NavClass(string href)
+    {
+        var active = href == "/" ? isHomePath : currentPath == href.TrimEnd('/').ToLowerInvariant() || currentPath.StartsWith(href.TrimEnd('/').ToLowerInvariant() + "/");
+        return "nav-link eui-nav-link" + (active ? " is-active" : "");
+    }
+
+    string? avatarUrl = null;
+    var avatarApproved = false;
+    if (userId.HasValue && isRestricted != 1)
+    {
+        try
+        {
+            var me = await DataSync.GetUserByIdAsync(userId.Value);
+            if (me != null) { avatarUrl = me.AvatarUrl; avatarApproved = me.IsAvatarApproved; }
+        }
+        catch { }
+    }
+    string siteVersion = "";
+    try { siteVersion = (await DataSync.GetLatestSiteVersionAsync())?.Version ?? ""; } catch { }
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060f" />
+    <meta name="description" content="Chris hopper 的个人星图：记录学习、思考与作品，在理性与想象之间持续建造。" />
+    <title>@ViewData["Title"] · Chris hopper</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/brand/chris-hopper-favicon.svg" asp-append-version="true" />
+    <link rel="alternate icon" type="image/x-icon" href="~/images/brand/chris-hopper-favicon.ico" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/brand/chris-hopper-favicon-180.png" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/unified.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/legacy-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/feature-notify.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/registration.css" asp-append-version="true" />
+    @if (isMbtiZone)
+    {
+        <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/eidolon-scroll-cue.css" asp-append-version="true" />
+    }
+</head>
+<body class="@bodyClass" data-eui-page="@currentPath">
     @if (isRestricted == 1)
     {
         <div class="restricted-banner">
-            🔒 你当前处于 <strong>资源专区</strong> 模式 · 仅可访问资源相关页面
+            <i class="bi bi-lock"></i> 你当前处于 <strong>资源专区</strong> 模式 · 仅可访问资源相关页面
             <span class="highlight">✦</span> 如需完整访问，请联系管理员
         </div>
     }
 
-    <nav class="navbar navbar-expand-lg nav-advanced">
-        <div class="container">
-            <a class="navbar-brand nav-brand" href="/">
-                <i class="bi bi-command"></i> 
+    <header class="eui-header navbar navbar-expand-lg" id="euiHeader">
+        <div class="eui-header__inner container-fluid">
+            <a class="navbar-brand eui-brand eui-brand--lockup" href="@(isRestricted == 1 ? "/Resource/Index" : "/")" aria-label="Chris hopper 首页">
                 @if (isRestricted == 1)
                 {
-                    <span>资源专区</span>
+                    <img class="eui-brand__mark" src="~/images/brand/chris-hopper-mark-on-dark.svg" alt="" width="34" height="34" asp-append-version="true" />
+                    <span class="eui-brand__fallback">资源专区</span>
                 }
                 else
                 {
-                    <span>Chris hopper</span>
+                    <img class="eui-brand__logo" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris hopper" width="548" height="100" asp-append-version="true" />
                 }
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border:1px solid rgba(255,255,255,0.06);">
-                <span class="navbar-toggler-icon" style="filter:invert(1);"></span>
+
+            <button class="navbar-toggler eui-burger" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="打开导航菜单">
+                <span></span><span></span><span></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    
-                    @if (userId.HasValue)
+
+            <div class="collapse navbar-collapse eui-nav-wrap" id="primaryNav">
+                <nav class="eui-nav" aria-label="主要导航">
+                    @if (userId.HasValue && isRestricted == 1)
                     {
-                        @if (isRestricted == 1)
+                        <a class="nav-link eui-nav-link is-active" href="/Resource/Index"><i class="bi bi-box-seam"></i> 资源大厅</a>
+                    }
+                    else if (userId.HasValue)
+                    {
+                        <a class="@NavClass("/")" href="/"><i class="bi bi-house-door"></i> 首页</a>
+                        <a class="@NavClass("/blog")" href="/Blog"><i class="bi bi-journal-text"></i> 博客</a>
+                        <a class="@(currentPath.StartsWith("/game") || currentPath == "/boardgame" || currentPath == "/tarot" ? "nav-link eui-nav-link is-active" : "nav-link eui-nav-link")" href="/Game"><i class="bi bi-controller"></i> 游戏</a>
+                        <a class="@NavClass("/message")" href="/Message/Index"><i class="bi bi-chat-quote"></i> 留言</a>
+                        <a class="@NavClass("/home/about")" href="/Home/About"><i class="bi bi-person"></i> 关于</a>
+                        <a class="@(NavClass("/mbti")) eui-nav-link--star" href="/Mbti"><i class="bi bi-stars"></i> 人格星图</a>
+                    }
+                </nav>
+
+                <div class="eui-nav-actions">
+                    @if (userId.HasValue && isRestricted == 1)
+                    {
+                        <a class="eui-logout" href="/Auth/Logout" aria-label="退出登录"><i class="bi bi-box-arrow-right"></i><span>退出</span></a>
+                    }
+                    else if (userId.HasValue)
+                    {
+                        if (isAdmin == 1)
                         {
-                            <!-- ⭐⭐⭐ 受限用户：只显示资源大厅 + 退出 ⭐⭐⭐ -->
-                            <li class="nav-item"><a class="nav-link" href="/Resource/Index" style="color:#8B5CF6;font-weight:600;"><i class="bi bi-box"></i> 资源大厅</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Auth/Logout" style="color:#EC4899;"><i class="bi bi-box-arrow-right"></i> 退出</a></li>
+                            <a class="eui-admin-chip" href="/Admin/Dashboard" title="星语台管理后台"><i class="bi bi-stars"></i><span>星语台</span></a>
                         }
-                        else
-                        {
-                            <!-- ⭐ 正常用户显示所有导航 -->
-                            <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> 首页</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Blog"><i class="bi bi-journal"></i> 博客</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Home/About"><i class="bi bi-person"></i> 关于</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Home/Contact"><i class="bi bi-envelope"></i> 联系</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Message/Index"><i class="bi bi-chat"></i> 留言</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Game"><i class="bi bi-controller"></i> 游戏</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/Mbti" style="color:#f5c97b;font-weight:700;"><i class="bi bi-stars"></i> 人格星图</a></li>
-                            
-                            @if (isAdmin == 1)
+                        <partial name="_NotificationCenter" />
+                        <a class="eui-profile" href="/Home/Profile" title="个人资料">
+                            @if (!string.IsNullOrEmpty(avatarUrl) && avatarApproved)
                             {
-                                <li class="nav-item"><a class="nav-link" href="/Admin/Dashboard" style="color:#8B5CF6;"><i class="bi bi-speedometer2"></i> 管理</a></li>
-                                <li class="nav-item"><a class="nav-link" href="/Feedback"><i class="bi bi-bug"></i> 反馈</a></li>
+                                <img src="@avatarUrl" alt="" class="eui-avatar" />
                             }
-
-                            <!-- ⭐ 通知 -->
-                            <li class="nav-item dropdown">
-                                <a class="nav-link nav-link-bell" onclick="toggleNotifications(event)">
-                                    <i class="bi bi-bell" style="font-size:1.2rem;"></i>
-                                    @{
-                                        int unreadCount = 0;
-                                        try
-                                        {
-                                            var dataSync = Context.RequestServices.GetService<MyPersonalWebsite.Services.DataSyncService>();
-                                            if (dataSync != null)
-                                            {
-                                                var notifications = await dataSync.GetNotificationsByUserIdAsync(userId.Value);
-                                                unreadCount = notifications.Count(n => !n.IsRead);
-                                            }
-                                        }
-                                        catch { }
-                                    }
-                                    @if (unreadCount > 0)
-                                    {
-                                        <span class="notif-badge">@(unreadCount > 99 ? "99+" : unreadCount.ToString())</span>
-                                    }
-                                </a>
-                                <div class="notif-dropdown" id="notifDropdown">
-                                    <div class="notif-header">
-                                        <span>📬 通知</span>
-                                        @if (unreadCount > 0)
-                                        {
-                                            <button onclick="markAllRead()" class="notif-mark-all">全部已读</button>
-                                        }
-                                    </div>
-                                    <div class="notif-list" id="notifList">
-                                        @{
-                                            try
-                                            {
-                                                var dataSync = Context.RequestServices.GetService<MyPersonalWebsite.Services.DataSyncService>();
-                                                if (dataSync != null)
-                                                {
-                                                    var notifications = await dataSync.GetNotificationsByUserIdAsync(userId.Value);
-                                                    if (notifications.Any())
-                                                    {
-                                                        foreach (var n in notifications.Take(10))
-                                                        {
-                                                            var feat = MyPersonalWebsite.Services.FeatureNotificationCatalog.Find(n.FeatureKey);
-                                                            if (feat != null)
-                                                            {
-                                                                var featAction = string.IsNullOrWhiteSpace(n.ActionUrl) ? feat.ActionUrl : n.ActionUrl;
-                                                                var featLabel = string.IsNullOrWhiteSpace(n.ActionLabel) ? feat.ActionLabel : n.ActionLabel;
-                                                                 <div class="notif-item fn-item fn-theme--@feat.Key @(n.IsRead ? "read" : "")" data-id="@n.Id" data-action="@featAction" role="link" tabindex="0" aria-label="@n.Title">
-                                                                    <span class="fn-orb">@feat.Glyph</span>
-                                                                    <span class="notif-content fn-content">
-                                                                        <span class="fn-eyebrow"><span class="fn-dot"></span>@feat.Eyebrow@if (!n.IsRead) {<span class="fn-new">NEW</span>}</span>
-                                                                         <span class="notif-title fn-title">@n.Title</span>
-                                                                         <span class="fn-msg">@n.Message</span>
-                                                                         @if (n.Attachments != null && n.Attachments.Count > 0)
-                                                                         {
-                                                                             <span class="fn-atts fn-atts--dropdown" aria-label="附件">
-                                                                                 @foreach (var att in n.Attachments)
-                                                                                 {
-                                                                                     <a class="fn-att" href="@Url.Action("NotificationAttachment", "Home", new { notificationId = n.Id, attachmentId = att.Id })"
-                                                                                        data-notif-download download="@att.FileName" title="下载 @att.FileName" aria-label="下载附件 @att.FileName">
-                                                                                         <span class="fn-att__icon"><i class="bi bi-paperclip"></i></span>
-                                                                                         <span class="fn-att__main">
-                                                                                             <span class="fn-att__name">@att.FileName</span>
-                                                                                             <span class="fn-att__meta">@att.DisplaySize · 点击下载</span>
-                                                                                         </span>
-                                                                                         <i class="bi bi-download fn-att__dl"></i>
-                                                                                     </a>
-                                                                                 }
-                                                                             </span>
-                                                                         }
-                                                                         <span class="fn-foot">
-                                                                            <span class="notif-time fn-time">@n.CreatedAt.ToString("MM-dd HH:mm")</span>
-                                                                            <span class="fn-cta">@featLabel <i class="bi bi-arrow-right"></i></span>
-                                                                        </span>
-                                                                    </span>
-                                                                 </div>
-                                                            }
-                                                            else
-                                                            {
-                                                                <div class="notif-item @(n.IsRead ? "read" : "")" data-id="@n.Id">
-                                                                    <div class="notif-dot @n.Type"></div>
-                                                                    <div class="notif-content">
-                                                                        <div class="notif-title">@n.Title</div>
-                                                                        <div class="notif-msg">@n.Message</div>
-                                                                        <div class="notif-time">@n.CreatedAt.ToString("MM-dd HH:mm")</div>
-                                                                    </div>
-                                                                </div>
-                                                            }
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        <div class="notif-empty">🎉 暂无通知</div>
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    <div class="notif-empty">🎉 暂无通知</div>
-                                                }
-                                            }
-                                            catch
-                                            {
-                                                <div class="notif-empty">🎉 暂无通知</div>
-                                            }
-                                        }
-                                    </div>
-                                    <div class="notif-footer"><a href="/Home/Notifications">查看全部</a></div>
-                                </div>
-                            </li>
-
-                            <!-- ⭐ 用户头像 -->
-                            <li class="nav-item">
-                                <a class="nav-link" href="/Home/Profile">
-                                    @{
-                                        string? avatarUrl = null;
-                                        bool isAvatarApproved = false;
-                                        try
-                                        {
-                                            var dataSync = Context.RequestServices.GetService<MyPersonalWebsite.Services.DataSyncService>();
-                                            if (dataSync != null)
-                                            {
-                                                var user = await dataSync.GetUserByIdAsync(userId.Value);
-                                                if (user != null)
-                                                {
-                                                    avatarUrl = user.AvatarUrl;
-                                                    isAvatarApproved = user.IsAvatarApproved;
-                                                }
-                                            }
-                                        }
-                                        catch { }
-                                    }
-                                    @if (!string.IsNullOrEmpty(avatarUrl) && isAvatarApproved)
-                                    {
-                                        <img src="@avatarUrl" alt="头像" class="nav-avatar" />
-                                    }
-                                    else
-                                    {
-                                        <span class="nav-avatar-placeholder">@(username?.FirstOrDefault().ToString().ToUpper() ?? "?")</span>
-                                    }
-                                    <span>@username</span>
-                                </a>
-                            </li>
-
-                            <li class="nav-item"><a class="nav-link" href="/Auth/Logout" style="color:#EC4899;"><i class="bi bi-box-arrow-right"></i></a></li>
-                        }
+                            else
+                            {
+                                <span class="eui-avatar eui-avatar--letter">@(string.IsNullOrWhiteSpace(username) ? "?" : username[..1].ToUpperInvariant())</span>
+                            }
+                            <span class="eui-profile__name">@username</span>
+                        </a>
+                        <a class="eui-icon-btn" href="/Home/Contact" title="联系我" aria-label="联系我"><i class="bi bi-envelope"></i></a>
+                        <a class="eui-logout" href="/Auth/Logout" title="退出登录" aria-label="退出登录"><i class="bi bi-box-arrow-right"></i></a>
                     }
                     else
                     {
-                        <!-- ⭐ 未登录状态（“人格星图”仅登录后显示，避免游客导航出现未解锁入口） -->
-                        <li class="nav-item"><a class="nav-link" href="/Auth/Login"><i class="bi bi-box-arrow-in-right"></i> 登录</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Auth/Register" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);color:#fff;border-radius:50px;padding:0.4rem 1.2rem;">注册</a></li>
+                        <a class="eui-login-link" href="/Auth/Login">登录</a>
+                        <a class="eui-btn eui-btn--gold eui-btn--sm" href="/Auth/Register">创建账号 <i class="bi bi-arrow-up-right"></i></a>
                     }
-                </ul>
+                </div>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main>
+    <main class="eui-main @(isHomePath ? "eui-main--home" : isMbtiPath ? "eui-main--mbti" : "")" id="mainContent">
         @RenderBody()
     </main>
 
-@{
-    string siteVersion = "";
-    try { siteVersion = (await DataSync.GetLatestSiteVersionAsync())?.Version ?? ""; } catch { }
-}
-
-    <footer style="border-top:1px solid rgba(255,255,255,0.03);padding:2rem 0;margin-top:2rem;">
-        <div class="container text-center">
-            <p style="color:rgba(255,255,255,0.3);font-size:0.85rem;">
-                @if (isRestricted == 1)
-                {
-                    <span>© 2026 <span style="color:#8B5CF6;">Chris hopper</span> · 资源专区</span>
-                }
-                else
-                {
-                    <span>© 2026 <span style="background:linear-gradient(135deg,#8B5CF6,#EC4899,#F59E0B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Chris hopper</span></span>
-                }
-                <br>
-                <span style="font-size:0.75rem;color:rgba(255,255,255,0.15);">用 <i class="bi bi-heart-fill" style="color:#EC4899;"></i> 和 ASP.NET Core 10.0 构建</span>
-                @if (!string.IsNullOrEmpty(siteVersion))
-                {
-                    <br>
-                    <a href="/Home/Changelog" style="font-size:0.75rem;color:rgba(255,255,255,0.35);text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem;transition:color 0.3s ease;">
-                        <i class="bi bi-tag"></i> @siteVersion · 更新日志
-                    </a>
-                }
-                <br>
-                <span style="font-size:0.72rem;color:rgba(255,255,255,0.22);display:inline-flex;gap:0.7rem;flex-wrap:wrap;justify-content:center;margin-top:0.35rem;">
-                    <a href="/Mbti/Privacy" style="color:rgba(255,255,255,0.34);text-decoration:none;">人格星图 · 隐私声明</a>
-                    <span style="color:rgba(255,255,255,0.12);">·</span>
-                    <a href="/Mbti/Disclaimer" style="color:rgba(255,255,255,0.34);text-decoration:none;">免责声明</a>
-                </span>
-            </p>
+    <footer class="eui-footer">
+        <div class="eui-footer__glow" aria-hidden="true"></div>
+        <div class="eui-footer__inner">
+            <div class="eui-footer__brand">
+                <a href="/" class="eui-brand eui-brand--footer eui-brand--lockup" aria-label="Chris hopper 首页">
+                    <img class="eui-brand__logo eui-brand__logo--footer" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris hopper" width="548" height="100" asp-append-version="true" />
+                </a>
+                <p>把好奇心当作坐标，<br />在理性与想象之间，建造自己的星图。</p>
+                <span class="eui-footer__motto"><i class="bi bi-stars"></i> BUILD · PLAY · REFLECT</span>
+            </div>
+            @if (isRestricted != 1)
+            {
+                <div class="eui-footer__col">
+                    <h2>探索</h2>
+                    <a href="/Blog">博客与手记</a>
+                    <a href="/Game">游戏与实验</a>
+                    <a href="/Tarot">AI 塔罗</a>
+                    <a href="/Message/Index">留言星环</a>
+                </div>
+                <div class="eui-footer__col">
+                    <h2>关于</h2>
+                    <a href="/Home/About">关于我</a>
+                    <a href="/Home/Contact">联系我</a>
+                    <a href="/Home/Profile">个人资料</a>
+                    <a href="/Mbti">人格星图</a>
+                </div>
+                <div class="eui-footer__col">
+                    <h2>站点</h2>
+                    @if (userId.HasValue)
+                    {
+                        <a href="/Home/Notifications">通知中心</a>
+                        <a href="/Feedback">反馈与建议</a>
+                    }
+                    @if (!string.IsNullOrEmpty(siteVersion))
+                    {
+                        <a href="/Home/Changelog"><i class="bi bi-tag"></i> @siteVersion · 更新日志</a>
+                    }
+                    <a href="/Mbti/Privacy">隐私声明</a>
+                    <a href="/Mbti/Disclaimer">免责声明</a>
+                </div>
+            }
+        </div>
+        <div class="eui-footer__bottom">
+            <span>© 2026 <strong>Chris hopper</strong>@(isRestricted == 1 ? " · 资源专区" : " · 个人星图")</span>
+            <span class="eui-footer__tech">Crafted with <i class="bi bi-suit-heart-fill"></i> &amp; ASP.NET Core 10.0</span>
         </div>
     </footer>
 
+    <form id="euiAntiForgery" class="d-none" aria-hidden="true">@Html.AntiForgeryToken()</form>
+    <div class="eui-toast-stack" id="euiToastStack" aria-live="polite" aria-atomic="true"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-
     <script>
-        // ============================================================
-        // 通知系统
-        // ============================================================
-        function toggleNotifications(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            document.getElementById('notifDropdown').classList.toggle('show');
-        }
-
-        document.addEventListener('click', function(e) {
-            var dropdown = document.getElementById('notifDropdown');
-            if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.nav-link-bell')) {
-                dropdown.classList.remove('show');
-            }
-        });
-
-        function markNotifRead(id, element, actionUrl) {
-            var target = (actionUrl && actionUrl.charAt(0) === '/' && actionUrl.charAt(1) !== '/' && actionUrl.indexOf('\\') === -1) ? actionUrl : '';
-            var go = function() {
-                if (target) window.location.href = target;
-            };
-            if (element.classList.contains('read')) { go(); return; }
-            var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
-            fetch('/Home/MarkNotificationRead', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token },
-                body: 'id=' + id
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data.success) {
-                    element.classList.add('read');
-                    var badge = document.querySelector('.notif-badge');
-                    if (badge) {
-                        var count = parseInt(badge.textContent) - 1;
-                        count > 0 ? badge.textContent = count : badge.remove();
-                    }
-                }
-            })
-            .catch(function() {})
-            .then(go);
-        }
-
-        function markAllRead() {
-            var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
-            fetch('/Home/MarkAllNotificationsRead', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token },
-                body: ''
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data.success) {
-                    document.querySelectorAll('.notif-item').forEach(function(el) { el.classList.add('read'); });
-                    var badge = document.querySelector('.notif-badge');
-                    if (badge) badge.remove();
-                    var btn = document.querySelector('.notif-mark-all');
-                    if (btn) btn.remove();
-                }
-            });
-        }
-
-        // ============================================================
-        // SignalR
-        // ============================================================
-        (function() {
-            var userId = @(Context.Session.GetInt32("UserId") ?? 0);
-            var isAdmin = @(Context.Session.GetInt32("IsAdmin") ?? 0);
-            if (!userId) return;
-
-            try {
-                var connection = new signalR.HubConnectionBuilder()
-                    .withUrl('/messageHub')
-                    .configureLogging(signalR.LogLevel.Information)
-                    .build();
-
-                connection.start()
-                    .then(function() {
-                        connection.invoke('UserOnline', userId);
-                        console.log('✅ SignalR 已连接');
-                    })
-                    .catch(function(err) { console.error('❌ SignalR 连接失败:', err); });
-
-                connection.on('OnlineUsersUpdated', function(onlineUserIds) {
-                    if (isAdmin === 1) {
-                        window._updateOnlineList && window._updateOnlineList(onlineUserIds);
-                    }
-                });
-
-                connection.on('HorrorInvasion', function(p) {
-                    var o = normPayload(p);
-                    triggerHorrorInvasion(o.message || '💀 你逃不掉的...', o.intensity, o.duration);
-                });
-
-                connection.on('GhostEvent', function(p) {
-                    var o = normPayload(p);
-                    showGhost(o.message || '👻 幽灵出没！', o.intensity, o.duration);
-                });
-
-                connection.on('ShakeEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerScreenShake(o.intensity, o.duration);
-                });
-
-                connection.on('JumpScareEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerJumpScare(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('BloodEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerBloodRain(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('EyesEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerEyes(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('WhisperEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerWhisper(o.message || '我 看 见 你 了 ...', o.intensity, o.duration);
-                });
-
-                connection.on('DarknessEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerDarkness(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('CreepyFaceEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerCreepyFace(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('CursedEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerCursedText(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('CrawlEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerCrawl(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('InvertEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerInvert(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('KnockEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerKnock(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('FakePopupEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerFakePopup(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('CursorChaosEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerCursorChaos(o.message || '', o.intensity, o.duration);
-                });
-
-                connection.on('PageCollapseEvent', function(p) {
-                    var o = normPayload(p);
-                    triggerPageCollapse(o.message || '', o.intensity, o.duration);
-                });
-
-                window.addEventListener('beforeunload', function() {
-                    connection.stop();
-                });
-
-            } catch (e) {
-                console.log('SignalR 不可用');
-            }
-        })();
-
-        // ============================================================
-        // 音效
-        // ============================================================
-        function playHorrorSound() {
-            try {
-                var audioCtx = new(window.AudioContext || window.webkitAudioContext)();
-                var types = ['scream', 'whisper', 'knock', 'breath', 'laugh', 'ambient'];
-                var selected = types[Math.floor(Math.random() * types.length)];
-
-                if (selected === 'scream') {
-                    var osc = audioCtx.createOscillator();
-                    var gain = audioCtx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(2000, audioCtx.currentTime + 0.5);
-                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.8);
-                } else if (selected === 'whisper') {
-                    var bufferSize = audioCtx.sampleRate * 2;
-                    var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                    var data = buffer.getChannelData(0);
-                    for (var i = 0; i < bufferSize; i++) {
-                        data[i] = (Math.random() * 2 - 1) * 0.08;
-                    }
-                    var source = audioCtx.createBufferSource();
-                    source.buffer = buffer;
-                    var gain = audioCtx.createGain();
-                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2);
-                    source.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    source.start();
-                    source.stop(audioCtx.currentTime + 2);
-                }
-            } catch(e) {}
-        }
-
-        // ============================================================
-        // ⭐ 恐怖入侵
-        // ============================================================
-        function triggerHorrorInvasion(message, intensity, durationSec) {
-            var power = hIntensity(intensity);
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(function() {});
-            }
-            playHorrorSound();
-
-            var allInteractive = document.querySelectorAll('button, a, input, textarea, select, [onclick], .nav-link, .btn, .btn-glass');
-            var originalPointers = [];
-            allInteractive.forEach(function(el, index) {
-                originalPointers[index] = el.style.pointerEvents;
-                el.style.pointerEvents = 'none';
-                el.style.cursor = 'default';
-                if (el.tagName === 'A' || el.classList.contains('nav-link') || el.classList.contains('btn') || el.classList.contains('btn-glass')) {
-                    el.style.color = 'rgba(255,255,255,0.1)';
-                }
-                if (el.tagName === 'BUTTON' || el.classList.contains('btn') || el.classList.contains('btn-glass')) {
-                    el.style.opacity = '0.2';
-                    el.style.transform = 'scale(0.95)';
-                }
-            });
-
-            var textNodes = [];
-            var walker = document.createTreeWalker(
-                document.body,
-                NodeFilter.SHOW_TEXT,
-                {
-                    acceptNode: function(node) {
-                        var parent = node.parentElement;
-                        if (parent && !parent.closest('script') && !parent.closest('style') && node.textContent.trim().length > 0) {
-                            return NodeFilter.FILTER_ACCEPT;
-                        }
-                        return NodeFilter.FILTER_REJECT;
-                    }
-                }
-            );
-
-            var node;
-            while (node = walker.nextNode()) {
-                var rect = node.parentElement ? node.parentElement.getBoundingClientRect() : null;
-                var centerX = window.innerWidth / 2;
-                var centerY = window.innerHeight / 2;
-                var dist = 0;
-                if (rect) {
-                    var nodeCenterX = rect.left + rect.width / 2;
-                    var nodeCenterY = rect.top + rect.height / 2;
-                    dist = Math.sqrt(Math.pow(nodeCenterX - centerX, 2) + Math.pow(nodeCenterY - centerY, 2));
-                }
-                textNodes.push({
-                    node: node,
-                    original: node.textContent,
-                    dist: dist,
-                    maxDist: Math.max(window.innerWidth, window.innerHeight)
-                });
-            }
-
-            var glitchChars = String.fromCharCode(33,35,36,37,94,38,42,40,41,95,43,45,61,60,62,63,47,91,93,123,125,124,59,58,44,46,34,39,92,126);
-            var bloodChars = '🩸💀☠️👁️🔪⚰️🕷️🦇👹🔥';
-            var startTime = Date.now();
-            var duration = hDuration(12000, durationSec);
-
-            var distortionInterval = setInterval(function() {
-                var elapsed = Date.now() - startTime;
-                var progress = Math.min(elapsed / duration, 1);
-                var intensity = progress * 15 * power;
-
-                var skewX = Math.sin(elapsed / 200) * intensity * 0.6;
-                var skewY = Math.cos(elapsed / 250 + 1) * intensity * 0.4;
-                var scaleX = 1 + Math.sin(elapsed / 300) * intensity * 0.015;
-                var scaleY = 1 + Math.cos(elapsed / 350 + 2) * intensity * 0.015;
-                var rotate = Math.sin(elapsed / 180) * intensity * 0.12;
-                var translateX = Math.sin(elapsed / 220) * intensity * 1.5;
-                var translateY = Math.cos(elapsed / 280 + 1.5) * intensity * 1.5;
-
-                document.body.style.transform =
-                    'skewX(' + skewX + 'deg) skewY(' + skewY + 'deg) ' +
-                    'scale(' + scaleX + ',' + scaleY + ') ' +
-                    'rotate(' + rotate + 'deg) ' +
-                    'translate(' + translateX + 'px, ' + translateY + 'px)';
-                document.body.style.transformOrigin = 'center center';
-                document.body.style.transition = 'none';
-
-                if (progress > 0.2 && Math.random() > 0.7) {
-                    var borderIntensity = 0.05 + Math.random() * 0.15;
-                    document.body.style.boxShadow = 'inset 0 0 ' + (80 + Math.random() * 150) + 'px rgba(255,0,0,' + borderIntensity + ')';
-                } else {
-                    document.body.style.boxShadow = 'inset 0 0 20px rgba(255,0,0,0.02)';
-                }
-
-                if (Math.random() > 0.92) {
-                    document.body.style.backgroundColor = 'rgba(255,0,0,0.02)';
-                    setTimeout(function() { document.body.style.backgroundColor = ''; }, 50);
-                }
-
-            }, 30);
-
-            var glitchInterval = setInterval(function() {
-                var elapsed = Date.now() - startTime;
-                var progress = Math.min(elapsed / duration, 1);
-
-                textNodes.forEach(function(item) {
-                    var distRatio = item.dist / item.maxDist;
-                    var threshold = progress * 1.3;
-                    var glitchAmount = Math.max(0, Math.min(1, (threshold - distRatio * 0.4) * 2.5));
-
-                    if (glitchAmount > 0) {
-                        var original = item.original || '';
-                        var glitched = '';
-                        for (var i = 0; i < original.length; i++) {
-                            if (Math.random() < glitchAmount && original[i] !== ' ' && original[i] !== '\n') {
-                                var rand = Math.random();
-                                if (rand < 0.08) {
-                                    glitched += bloodChars[Math.floor(Math.random() * bloodChars.length)];
-                                } else {
-                                    glitched += glitchChars[Math.floor(Math.random() * glitchChars.length)];
-                                }
-                            } else {
-                                glitched += original[i];
-                            }
-                        }
-                        item.node.textContent = glitched;
-                    }
-                });
-
-                if (progress >= 1) {
-                    clearInterval(glitchInterval);
-                    clearInterval(distortionInterval);
-                    document.body.style.transform = '';
-                    document.body.style.boxShadow = '';
-                    document.body.style.backgroundColor = '';
-
-                    var overlay = document.createElement('div');
-                    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;user-select:none;overflow:hidden;';
-                    overlay.id = 'horrorOverlay';
-                    document.body.appendChild(overlay);
-
-                    // 全屏红字乱码背景
-                    var glitchLayer = document.createElement('div');
-                    glitchLayer.style.cssText =
-                        'position:absolute;inset:0;z-index:-1;color:rgba(255,0,0,0.22);' +
-                        'font-family:"Courier New",monospace;font-size:15px;line-height:1.35;' +
-                        'word-break:break-all;overflow:hidden;white-space:pre-wrap;padding:1.2rem;pointer-events:none;';
-                    var glib = '▓▒░█▀▄▌▐■□◢◣◤◥#%&!?/\\|<>{}[]~☠';
-                    var glibText = '';
-                    for (var gi = 0; gi < 700; gi++) {
-                        glibText += glib[Math.floor(Math.random() * glib.length)];
-                        if (gi % 46 === 45) glibText += '\n';
-                    }
-                    glitchLayer.textContent = glibText;
-                    overlay.appendChild(glitchLayer);
-
-                    var images = ['ghost.png','face1.png','face2.png','face3.png','skull.png','demon.png','scream.png','blood_eyes.png'];
-                    var selectedImage = images[Math.floor(Math.random() * images.length)];
-                    var img = document.createElement('img');
-                    img.src = '/images/horror/' + selectedImage;
-                    img.style.cssText = 'max-width:85vw;max-height:65vh;border-radius:12px;box-shadow:0 0 150px rgba(255,0,0,0.2);';
-                    img.onerror = function() {
-                        this.style.display = 'none';
-                        var fallback = document.createElement('div');
-                        fallback.style.cssText = 'font-size:10rem;';
-                        fallback.textContent = '💀';
-                        overlay.insertBefore(fallback, overlay.firstChild);
-                    };
-                    overlay.appendChild(img);
-
-                    var scale = 0.05;
-                    var scaleInterval = setInterval(function() {
-                        scale += 0.07;
-                        if (scale >= 1) {
-                            scale = 1;
-                            clearInterval(scaleInterval);
-                        }
-                        img.style.transform = 'scale(' + scale + ') rotate(' + (scale * 15 - 15) + 'deg)';
-                    }, 20);
-
-                    var shakeInterval = setInterval(function() {
-                        if (Math.random() > 0.4) {
-                            var dx = (Math.random() - 0.5) * 30;
-                            var dy = (Math.random() - 0.5) * 30;
-                            var dr = (Math.random() - 0.5) * 8;
-                            img.style.transform += ' translate(' + dx + 'px, ' + dy + 'px) rotate(' + dr + 'deg)';
-                            setTimeout(function() {
-                                img.style.transform = img.style.transform.replace(/translate\([^)]*\)/g, '').replace(/rotate\([^)]*\)/g, '');
-                            }, 50);
-                        }
-                    }, 100);
-
-                    var messages = [
-                        '你 刚 才 关 门 了 吗 ？',
-                        '镜 子 里 的 人 刚 才 笑 了',
-                        '你 的 背 后 有 呼 吸 声',
-                        '床 底 下 有 人 在 看 你',
-                        '你 家 窗 户 外 面 站 着 人',
-                        '它 就 在 你 身 后 ！ ！ ！',
-                        '快 跑 ！ ！ ！ 它 来 了 ！',
-                        '你 已 经 被 锁 定 了 ！',
-                        '别 回 头 ！ ！ ！ 别 回 头 ！',
-                        '它 正 在 爬 你 的 床 ！',
-                        '你 的 天 花 板 上 有 东 西',
-                        '⚠️ 你 被 标 记 了 ！ ！ ！',
-                        '🔴 无 法 逃 离 。 。 。',
-                        '💀 你 的 数 据 已 泄 露',
-                        '🔴 它 已 经 进 入 你 的 大 脑'
-                    ];
-                    var finalMsg = message || messages[Math.floor(Math.random() * messages.length)];
-
-                    var textDiv = document.createElement('div');
-                    textDiv.style.cssText = 'color:#ff0000;font-size:3rem;font-family:Courier New,monospace;font-weight:900;text-shadow:0 0 80px rgba(255,0,0,0.5);letter-spacing:8px;margin-top:1rem;text-align:center;padding:0 1rem;';
-                    textDiv.textContent = finalMsg;
-                    overlay.appendChild(textDiv);
-
-                    var textDistortion = setInterval(function() {
-                        var time = Date.now() / 1000;
-                        var skew = Math.sin(time * 2.5) * 5;
-                        var scaleX = 1 + Math.sin(time * 2) * 0.08;
-                        var scaleY = 1 + Math.cos(time * 2.3) * 0.08;
-                        var opacity = 0.6 + Math.sin(time * 3.5) * 0.4;
-                        var translateX = Math.sin(time * 1.7) * 10;
-                        textDiv.style.transform = 'skewX(' + skew + 'deg) scale(' + scaleX + ',' + scaleY + ') translateX(' + translateX + 'px)';
-                        textDiv.style.opacity = opacity;
-                        var colors = ['#ff0000', '#cc0000', '#ff2200', '#ff0044'];
-                        textDiv.style.color = colors[Math.floor(Math.abs(Math.sin(time * 1.3)) * colors.length)];
-                        textDiv.style.letterSpacing = (6 + Math.sin(time * 1.8) * 4) + 'px';
-                    }, 60);
-
-                    var subDiv = document.createElement('div');
-                    subDiv.style.cssText = 'color:rgba(255,0,0,0.06);font-size:0.8rem;margin-top:0.5rem;font-family:Courier New,monospace;letter-spacing:4px;';
-                    subDiv.textContent = '⚠️ 你 已 经 无 法 逃 离 ⚠️';
-                    overlay.appendChild(subDiv);
-
-                    var flashInterval = setInterval(function() {
-                        var flash = document.createElement('div');
-                        flash.style.cssText = 'position:fixed;inset:0;background:rgba(255,0,0,' + (0.05 + Math.random() * 0.12) + ');z-index:99998;pointer-events:none;';
-                        document.body.appendChild(flash);
-                        setTimeout(function() { flash.remove(); }, 80);
-                    }, 150);
-
-                    setTimeout(function() {
-                        clearInterval(flashInterval);
-                        clearInterval(shakeInterval);
-                        clearInterval(textDistortion);
-                        textNodes.forEach(function(item) {
-                            item.node.textContent = item.original || '';
-                        });
-
-                        allInteractive.forEach(function(el, index) {
-                            el.style.pointerEvents = originalPointers[index] || '';
-                            el.style.cursor = '';
-                            if (el.tagName === 'A' || el.classList.contains('nav-link') || el.classList.contains('btn') || el.classList.contains('btn-glass')) {
-                                el.style.color = '';
-                            }
-                            if (el.tagName === 'BUTTON' || el.classList.contains('btn') || el.classList.contains('btn-glass')) {
-                                el.style.opacity = '';
-                                el.style.transform = '';
-                            }
-                        });
-
-                        if (document.fullscreenElement) {
-                            document.exitFullscreen().catch(function() {});
-                        }
-                        var overlayEl = document.getElementById('horrorOverlay');
-                        if (overlayEl) {
-                            overlayEl.remove();
-                        }
-                        document.body.style.transform = '';
-                        document.body.style.boxShadow = '';
-                        document.body.style.backgroundColor = '';
-                    }, 4000);
-                }
-            }, 50);
-        }
-
-        // ============================================================
-        // ⭐ 幽灵飘过
-        // ============================================================
-        function showGhost(message, intensity, durationSec) {
-            var ghost = document.createElement('div');
-            ghost.style.cssText = 'position:fixed;top:50%;left:-200px;transform:translateY(-50%);font-size:10rem;z-index:99999;pointer-events:none;';
-            ghost.textContent = '👻';
-            document.body.appendChild(ghost);
-
-            var durSec = durationSec > 0 ? durationSec : 4;
-            var startTime = Date.now();
-            var ghostInterval = setInterval(function() {
-                var elapsed = (Date.now() - startTime) / 1000;
-                var progress = elapsed / durSec;
-                if (progress >= 1) {
-                    clearInterval(ghostInterval);
-                    ghost.remove();
-                    return;
-                }
-                ghost.style.left = (progress * 100 - 20) + '%';
-                ghost.style.opacity = progress < 0.1 ? progress * 10 : progress > 0.9 ? (1 - progress) * 10 : 1;
-                ghost.style.transform = 'translateY(-50%) scale(' + (0.8 + progress * 0.5) + ')';
-            }, 50);
-        }
-
-        // ============================================================
-        // ⭐ 屏幕震动
-        // ============================================================
-        function triggerScreenShake(intensity, durationSec) {
-            var strength = Math.min(40, 12 * hIntensity(intensity));
-            var duration = hDuration(600, durationSec);
-
-            var container = document.body;
-            var startTime = Date.now();
-            var shakeInterval = setInterval(function() {
-                var elapsed = (Date.now() - startTime) / duration;
-                if (elapsed >= 1) {
-                    clearInterval(shakeInterval);
-                    container.style.transform = '';
-                    container.style.backgroundColor = '';
-                    return;
-                }
-                var intensity2 = (1 - elapsed) * strength;
-                var x = (Math.random() - 0.5) * intensity2 * 2;
-                var y = (Math.random() - 0.5) * intensity2 * 2;
-                container.style.transform = 'translate(' + x + 'px, ' + y + 'px) rotate(' + (x / 5) + 'deg)';
-                if (Math.random() > 0.7) {
-                    container.style.backgroundColor = 'rgba(255,0,0,' + (0.02 + Math.random() * 0.05) + ')';
-                }
-            }, 30);
-
-            setTimeout(function() {
-                clearInterval(shakeInterval);
-                container.style.transform = '';
-                container.style.backgroundColor = '';
-            }, duration + 100);
-        }
-
-        // ============================================================
-        // 💀 更多恐怖效果（按需注入样式）
-        // ============================================================
-        function ensureHorrorStyles() {
-            if (document.getElementById('horrorDynamicStyles')) return;
-            var style = document.createElement('style');
-            style.id = 'horrorDynamicStyles';
-            style.textContent = [
-                '.blood-drop { position:fixed; top:-60px; z-index:99998; pointer-events:none; animation:bloodFall linear forwards; }',
-                '@@keyframes bloodFall { 0% { transform:translateY(0); opacity:0; } 8% { opacity:1; } 100% { transform:translateY(105vh); opacity:1; } }',
-                '.horror-eye { position:fixed; z-index:99998; pointer-events:none; filter:drop-shadow(0 0 12px rgba(255,0,0,0.6)); animation:eyeBlink 3s infinite; }',
-                '@@keyframes eyeBlink { 0%,88%,100% { transform:scaleY(1); } 94% { transform:scaleY(0.08); } }',
-                '.horror-whisper { position:fixed; z-index:99998; pointer-events:none; color:rgba(255,255,255,0.14); font-family:"Courier New",monospace; letter-spacing:3px; animation:whisperFade 2.4s ease forwards; }',
-                '@@keyframes whisperFade { 0% { opacity:0; transform:scale(0.6); } 20% { opacity:1; transform:scale(1); } 80% { opacity:0.7; } 100% { opacity:0; transform:scale(1.3) translateY(-40px); } }',
-                '.darkness-overlay { position:fixed; inset:0; z-index:99997; pointer-events:none; background:radial-gradient(ellipse at center, transparent 0%, transparent 35%, rgba(0,0,0,0.96) 100%); animation:darknessBreath 3.2s ease-in-out forwards; }',
-                '@@keyframes darknessBreath { 0% { opacity:0; } 50% { opacity:1; } 100% { opacity:0; } }'
-            ].join('');
-            document.head.appendChild(style);
-        }
-
-        function whisperText(message, color) {
-            ensureHorrorStyles();
-            var t = document.createElement('div');
-            t.className = 'horror-whisper';
-            t.style.top = (8 + Math.random() * 55) + 'vh';
-            t.style.left = (6 + Math.random() * 70) + 'vw';
-            t.style.fontSize = (1 + Math.random() * 1.6) + 'rem';
-            if (color) t.style.color = color;
-            t.textContent = message;
-            document.body.appendChild(t);
-            setTimeout(function() { t.remove(); }, 2600);
-        }
-
-        // ============================================================
-        // 💀 载荷与参数解析（强度/时长可调）
-        // ============================================================
-        function normPayload(p) {
-            if (p && typeof p === 'object') {
-                return {
-                    message: p.message || '',
-                    intensity: (p.intensity === undefined || p.intensity === null) ? 0 : (Number(p.intensity) || 0),
-                    duration: (p.duration === undefined || p.duration === null) ? 0 : (Number(p.duration) || 0)
-                };
-            }
-            return { message: (typeof p === 'string' ? p : ''), intensity: 0, duration: 0 };
-        }
-
-        // 强度：0=默认；>0 映射为 0.25 ~ 3.0 倍
-        function hIntensity(intensity) {
-            if (!intensity || intensity <= 0) return 1;
-            return 0.25 + (intensity / 100) * 3.0;
-        }
-
-        // 时长：0=默认；>0 返回指定秒数对应的毫秒
-        function hDuration(defaultMs, durationSec) {
-            if (!durationSec || durationSec <= 0) return defaultMs;
-            return durationSec * 1000;
-        }
-
-        // ⭐ 突发惊吓
-        function triggerJumpScare(message, intensity, durationSec) {
-            var power = hIntensity(intensity);
-            var showMs = hDuration(1500, durationSec);
-            playHorrorSound();
-            try { if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(function() {}); } } catch (e) {}
-
-            var overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;user-select:none;overflow:hidden;';
-            document.body.appendChild(overlay);
-
-            var images = ['face1.png', 'face2.png', 'face3.png', 'demon.png', 'scream.png', 'blood_eyes.png', 'skull.png', 'ghost.png'];
-            var img = document.createElement('img');
-            img.src = '/images/horror/' + images[Math.floor(Math.random() * images.length)];
-            img.style.cssText = 'max-width:95vw;max-height:85vh;filter:drop-shadow(0 0 120px rgba(255,0,0,0.4));';
-            img.onerror = function() {
-                this.style.display = 'none';
-                var f = document.createElement('div');
-                f.style.cssText = 'font-size:14rem;';
-                f.textContent = '💀';
-                overlay.insertBefore(f, overlay.firstChild);
-            };
-            overlay.appendChild(img);
-
-            var txt = document.createElement('div');
-            txt.style.cssText = 'color:#ff0000;font-size:2.6rem;font-family:Courier New,monospace;font-weight:900;text-shadow:0 0 80px rgba(255,0,0,0.6);letter-spacing:6px;margin-top:1rem;text-align:center;padding:0 1rem;';
-            txt.textContent = message || '💀 它 在 你 身 后 ！ ！ ！';
-            overlay.appendChild(txt);
-
-            var start = Date.now();
-            var shake = setInterval(function() {
-                var dx = (Math.random() - 0.5) * 40 * power;
-                var dy = (Math.random() - 0.5) * 40 * power;
-                var dr = (Math.random() - 0.5) * 12 * power;
-                overlay.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dr + 'deg)';
-                overlay.style.background = Math.random() > 0.4 ? 'rgba(140,0,0,' + (0.2 + Math.random() * 0.5) + ')' : 'rgba(0,0,0,0.96)';
-                if (Date.now() - start >= showMs) {
-                    clearInterval(shake);
-                    overlay.remove();
-                    if (document.fullscreenElement) { document.exitFullscreen().catch(function() {}); }
-                }
-            }, 40);
-        }
-
-        // ⭐ 血雨
-        function triggerBloodRain(message, intensity, durationSec) {
-            ensureHorrorStyles();
-            var count = Math.round(120 * hIntensity(intensity));
-            var endAt = Date.now() + hDuration(4000, durationSec);
-            var created = 0;
-            var interval = setInterval(function() {
-                if (created >= count || Date.now() > endAt) { clearInterval(interval); return; }
-                for (var i = 0; i < 6 && created < count; i++) {
-                    var drop = document.createElement('div');
-                    drop.className = 'blood-drop';
-                    var glyphs = ['🩸', '🩸', '🩸', '🔴', '💧'];
-                    drop.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
-                    drop.style.left = (Math.random() * 100) + 'vw';
-                    drop.style.fontSize = (1 + Math.random() * 2.2) + 'rem';
-                    drop.style.animationDuration = (1.4 + Math.random() * 2.4) + 's';
-                    drop.style.opacity = (0.4 + Math.random() * 0.6);
-                    document.body.appendChild(drop);
-                    (function(d) { setTimeout(function() { d.remove(); }, 4000); })(drop);
-                    created++;
-                }
-            }, 60);
-            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
-        }
-
-        // ⭐ 凝视之眼
-        function triggerEyes(message, intensity, durationSec) {
-            ensureHorrorStyles();
-            var eyes = [];
-            var eyeCount = Math.round(16 * hIntensity(intensity));
-            for (var i = 0; i < eyeCount; i++) {
-                var e = document.createElement('div');
-                e.className = 'horror-eye';
-                e.textContent = '👁️';
-                e.style.left = (4 + Math.random() * 92) + 'vw';
-                e.style.top = (4 + Math.random() * 90) + 'vh';
-                e.style.fontSize = (1.3 + Math.random() * 2.6) + 'rem';
-                e.style.animationDuration = (2 + Math.random() * 3) + 's';
-                document.body.appendChild(e);
-                eyes.push(e);
-            }
-            var moveTimer = setInterval(function() {
-                eyes.forEach(function(el) {
-                    if (Math.random() > 0.7) {
-                        el.style.left = (4 + Math.random() * 92) + 'vw';
-                        el.style.top = (4 + Math.random() * 90) + 'vh';
-                    }
-                });
-            }, 800);
-            setTimeout(function() {
-                clearInterval(moveTimer);
-                eyes.forEach(function(el) { el.remove(); });
-            }, hDuration(6500, durationSec));
-            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
-        }
-
-        // ⭐ 低语
-        function triggerWhisper(message, intensity, durationSec) {
-            playHorrorSound();
-            var phrases = message ? [message] : ['我 看 见 你 了 ...', '你 听 到 了 吗 ？', '别 出 声 ...', '它 在 你 耳 边 ...', '嘘 ... 快 跑 ...'];
-            var count = 0;
-            var limit = Math.round(8 * hIntensity(intensity));
-            var endAt = Date.now() + hDuration(4000, durationSec);
-            var timer = setInterval(function() {
-                if (count >= limit || Date.now() > endAt) { clearInterval(timer); return; }
-                var p = phrases[Math.floor(Math.random() * phrases.length)];
-                whisperText(p, 'rgba(255,255,255,0.16)');
-                count++;
-            }, 450);
-        }
-
-        // ⭐ 黑暗降临
-        function triggerDarkness(message, intensity, durationSec) {
-            ensureHorrorStyles();
-            playHorrorSound();
-            var depth = Math.min(0.6, 0.28 * hIntensity(intensity));
-            var durMs = hDuration(3200, durationSec);
-            var o = document.createElement('div');
-            o.className = 'darkness-overlay';
-            document.body.appendChild(o);
-            var start = Date.now();
-            var heartbeat = setInterval(function() {
-                var t = (Date.now() - start) / 1000;
-                var pulse = Math.abs(Math.sin(t * 2.2));
-                document.body.style.transform = 'scale(' + (1 + pulse * 0.004) + ')';
-                document.body.style.filter = 'brightness(' + (1 - depth + pulse * depth) + ')';
-                if (Date.now() - start > durMs) {
-                    clearInterval(heartbeat);
-                    document.body.style.transform = '';
-                    document.body.style.filter = '';
-                    o.remove();
-                }
-            }, 50);
-            if (message) whisperText(message, 'rgba(180,0,0,0.4)');
-        }
-
-        // ⭐ 鬼脸闪现
-        function triggerCreepyFace(message, intensity, durationSec) {
-            playHorrorSound();
-            var images = ['face1.png', 'face2.png', 'face3.png', 'demon.png', 'scream.png', 'blood_eyes.png', 'skull.png', 'ghost.png'];
-            var count = Math.round(9 * hIntensity(intensity));
-            var endAt = Date.now() + hDuration(4500, durationSec);
-            var i = 0;
-            var timer = setInterval(function() {
-                if (i >= count || Date.now() > endAt) { clearInterval(timer); return; }
-                var img = document.createElement('img');
-                img.src = '/images/horror/' + images[Math.floor(Math.random() * images.length)];
-                img.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;left:' + (Math.random() * 78) + 'vw;top:' + (Math.random() * 78) + 'vh;width:' + (10 + Math.random() * 22) + 'vw;filter:drop-shadow(0 0 40px rgba(255,0,0,0.5));';
-                img.onerror = function() { this.style.display = 'none'; };
-                document.body.appendChild(img);
-                setTimeout(function() { img.remove(); }, 350);
-
-                var f = document.createElement('div');
-                f.style.cssText = 'position:fixed;inset:0;background:rgba(255,0,0,' + (0.08 + Math.random() * 0.16) + ');z-index:99998;pointer-events:none;';
-                document.body.appendChild(f);
-                setTimeout(function() { f.remove(); }, 130);
-
-                i++;
-            }, 500);
-        }
-
-        // ⭐ 诅咒文字（页面文字被血字/乱码侵蚀）
-        function triggerCursedText(message, intensity, durationSec) {
-            playHorrorSound();
-            var textNodes = [];
-            var walker = document.createTreeWalker(
-                document.body,
-                NodeFilter.SHOW_TEXT,
-                {
-                    acceptNode: function(node) {
-                        var p = node.parentElement;
-                        if (p && !p.closest('script') && !p.closest('style') && node.textContent.trim().length > 0) {
-                            return NodeFilter.FILTER_ACCEPT;
-                        }
-                        return NodeFilter.FILTER_REJECT;
-                    }
-                }
-            );
-            var node;
-            while (node = walker.nextNode()) { textNodes.push({ node: node, original: node.textContent }); }
-
-            var glitchChars = String.fromCharCode(33, 35, 36, 37, 94, 38, 42, 40, 41, 95, 43, 45, 61, 60, 62, 63, 47, 91, 93, 123, 125, 124, 59, 58, 44, 46, 34, 39, 92, 126);
-            var bloodChars = '☠👁🩸🔪⚰🕷🦇🖤';
-            var start = Date.now();
-            var duration = hDuration(5000, durationSec);
-
-            var vignette = document.createElement('div');
-            vignette.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at center, transparent 0%, rgba(120,0,0,0.55) 100%);z-index:99997;pointer-events:none;';
-            document.body.appendChild(vignette);
-
-            var interval = setInterval(function() {
-                var progress = (Date.now() - start) / duration;
-                textNodes.forEach(function(item) {
-                    var orig = item.original;
-                    var out = '';
-                    for (var k = 0; k < orig.length; k++) {
-                        var c = orig[k];
-                        if (c === ' ' || c === '\n') { out += c; continue; }
-                        var r = Math.random();
-                        if (r < 0.28 * progress) {
-                            out += glitchChars[Math.floor(Math.random() * glitchChars.length)];
-                        } else if (r < 0.34 * progress) {
-                            out += bloodChars[Math.floor(Math.random() * bloodChars.length)];
-                        } else {
-                            out += c;
-                        }
-                    }
-                    item.node.textContent = out;
-                });
-
-                if (progress >= 1) {
-                    clearInterval(interval);
-                    textNodes.forEach(function(item) { item.node.textContent = item.original; });
-                    vignette.remove();
-                }
-            }, 60);
-        }
-
-        // ⭐ 爬行之物
-        function triggerCrawl(message, intensity, durationSec) {
-            playHorrorSound();
-            var critters = ['🕷️', '🕸️', '🦂', '👁️', '🩸'];
-            var c = document.createElement('div');
-            c.textContent = critters[Math.floor(Math.random() * critters.length)];
-            c.style.cssText = 'position:fixed;bottom:8vh;left:-12vw;font-size:6rem;z-index:99998;pointer-events:none;filter:drop-shadow(0 0 22px rgba(255,0,0,0.5));';
-            document.body.appendChild(c);
-            var start = Date.now();
-            var dur = hDuration(4200, durationSec);
-            var interval = setInterval(function() {
-                var p = (Date.now() - start) / dur;
-                if (p >= 1) { clearInterval(interval); c.remove(); return; }
-                c.style.left = (-12 + p * 128) + 'vw';
-                c.style.transform = 'translateY(' + (Math.sin(p * Math.PI * 6) * 10) + 'px) scale(' + (1 + Math.sin(p * 22) * 0.06) + ')';
-            }, 30);
-        }
-
-        // ⭐ 反色颠倒
-        function triggerInvert(message, intensity, durationSec) {
-            playHorrorSound();
-            var start = Date.now();
-            var dur = hDuration(4200, durationSec);
-            var interval = setInterval(function() {
-                var p = (Date.now() - start) / dur;
-                if (p >= 1) {
-                    clearInterval(interval);
-                    document.body.style.filter = '';
-                    document.body.style.transform = '';
-                    return;
-                }
-                var inv = Math.random() > 0.3 ? 1 : 0;
-                var hue = Math.random() * 360;
-                document.body.style.filter = 'invert(' + inv + ') hue-rotate(' + hue + 'deg) contrast(1.5)';
-                document.body.style.transform = 'scaleY(' + (Math.random() > 0.5 ? -1 : 1) + ')';
-            }, 80);
-            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
-        }
-
-        // ⭐ 深夜敲门
-        function playKnockSound() {
-            try {
-                var ctx = new (window.AudioContext || window.webkitAudioContext)();
-                [0, 0.5, 1.0].forEach(function(t) {
-                    var osc = ctx.createOscillator();
-                    var gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(90, ctx.currentTime + t);
-                    osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + t + 0.2);
-                    gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
-                    gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + t + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.3);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + t);
-                    osc.stop(ctx.currentTime + t + 0.35);
-                });
-            } catch (e) {}
-        }
-
-        function triggerKnock(message, intensity, durationSec) {
-            playKnockSound();
-            var power = hIntensity(intensity);
-            var start = Date.now();
-            var interval = setInterval(function() {
-                var t = (Date.now() - start) / 1000;
-                var shake = 0;
-                if (t >= 0 && t < 0.2) shake = 8 * power;
-                else if (t >= 0.5 && t < 0.7) shake = 12 * power;
-                else if (t >= 1.0 && t < 1.2) shake = 16 * power;
-                var dx = (Math.random() - 0.5) * shake;
-                var dy = (Math.random() - 0.5) * shake;
-                document.body.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-                if (t >= 1.6) {
-                    clearInterval(interval);
-                    document.body.style.transform = '';
-                }
-            }, 30);
-            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
-        }
-
-        // ⭐ 虚假弹窗
-        function triggerFakePopup(message, intensity, durationSec) {
-            playHorrorSound();
-            var titles = ['系统警告', '安全警报', '⚠️ 检测到威胁', '浏览器异常', '隐私泄露'];
-            var bodies = [
-                '检测到您的设备已被入侵！',
-                '您的摄像头已被远程开启…',
-                '正在上传您的文件… 47%',
-                '已获取您的浏览记录与保存的密码。',
-                '对方正在实时查看您的屏幕…',
-                '建议立即关闭本页面 —— 但关闭也没有用。'
-            ];
-            var count = 0;
-            var max = Math.round(6 * hIntensity(intensity));
-            var timer = setInterval(function() {
-                if (count >= max) { clearInterval(timer); return; }
-                count++;
-
-                var dlg = document.createElement('div');
-                dlg.style.cssText = 'position:fixed;z-index:100000;top:' + (8 + Math.random() * 45) + 'vh;left:' + (8 + Math.random() * 45) + 'vw;width:340px;background:#1e1e2e;border:1px solid #444;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.7),0 0 40px rgba(255,0,0,0.25);font-family:Arial,sans-serif;color:#e0e0e0;';
-
-                var titleBar = document.createElement('div');
-                titleBar.style.cssText = 'display:flex;align-items:center;padding:8px 12px;background:#2a2a3e;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;color:#ff8f8f;';
-                titleBar.textContent = '⚠️ ' + titles[Math.floor(Math.random() * titles.length)];
-                dlg.appendChild(titleBar);
-
-                var body = document.createElement('div');
-                body.style.cssText = 'padding:16px 14px;font-size:13px;line-height:1.6;color:#ddd;';
-                body.textContent = bodies[Math.floor(Math.random() * bodies.length)];
-                dlg.appendChild(body);
-
-                var btns = document.createElement('div');
-                btns.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;padding:0 14px 12px;';
-                var ok = document.createElement('button');
-                ok.textContent = '确定';
-                ok.style.cssText = 'padding:4px 18px;background:#b33;color:#fff;border:none;border-radius:4px;cursor:pointer;';
-                var cancel = document.createElement('button');
-                cancel.textContent = '取消';
-                cancel.style.cssText = 'padding:4px 18px;background:#333;color:#ccc;border:none;border-radius:4px;cursor:pointer;';
-                var close = function() { dlg.remove(); };
-                ok.onclick = close;
-                cancel.onclick = close;
-                btns.appendChild(ok);
-                btns.appendChild(cancel);
-                dlg.appendChild(btns);
-
-                document.body.appendChild(dlg);
-                setTimeout(function() { if (dlg.parentNode) dlg.remove(); }, 1800);
-            }, 900);
-        }
-
-        // ⭐ 光标失控
-        function triggerCursorChaos(message, intensity, durationSec) {
-            playHorrorSound();
-            var style = document.createElement('style');
-            style.id = 'cursorChaosHide';
-            style.textContent = '* { cursor: none !important; }';
-            document.head.appendChild(style);
-
-            var fake = document.createElement('div');
-            fake.textContent = '🖱️';
-            fake.style.cssText = 'position:fixed;z-index:100001;pointer-events:none;font-size:1.8rem;filter:drop-shadow(0 0 8px rgba(255,0,0,0.7));';
-            document.body.appendChild(fake);
-
-            var realX = window.innerWidth / 2;
-            var realY = window.innerHeight / 2;
-            var x = realX, y = realY, vx = 0, vy = 0;
-
-            function onMove(e) { realX = e.clientX; realY = e.clientY; }
-            document.addEventListener('mousemove', onMove);
-
-            var start = Date.now();
-            var dur = hDuration(6500, durationSec);
-            var interval = setInterval(function() {
-                var t = (Date.now() - start) / 1000;
-                if (t >= dur / 1000) {
-                    clearInterval(interval);
-                    document.removeEventListener('mousemove', onMove);
-                    fake.remove();
-                    if (style.parentNode) style.remove();
-                    return;
-                }
-
-                if (Math.random() < 0.05) {
-                    x = Math.random() * window.innerWidth;
-                    y = Math.random() * window.innerHeight;
-                }
-
-                // 排斥真实光标，制造「抓不住」的失控感
-                var dx = x - realX;
-                var dy = y - realY;
-                var dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist > 0 && dist < 300) {
-                    vx += (dx / dist) * 12;
-                    vy += (dy / dist) * 12;
-                }
-
-                vx += (Math.random() - 0.5) * 30;
-                vy += (Math.random() - 0.5) * 30;
-                vx *= 0.92;
-                vy *= 0.92;
-                x += vx;
-                y += vy;
-                x = Math.max(0, Math.min(window.innerWidth, x));
-                y = Math.max(0, Math.min(window.innerHeight, y));
-
-                fake.style.left = (x + Math.sin(t * 20) * 4) + 'px';
-                fake.style.top = (y + Math.cos(t * 17) * 4) + 'px';
-                fake.style.transform = 'rotate(' + (Math.sin(t * 13) * 45) + 'deg)';
-            }, 30);
-
-            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
-        }
-
-        // ⭐ 页面塌陷
-        function triggerPageCollapse(message, intensity, durationSec) {
-            playHorrorSound();
-            var power = hIntensity(intensity);
-            var durMs = hDuration(5000, durationSec);
-
-            var vignette = document.createElement('div');
-            vignette.style.cssText = 'position:fixed;inset:0;background:radial-gradient(ellipse at center, transparent 0%, rgba(120,0,0,0.5) 100%);z-index:99997;pointer-events:none;';
-            document.body.appendChild(vignette);
-
-            var start = Date.now();
-            var interval = setInterval(function() {
-                var p = (Date.now() - start) / durMs;
-                if (p >= 1) {
-                    clearInterval(interval);
-                    document.body.style.transform = '';
-                    document.body.style.filter = '';
-                    document.body.style.transformOrigin = '';
-                    vignette.remove();
-                    return;
-                }
-                var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-                var angle = ease * 8 * power;
-                var scaleY = 1 - ease * 0.55 * Math.min(power, 1.5);
-                var ty = ease * 320 * power;
-                document.body.style.transformOrigin = 'top center';
-                document.body.style.transform = 'rotate(' + angle + 'deg) scaleY(' + scaleY + ') translateY(' + ty + 'px)';
-                document.body.style.filter = 'brightness(' + (1 - ease * 0.3) + ') saturate(' + (1 - ease * 0.4) + ')';
-            }, 30);
-
-            if (message) whisperText(message, 'rgba(255,0,0,0.5)');
-        }
-
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('[data-notif-download]')) return;
-            var item = e.target.closest('.notif-item');
-            if (!item) return;
-            var action = item.dataset.action || '';
-            if (item.classList.contains('read')) {
-                if (action && item.tagName !== 'A') {
-                    e.preventDefault();
-                    window.location.href = action;
-                }
-                return;
-            }
-            e.preventDefault();
-            var id = item.dataset.id;
-            if (id) markNotifRead(id, item, action);
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            var item = e.target.closest('.notif-item.fn-item[role="link"]');
-            if (!item || e.target !== item) return;
-            e.preventDefault();
-            item.click();
-        });
+        window.EUI = {
+            userId: @(userId ?? 0),
+            isAdmin: @isAdmin,
+            isMbti: @(isMbtiPath ? "true" : "false"),
+            isHome: @(isHomePath ? "true" : "false"),
+            isRestricted: @(isRestricted == 1 ? "true" : "false")
+        };
     </script>
-
+    <script src="~/js/eidolon-site.js" asp-append-version="true"></script>
+    @if (isMbtiZone)
+    {
+        <script src="~/js/eidolon-fx.js" asp-append-version="true"></script>
+        <script src="~/js/eidolon-scroll-cue.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
-
-    <!-- ============================================================
-         全局异常自动上报
-    ============================================================ -->
-    <script>
-        (function(){
-            var reported = {};
-            function sendReport(data){
-                try {
-                    fetch('/Feedback/Report', {
-                        method:'POST',
-                        headers:{'Content-Type':'application/json'},
-                        body: JSON.stringify(data),
-                        keepalive: true
-                    }).catch(function(){});
-                } catch(e){}
-            }
-            window.addEventListener('error', function(e){
-                if(!e || !e.message) return;
-                var key = (e.message||'') + '|' + (e.filename||'') + '|' + (e.lineno||0);
-                if(reported[key]) return;
-                reported[key] = true;
-                sendReport({
-                    type:'error',
-                    message: (e.message||'未知错误'),
-                    source: location.href,
-                    stackTrace: (e.error && e.error.stack) ? e.error.stack : ((e.filename||'') + ':' + (e.lineno||0) + ':' + (e.colno||0))
-                });
-            });
-            window.addEventListener('unhandledrejection', function(e){
-                var reason = '';
-                try { reason = (e.reason && e.reason.stack) ? e.reason.stack : String(e.reason || ''); } catch(err){ reason = ''; }
-                if(!reason) return;
-                if(reported[reason]) return;
-                reported[reason] = true;
-                sendReport({
-                    type:'error',
-                    message:'未处理的 Promise 异常',
-                    source: location.href,
-                    stackTrace: reason
-                });
-            });
-        })();
-    </script>
-
-    <script src="~/js/eidolon-fx.js" asp-append-version="true"></script>
-    <script src="~/js/eidolon-scroll-cue.js" asp-append-version="true"></script>
 </body>
 </html>
