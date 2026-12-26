@@ -45,20 +45,14 @@ namespace MyPersonalWebsite.Services
         }
 
         public async Task<CreateRegistrationPassResult> CreateAsync(
-            string? username, string? email, string? realName, string? tag, string? adminNote,
+            string? email, string? realName, string? tag, string? adminNote,
             int validityDays, string createdBy)
         {
-            username = (username ?? string.Empty).Trim();
             email = (email ?? string.Empty).Trim();
             realName = string.IsNullOrWhiteSpace(realName) ? null : realName.Trim();
             tag = string.IsNullOrWhiteSpace(tag) ? null : tag.Trim();
             adminNote = string.IsNullOrWhiteSpace(adminNote) ? null : adminNote.Trim();
 
-            if (username.Length < 2 || username.Length > 30 || !UsernamePattern.IsMatch(username))
-                return Fail("用户名需为 2–30 位，仅支持中英文、数字、下划线、短横线和小数点");
-            if (username.Equals("admin", StringComparison.OrdinalIgnoreCase) ||
-                username.Equals("demo", StringComparison.OrdinalIgnoreCase))
-                return Fail("该用户名为系统保留名，请更换");
             if (email.Length > 100 || !IsValidEmail(email))
                 return Fail("请输入有效的邮箱地址");
             if (realName is { Length: > 50 }) return Fail("真实姓名不能超过 50 个字符");
@@ -66,19 +60,14 @@ namespace MyPersonalWebsite.Services
             if (adminNote is { Length: > 300 }) return Fail("管理员备注不能超过 300 个字符");
             if (validityDays is < 1 or > 30) return Fail("有效期请选择 1–30 天");
 
-            if (await IsUsernameTakenAsync(username))
-                return Fail("该用户名已被使用，请更换后再生成");
             if (await IsEmailTakenAsync(email))
                 return Fail("该邮箱已被注册，请更换后再生成");
 
             var nowUtc = DateTime.UtcNow;
-            var usernameLower = username.ToLowerInvariant();
             var emailLower = email.ToLowerInvariant();
             var pending = await _context.RegistrationPasses.AsNoTracking()
                 .Where(p => p.UsedAtUtc == null && p.RevokedAtUtc == null && p.ExpiresAtUtc > nowUtc)
                 .ToListAsync();
-            if (pending.Any(p => p.Username.ToLower() == usernameLower))
-                return Fail("该用户名已有一张待使用的注册通行证，请先撤销旧通行证");
             if (pending.Any(p => p.Email.ToLower() == emailLower))
                 return Fail("该邮箱已有一张待使用的注册通行证，请先撤销旧通行证");
 
@@ -91,7 +80,8 @@ namespace MyPersonalWebsite.Services
             var pass = new RegistrationPass
             {
                 Token = token,
-                Username = username,
+                // 用户名不再由管理员预设，改为用户完成双码验证后自行填写。
+                Username = string.Empty,
                 Email = email,
                 RealName = realName,
                 Tag = tag,
@@ -129,9 +119,15 @@ namespace MyPersonalWebsite.Services
             return null;
         }
 
-        public async Task<RedeemRegistrationPassResult> RedeemAsync(string token, string password, string avatarDataUrl)
+        public async Task<RedeemRegistrationPassResult> RedeemAsync(string token, string? username, string password, string avatarDataUrl)
         {
             if (string.IsNullOrWhiteSpace(token)) return FailRedeem("注册通行证无效");
+            username = (username ?? string.Empty).Trim();
+            if (username.Length < 2 || username.Length > 30 || !UsernamePattern.IsMatch(username))
+                return FailRedeem("用户名需为 2–30 位，仅支持中英文、数字、下划线、短横线和小数点");
+            if (username.Equals("admin", StringComparison.OrdinalIgnoreCase) ||
+                username.Equals("demo", StringComparison.OrdinalIgnoreCase))
+                return FailRedeem("该用户名为系统保留名，请更换");
             if (string.IsNullOrEmpty(password) || password.Length < 6) return FailRedeem("密码至少需要 6 位");
             if (password.Length > 128) return FailRedeem("密码不能超过 128 位");
             if (!avatarDataUrl.StartsWith("data:image/", StringComparison.Ordinal))
@@ -144,15 +140,15 @@ namespace MyPersonalWebsite.Services
                 var invalid = GetInvalidMessage(pass);
                 if (invalid != null || pass == null) return FailRedeem(invalid ?? "注册通行证无效");
 
-                if (await IsUsernameTakenAsync(pass.Username))
-                    return FailRedeem("用户名已被其他账号使用，请联系管理员处理");
+                if (await IsUsernameTakenAsync(username))
+                    return FailRedeem("该用户名已被使用，请更换");
                 if (await IsEmailTakenAsync(pass.Email))
                     return FailRedeem("邮箱已被其他账号使用，请联系管理员处理");
 
                 var now = DateTime.Now;
                 var newUser = new User
                 {
-                    Username = pass.Username,
+                    Username = username,
                     Email = pass.Email,
                     PasswordHash = PasswordHelper.HashPassword(password),
                     VerificationCode = null,
@@ -174,6 +170,8 @@ namespace MyPersonalWebsite.Services
                     AdminNote = pass.AdminNote
                 };
 
+                // 同时把用户自选的用户名写回通行证，列表、详情和后续追溯都显示实际注册用户名。
+                pass.Username = username;
                 if (_dataSync.IsAvailable)
                 {
                     await _dataSync.AddUserAsync(newUser);

@@ -54,6 +54,9 @@
 .invite-identity__grid > div.invite-identity__wide { grid-column: 1 / -1; }
 .invite-identity__grid dt { margin: 0 0 .17rem; color: var(--eui-dim); font-family: var(--eui-mono); font-size: .48rem; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; }
 .invite-identity__grid dd { margin: 0; color: #eee9df; font-size: .77rem; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+.invite-identity__choice { display: flex; align-items: center; gap: .42rem; margin-top: .52rem; padding: .52rem .62rem; border: 1px dashed rgba(145,228,189,.22); border-radius: 10px; background: rgba(145,228,189,.045); color: #c6c2d0; font-size: .63rem; line-height: 1.6; }
+.invite-identity__choice i { flex: 0 0 auto; color: var(--reg-mint); font-size: .75rem; }
+.invite-identity__choice b { color: #d9f3e7; font-weight: 600; }
 .invite-identity__expiry { display: flex; align-items: center; gap: .35rem; margin-top: .62rem; color: #b8a989; font-family: var(--eui-mono); font-size: .53rem; letter-spacing: .02em; }
 .invite-identity__expiry i { color: var(--reg-gold); }
 
@@ -196,6 +199,7 @@
 .pass-table tbody tr { transition: background .2s ease; }
 .pass-table tbody tr:hover { background: rgba(255,255,255,.025); }
 .pass-table .pass-user { color: #f2ede3; font-weight: 500; }
+.pass-table .pass-user--pending { color: #a7a4ba; font-weight: 400; letter-spacing: .02em; }
 .pass-table .pass-user small { display: block; margin-top: .13rem; color: var(--eui-dim); font-size: .6rem; font-weight: 400; overflow-wrap: anywhere; }
 .pass-table .pass-sub { color: var(--eui-dim); font-size: .62rem; line-height: 1.65; }
 .pass-table .pass-mono { color: #aca9c3; font-family: var(--eui-mono); font-size: .57rem; line-height: 1.65; white-space: nowrap; }
@@ -266,6 +270,147 @@
 .pass-detail-url .pass-copy-actions { margin-top: 0; }
 .pass-token-value { font-family: var(--eui-mono); font-size: .62rem; color: #c9c4df; margin-right: .35rem; word-break: break-all; }
 
+/* --------------------------------------------------------------------------
+   Invitation: double-factor scan gate, unlocked form state & scan dialog
+   -------------------------------------------------------------------------- */
+.pass-scan-gate[hidden], .pass-scan-success[hidden], .pass-scan-viewport__idle[hidden] { display: none !important; }
+.pass-scan-gate {
+    position: relative;
+    margin: 0 0 1rem;
+    padding: .95rem .95rem .86rem;
+    overflow: hidden;
+    border: 1px solid rgba(242,207,141,.32);
+    border-radius: 17px;
+    background:
+        radial-gradient(340px 150px at 100% 0, rgba(242,207,141,.12), transparent 68%),
+        linear-gradient(150deg, rgba(30,29,58,.94), rgba(11,13,30,.94));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 14px 34px rgba(0,0,0,.18);
+}
+.pass-scan-gate::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, rgba(242,207,141,.6), transparent); opacity: .75; }
+.pass-scan-gate__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; }
+.pass-scan-gate__eyebrow { display: inline-flex; align-items: center; gap: .32rem; color: var(--reg-gold); font-family: var(--eui-mono); font-size: .5rem; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; }
+.pass-scan-gate__eyebrow i { font-size: .64rem; }
+.pass-scan-gate h3 { margin: .22rem 0 0; color: #f8efdf; font-family: var(--eui-serif); font-size: 1.17rem; font-weight: 600; line-height: 1.35; }
+.pass-scan-gate__count { display: inline-flex; align-items: baseline; gap: .22rem; flex: 0 0 auto; padding: .24rem .55rem; border: 1px solid rgba(242,207,141,.25); border-radius: 99px; background: rgba(5,7,16,.46); color: #978c7a; font-family: var(--eui-mono); font-size: .53rem; white-space: nowrap; }
+.pass-scan-gate__count b { color: var(--reg-gold); font-size: .77rem; font-weight: 600; }
+.pass-scan-gate > p { margin: .42rem 0 .68rem; color: #aeb0c8; font-size: .68rem; line-height: 1.75; }
+.pass-scan-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .48rem; margin-bottom: .7rem; }
+.pass-scan-factor { display: grid; grid-template-columns: 25px minmax(0, 1fr); align-items: center; column-gap: .36rem; min-width: 0; padding: .5rem .55rem; border: 1px solid rgba(255,255,255,.09); border-radius: 11px; background: rgba(4,6,16,.4); color: #7c819e; transition: border-color .25s ease, background .25s ease, color .25s ease; }
+.pass-scan-factor > i { grid-row: 1 / 3; color: #777c9e; font-size: 1.02rem; text-align: center; transition: color .25s ease; }
+.pass-scan-factor b { display: block; color: #bfbbd3; font-size: .66rem; font-weight: 500; line-height: 1.35; }
+.pass-scan-factor small { display: block; margin-top: .1rem; color: #747892; font-size: .51rem; line-height: 1.45; }
+.pass-scan-factor.is-next { border-color: rgba(242,207,141,.4); background: rgba(242,207,141,.075); box-shadow: 0 0 0 2px rgba(242,207,141,.045); }
+.pass-scan-factor.is-next > i { color: var(--reg-gold); }
+.pass-scan-factor.is-next b { color: #f7e3be; }
+.pass-scan-factor.is-next small { color: #b9aa8d; }
+.pass-scan-factor.is-done { border-color: rgba(145,228,189,.27); background: rgba(145,228,189,.075); }
+.pass-scan-factor.is-done > i { color: var(--reg-mint); }
+.pass-scan-factor.is-done b { color: #d9f8ea; }
+.pass-scan-factor.is-done small { color: #8fcdb4; }
+.pass-scan-open { display: flex; align-items: center; justify-content: center; gap: .42rem; width: 100%; min-height: 44px; padding: .58rem 1rem; border: 1px solid rgba(255,232,191,.55); border-radius: 99px; background: linear-gradient(120deg, #f0ce90, #d6a958); color: #17110a; font-family: var(--eui-sans); font-size: .78rem; font-weight: 700; letter-spacing: .03em; cursor: pointer; box-shadow: 0 10px 26px rgba(226,173,97,.14); transition: transform .2s ease, box-shadow .2s ease; }
+.pass-scan-open:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(226,173,97,.24); }
+.pass-scan-open:focus-visible { outline: 2px solid rgba(255,235,197,.8); outline-offset: 3px; }
+.pass-scan-open i:last-child { font-size: .76rem; }
+.pass-scan-gate__note { display: flex; align-items: flex-start; gap: .32rem; margin-top: .55rem; color: #878ba5; font-size: .55rem; line-height: 1.65; }
+.pass-scan-gate__note i { flex: 0 0 auto; margin-top: .08rem; color: #bfa87e; }
+
+.pass-scan-success { display: flex; align-items: flex-start; gap: .64rem; margin: 0 0 1rem; padding: .78rem .85rem; border: 1px solid rgba(145,228,189,.3); border-radius: 15px; background: linear-gradient(135deg, rgba(145,228,189,.14), rgba(145,228,189,.045)); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+.pass-scan-success__icon { display: grid; place-items: center; flex: 0 0 33px; width: 33px; height: 33px; border: 1px solid rgba(145,228,189,.32); border-radius: 50%; background: rgba(145,228,189,.12); color: var(--reg-mint); font-size: .95rem; }
+.pass-scan-success strong { display: block; margin: .08rem 0 .12rem; color: #dcfaee; font-size: .76rem; font-weight: 600; }
+.pass-scan-success span:not(.pass-scan-success__icon) { display: block; color: #a9dac5; font-size: .61rem; line-height: 1.7; }
+
+.registration-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; transition: opacity .3s ease, filter .3s ease; }
+.registration-fieldset[disabled] { opacity: .38; filter: grayscale(.35) saturate(.6); pointer-events: none; user-select: none; }
+.registration-fieldset[disabled] .eui-auth__submit { box-shadow: none; }
+
+.pass-scan-dialog {
+    width: min(540px, calc(100vw - 28px));
+    max-height: calc(100dvh - 28px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid rgba(242,207,141,.25);
+    border-radius: 24px;
+    background:
+        radial-gradient(420px 220px at 100% 0, rgba(145,114,245,.17), transparent 65%),
+        radial-gradient(300px 200px at 0 100%, rgba(242,207,141,.075), transparent 65%),
+        linear-gradient(152deg, #171a39, #090b1b 62%, #070916);
+    color: var(--eui-ink);
+    font-family: var(--eui-sans);
+    box-shadow: 0 44px 120px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.pass-scan-dialog::backdrop { background: rgba(3,5,14,.78); backdrop-filter: blur(7px); }
+.pass-scan-dialog[open] { animation: passScanDialogIn .22s ease-out; }
+.pass-scan-dialog__inner { padding: 1.25rem 1.3rem 1.05rem; }
+.pass-scan-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+.pass-scan-dialog__kicker { display: inline-flex; align-items: center; gap: .34rem; color: var(--reg-gold); font-family: var(--eui-mono); font-size: .53rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.pass-scan-dialog h3 { margin: .25rem 0 0; color: #faf1e2; font-family: var(--eui-serif); font-size: 1.55rem; font-weight: 600; line-height: 1.3; }
+.pass-scan-icon-btn { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 0; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; background: rgba(255,255,255,.04); color: #c7c2d7; font-size: .82rem; cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.pass-scan-icon-btn:hover { border-color: rgba(242,207,141,.4); background: rgba(242,207,141,.09); color: var(--reg-gold); }
+.pass-scan-icon-btn:focus-visible, .pass-scan-action:focus-visible, .pass-scan-link:focus-visible { outline: 2px solid rgba(242,207,141,.65); outline-offset: 2px; }
+
+.pass-scan-dialog__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .9rem 0 .72rem; padding: 0; list-style: none; }
+.pass-scan-step { display: flex; align-items: center; gap: .46rem; min-width: 0; min-height: 54px; padding: .5rem .56rem; border: 1px solid rgba(255,255,255,.09); border-radius: 13px; background: rgba(4,6,16,.34); color: #8488a3; transition: border-color .25s ease, background .25s ease, box-shadow .25s ease; }
+.pass-scan-step__no { display: grid; place-items: center; flex: 0 0 29px; width: 29px; height: 29px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; color: #9397b4; font-family: var(--eui-mono); font-size: .51rem; }
+.pass-scan-step__body { display: flex; flex: 1; flex-direction: column; gap: .1rem; min-width: 0; }
+.pass-scan-step strong { color: #c4c1d6; font-size: .67rem; font-weight: 500; line-height: 1.4; }
+.pass-scan-step small { color: #7a7e9b; font-size: .51rem; line-height: 1.5; }
+.pass-scan-step > i { flex: 0 0 auto; color: var(--reg-mint); font-size: .92rem; opacity: 0; transform: scale(.75); transition: opacity .2s ease, transform .2s ease; }
+.pass-scan-step.is-current { border-color: rgba(242,207,141,.52); background: rgba(242,207,141,.085); box-shadow: 0 0 0 2px rgba(242,207,141,.055); }
+.pass-scan-step.is-current .pass-scan-step__no { border-color: rgba(242,207,141,.5); background: rgba(242,207,141,.12); color: var(--reg-gold); }
+.pass-scan-step.is-current strong { color: #f9e7c3; }
+.pass-scan-step.is-done { border-color: rgba(145,228,189,.31); background: rgba(145,228,189,.075); }
+.pass-scan-step.is-done .pass-scan-step__no { border-color: rgba(145,228,189,.3); background: rgba(145,228,189,.14); color: var(--reg-mint); }
+.pass-scan-step.is-done strong { color: #dcf7eb; }
+.pass-scan-step.is-done > i { opacity: 1; transform: scale(1); }
+
+.pass-scan-viewport { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; min-height: 202px; max-height: 292px; overflow: hidden; border: 1px solid rgba(242,207,141,.2); border-radius: 16px; background: radial-gradient(circle at 50% 42%, #151b38, #060815 72%); transition: border-color .25s ease, box-shadow .25s ease; }
+.pass-scan-viewport[data-state="scanning"], .pass-scan-viewport[data-state="verifying"] { border-color: rgba(242,207,141,.62); box-shadow: 0 0 0 3px rgba(242,207,141,.07), inset 0 0 60px rgba(0,0,0,.36); }
+.pass-scan-viewport[data-state="success"] { border-color: rgba(145,228,189,.46); background: radial-gradient(circle at 50% 45%, rgba(145,228,189,.2), #080d1d 68%); box-shadow: 0 0 0 3px rgba(145,228,189,.06); }
+.pass-scan-viewport[data-state="success"]::after { content: "✓"; position: absolute; display: grid; place-items: center; width: 58px; height: 58px; border: 2px solid rgba(145,228,189,.6); border-radius: 50%; color: var(--reg-mint); font-family: var(--eui-sans); font-size: 2rem; font-weight: 700; text-shadow: 0 0 28px rgba(145,228,189,.35); }
+.pass-scan-error .pass-scan-status { border-color: rgba(255,156,168,.27); background: rgba(255,156,168,.08); color: #ffd1d8; }
+.pass-scan-viewport video { display: none; width: 100%; height: 100%; object-fit: cover; background: #040611; }
+.pass-scan-viewport[data-state="requesting"] video,
+.pass-scan-viewport[data-state="scanning"] video,
+.pass-scan-viewport[data-state="verifying"] video { display: block; }
+.pass-scan-viewport__idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding: 1rem; text-align: center; }
+.pass-scan-viewport__idle > i { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: .16rem; border: 1px solid rgba(242,207,141,.25); border-radius: 50%; background: rgba(242,207,141,.075); color: var(--reg-gold); font-size: 1.3rem; }
+.pass-scan-viewport__idle strong { color: #d9d2e5; font-size: .76rem; font-weight: 500; }
+.pass-scan-viewport__idle span { max-width: 280px; color: #8388a6; font-size: .58rem; line-height: 1.7; }
+
+.pass-scan-corner { position: absolute; z-index: 2; width: 25px; height: 25px; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.pass-scan-corner--tl { top: 13px; left: 13px; border-top: 2px solid var(--reg-gold); border-left: 2px solid var(--reg-gold); border-top-left-radius: 5px; }
+.pass-scan-corner--tr { top: 13px; right: 13px; border-top: 2px solid var(--reg-gold); border-right: 2px solid var(--reg-gold); border-top-right-radius: 5px; }
+.pass-scan-corner--bl { bottom: 13px; left: 13px; border-bottom: 2px solid var(--reg-gold); border-left: 2px solid var(--reg-gold); border-bottom-left-radius: 5px; }
+.pass-scan-corner--br { bottom: 13px; right: 13px; border-bottom: 2px solid var(--reg-gold); border-right: 2px solid var(--reg-gold); border-bottom-right-radius: 5px; }
+.pass-scan-viewport[data-state="scanning"] .pass-scan-corner, .pass-scan-viewport[data-state="verifying"] .pass-scan-corner { opacity: .9; }
+.pass-scan-laser { position: absolute; z-index: 2; left: 10%; right: 10%; top: 20%; height: 2px; border-radius: 99px; background: linear-gradient(90deg, transparent, rgba(145,228,189,.95), transparent); box-shadow: 0 0 14px rgba(145,228,189,.5); opacity: 0; pointer-events: none; }
+.pass-scan-viewport[data-state="scanning"] .pass-scan-laser { opacity: .85; animation: passScanSweep 2.4s ease-in-out infinite alternate; }
+.pass-scan-viewport[data-state="verifying"] .pass-scan-laser { opacity: .7; top: 50%; }
+
+.pass-scan-status { display: flex; align-items: flex-start; gap: .42rem; margin-top: .68rem; padding: .56rem .68rem; border: 1px solid rgba(170,155,255,.17); border-radius: 11px; background: rgba(170,155,255,.055); color: #c8c3e3; font-size: .65rem; line-height: 1.65; }
+.pass-scan-status > i { flex: 0 0 auto; margin-top: .13rem; color: #b8a8ee; }
+.pass-scan-status[data-tone="success"] { border-color: rgba(145,228,189,.25); background: rgba(145,228,189,.075); color: #c7f3df; }
+.pass-scan-status[data-tone="success"] > i { color: var(--reg-mint); }
+.pass-scan-status[data-tone="error"] { border-color: rgba(255,156,168,.27); background: rgba(255,156,168,.08); color: #ffd0d7; }
+.pass-scan-status[data-tone="error"] > i { color: var(--reg-danger); }
+.pass-scan-actions { display: flex; flex-wrap: wrap; gap: .46rem; margin-top: .65rem; }
+.pass-scan-action { display: inline-flex; align-items: center; justify-content: center; gap: .34rem; flex: 1 1 145px; min-height: 40px; padding: .5rem .68rem; border: 1px solid rgba(242,207,141,.25); border-radius: 11px; background: rgba(242,207,141,.06); color: #f0d8ad; font-family: var(--eui-sans); font-size: .7rem; font-weight: 600; line-height: 1.4; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease, opacity .2s ease; }
+.pass-scan-action:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(242,207,141,.45); background: rgba(242,207,141,.11); }
+.pass-scan-action--primary { border-color: rgba(255,232,191,.55); background: linear-gradient(120deg, #f0ce90, #d6a958); color: #17110a; }
+.pass-scan-action--primary:hover:not(:disabled) { background: linear-gradient(120deg, #f5d89f, #ddb360); }
+.pass-scan-action:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.pass-scan-dialog__hint { margin: .68rem 0 0; color: #8488a4; font-size: .57rem; line-height: 1.75; }
+.pass-scan-dialog__hint > i { margin-right: .22rem; color: var(--reg-gold); }
+.pass-scan-dialog__foot { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-top: .68rem; padding-top: .65rem; border-top: 1px solid rgba(255,255,255,.075); }
+.pass-scan-dialog__foot > span { color: #777b98; font-size: .52rem; line-height: 1.6; }
+.pass-scan-dialog__foot > span i { margin-right: .2rem; color: #9e93d6; }
+.pass-scan-link { flex: 0 0 auto; padding: .25rem .1rem; border: 0; background: transparent; color: #d8bb86; font-family: var(--eui-sans); font-size: .65rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.pass-scan-link:hover { color: #ffe0a9; }
+
+@keyframes passScanSweep { from { transform: translateY(0); } to { transform: translateY(158px); } }
+@keyframes passScanDialogIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
 @media (max-width: 1100px) {
     .pass-admin-grid, .pass-detail-grid { grid-template-columns: 1fr; }
     .pass-admin-grid .pass-form-section { max-width: none; }
@@ -312,8 +457,23 @@
     .pass-copy-actions .pass-mini-btn { flex: 1 1 auto; }
 }
 
+@media (max-width: 480px) {
+    .pass-scan-dialog { width: calc(100vw - 22px); max-height: calc(100dvh - 22px); border-radius: 21px; }
+    .pass-scan-dialog__inner { padding: 1.05rem .95rem .9rem; }
+    .pass-scan-dialog h3 { font-size: 1.35rem; }
+    .pass-scan-dialog__steps { grid-template-columns: 1fr; gap: .42rem; margin-top: .72rem; }
+    .pass-scan-viewport { aspect-ratio: 16 / 10; min-height: 190px; }
+    .pass-scan-dialog__foot { align-items: flex-start; flex-direction: column; gap: .4rem; }
+    .pass-scan-link { align-self: flex-end; }
+}
+
+@media (max-width: 370px) {
+    .pass-scan-factors { grid-template-columns: 1fr; }
+    .pass-scan-gate { padding: .82rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .resend-btn i, .registration-page .eui-auth__submit i, .pass-submit, .verify-submit, .registration-btn { animation: none !important; transition: none !important; }
+    .resend-btn i, .registration-page .eui-auth__submit i, .pass-submit, .verify-submit, .registration-btn, .pass-scan-laser, .pass-scan-dialog, .pass-scan-open, .pass-scan-action { animation: none !important; transition: none !important; }
 }
 
 @media print {
@@ -346,4 +506,6 @@
     .pass-detail-url__label { color: #333 !important; }
     .pass-detail-url .pass-copy-input { color: #111 !important; border: 0 !important; background: #fff !important; padding: 0 !important; font-size: 8pt !important; }
     .pass-detail-url .pass-copy-actions { display: none !important; }
+    .pass-scan-gate, .pass-scan-success, .pass-scan-dialog { display: none !important; }
+    .registration-fieldset[disabled] { opacity: 1 !important; filter: none !important; }
 }

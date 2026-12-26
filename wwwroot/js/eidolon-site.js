@@ -59,17 +59,25 @@
     var burger = $('.eui-burger');
     var navWrap = $('#primaryNav');
     if (burger && navWrap) {
-        burger.addEventListener('click', function () {
-            var open = navWrap.classList.toggle('show');
-            burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var setMenuOpen = function (open) {
+            navWrap.classList.toggle('show', open);
             burger.classList.toggle('is-open', open);
+            burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            burger.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+        };
+        burger.addEventListener('click', function () {
+            setMenuOpen(!navWrap.classList.contains('show'));
         });
         navWrap.addEventListener('click', function (e) {
             var link = e.target.closest ? e.target.closest('a') : null;
             if (link && window.innerWidth < 992 && navWrap.classList.contains('show')) {
-                navWrap.classList.remove('show');
-                burger.classList.remove('is-open');
-                burger.setAttribute('aria-expanded', 'false');
+                setMenuOpen(false);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && window.innerWidth < 992 && navWrap.classList.contains('show')) {
+                setMenuOpen(false);
+                burger.focus();
             }
         });
     }

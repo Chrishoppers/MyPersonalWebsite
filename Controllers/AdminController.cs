@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using System.Text.Json;
+using B = MyPersonalWebsite.Services.BrandedEmailBuilder;
 
 namespace MyPersonalWebsite.Controllers
 {
@@ -26,13 +27,15 @@ namespace MyPersonalWebsite.Controllers
         private readonly RegistrationPassService _registrationPassService;
         private readonly QrCodeService _qrCodeService;
         private readonly Code128BarcodeService _barcodeService;
+        private readonly RegistrationPassPdfService _registrationPassPdfService;
         private readonly IConfiguration _configuration;
 
         public AdminController(
             DataSyncService dataSync, BrevoEmailService emailService,
             IHubContext<MessageHub> messageHub, HxdaDb hxdaDb, MbtiService mbtiService,
             RegistrationPassService registrationPassService, QrCodeService qrCodeService,
-            Code128BarcodeService barcodeService, IConfiguration configuration)
+            Code128BarcodeService barcodeService, RegistrationPassPdfService registrationPassPdfService,
+            IConfiguration configuration)
         {
             _dataSync = dataSync;
             _emailService = emailService;
@@ -42,6 +45,7 @@ namespace MyPersonalWebsite.Controllers
             _registrationPassService = registrationPassService;
             _qrCodeService = qrCodeService;
             _barcodeService = barcodeService;
+            _registrationPassPdfService = registrationPassPdfService;
             _configuration = configuration;
         }
 
@@ -225,25 +229,7 @@ namespace MyPersonalWebsite.Controllers
 
                     var loginToken = await _dataSync.CreateLoginTokenAsync(userId);
 
-                    var emailHtml = $@"
-                        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #2a2a3e; border-radius: 16px; background: #0a0a0f; color: #e0e0e0;'>
-                            <h2 style='color: #8B5CF6;'>📬 管理员通知</h2>
-                            <p>您好 <strong>{user.Username}</strong>！</p>
-                            <div style='background: #1a1a2e; padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px solid #2a2a3e;'>
-                                <p><strong>📌 标题：</strong>{request.Title}</p>
-                                <p><strong>📝 内容：</strong></p>
-                                <p style='color: #ccc;'>{request.Message}</p>
-                            </div>
-                            <div style='margin: 20px 0; text-align: center;'>
-                                <a href='https://chris-hopper.org/Auth/AutoLogin?token={loginToken}' style='display: inline-block; padding: 14px 48px; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; text-decoration: none; border-radius: 40px; font-weight: 600; font-size: 1rem; box-shadow: 0 4px 24px rgba(108,60,225,0.2);'>
-                                    👁️ 查看详情
-                                </a>
-                                <p style='color: rgba(255,255,255,0.12); font-size: 0.7rem; margin-top: 0.3rem;'>🔒 点击后自动登录，无需输入密码</p>
-                            </div>
-                            <hr style='border: none; border-top: 1px solid #2a2a3e;'>
-                            <p style='color: #555; font-size: 12px;'>💌 系统自动发送，不用回复。</p>
-                        </div>
-                    ";
+                    var emailHtml = BuildAdminNoticeEmailHtml(user.Username, request.Title, request.Message, loginToken);
 
                     await _emailService.SendEmailAsync(user.Email, $"📬 {request.Title} - Chris hopper 个人网站", emailHtml);
 
@@ -1525,25 +1511,7 @@ namespace MyPersonalWebsite.Controllers
 
             try
             {
-                var emailHtml = $@"
-                    <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #2a2a3e; border-radius: 16px; background: #0a0a0f; color: #e0e0e0;'>
-                        <h2 style='color: #8B5CF6;'>📬 管理员通知</h2>
-                        <p>您好 <strong>{user.Username}</strong>！</p>
-                        <div style='background: #1a1a2e; padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px solid #2a2a3e;'>
-                            <p><strong>📌 标题：</strong>{title}</p>
-                            <p><strong>📝 内容：</strong></p>
-                            <p style='color: #ccc;'>{message}</p>
-                        </div>
-                        <div style='margin: 20px 0; text-align: center;'>
-                            <a href='https://chris-hopper.org/Auth/AutoLogin?token={loginToken}' style='display: inline-block; padding: 14px 48px; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: white; text-decoration: none; border-radius: 40px; font-weight: 600; font-size: 1rem;'>
-                                👁️ 查看详情
-                            </a>
-                            <p style='color: rgba(255,255,255,0.12); font-size: 0.7rem; margin-top: 0.3rem;'>🔒 点击后自动登录</p>
-                        </div>
-                        <hr style='border: none; border-top: 1px solid #2a2a3e;'>
-                        <p style='color: #555; font-size: 12px;'>💌 系统自动发送，不用回复。</p>
-                    </div>
-                ";
+                var emailHtml = BuildAdminNoticeEmailHtml(user.Username, title, message, loginToken);
 
                 await _emailService.SendEmailAsync(user.Email, $"📬 {title} - Chris hopper 个人网站", emailHtml);
             }
@@ -1762,24 +1730,54 @@ namespace MyPersonalWebsite.Controllers
             return string.Join("\n\n", lines);
         }
 
+        /// <summary>
+        /// 管理员来信（单发 / 批量共用）：沿用自动登录链接，整封邮件套用星图品牌版式，所有管理员输入均先编码。
+        /// </summary>
+        private string BuildAdminNoticeEmailHtml(string username, string title, string message, string loginToken)
+        {
+            var body = B.P($"{B.Encode(username)}，你好：") +
+                       B.P("来自 Chris hopper 个人网站的一封管理员来信，请查收。") +
+                       B.Quote(title, "来信主题") +
+                       B.InfoBox(
+                           $"<div style='font-size:11px;line-height:1.7;letter-spacing:.12em;color:{B.Muted};margin-bottom:7px;'>MESSAGE · 来信内容</div>" +
+                           $"<div style='font-size:16px;line-height:1.9;color:{B.Ink};'>{B.EncodeMultiline(message)}</div>",
+                           "gold");
+            return B.Build(
+                subject: title,
+                title: "有一封来信，请你拆阅。",
+                bodyHtml: body,
+                eyebrow: "NOTE FROM THE CURATOR · 管理员来信",
+                preheader: $"{username}，你收到了一封主题为《{title}》的新邮件。",
+                actions: new[] { new MyPersonalWebsite.Services.EmailAction("查看详情", $"{B.PublicBaseUrl}/Auth/AutoLogin?token={loginToken}") },
+                accent: "gold",
+                finePrint: "点击按钮后将自动登录查看，无需输入密码。",
+                footerNote: "你收到这封邮件，是因为 Chris hopper 个人网站的管理员向你发送了通知。");
+        }
+
         private string BuildVersionEmailHtml(string title, List<SiteVersion> list)
         {
-            var items = string.Join("", list.Select(v => $@"
-                <div style='background:#1a1a2e;padding:15px;border-radius:8px;margin:10px 0;border:1px solid #2a2a3e;'>
-                    <p style='margin:0;color:#8B5CF6;font-weight:700;'>{v.Version}{(string.IsNullOrWhiteSpace(v.Title) ? "" : $" · {v.Title}")}</p>
-                    <p style='margin:6px 0 0;color:#ccc;white-space:pre-line;'>{v.Notes}</p>
-                </div>"));
-
-            return $@"
-                <div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #2a2a3e;border-radius:16px;background:#0a0a0f;color:#e0e0e0;'>
-                    <h2 style='color:#8B5CF6;'>{title}</h2>
-                    {items}
-                    <div style='margin:20px 0;text-align:center;'>
-                        <a href='https://chris-hopper.org/Home/Changelog' style='display:inline-block;padding:14px 48px;background:linear-gradient(135deg,#8B5CF6,#EC4899);color:white;text-decoration:none;border-radius:40px;font-weight:600;'>📜 查看更新日志</a>
-                    </div>
-                    <hr style='border:none;border-top:1px solid #2a2a3e;'>
-                    <p style='color:#555;font-size:12px;'>💌 系统自动发送，不用回复。</p>
-                </div>";
+            var items = new System.Text.StringBuilder();
+            foreach (var v in list)
+            {
+                var versionLabel = string.IsNullOrWhiteSpace(v.Title) ? v.Version : $"{v.Version} · {v.Title}";
+                var note = string.IsNullOrWhiteSpace(v.Notes) ? "本次更新带来一些改进和修复。" : v.Notes;
+                items.Append(
+                    $"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%;margin:0 0 13px;background-color:#13162a;border:1px solid #2e3151;border-radius:15px;'><tr><td style='padding:17px 18px;'>" +
+                    $"<div style='font-family:{B.Mono};font-size:12px;line-height:1.8;color:#f1d39a;letter-spacing:.08em;'>{B.Encode(versionLabel)}</div>" +
+                    $"<div style='margin-top:7px;font-size:15px;line-height:1.9;color:#dddce8;'>{B.EncodeMultiline(note)}</div>" +
+                    "</td></tr></table>");
+            }
+            var body = B.P("这一次，星图又向前长了一点。以下是本次更新带来的变化：") + items;
+            return B.Build(
+                subject: title,
+                title: string.IsNullOrWhiteSpace(title) ? "星图更新日志" : title,
+                bodyHtml: body,
+                eyebrow: "CHANGELOG · 星图更新",
+                preheader: "Chris hopper 个人网站发布了新的更新，来读读这一页星图。",
+                actions: new[] { new MyPersonalWebsite.Services.EmailAction("查看更新日志", $"{B.PublicBaseUrl}/Home/Changelog") },
+                accent: "gold",
+                finePrint: "感谢你与这座小宇宙一起成长。",
+                footerNote: "你收到这封邮件，是因为你订阅了 Chris hopper 个人网站的更新通知。");
         }
 
         // ============================================================
@@ -2657,13 +2655,12 @@ namespace MyPersonalWebsite.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerateRegistrationPass(
-            string? username, string? email, string? realName, string? tag,
+            string? email, string? realName, string? tag,
             string? adminNote, int validityDays = 7)
         {
             if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
             var model = new RegistrationPassesViewModel
             {
-                Username = username,
                 Email = email,
                 RealName = realName,
                 Tag = tag,
@@ -2675,7 +2672,7 @@ namespace MyPersonalWebsite.Controllers
             {
                 var createdBy = HttpContext.Session.GetString("Username") ?? "管理员";
                 var result = await _registrationPassService.CreateAsync(
-                    username, email, realName, tag, adminNote, validityDays, createdBy);
+                    email, realName, tag, adminNote, validityDays, createdBy);
                 if (!result.Success || result.Pass == null)
                 {
                     model.Error = result.Error ?? "生成失败，请检查填写内容";
@@ -2683,7 +2680,7 @@ namespace MyPersonalWebsite.Controllers
                     return View("RegistrationPasses", model);
                 }
 
-                TempData["RegistrationPassMessage"] = "注册通行证已生成，请让用户扫描二维码或打开注册链接。";
+                TempData["RegistrationPassMessage"] = "注册通行证已生成。请让用户打开专属注册页，在扫码窗口依次扫描二维码与条形码，双重验证后即可填写用户名、设置密码与头像。";
                 return RedirectToAction(nameof(RegistrationPassDetail), new { id = result.Pass.Id });
             }
             catch (Exception ex)
@@ -2709,9 +2706,11 @@ namespace MyPersonalWebsite.Controllers
             var registerUrl = BuildRegistrationUrl(pass.Token);
             ViewBag.RegisterUrl = registerUrl;
             ViewBag.QrDataUrl = _qrCodeService.GeneratePngBase64(registerUrl, 10);
-            // 一维条码与二维码都编码同一个可打开的注册短链，避免扫码后只得到一段令牌文本。
+            // 二维码用于进入专属注册页；Code 128 是独立的第二重验证码，不能由普通二维码代替。
+            var barcodePayload = RegistrationPassCodePayload.Barcode(pass.Token);
+            ViewBag.BarcodePayload = barcodePayload;
             ViewBag.BarcodeDataUrl = "data:image/png;base64," +
-                                     Convert.ToBase64String(_barcodeService.GeneratePng(registerUrl, 2, 170, 16));
+                                     Convert.ToBase64String(_barcodeService.GeneratePng(barcodePayload, 2, 170, 16));
             ViewBag.StatusMessage = TempData["RegistrationPassMessage"] as string;
             ViewBag.ErrorMessage = TempData["RegistrationPassError"] as string;
             return View(pass);
@@ -2737,8 +2736,29 @@ namespace MyPersonalWebsite.Controllers
             var pass = await _registrationPassService.GetByIdAsync(id);
             if (pass == null) return NotFound();
             Response.Headers.CacheControl = "no-store";
-            var registerUrl = BuildRegistrationUrl(pass.Token);
-            return File(_barcodeService.GeneratePng(registerUrl, 2, 170, 16), "image/png");
+            var barcodePayload = RegistrationPassCodePayload.Barcode(pass.Token);
+            return File(_barcodeService.GeneratePng(barcodePayload, 2, 170, 16), "image/png");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RegistrationPassPdf(int id)
+        {
+            if (!IsAdminLoggedIn()) return RedirectToAction("Login", "Auth");
+            var pass = await _registrationPassService.GetByIdAsync(id);
+            if (pass == null) return NotFound();
+
+            try
+            {
+                var pdf = _registrationPassPdfService.Generate(pass, BuildRegistrationUrl(pass.Token));
+                Response.Headers.CacheControl = "no-store";
+                return File(pdf, "application/pdf", $"注册通行证-{pass.Id:00}.pdf");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"生成注册通行证 PDF 失败 (pass #{id}): {ex}");
+                TempData["RegistrationPassError"] = "PDF 生成失败，请稍后重试";
+                return RedirectToAction(nameof(RegistrationPassDetail), new { id });
+            }
         }
 
         [HttpPost]

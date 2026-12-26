@@ -5,14 +5,16 @@
     var invite = isInvite ? ViewBag.Invite as RegistrationPass : null;
     var passInvalid = isInvite ? ViewBag.PassInvalid as string : null;
     var inviteToken = ViewBag.InviteToken as string ?? "";
-    var postedUsername = "";
+    var inviteReady = isInvite && invite != null && string.IsNullOrEmpty(passInvalid);
+    var passVerified = inviteReady && ViewBag.PassVerified == true;
+    var scanQrVerified = inviteReady && ViewBag.ScanQrVerified == true;
+    var scanBarcodeVerified = inviteReady && ViewBag.ScanBarcodeVerified == true;
+    var postedUsername = Context.Request.HasFormContentType ? Context.Request.Form["username"].ToString() : "";
     var postedEmail = "";
     if (!isInvite && Context.Request.HasFormContentType)
     {
-        postedUsername = Context.Request.Form["username"].ToString();
         postedEmail = Context.Request.Form["email"].ToString();
     }
-    var inviteReady = isInvite && invite != null && string.IsNullOrEmpty(passInvalid);
 }
 
 <section class="eui-auth eui-auth--register registration-page @(isInvite ? "registration-page--invite" : "")" aria-labelledby="registerTitle">
@@ -20,14 +22,41 @@
         @if (isInvite)
         {
             <span class="eui-eyebrow eui-kicker">Invitation access · 专属扫码邀请</span>
-            <h1 id="registerTitle">账号资料已就绪，<br /><em>只差你的头像与密码。</em></h1>
-            <p>这是管理员为你生成的一次性注册入口。扫描二维码并完成下面两步，系统会自动完成邮箱验证与账号审核，提交后即可直接登录。</p>
+            <h1 id="registerTitle">
+                @if (inviteReady && passVerified)
+                {
+                    <text>双重验证已完成，<br /><em>只差你的注册资料。</em></text>
+                }
+                else if (inviteReady)
+                {
+                    <text>依次扫描两张码，<br /><em>解锁专属注册。</em></text>
+                }
+                else
+                {
+                    <text>这张邀请已不可用，<br /><em>请重新获取通行证。</em></text>
+                }
+            </h1>
+            <p>
+                @if (inviteReady && passVerified)
+                {
+                    <text>双重码验证已通过，注册表单已为你解锁。请填写用户名、设置密码并上传头像，提交后即可直接登录；系统会自动标记邮箱验证、账号审核与头像审核通过。</text>
+                }
+                else if (inviteReady)
+                {
+                    <text>这是管理员为你生成的一次性注册入口。请在注册栏打开扫码窗口，先扫二维码，再扫同一张通行证上的 Code 128 条形码；双重验证通过后，再填写用户名、设置密码并上传头像。</text>
+                }
+                else
+                {
+                    <text>这是管理员为你生成的一次性注册入口。若邀请已失效，请联系管理员重新生成新的通行证。</text>
+                }
+            </p>
             <ol class="invite-steps" aria-label="扫码注册流程">
-                <li><span>01</span><div><strong>管理员预填资料</strong><small>用户名、邮箱等信息已经准备好，无需手动填写。</small></div></li>
-                <li><span>02</span><div><strong>设置密码并上传头像</strong><small>头像必填，仅支持常见图片格式且不超过 5MB。</small></div></li>
-                <li><span>03</span><div><strong>自动通过并登录</strong><small>无需等待审核或验证邮件，提交成功后直接进入站点。</small></div></li>
+                <li><span>01</span><div><strong>核对管理员预填资料</strong><small>邮箱、姓名、标签与备注已经准备好，无需手动填写；用户名由你自行设置。</small></div></li>
+                <li><span>02</span><div><strong>打开扫码窗口，连续扫两张码</strong><small>先扫二维码，再扫同一张通行证上的 Code 128 条形码；两张码缺一不可。</small></div></li>
+                <li><span>03</span><div><strong>设置用户名、密码并上传头像</strong><small>双重验证通过后表单自动解锁。用户名需为 2–30 位；头像必填，支持常见图片格式且不超过 5MB。</small></div></li>
+                <li><span>04</span><div><strong>自动通过并登录</strong><small>无需等待审核或验证邮件，提交成功后直接进入站点。</small></div></li>
             </ol>
-            <div class="eui-auth__quote"><span>“</span>链接仅可使用一次，请本人完成注册并妥善保管密码。</div>
+            <div class="eui-auth__quote"><span>“</span>一次性通行证仅可使用一次；请本人完成双重码验证并妥善保管密码。</div>
         }
         else
         {
@@ -48,8 +77,14 @@
         {
             <div class="eui-auth__panel-head">
                 <span class="eui-auth__mini">One-time invitation · 一次性邀请</span>
-                <h2>@(inviteReady ? "完成注册" : "邀请不可用")</h2>
-                <p>@(inviteReady ? "核对管理员为你准备的资料，然后设置密码并上传头像。" : "这张扫码邀请已无法继续使用。")</p>
+                <h2>@(inviteReady ? (passVerified ? "完成注册" : "扫码验证通行证") : "邀请不可用")</h2>
+                <p>
+                    @(inviteReady
+                        ? (passVerified
+                            ? "双重码验证已完成，请填写用户名、设置密码并上传头像。"
+                            : "核对预填资料，然后依次扫描专属二维码与条形码，双重验证后解锁注册表单。")
+                        : "这张扫码邀请已无法继续使用。")
+                </p>
             </div>
 
             @if (!inviteReady)
@@ -69,17 +104,16 @@
                     <a class="registration-btn registration-btn--primary" href="/Auth/Login"><i class="bi bi-box-arrow-in-right"></i> 前往登录</a>
                     <a class="registration-btn registration-btn--ghost" href="/Auth/Register">普通注册</a>
                 </div>
-                <p class="registration-help">如需新的邀请，请联系管理员在后台重新生成二维码或注册链接。</p>
+                <p class="registration-help">如需新的邀请，请联系管理员在后台重新生成二维码、条形码与注册短链。</p>
             }
             else
             {
-                <div class="invite-identity" aria-label="管理员预填的账号资料">
+                <div class="invite-identity" aria-label="管理员预填的邀请资料">
                     <div class="invite-identity__head">
                         <span><i class="bi bi-patch-check-fill"></i> 管理员预填资料</span>
                         <span class="invite-identity__badge">自动通过审核</span>
                     </div>
                     <dl class="invite-identity__grid">
-                        <div><dt>用户名</dt><dd>@invite.Username</dd></div>
                         <div><dt>邮箱</dt><dd>@invite.Email</dd></div>
                         @if (!string.IsNullOrWhiteSpace(invite.RealName))
                         {
@@ -94,8 +128,49 @@
                             <div class="invite-identity__wide"><dt>管理员备注</dt><dd>@invite.AdminNote</dd></div>
                         }
                     </dl>
+                    <div class="invite-identity__choice"><i class="bi bi-person-plus"></i><span>用户名 <b>由你在双码验证通过后自行填写</b></span></div>
                     <div class="invite-identity__expiry"><i class="bi bi-hourglass-split"></i> 邀请有效期至 @invite.ExpiresAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
                 </div>
+
+                @if (inviteReady)
+                {
+                    <div class="pass-scan-success" id="passVerifiedBanner" role="status" hidden="@(!passVerified)">
+                        <span class="pass-scan-success__icon"><i class="bi bi-patch-check-fill"></i></span>
+                        <div>
+                            <strong>双重验证已通过</strong>
+                            <span>专属二维码与 Code 128 条形码均已核验，现在可以填写用户名、设置密码并上传头像。</span>
+                        </div>
+                    </div>
+
+                    <section class="pass-scan-gate" id="passScanGate" aria-labelledby="passScanGateTitle" hidden="@passVerified">
+                        <div class="pass-scan-gate__head">
+                            <div>
+                                <span class="pass-scan-gate__eyebrow"><i class="bi bi-shield-lock"></i> Identity check</span>
+                                <h3 id="passScanGateTitle">先完成双重码验证</h3>
+                            </div>
+                            <span class="pass-scan-gate__count" aria-label="验证进度"><b id="passScanCount">@(passVerified ? 2 : (scanQrVerified ? 1 : 0))</b> / 2</span>
+                        </div>
+                        <p>请打开扫码窗口，依次扫描管理员提供的两张码。两码都通过后，下方的用户名、密码与头像表单会自动解锁。</p>
+                        <div class="pass-scan-factors" aria-label="双重码验证进度">
+                            <span class="pass-scan-factor @(scanQrVerified ? "is-done" : "is-next")" data-gate-factor="qr">
+                                <i class="bi bi-qr-code"></i>
+                                <b>二维码</b>
+                                <small>@(scanQrVerified ? "已通过 · 第一步完成" : "第一步 · 打开专属注册页")</small>
+                            </span>
+                            <span class="pass-scan-factor @(scanBarcodeVerified ? "is-done" : (scanQrVerified ? "is-next" : ""))" data-gate-factor="barcode">
+                                <i class="bi bi-upc-scan"></i>
+                                <b>Code 128 条形码</b>
+                                <small>@(scanBarcodeVerified ? "已通过 · 第二步完成" : "第二步 · 二维码通过后扫描")</small>
+                            </span>
+                        </div>
+                        <button type="button" class="pass-scan-open" id="openPassScanBtn">
+                            <i class="bi bi-upc-scan"></i>
+                            <span>打开扫码窗口</span>
+                            <i class="bi bi-arrow-up-right"></i>
+                        </button>
+                        <small class="pass-scan-gate__note"><i class="bi bi-phone"></i> 建议使用手机摄像头；电脑端也可在扫码窗口中上传二维码与条形码图片。</small>
+                    </section>
+                }
 
                 @if (!ViewData.ModelState.IsValid)
                 {
@@ -110,9 +185,24 @@
                     </div>
                 }
 
-                <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm" class="registration-form" data-mode="invite">
+                <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm" class="registration-form" data-mode="invite"
+                      data-pass-verified="@(passVerified ? "true" : "false")"
+                      data-qr-verified="@(scanQrVerified ? "true" : "false")"
+                      data-barcode-verified="@(scanBarcodeVerified ? "true" : "false")"
+                      data-pass-token="@inviteToken"
+                      data-pass-verify-url="@Url.Action("VerifyRegistrationPassCode", "Auth")">
                     <input type="hidden" name="pass" value="@inviteToken" />
 
+                    <fieldset id="registrationLockedFields" class="registration-fieldset" disabled="@(!passVerified)">
+                        <legend class="visually-hidden">填写用户名、设置登录密码并上传头像</legend>
+                    <div class="eui-field">
+                        <label for="regUsername">设置用户名 <span>2–30 位 · 必填</span></label>
+                        <div class="eui-field__wrap">
+                            <i class="bi bi-person"></i>
+                            <input type="text" id="regUsername" name="username" value="@postedUsername" placeholder="输入你的用户名" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="30" />
+                        </div>
+                        <div class="eui-field__hint">2–30 位，支持中英文、数字及下划线、短横线、小数点；不可使用 admin、demo。</div>
+                    </div>
                     <div class="eui-field">
                         <label for="regPassword">设置登录密码 <span>至少 6 位</span></label>
                         <div class="eui-field__wrap registration-password-wrap">
@@ -144,8 +234,66 @@
                     </div>
 
                     <button type="submit" class="eui-auth__submit" id="submitBtn">完成注册并直接登录 <i class="bi bi-arrow-right"></i></button>
-                    <p class="registration-help registration-help--center"><i class="bi bi-lightning-charge"></i> 提交后自动完成邮箱验证与管理员审核，无需等待。</p>
+                    <p class="registration-help registration-help--center"><i class="bi bi-lightning-charge"></i> 提交后自动完成邮箱验证、账号审核与头像审核，无需等待。</p>
+                    </fieldset>
                 </form>
+
+                <dialog id="passScanDialog" class="pass-scan-dialog" aria-labelledby="passScanTitle">
+                    <div class="pass-scan-dialog__inner">
+                        <header class="pass-scan-dialog__head">
+                            <div>
+                                <span class="pass-scan-dialog__kicker"><i class="bi bi-shield-lock"></i> Pass verification</span>
+                                <h3 id="passScanTitle">扫描通行证双码</h3>
+                            </div>
+                            <button type="button" class="pass-scan-icon-btn" id="closePassScanTopBtn" aria-label="关闭扫码窗口"><i class="bi bi-x-lg"></i></button>
+                        </header>
+
+                        <ol class="pass-scan-dialog__steps" aria-label="扫码顺序">
+                            <li class="pass-scan-step @(scanQrVerified ? "is-done" : "is-current")" data-scan-step="qr">
+                                <span class="pass-scan-step__no">01</span>
+                                <span class="pass-scan-step__body"><strong>扫描二维码</strong><small data-scan-step-note="qr">@(scanQrVerified ? "已通过" : "先扫描管理员提供的二维码")</small></span>
+                                <i class="bi bi-check-circle-fill"></i>
+                            </li>
+                            <li class="pass-scan-step @(scanBarcodeVerified ? "is-done" : "")" data-scan-step="barcode">
+                                <span class="pass-scan-step__no">02</span>
+                                <span class="pass-scan-step__body"><strong>扫描 Code 128 条形码</strong><small data-scan-step-note="barcode">@(scanBarcodeVerified ? "已通过" : "二维码通过后，再扫描同一张通行证上的条形码")</small></span>
+                                <i class="bi bi-check-circle-fill"></i>
+                            </li>
+                        </ol>
+
+                        <div class="pass-scan-viewport" id="passScanViewport" data-state="idle">
+                            <video id="passScanVideo" playsinline muted aria-label="摄像头扫码预览"></video>
+                            <div class="pass-scan-viewport__idle" id="passScanIdle">
+                                <i class="bi bi-camera"></i>
+                                <strong>等待开启摄像头</strong>
+                                <span>点击下方“开启摄像头”，将码图放入取景框内即可自动识别。</span>
+                            </div>
+                            <span class="pass-scan-corner pass-scan-corner--tl"></span>
+                            <span class="pass-scan-corner pass-scan-corner--tr"></span>
+                            <span class="pass-scan-corner pass-scan-corner--bl"></span>
+                            <span class="pass-scan-corner pass-scan-corner--br"></span>
+                            <span class="pass-scan-laser" aria-hidden="true"></span>
+                        </div>
+
+                        <div class="pass-scan-status" id="passScanStatus" role="status" aria-live="polite" data-tone="info">
+                            <i class="bi bi-info-circle"></i>
+                            <span>请先扫描二维码；通过后再扫描 Code 128 条形码。</span>
+                        </div>
+
+                        <div class="pass-scan-actions">
+                            <button type="button" class="pass-scan-action pass-scan-action--primary" id="startPassScanBtn"><i class="bi bi-camera"></i> 开启摄像头</button>
+                            <button type="button" class="pass-scan-action" id="uploadPassScanBtn"><i class="bi bi-image"></i> 上传码图验证</button>
+                            <input type="file" id="passScanFileInput" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
+                        </div>
+
+                        <p class="pass-scan-dialog__hint"><i class="bi bi-lightbulb"></i> 顺序不可颠倒：二维码用于打开注册页，条形码是独立校验码。没有摄像头时，可上传从管理员处保存的两张码图（支持一次选择两张）。</p>
+
+                        <footer class="pass-scan-dialog__foot">
+                            <span><i class="bi bi-shield-check"></i> 验证在服务端完成，刷新页面后仍会保留进度。</span>
+                            <button type="button" class="pass-scan-link" id="closePassScanBtn">稍后再扫</button>
+                        </footer>
+                    </div>
+                </dialog>
 
                 <div class="eui-auth__footer">已有账号？ <a href="/Auth/Login">直接登录 <i class="bi bi-arrow-up-right"></i></a></div>
             }
@@ -213,6 +361,10 @@
     </div>
 </section>
 
+@if (isInvite)
+{
+    <script src="~/lib/zxing/zxing.min.js"></script>
+}
 <script>
     (function () {
         const form = document.getElementById('registerForm');
@@ -279,9 +431,333 @@
             }
         }
 
+        if (isInvite) {
+            const scanToken = form.dataset.passToken || '';
+            const scanVerifyUrl = form.dataset.passVerifyUrl || '';
+            const scanGate = document.getElementById('passScanGate');
+            const verifiedBanner = document.getElementById('passVerifiedBanner');
+            const lockedFields = document.getElementById('registrationLockedFields');
+            const scanDialog = document.getElementById('passScanDialog');
+            const scanVideo = document.getElementById('passScanVideo');
+            const scanViewport = document.getElementById('passScanViewport');
+            const scanIdle = document.getElementById('passScanIdle');
+            const scanStatus = document.getElementById('passScanStatus');
+            const scanCount = document.getElementById('passScanCount');
+            const openScanBtn = document.getElementById('openPassScanBtn');
+            const startScanBtn = document.getElementById('startPassScanBtn');
+            const uploadScanBtn = document.getElementById('uploadPassScanBtn');
+            const scanFileInput = document.getElementById('passScanFileInput');
+            const closeScanTopBtn = document.getElementById('closePassScanTopBtn');
+            const closeScanBtn = document.getElementById('closePassScanBtn');
+
+            let scanVerified = {
+                qr: form.dataset.qrVerified === 'true',
+                barcode: form.dataset.barcodeVerified === 'true'
+            };
+            let passUnlocked = form.dataset.passVerified === 'true';
+            let scanBusy = false;
+            let cameraReader = null;
+            let cameraStarting = false;
+
+            function scanHints() {
+                if (typeof ZXing === 'undefined') return null;
+                return new Map([
+                    [ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.CODE_128]],
+                    [ZXing.DecodeHintType.TRY_HARDER, true]
+                ]);
+            }
+
+            function setScanStatus(message, tone) {
+                if (!scanStatus) return;
+                const icons = { info: 'bi-info-circle', success: 'bi-check-circle', error: 'bi-exclamation-triangle' };
+                scanStatus.dataset.tone = tone || 'info';
+                scanStatus.innerHTML = '<i class="bi ' + (icons[tone] || icons.info) + '"></i><span></span>';
+                scanStatus.querySelector('span').textContent = message;
+            }
+
+            function setScanViewport(state) {
+                if (!scanViewport) return;
+                scanViewport.dataset.state = state;
+                if (scanIdle) scanIdle.hidden = ['requesting', 'scanning', 'verifying', 'success'].includes(state);
+            }
+
+            function refreshScanUi() {
+                const total = (scanVerified.qr ? 1 : 0) + (scanVerified.barcode ? 1 : 0);
+                if (scanCount) scanCount.textContent = String(total);
+                document.querySelectorAll('[data-gate-factor]').forEach(function (el) {
+                    const factor = el.dataset.gateFactor;
+                    const done = !!scanVerified[factor];
+                    el.classList.toggle('is-done', done);
+                    el.classList.toggle('is-next', !done && (factor === 'qr' || scanVerified.qr));
+                    const note = el.querySelector('small');
+                    if (note) {
+                        note.textContent = done
+                            ? (factor === 'qr' ? '已通过 · 第一步完成' : '已通过 · 第二步完成')
+                            : (factor === 'qr' ? '第一步 · 打开专属注册页' : (scanVerified.qr ? '第二步 · 现在请扫描条形码' : '第二步 · 二维码通过后扫描'));
+                    }
+                });
+                document.querySelectorAll('[data-scan-step]').forEach(function (el) {
+                    const factor = el.dataset.scanStep;
+                    const done = !!scanVerified[factor];
+                    const current = !done && (factor === 'qr' || scanVerified.qr);
+                    el.classList.toggle('is-done', done);
+                    el.classList.toggle('is-current', current);
+                    const note = el.querySelector('[data-scan-step-note]');
+                    if (note) {
+                        note.textContent = done
+                            ? (factor === 'qr' ? (scanVerified.barcode ? '已通过 · 解锁成功' : '已通过 · 请继续扫描条形码') : '已通过 · 双重验证完成')
+                            : (factor === 'qr' ? '先扫描管理员提供的二维码' : (scanVerified.qr ? '第二步 · 现在请扫描条形码' : '二维码通过后，再扫描同一张通行证上的条形码'));
+                    }
+                });
+                if (scanGate) scanGate.hidden = passUnlocked;
+                if (verifiedBanner) verifiedBanner.hidden = !passUnlocked;
+                if (startScanBtn) {
+                    startScanBtn.disabled = passUnlocked || !!cameraReader || cameraStarting || scanBusy;
+                    startScanBtn.innerHTML = passUnlocked
+                        ? '<i class="bi bi-check2-circle"></i> 双重验证完成'
+                        : (cameraReader ? '<i class="bi bi-camera-video"></i> 摄像头扫描中…' : '<i class="bi bi-camera"></i> 开启摄像头');
+                }
+                if (uploadScanBtn) uploadScanBtn.disabled = passUnlocked || scanBusy;
+                if (closeScanBtn) closeScanBtn.textContent = passUnlocked ? '去填写注册资料 →' : '稍后再扫';
+            }
+
+            function unlockRegistration() {
+                passUnlocked = true;
+                form.dataset.passVerified = 'true';
+                form.dataset.qrVerified = 'true';
+                form.dataset.barcodeVerified = 'true';
+                if (lockedFields) lockedFields.disabled = false;
+                const introTitle = document.querySelector('.registration-page--invite .eui-auth__intro h1');
+                const introLead = document.querySelector('.registration-page--invite .eui-auth__intro > p');
+                const panelTitle = document.querySelector('.registration-panel .eui-auth__panel-head h2');
+                const panelLead = document.querySelector('.registration-panel .eui-auth__panel-head p');
+                if (introTitle) introTitle.innerHTML = '双重验证已完成，<br /><em>只差你的注册资料。</em>';
+                if (introLead) introLead.textContent = '双重码验证已通过，注册表单已为你解锁。请填写用户名、设置密码并上传头像，提交后即可直接登录；系统会自动标记邮箱验证、账号审核与头像审核通过。';
+                if (panelTitle) panelTitle.textContent = '完成注册';
+                if (panelLead) panelLead.textContent = '双重码验证已完成，请填写用户名、设置密码并上传头像。';
+                refreshScanUi();
+            }
+
+            async function verifyWithServer(factor, rawValue) {
+                const csrf = form.querySelector('input[name="__RequestVerificationToken"]');
+                const response = await fetch(scanVerifyUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': csrf ? csrf.value : ''
+                    },
+                    body: JSON.stringify({ expectedToken: scanToken, factor: factor, rawValue: rawValue })
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return await response.json();
+            }
+
+            function scanFactorOf(rawValue) {
+                return String(rawValue || '').trim().startsWith('PASSVERIFY:') ? 'barcode' : 'qr';
+            }
+
+            async function handleDecodedPassCode(rawValue, source) {
+                if (scanBusy || passUnlocked || scanVerified.barcode) return;
+                const raw = String(rawValue || '').trim();
+                if (!raw) return;
+                const factor = scanFactorOf(raw);
+                if (scanVerified[factor]) return;
+                if (factor === 'barcode' && !scanVerified.qr) {
+                    setScanStatus('请先扫描二维码，再扫描同一张通行证上的 Code 128 条形码。', 'error');
+                    return;
+                }
+                scanBusy = true;
+                refreshScanUi();
+                setScanViewport('verifying');
+                setScanStatus(factor === 'qr' ? '正在核验二维码，请稍候…' : '正在核验 Code 128 条形码，请稍候…', 'info');
+                try {
+                    const result = await verifyWithServer(factor, raw);
+                    scanVerified.qr = !!result.qrVerified;
+                    scanVerified.barcode = !!result.barcodeVerified;
+                    if (result.verified) {
+                        setScanViewport('success');
+                        await stopPassCamera('success');
+                        setScanStatus(result.message || '双重验证通过，注册表单已解锁。', 'success');
+                        unlockRegistration();
+                    } else if (result.success) {
+                        if (cameraReader) setScanViewport('scanning'); else setScanViewport('idle');
+                        refreshScanUi();
+                        setScanStatus(result.message || (factor === 'qr' ? '二维码已通过，请继续扫描条形码。' : '验证通过。'), 'success');
+                    } else {
+                        if (cameraReader) setScanViewport('scanning'); else setScanViewport('idle');
+                        refreshScanUi();
+                        setScanStatus(result.message || '验证失败，请确认扫描的是当前通行证对应的码。', 'error');
+                    }
+                } catch (err) {
+                    if (cameraReader) setScanViewport('scanning'); else setScanViewport('idle');
+                    setScanStatus('验证请求失败，请检查网络后重试。', 'error');
+                } finally {
+                    scanBusy = false;
+                    refreshScanUi();
+                }
+            }
+
+            async function stopPassCamera(nextViewportState) {
+                const reader = cameraReader;
+                cameraReader = null;
+                cameraStarting = false;
+                if (reader) {
+                    try { reader.reset(); } catch (err) { }
+                }
+                if (scanVideo) {
+                    const stream = scanVideo.srcObject;
+                    if (stream && stream.getTracks) stream.getTracks().forEach(function (track) { track.stop(); });
+                    try { scanVideo.pause(); } catch (err) { }
+                    scanVideo.srcObject = null;
+                }
+                setScanViewport(nextViewportState || 'idle');
+                refreshScanUi();
+            }
+
+            async function startPassCamera() {
+                if (passUnlocked || scanVerified.barcode || cameraStarting || cameraReader) return;
+                if (typeof ZXing === 'undefined') {
+                    setScanStatus('扫码组件未加载，请刷新页面重试，或使用下方“上传码图验证”。', 'error');
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    setScanStatus('当前浏览器无法使用摄像头，请使用“上传码图验证”或换用手机浏览器。', 'error');
+                    return;
+                }
+                cameraStarting = true;
+                refreshScanUi();
+                setScanViewport('requesting');
+                setScanStatus('正在请求摄像头权限，请在浏览器提示中点击“允许”…', 'info');
+                try {
+                    const reader = new ZXing.BrowserMultiFormatReader(scanHints(), 220);
+                    cameraReader = reader;
+                    await reader.decodeFromConstraints(
+                        { audio: false, video: { facingMode: { ideal: 'environment' } } },
+                        scanVideo,
+                        function (result) {
+                            if (result && cameraReader === reader) {
+                                handleDecodedPassCode(result.getText(), 'camera');
+                            }
+                        });
+                    if (cameraReader === reader) {
+                        cameraStarting = false;
+                        setScanViewport(scanBusy ? 'verifying' : 'scanning');
+                        setScanStatus(scanVerified.qr ? '二维码已通过，请将通行证上的 Code 128 条形码放入取景框。' : '摄像头已开启，请将二维码放入取景框内。', 'info');
+                        refreshScanUi();
+                    }
+                } catch (err) {
+                    await stopPassCamera('idle');
+                    setScanStatus('无法开启摄像头（可能未授权或设备不可用）。请允许摄像头权限后重试，或改用“上传码图验证”。', 'error');
+                }
+            }
+
+            async function decodeScanFiles(files) {
+                if (passUnlocked || scanVerified.barcode) return;
+                if (typeof ZXing === 'undefined') {
+                    setScanStatus('扫码组件未加载，请刷新页面后重试。', 'error');
+                    return;
+                }
+                const picked = Array.from(files || []);
+                if (!picked.length) return;
+                scanBusy = true;
+                refreshScanUi();
+                setScanStatus('正在识别 ' + picked.length + ' 张图片中的二维码或条形码…', 'info');
+                const reader = new ZXing.BrowserMultiFormatReader(scanHints(), 120);
+                const decoded = [];
+                try {
+                    for (const file of picked) {
+                        const url = URL.createObjectURL(file);
+                        try {
+                            const result = await reader.decodeFromImageUrl(url);
+                            if (result && result.getText()) decoded.push(result.getText().trim());
+                        } catch (err) {
+                            /* A single unreadable image should not prevent the other selected image from being checked. */
+                        } finally {
+                            URL.revokeObjectURL(url);
+                        }
+                    }
+                } finally {
+                    try { reader.reset(); } catch (err) { }
+                    scanBusy = false;
+                    refreshScanUi();
+                }
+                if (!decoded.length) {
+                    setScanStatus('没有从图片中识别到二维码或 Code 128 条形码。请上传清晰、完整的码图后重试。', 'error');
+                    return;
+                }
+                decoded.sort(function (a, b) {
+                    return (a.startsWith('PASSVERIFY:') ? 1 : 0) - (b.startsWith('PASSVERIFY:') ? 1 : 0);
+                });
+                const handled = new Set();
+                for (const raw of decoded) {
+                    const factor = scanFactorOf(raw);
+                    if (handled.has(factor) || scanVerified[factor]) continue;
+                    handled.add(factor);
+                    await handleDecodedPassCode(raw, 'upload');
+                    if (passUnlocked || scanVerified.barcode) break;
+                }
+                if (!handled.size) {
+                    setScanStatus('识别到的码已经通过验证，请继续扫描下一种码。', 'info');
+                }
+            }
+
+            function openPassScanDialog() {
+                if (!scanDialog || passUnlocked) return;
+                refreshScanUi();
+                if (!scanDialog.open) scanDialog.showModal();
+                setScanStatus(scanVerified.qr
+                    ? '二维码已通过。请继续扫描同一张通行证上的 Code 128 条形码。'
+                    : '请先扫描二维码；通过后再扫描 Code 128 条形码。', 'info');
+                setScanViewport('idle');
+                if (scanVerified.qr) {
+                    startScanBtn.focus();
+                } else {
+                    startScanBtn.focus();
+                }
+            }
+
+            async function closePassScanDialog() {
+                await stopPassCamera('idle');
+                if (scanDialog && scanDialog.open) scanDialog.close();
+                if (passUnlocked) {
+                    const username = document.getElementById('regUsername');
+                    if (username) username.focus();
+                } else if (openScanBtn) {
+                    openScanBtn.focus();
+                }
+            }
+
+            if (scanDialog) {
+                openScanBtn && openScanBtn.addEventListener('click', openPassScanDialog);
+                startScanBtn && startScanBtn.addEventListener('click', startPassCamera);
+                uploadScanBtn && uploadScanBtn.addEventListener('click', function () {
+                    if (passUnlocked || scanBusy) return;
+                    scanFileInput.click();
+                });
+                scanFileInput && scanFileInput.addEventListener('change', function () {
+                    const files = Array.from(scanFileInput.files || []);
+                    scanFileInput.value = '';
+                    if (files.length) decodeScanFiles(files);
+                });
+                closeScanTopBtn && closeScanTopBtn.addEventListener('click', closePassScanDialog);
+                closeScanBtn && closeScanBtn.addEventListener('click', closePassScanDialog);
+                scanDialog.addEventListener('cancel', function (event) {
+                    event.preventDefault();
+                    closePassScanDialog();
+                });
+                refreshScanUi();
+            }
+        }
+
         form.addEventListener('submit', function (e) {
             const password = document.getElementById('regPassword');
             const confirm = document.getElementById('regConfirmPassword');
+            if (isInvite && form.dataset.passVerified !== 'true') {
+                e.preventDefault();
+                alert('请先打开扫码窗口，依次扫描二维码和 Code 128 条形码完成双重验证');
+                return;
+            }
             if (isInvite && password && confirm && password.value !== confirm.value) {
                 e.preventDefault();
                 alert('两次输入的密码不一致，请重新确认');

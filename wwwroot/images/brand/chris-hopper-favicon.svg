@@ -1,11 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="ch-icon-title ch-icon-desc">
-  <title id="ch-icon-title">Chris hopper — site icon</title>
-  <desc id="ch-icon-desc">The ivory C and gold point on a deep ink rounded tile.</desc>
-  <rect width="128" height="128" rx="29" fill="#11111B"/>
-  <rect x="0.75" y="0.75" width="126.5" height="126.5" rx="28.25" fill="none" stroke="#2B2A3B" stroke-width="1.5"/>
-  <g transform="translate(2.56 2.56) scale(0.96)">
-  <path d="M75.93 88.75 A31 31 0 1 1 75.93 41.25" fill="none" stroke="#F4F0E6" stroke-width="13.5" stroke-linecap="round"/>
-  <circle cx="100" cy="35" r="10" fill="#F4C97B"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="ch-title"><title id="ch-title">Chris Hopper</title><defs><linearGradient id="tile-blue" gradientUnits="userSpaceOnUse" x1="26" y1="4" x2="226" y2="252"><stop offset="0" stop-color="#2665E8"/><stop offset=".34" stop-color="#1648B7"/><stop offset=".68" stop-color="#0C2C7D"/><stop offset="1" stop-color="#06133F"/></linearGradient><linearGradient id="tile-ch" gradientUnits="userSpaceOnUse" x1="42" y1="42" x2="216" y2="222"><stop offset="0" stop-color="#F5FBFF"/><stop offset="1" stop-color="#A8D8FF"/></linearGradient><radialGradient id="tile-light" gradientUnits="userSpaceOnUse" cx="68" cy="30" r="190"><stop offset="0" stop-color="#D6ECFF" stop-opacity=".36"/><stop offset=".55" stop-color="#D6ECFF" stop-opacity=".07"/><stop offset="1" stop-color="#D6ECFF" stop-opacity="0"/></radialGradient><clipPath id="tile-clip"><rect width="256" height="256" rx="58"/></clipPath></defs><g clip-path="url(#tile-clip)"><rect width="256" height="256" fill="url(#tile-blue)"/><rect width="256" height="256" fill="url(#tile-light)"/><g fill="url(#tile-ch)" transform="translate(18.4035 192.7270) scale(0.169 -0.169)"><path d="M597 253Q534 136 402.5 57.5Q271 -21 103 -37L4 54Q17 263 82.5 429Q148 595 258.5 692Q369 789 511 794L517 644Q434 641 362 576.5Q290 512 240 396Q190 280 171 126Q270 149 343.5 200.5Q417 252 455 323L597 253Z" transform="translate(0.0 0.0)"/><path d="M6 27L172 824L317 739L261 477L476 495L545 824L687 736L525 -58L377 27L443 341L228 323L147 -58Z" transform="translate(606.0 0.0)"/></g></g><rect x="1" y="1" width="254" height="254" rx="58" fill="none" stroke="#B8DEFF" stroke-opacity=".52" stroke-width="2"/></svg>

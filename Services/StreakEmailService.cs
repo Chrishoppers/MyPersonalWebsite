@@ -196,88 +196,78 @@ namespace MyPersonalWebsite.Services
 
         private string BuildEmailHtml(string username, string body, DailyQuestion question, string loginToken, int streakDays)
         {
-            var baseUrl = "https://chris-hopper.org";
-
+            var baseUrl = BrandedEmailBuilder.PublicBaseUrl;
             var progressBar = GenerateProgressBar(streakDays);
+            // 文案池中的 {question} 也拼进了 body；题目会在下方单独成卡，
+            // 这里去掉尾部重复的题干，避免同一封邮件里出现两遍。
+            var intro = body ?? "";
+            var trailingQuestion = "\n\n" + (question.Question ?? "");
+            if (intro.EndsWith(trailingQuestion, StringComparison.Ordinal))
+                intro = intro[..^trailingQuestion.Length];
 
-            return $@"
-            <div style='font-family: 'Inter', -apple-system, sans-serif; max-width: 580px; margin: 0 auto; padding: 0; background: #0a0a0f; border-radius: 24px; border: 1px solid rgba(255,255,255,0.04); overflow: hidden;'>
-                <div style='height: 4px; background: linear-gradient(135deg, #8B5CF6, #EC4899, #F59E0B);'></div>
+            var questionHtml =
+                $"<div style='font-family:{BrandedEmailBuilder.Mono};font-size:11px;line-height:1.7;letter-spacing:.14em;color:#c5b8ff;'>TODAY'S QUESTION · 今日一题</div>" +
+                $"<div style='margin-top:8px;font-family:{BrandedEmailBuilder.Serif};font-size:21px;line-height:1.75;color:{BrandedEmailBuilder.Ink};'>{BrandedEmailBuilder.EncodeMultiline(question.Question)}</div>" +
+                (string.IsNullOrWhiteSpace(question.Hint)
+                    ? ""
+                    : $"<div style='margin-top:10px;font-size:13px;line-height:1.8;color:{BrandedEmailBuilder.Muted};'>提示 · {BrandedEmailBuilder.EncodeMultiline(question.Hint)}</div>");
 
-                <div style='padding: 28px 32px 0 32px; text-align: center;'>
-                    <div style='font-size: 2.8rem; margin-bottom: 4px;'>📚</div>
-                    <h2 style='color: #fff; font-weight: 700; font-size: 1.5rem; margin: 0;'>
-                        每日一问
-                    </h2>
-                    <p style='color: rgba(255,255,255,0.2); font-size: 0.8rem; margin: 4px 0 0 0;'>
-                        { (streakDays > 0 ? $"🔥 连续 {streakDays} 天" : "💪 重新出发") }
-                    </p>
-                </div>
+            var title = streakDays > 0
+                ? $"第 {streakDays} 天，\n继续把好奇心点亮。"
+                : "好久不见，\n今天从一道题重新出发。";
+            var eyebrow = streakDays > 0
+                ? $"DAILY QUESTION · 连对 {streakDays} 天"
+                : "DAILY QUESTION · 重新出发";
+            var greeting = streakDays > 0
+                ? "每天愿意停下来想一个问题，本身就是一件很了不起的事。今天的小题已经准备好了，来试试看："
+                : "不用补上错过的日子，也不用重新立什么宏大的目标。今天只回答一个问题，就已经是一个新的开始：";
+            var bodyHtml =
+                BrandedEmailBuilder.P($"{BrandedEmailBuilder.Encode(username)}，你好：") +
+                BrandedEmailBuilder.Text(greeting) +
+                progressBar +
+                BrandedEmailBuilder.P(BrandedEmailBuilder.EncodeMultiline(intro), "0 0 19px") +
+                BrandedEmailBuilder.InfoBox(questionHtml, "violet");
 
-                {progressBar}
-
-                <div style='padding: 16px 32px 24px 32px;'>
-                    <p style='color: rgba(255,255,255,0.4); font-size: 0.95rem; line-height: 1.6; margin: 0 0 12px 0;'>
-                        Hi <strong style='color: #fff;'>{username}</strong> 👋
-                    </p>
-
-                    <p style='color: rgba(255,255,255,0.3); font-size: 0.9rem; line-height: 1.7; margin: 0 0 16px 0; white-space: pre-wrap;'>
-                        {body}
-                    </p>
-
-                    <div style='background: rgba(139,92,246,0.04); border: 1px solid rgba(139,92,246,0.06); border-radius: 16px; padding: 16px 20px; margin: 12px 0 20px 0;'>
-                        <div style='color: rgba(255,255,255,0.15); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em;'>📌 今日题目</div>
-                        <div style='color: #fff; font-size: 1.05rem; font-weight: 500; margin-top: 4px;'>
-                            {question.Question}
-                        </div>
-                        { (!string.IsNullOrEmpty(question.Hint) ? $@"
-                        <div style='color: rgba(255,255,255,0.15); font-size: 0.75rem; margin-top: 4px;'>
-                            💡 {question.Hint}
-                        </div>" : "" ) }
-                    </div>
-
-                    <div style='text-align: center; margin: 20px 0 8px 0;'>
-                        <a href='{baseUrl}/Auth/AutoLogin?token={loginToken}&returnUrl=/DailyQuestion'
-                           style='display: inline-block; padding: 14px 48px; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; text-decoration: none; border-radius: 40px; font-weight: 600; font-size: 0.95rem; box-shadow: 0 4px 24px rgba(108,60,225,0.15);'>
-                            ✍️ 立即答题
-                        </a>
-                        <p style='color: rgba(255,255,255,0.08); font-size: 0.6rem; margin-top: 6px;'>
-                            🔒 点击后自动登录 · 无需输入密码
-                        </p>
-                    </div>
-
-                    <div style='text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.02);'>
-                        <a href='{baseUrl}/Home/Profile#email-settings'
-                           style='color: rgba(255,255,255,0.08); text-decoration: none; font-size: 0.65rem;'>
-                            不想收到这些邮件？点此关闭
-                        </a>
-                    </div>
-                </div>
-            </div>";
+            var actions = new[]
+            {
+                new EmailAction("去答今日这道题", $"{baseUrl}/Auth/AutoLogin?token={loginToken}&returnUrl=/DailyQuestion"),
+                new EmailAction("管理邮件提醒", $"{baseUrl}/Home/Profile#email-settings", EmailActionKind.Ghost)
+            };
+            return BrandedEmailBuilder.Build(
+                subject: "每日一问",
+                title: title,
+                bodyHtml: bodyHtml,
+                eyebrow: eyebrow,
+                preheader: streakDays > 0 ? $"连对第 {streakDays} 天，今日一题已送达。" : "今天从一道题重新出发，今日一题已送达。",
+                actions: actions,
+                accent: "violet",
+                finePrint: "点击答题会自动登录，无需输入密码；不想再收到提醒，也可以随时关闭。",
+                footerNote: "你收到这封邮件，是因为你开启了 Chris hopper 个人网站「每日一问」的连对提醒。");
         }
 
         private string GenerateProgressBar(int streakDays)
         {
             var target = streakDays >= 100 ? 100 : streakDays >= 60 ? 60 : streakDays >= 30 ? 30 : streakDays >= 14 ? 14 : streakDays >= 7 ? 7 : streakDays >= 3 ? 3 : 1;
             var percent = Math.Min((double)streakDays / target * 100, 100);
+            var width = Math.Max(0, Math.Min(100, (int)Math.Round(percent)));
 
             var milestones = new Dictionary<int, string>
             {
-                { 3, "🌸 初出茅庐" },
-                { 7, "🌟 小有成就" },
-                { 14, "🔥 渐入佳境" },
-                { 30, "💪 月满学霸" },
-                { 60, "🏆 知识王者" },
-                { 100, "👑 百天传说" }
+                { 3, "初露锋芒" },
+                { 7, "小有成就" },
+                { 14, "渐入佳境" },
+                { 30, "月满学霸" },
+                { 60, "知识行者" },
+                { 100, "百天传说" }
             };
 
-            var title = "🏃 继续坚持！";
-            var nextMilestone = "下一个目标: ";
+            var title = "继续坚持";
+            var nextMilestone = "下一个目标：";
             foreach (var m in milestones.OrderBy(m => m.Key))
             {
                 if (streakDays < m.Key)
                 {
-                    nextMilestone += $"{m.Key}天 ({m.Value})";
+                    nextMilestone += $"{m.Key} 天 · {m.Value}";
                     break;
                 }
                 else
@@ -286,21 +276,19 @@ namespace MyPersonalWebsite.Services
                 }
             }
 
-            if (streakDays >= 100) nextMilestone = "🏆 传说达成！";
-
-            return $@"
-            <div style='padding: 8px 32px 0 32px;'>
-                <div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;'>
-                    <span style='color: rgba(255,255,255,0.15); font-size: 0.65rem;'>🔥 连对 {streakDays} 天</span>
-                    <span style='color: rgba(255,255,255,0.1); font-size: 0.55rem;'>{title}</span>
-                </div>
-                <div style='width: 100%; height: 4px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden;'>
-                    <div style='width: {percent}%; height: 100%; background: linear-gradient(135deg, #8B5CF6, #EC4899); border-radius: 4px; transition: width 0.3s;'></div>
-                </div>
-                <div style='text-align: right; color: rgba(255,255,255,0.05); font-size: 0.5rem; margin-top: 2px;'>
-                    {nextMilestone}
-                </div>
-            </div>";
+            if (streakDays >= 100) nextMilestone = "百天传说已达成 · 继续按自己的节奏走";
+            var currentLabel = streakDays > 0 ? $"连对 {streakDays} 天" : "从今天开始";
+            var bar =
+                $"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%;border-collapse:collapse;background-color:#25253e;border-radius:999px;'><tr>" +
+                $"<td width='{width}%' height='6' style='height:6px;font-size:0;line-height:0;background-color:#d7b576;border-radius:999px;'>&nbsp;</td>" +
+                $"<td width='{100 - width}%' height='6' style='height:6px;font-size:0;line-height:0;'>&nbsp;</td>" +
+                "</tr></table>";
+            return
+                $"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%;margin:0 0 20px;background-color:#13162a;border:1px solid #2e3151;border-radius:15px;'><tr><td style='padding:15px 18px 14px;'>" +
+                $"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%;'><tr><td style='font-size:12px;line-height:1.7;color:#f1d39a;font-weight:600;'>{BrandedEmailBuilder.Encode(currentLabel)}</td><td align='right' style='font-size:11px;line-height:1.7;color:{BrandedEmailBuilder.Muted};'>{BrandedEmailBuilder.Encode(title)}</td></tr></table>" +
+                $"<div style='height:4px;line-height:4px;font-size:0;'>&nbsp;</div>{bar}" +
+                $"<div style='margin-top:7px;text-align:right;font-size:11px;line-height:1.7;color:{BrandedEmailBuilder.Muted};'>{BrandedEmailBuilder.Encode(nextMilestone)}</div>" +
+                "</td></tr></table>";
         }
     }
 }

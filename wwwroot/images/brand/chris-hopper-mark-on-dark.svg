@@ -1,7 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="ch-mark-title ch-mark-desc">
-  <title id="ch-mark-title">Chris hopper — mark for dark backgrounds</title>
-  <desc id="ch-mark-desc">A rounded letter C with a single dot leaping out at its upper right.</desc>
-  <path d="M75.93 88.75 A31 31 0 1 1 75.93 41.25" fill="none" stroke="#F4F0E6" stroke-width="13.5" stroke-linecap="round"/>
-  <circle cx="100" cy="35" r="10" fill="#F4C97B"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1313" height="906" viewBox="0 0 1313 906" role="img" aria-labelledby="ch-title"><title id="ch-title">CH</title><defs><linearGradient id="mark-blue" gradientUnits="userSpaceOnUse" x1="16" y1="12" x2="1305" y2="894"><stop offset="0" stop-color="#72C6FF"/><stop offset=".25" stop-color="#42A2FF"/><stop offset=".50" stop-color="#247FF7"/><stop offset=".75" stop-color="#1D62E8"/><stop offset="1" stop-color="#3E76F5"/></linearGradient><linearGradient id="mark-ink-blue" gradientUnits="userSpaceOnUse" x1="16" y1="12" x2="1305" y2="894"><stop offset="0" stop-color="#071A4B"/><stop offset=".32" stop-color="#0C2B70"/><stop offset=".65" stop-color="#10409C"/><stop offset="1" stop-color="#1A54BE"/></linearGradient></defs><g fill="url(#mark-blue)" transform="translate(12 836) scale(1 -1)"><path d="M597 253Q534 136 402.5 57.5Q271 -21 103 -37L4 54Q17 263 82.5 429Q148 595 258.5 692Q369 789 511 794L517 644Q434 641 362 576.5Q290 512 240 396Q190 280 171 126Q270 149 343.5 200.5Q417 252 455 323L597 253Z" transform="translate(0.0 0.0)"/><path d="M6 27L172 824L317 739L261 477L476 495L545 824L687 736L525 -58L377 27L443 341L228 323L147 -58Z" transform="translate(606.0 0.0)"/></g></svg>

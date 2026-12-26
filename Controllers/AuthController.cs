@@ -13,6 +13,13 @@ using Microsoft.AspNetCore.Http;
 
 namespace MyPersonalWebsite.Controllers
 {
+    public sealed class RegistrationPassScanRequest
+    {
+        public string? ExpectedToken { get; set; }
+        public string? Factor { get; set; }
+        public string? RawValue { get; set; }
+    }
+
     public class AuthController : Controller
     {
         private readonly DataSyncService _dataSync;
@@ -22,6 +29,7 @@ namespace MyPersonalWebsite.Controllers
         private readonly SvgCaptchaService _svgCaptchaService;
         private readonly MbtiLocalAuthService _localAuth;
         private readonly RegistrationPassService _registrationPassService;
+        private readonly RegistrationPassScanService _registrationPassScanService;
         private readonly EmailVerificationService _emailVerificationService;
 
         public AuthController(
@@ -32,6 +40,7 @@ namespace MyPersonalWebsite.Controllers
             SvgCaptchaService svgCaptchaService,
             MbtiLocalAuthService localAuth,
             RegistrationPassService registrationPassService,
+            RegistrationPassScanService registrationPassScanService,
             EmailVerificationService emailVerificationService)
         {
             _dataSync = dataSync;
@@ -41,12 +50,13 @@ namespace MyPersonalWebsite.Controllers
             _svgCaptchaService = svgCaptchaService;
             _localAuth = localAuth;
             _registrationPassService = registrationPassService;
+            _registrationPassScanService = registrationPassScanService;
             _emailVerificationService = emailVerificationService;
         }
 
         // ============================================================
         // 扫码注册短链：/r/{token} → 注册邀请页
-        // 二维码与 Code 128 条形码都编码这个短链，便于手机扫码和打印。
+        // 二维码编码这个短链；Code 128 条形码编码独立的 PASSVERIFY 验证载荷，须在注册页连续扫描两码。
         // ============================================================
         [HttpGet("/r/{token}")]
         public IActionResult ShortRegistrationInvite(string token)
@@ -64,10 +74,7 @@ namespace MyPersonalWebsite.Controllers
             if (!string.IsNullOrWhiteSpace(pass))
             {
                 var invitation = await _registrationPassService.GetByTokenAsync(pass);
-                ViewBag.IsInvite = true;
-                ViewBag.InviteToken = pass;
-                ViewBag.Invite = invitation;
-                ViewBag.PassInvalid = RegistrationPassService.GetInvalidMessage(invitation);
+                SetInvitationView(pass, invitation);
                 return View();
             }
             return View();
@@ -82,9 +89,9 @@ namespace MyPersonalWebsite.Controllers
             string? username, string? email, string? password, string? svgCaptcha,
             IFormFile? avatar, string? pass = null, string? confirmPassword = null)
         {
-            // 扫码邀请注册：用户只需设置密码、上传头像，由服务端按通行证资料自动通过并登录。
+            // 扫码邀请注册：用户设置自己的用户名、密码并上传头像，由服务端按通行证资料自动通过并登录。
             if (!string.IsNullOrWhiteSpace(pass))
-                return await RegisterInvitationAsync(pass, password, confirmPassword, avatar);
+                return await RegisterInvitationAsync(pass, username, password, confirmPassword, avatar);
 
             username = (username ?? string.Empty).Trim();
             email = (email ?? string.Empty).Trim();
@@ -268,6 +275,28 @@ namespace MyPersonalWebsite.Controllers
             TempData["IsRestricted"] = isFromQR;
 
             return RedirectToAction("VerifyEmail", new { email = email });
+        }
+
+        // ============================================================
+        // 注册邀请页的“双重码验证”：二维码 + 同一通行证的 Code 128 条形码。
+        // 必须与 GET /Auth/Register?pass=... 使用同一个浏览器会话。
+        // ============================================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<JsonResult> VerifyRegistrationPassCode([FromBody] RegistrationPassScanRequest? request)
+        {
+            if (request == null)
+            {
+                return new JsonResult(new RegistrationPassScanResult
+                {
+                    Success = false,
+                    Message = "验证请求无效，请刷新页面后重试。"
+                });
+            }
+
+            var result = await _registrationPassScanService.VerifyAsync(
+                HttpContext.Session, request.ExpectedToken, request.Factor, request.RawValue);
+            return new JsonResult(result);
         }
 
         // ============================================================
@@ -837,7 +866,7 @@ public async Task<IActionResult> AutoLogin(string token)
         // 扫码邀请注册与邮箱验证辅助方法
         // ============================================================
         private async Task<IActionResult> RegisterInvitationAsync(
-            string pass, string? password, string? confirmPassword, IFormFile? avatar)
+            string pass, string? username, string? password, string? confirmPassword, IFormFile? avatar)
         {
             var invitation = await _registrationPassService.GetByTokenAsync(pass);
             SetInvitationView(pass, invitation);
@@ -845,6 +874,11 @@ public async Task<IActionResult> AutoLogin(string token)
             if (!string.IsNullOrEmpty(RegistrationPassService.GetInvalidMessage(invitation)))
             {
                 ModelState.AddModelError("", RegistrationPassService.GetInvalidMessage(invitation)!);
+                return View();
+            }
+            if (!_registrationPassScanService.HasGrant(HttpContext.Session, pass))
+            {
+                ModelState.AddModelError("", "请先打开扫码窗口，依次扫描专属二维码和同一张通行证上的条形码，完成双重验证后再提交。");
                 return View();
             }
             if (string.IsNullOrEmpty(password) || password.Length < 6)
@@ -875,7 +909,7 @@ public async Task<IActionResult> AutoLogin(string token)
                 return View();
             }
 
-            var result = await _registrationPassService.RedeemAsync(pass, password, avatarData);
+            var result = await _registrationPassService.RedeemAsync(pass, username, password, avatarData);
             if (!result.Success || result.User == null)
             {
                 SetInvitationView(pass, await _registrationPassService.GetByTokenAsync(pass));
@@ -884,6 +918,7 @@ public async Task<IActionResult> AutoLogin(string token)
             }
 
             var user = result.User;
+            _registrationPassScanService.Clear(HttpContext.Session, pass);
             HttpContext.Session.SetInt32("UserId", user.Id);
             HttpContext.Session.SetString("Username", user.Username);
             HttpContext.Session.SetString("UserEmail", user.Email);
@@ -900,7 +935,12 @@ public async Task<IActionResult> AutoLogin(string token)
             ViewBag.IsInvite = true;
             ViewBag.InviteToken = pass;
             ViewBag.Invite = invitation;
-            ViewBag.PassInvalid = RegistrationPassService.GetInvalidMessage(invitation);
+            var invalid = RegistrationPassService.GetInvalidMessage(invitation);
+            ViewBag.PassInvalid = invalid;
+            var scanState = _registrationPassScanService.GetState(HttpContext.Session, invitation?.Token ?? pass);
+            ViewBag.ScanQrVerified = scanState.QrVerified;
+            ViewBag.ScanBarcodeVerified = scanState.BarcodeVerified;
+            ViewBag.PassVerified = invalid == null && scanState.Verified;
         }
 
         private static async Task<(string? Data, string? Error)> TryReadAvatarDataAsync(IFormFile? avatar)
