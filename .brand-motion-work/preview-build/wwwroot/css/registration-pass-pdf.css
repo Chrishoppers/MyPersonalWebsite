@@ -1,0 +1,867 @@
+/* 管理员通行证 PDF：浏览器端导出页。纸张尺寸严格为 A4 横向。 */
+html {
+  background: #080d1b;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #eef1ff;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  background:
+    radial-gradient(circle at 88% -10%, rgba(66, 78, 156, .42), transparent 38%),
+    radial-gradient(circle at 8% 102%, rgba(104, 78, 35, .2), transparent 33%),
+    #080d1b;
+}
+
+.pdf-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  color: #eef1ff;
+  background: rgba(12, 18, 38, .96);
+  border-bottom: 1px solid rgba(228, 194, 123, .19);
+  box-shadow: 0 10px 30px rgba(4, 7, 17, .28);
+}
+
+.pdf-toolbar__inner {
+  max-width: 1210px;
+  margin: 0 auto;
+  padding: 15px 24px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.pdf-toolbar__eyebrow {
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 1.8px;
+  color: #e4c27b;
+  font-weight: 700;
+}
+
+.pdf-toolbar__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: .3px;
+  color: #f7f5ff;
+}
+
+.pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 37px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(211, 215, 241, .25);
+  background: rgba(255, 255, 255, .055);
+  color: #e8eaff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.pdf-btn:hover {
+  background: rgba(255, 255, 255, .11);
+  border-color: rgba(228, 194, 123, .55);
+  color: #fff;
+}
+
+.pdf-btn:focus-visible {
+  outline: 2px solid #f3d694;
+  outline-offset: 2px;
+}
+
+.pdf-btn--primary {
+  color: #17182e;
+  background: linear-gradient(135deg, #f5dca1, #dfb45e);
+  border-color: #f3d89e;
+  box-shadow: 0 7px 20px rgba(228, 180, 91, .18);
+}
+
+.pdf-btn--primary:hover {
+  color: #111226;
+  background: linear-gradient(135deg, #ffe8b5, #edc775);
+  border-color: #ffe8b5;
+}
+
+.pdf-btn[disabled] {
+  opacity: .58;
+  cursor: wait;
+  transform: none;
+}
+
+.pdf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid rgba(228, 194, 123, .27);
+  border-radius: 999px;
+  background: rgba(228, 194, 123, .085);
+  color: #f1d593;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pdf-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f3d28c;
+  flex: 0 0 auto;
+}
+
+.pdf-status[data-state="working"] .pdf-status__dot {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+  border: 2px solid rgba(243, 210, 140, .28);
+  border-top-color: #f3d28c;
+  animation: pdf-spin .8s linear infinite;
+}
+
+.pdf-status[data-state="success"] {
+  color: #9ce9cf;
+  border-color: rgba(88, 202, 165, .34);
+  background: rgba(60, 166, 134, .11);
+}
+
+.pdf-status[data-state="success"] .pdf-status__dot {
+  background: #62d8b5;
+}
+
+.pdf-status[data-state="error"] {
+  color: #ffb4bb;
+  border-color: rgba(255, 117, 129, .4);
+  background: rgba(220, 75, 93, .14);
+}
+
+.pdf-status[data-state="error"] .pdf-status__dot {
+  background: #ff8692;
+}
+
+@keyframes pdf-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pdf-screen-note {
+  max-width: 1123px;
+  margin: 19px auto 13px;
+  padding: 0 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #b9c0dc;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.pdf-screen-note strong {
+  color: #f0d797;
+  font-weight: 600;
+}
+
+.pdf-paper-scroll {
+  padding: 0 24px 46px;
+  overflow-x: auto;
+}
+
+.pdf-paper-stack {
+  width: 1123px;
+  margin: 0 auto;
+}
+
+.pdf-sheet {
+  width: 297mm;
+  height: 210mm;
+  margin: 0 auto 26px;
+  position: relative;
+  overflow: hidden;
+  color: #202137;
+  background: #f7f2e8;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, .42);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+
+.pdf-sheet *,
+.pdf-sheet *::before,
+.pdf-sheet *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 第 1 页：动态通行证详情 ---------- */
+.sheet-details {
+  padding: 23px 29px 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-header {
+  flex: 0 0 109px;
+  height: 109px;
+  padding: 15px 29px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  color: #fff;
+  background: #15162f;
+  border-radius: 15px;
+}
+
+.doc-brand {
+  color: #e4c27b;
+  font-size: 9.3px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: .45px;
+}
+
+.doc-title {
+  margin: 1px 0 0;
+  color: #fff;
+  font-size: 31px;
+  line-height: 1.17;
+  font-weight: 800;
+  letter-spacing: .35px;
+}
+
+.doc-subtitle {
+  margin: 1px 0 0;
+  color: #d6d3e7;
+  font-size: 10.2px;
+  line-height: 1.25;
+}
+
+.doc-header__right {
+  flex: 0 0 auto;
+  text-align: right;
+  padding-top: 1px;
+}
+
+.doc-pass-line {
+  color: #e4c27b;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: .15px;
+}
+
+.doc-date-line {
+  margin-top: 5px;
+  color: #c9c7dc;
+  font-size: 9.85px;
+  line-height: 1.25;
+}
+
+.doc-main {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: 412px 632px;
+  column-gap: 20px;
+  align-items: start;
+}
+
+.profile-col,
+.verify-col {
+  min-width: 0;
+}
+
+.section-kicker {
+  margin: 0 0 0 5px;
+  color: #8a601c;
+  font-size: 9.3px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: .25px;
+}
+
+.profile-card {
+  margin-top: 5px;
+  padding: 18px 22px 14px;
+  background: #fff;
+  border: 1.1px solid #ddd5c8;
+  border-radius: 17px;
+}
+
+.profile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-name {
+  margin: 0;
+  min-width: 0;
+  color: #202137;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.pass-pill {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 5px 13px 6px;
+  border-radius: 16px;
+  background: #ddf2e9;
+  color: #12634f;
+  font-size: 10.2px;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pass-pill--used { background: #eceaf8; color: #514688; }
+.pass-pill--revoked { background: #fbe7e8; color: #8e3444; }
+.pass-pill--expired { background: #f8edd5; color: #795614; }
+
+.profile-subtitle {
+  margin: 3px 0 0;
+  color: #746f68;
+  font-size: 10.8px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.profile-fields {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 11px;
+}
+
+.profile-field {
+  min-width: 0;
+}
+
+.profile-field__label {
+  color: #8a8175;
+  font-size: 8.8px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: .08px;
+}
+
+.profile-field__value {
+  margin-top: 2px;
+  color: #202137;
+  font-size: 12.1px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-note {
+  margin-top: 14px;
+  padding: 10px 14px 11px;
+  background: #fcf6e8;
+  border: 1px solid #e7d5ab;
+  border-radius: 11px;
+}
+
+.admin-note__label {
+  color: #8a601c;
+  font-size: 9.2px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.admin-note__text {
+  margin-top: 3px;
+  color: #202137;
+  font-size: 11.75px;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-note.note-medium .admin-note__text {
+  font-size: 10.15px;
+  line-height: 1.4;
+}
+
+.admin-note.note-long .admin-note__text {
+  font-size: 9.1px;
+  line-height: 1.4;
+}
+
+.profile-footnote {
+  margin: 9px 5px 0;
+  color: #7d756a;
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+
+/* 右栏：有效通行证的双码说明 */
+.verify-card {
+  padding: 19px 24px 20px;
+  color: #fff;
+  background: #15162f;
+  border-radius: 17px;
+}
+
+.verify-kicker {
+  margin: 0;
+  color: #e4c27b;
+  font-size: 9.3px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+
+.verify-title {
+  margin: 3px 0 0;
+  color: #fff;
+  font-size: 21.7px;
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.verify-lead {
+  margin: 3px 0 0;
+  color: #d1cee2;
+  font-size: 10.95px;
+  line-height: 1.42;
+}
+
+.verify-codes {
+  margin-top: 13px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.code-col--qr {
+  width: 171px;
+  flex: 0 0 171px;
+}
+
+.code-col--bar {
+  margin-left: 19px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.code-title {
+  color: #fff;
+  font-size: 11.2px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.code-step {
+  margin-top: 1px;
+  color: #b7b4ce;
+  font-size: 9.2px;
+  line-height: 1.3;
+}
+
+.qr-frame {
+  margin-top: 7px;
+  width: 155px;
+  height: 155px;
+  padding: 7px;
+  background: #fff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-frame img,
+.bar-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.qr-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bar-frame {
+  margin-top: 7px;
+  width: 100%;
+  height: 112px;
+  padding: 16px 10px;
+  background: #fff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bar-caption {
+  margin: 6px 0 0;
+  color: #b7b4ce;
+  font-size: 9.2px;
+  line-height: 1.35;
+}
+
+.link-box {
+  margin-top: 12px;
+  padding: 9px 15px 10px;
+  background: #232443;
+  border: 1px solid #414264;
+  border-radius: 11px;
+}
+
+.link-box__label {
+  color: #e4c27b;
+  font-size: 8.95px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: .15px;
+}
+
+.link-box__url {
+  margin-top: 2px;
+  color: #f4f2ff;
+  font-size: 10.85px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.order-box {
+  margin-top: 12px;
+  padding: 9px 15px 10px;
+  color: #4d3a1b;
+  background: #f2e4c3;
+  border-radius: 11px;
+}
+
+.order-box__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: #201d35;
+  font-size: 11.2px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.order-box__title span:first-child {
+  color: #64481a;
+  font-size: 10.8px;
+}
+
+.order-box__arrow {
+  color: #8a601c;
+}
+
+.order-box__text {
+  margin-top: 2px;
+  color: #4d3a1b;
+  font-size: 9.95px;
+  line-height: 1.38;
+}
+
+.verify-hint {
+  margin: 10px 0 0;
+  color: #c7c4d9;
+  font-size: 9.4px;
+  line-height: 1.42;
+}
+
+/* 右栏：非有效状态 */
+.inactive-state {
+  margin-top: 24px;
+  padding: 24px 24px 23px;
+  border-radius: 13px;
+}
+
+.inactive-state__label {
+  font-size: 35px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+
+.inactive-state__headline {
+  margin-top: 6px;
+  font-size: 14.8px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.inactive-state__description {
+  margin-top: 6px;
+  color: #474352;
+  font-size: 11.45px;
+  line-height: 1.48;
+}
+
+.inactive-state--used { background: #eceaf8; }
+.inactive-state--used .inactive-state__label,
+.inactive-state--used .inactive-state__headline { color: #514688; }
+
+.inactive-state--revoked { background: #fbe7e8; }
+.inactive-state--revoked .inactive-state__label,
+.inactive-state--revoked .inactive-state__headline { color: #8e3444; }
+
+.inactive-state--expired { background: #f8edd5; }
+.inactive-state--expired .inactive-state__label,
+.inactive-state--expired .inactive-state__headline { color: #795614; }
+
+.used-account {
+  margin-top: 16px;
+  padding: 15px 16px 16px;
+  background: #232443;
+  border-radius: 12px;
+}
+
+.used-account__title {
+  color: #e4c27b;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.used-account__text {
+  margin: 4px 0 0;
+  color: #d1cee2;
+  font-size: 10.8px;
+  line-height: 1.48;
+}
+
+.used-account__time {
+  margin-top: 6px;
+  color: #fff;
+  font-size: 10.8px;
+  line-height: 1.35;
+}
+
+.inactive-outro {
+  margin: 15px 0 0;
+  color: #d1cee2;
+  font-size: 10.9px;
+  line-height: 1.48;
+}
+
+/* 管理员输入的组合较长时，由导出脚本按需加在整张详情页上；
+   只收紧左侧资料栏，右侧双码/状态说明和页码位置保持不变。 */
+.sheet-details.fit-tight .profile-card {
+  padding: 13px 19px 11px;
+}
+
+.sheet-details.fit-tight .profile-name {
+  font-size: 21px;
+  line-height: 1.18;
+}
+
+.sheet-details.fit-tight .profile-subtitle {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.sheet-details.fit-tight .profile-fields {
+  margin-top: 9px;
+  row-gap: 7px;
+}
+
+.sheet-details.fit-tight .profile-field__value {
+  font-size: 11.2px;
+  line-height: 1.24;
+}
+
+.sheet-details.fit-tight .admin-note {
+  margin-top: 9px;
+  padding: 7px 11px 8px;
+}
+
+.sheet-details.fit-tight .admin-note .admin-note__text {
+  margin-top: 2px;
+  font-size: 8.8px;
+  line-height: 1.34;
+}
+
+.sheet-details.fit-tight .profile-footnote {
+  margin-top: 5px;
+  font-size: 9px;
+}
+
+.sheet-details.fit-tighter .profile-card {
+  padding: 10px 16px 9px;
+}
+
+.sheet-details.fit-tighter .profile-name {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.sheet-details.fit-tighter .profile-subtitle {
+  margin-top: 1px;
+  font-size: 9.4px;
+}
+
+.sheet-details.fit-tighter .profile-fields {
+  margin-top: 7px;
+  row-gap: 5px;
+}
+
+.sheet-details.fit-tighter .profile-field__label {
+  font-size: 8.2px;
+}
+
+.sheet-details.fit-tighter .profile-field__value {
+  margin-top: 1px;
+  font-size: 10.3px;
+  line-height: 1.22;
+}
+
+.sheet-details.fit-tighter .admin-note {
+  margin-top: 7px;
+  padding: 6px 9px 7px;
+}
+
+.sheet-details.fit-tighter .admin-note__label {
+  font-size: 8.4px;
+}
+
+.sheet-details.fit-tighter .admin-note .admin-note__text {
+  margin-top: 1px;
+  font-size: 8.1px;
+  line-height: 1.31;
+}
+
+.sheet-details.fit-tighter .profile-footnote {
+  margin-top: 4px;
+  font-size: 8.7px;
+}
+
+.doc-footer {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #ddd5c8;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #77716a;
+  font-size: 9.2px;
+  line-height: 1.3;
+}
+
+.doc-footer__spacer {
+  flex: 1 1 auto;
+}
+
+.doc-footer__guide {
+  color: #8a601c;
+  font-size: 9.35px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.doc-footer__side {
+  white-space: nowrap;
+}
+
+/* ---------- 第 2 页：已校对的受邀人员指南整页 ---------- */
+.sheet-guide {
+  background: #f7f2e8;
+  line-height: 0;
+}
+
+.sheet-guide .guide-page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 1180px) {
+  .pdf-paper-scroll {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .pdf-screen-note {
+    margin-left: 22px;
+    margin-right: 22px;
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    min-height: 0;
+  }
+
+  .pdf-toolbar,
+  .pdf-screen-note,
+  .pdf-fallback {
+    display: none !important;
+  }
+
+  .pdf-paper-scroll {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .pdf-paper-stack {
+    width: auto;
+    margin: 0;
+  }
+
+  .pdf-sheet {
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pdf-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

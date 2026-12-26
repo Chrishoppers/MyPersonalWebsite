@@ -118,28 +118,34 @@
     }
 
     /* ---------------------------------------------------------------
-     * 1 · One brush stroke after another: a true ink wipe on every glyph.
-     *     The rectangles travel inside SVG clipPaths in glyph space.
+     * 1 · One real pen stroke after another. Each mask follows the medial
+     *     axis of an ArtierEN glyph; its dash is the nib travelling along
+     *     that route. The outline above simply reveals where ink has been.
+     *     No rectangles, no whole-letter fades: 21 distinct gestures.
      * --------------------------------------------------------------- */
-    var nibs = intro.querySelectorAll(".ch-intro__nib-rect");
-    for (var n = 0; n < nibs.length; n++) {
-        var nib = nibs[n];
-        var travel = parseFloat(nib.getAttribute("data-ch-travel")) || 0;
-        var delay = parseFloat(nib.getAttribute("data-ch-delay")) || 0;
-        var duration = parseFloat(nib.getAttribute("data-ch-duration")) || 240;
-        var motion = nib.animate(
+    var strokes = intro.querySelectorAll(".ch-intro__ink-stroke");
+    var inkTotal = parseFloat(art.getAttribute("data-ch-ink-total")) || 3500;
+    var starDelay = parseFloat(art.getAttribute("data-ch-star-delay")) || (inkTotal + 22);
+    for (var n = 0; n < strokes.length; n++) {
+        var stroke = strokes[n];
+        var sdelay = parseFloat(stroke.getAttribute("data-ch-delay")) || 0;
+        var sduration = parseFloat(stroke.getAttribute("data-ch-duration")) || 100;
+        var slength = parseFloat(stroke.getAttribute("data-ch-length")) || 1;
+        try { slength = stroke.getTotalLength() || slength; } catch (e) { /* keep authored length */ }
+        stroke.style.strokeDasharray = slength.toFixed(2) + " " + slength.toFixed(2);
+        stroke.style.strokeDashoffset = slength.toFixed(2);
+        keep(stroke.animate(
             [
-                { transform: "translateX(-" + travel.toFixed(2) + "px)" },
-                { transform: "translateX(0px)" }
+                { strokeDashoffset: slength.toFixed(2) + "px" },
+                { strokeDashoffset: "0px" }
             ],
             {
-                duration: duration,
-                delay: delay,
-                easing: "cubic-bezier(.36, .02, .22, 1)",
+                duration: sduration,
+                delay: sdelay,
+                easing: "cubic-bezier(.32,.035,.27,1)",
                 fill: "both"
             }
-        );
-        keep(motion);
+        ));
     }
 
     /* ---------------------------------------------------------------
@@ -155,7 +161,7 @@
                 { opacity: 1, transform: "rotate(1deg) scale(1.035)", offset: .76 },
                 { opacity: 1, transform: "rotate(0deg) scale(1)" }
             ],
-            { duration: 620, delay: 2120, easing: "cubic-bezier(.2, .72, .2, 1)", fill: "both" }
+            { duration: 620, delay: starDelay, easing: "cubic-bezier(.2, .72, .2, 1)", fill: "both" }
         ));
     }
     if (burst) {
@@ -166,7 +172,7 @@
                 { opacity: .42, transform: "scale(1.15)", offset: .46 },
                 { opacity: 0, transform: "scale(1.9)" }
             ],
-            { duration: 880, delay: 2150, easing: "cubic-bezier(.16, .68, .3, 1)", fill: "both" }
+            { duration: 880, delay: starDelay + 26, easing: "cubic-bezier(.16, .68, .3, 1)", fill: "both" }
         ));
     }
 
@@ -174,11 +180,11 @@
      * 3 · A hairline tells the same story: ink arrives from the left,
      *     led by one bright travelling point.
      * --------------------------------------------------------------- */
-    var progressDuration = 2440;
+    var progressDuration = inkTotal + 110;
     if (flow) {
         keep(flow.animate(
             [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-            { duration: progressDuration, delay: 100, easing: "cubic-bezier(.26, .08, .28, 1)", fill: "both" }
+            { duration: progressDuration, delay: 0, easing: "cubic-bezier(.26, .08, .28, 1)", fill: "both" }
         ));
     }
     if (tip && track) {
@@ -190,7 +196,7 @@
                 { transform: "translateX(" + (travelWidth * .86).toFixed(2) + "px)", opacity: 1, offset: .86 },
                 { transform: "translateX(" + travelWidth.toFixed(2) + "px)", opacity: 0 }
             ],
-            { duration: progressDuration, delay: 100, easing: "cubic-bezier(.26, .08, .28, 1)", fill: "both" }
+            { duration: progressDuration, delay: 0, easing: "cubic-bezier(.26, .08, .28, 1)", fill: "both" }
         ));
     }
 
@@ -201,7 +207,7 @@
         var en = intro.querySelector("[data-ch-status-en]");
         if (cn) cn.textContent = "已落款";
         if (en) en.textContent = "SIGNATURE COMPLETE";
-    }, 2330);
+    }, inkTotal + 12);
 
     /* ---------------------------------------------------------------
      * 4 · Handoff. The finished hero mark flies into the real header,
@@ -304,7 +310,7 @@
      * 5 · Wait for the pen to finish AND the page to be ready. If a slow
      *     resource delays load, cap the wait so the loader never lingers.
      * --------------------------------------------------------------- */
-    var MIN_DRAW_TIME = 2760;
+    var MIN_DRAW_TIME = starDelay + 520;
     var MAX_GRACE = 900;
     var startedAt = (window.performance && performance.now) ? performance.now() : Date.now();
     var loaded = document.readyState === "complete";

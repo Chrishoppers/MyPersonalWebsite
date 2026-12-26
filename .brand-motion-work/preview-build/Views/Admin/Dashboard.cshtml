@@ -1,0 +1,382 @@
+@using MyPersonalWebsite.Models
+@{
+    ViewData["Title"] = "星语台 · 管理后台";
+    var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
+    if (isAdmin != 1)
+    {
+        Context.Response.Redirect("/Auth/Login");
+        return;
+    }
+    var username = Context.Session.GetString("Username") ?? "管理员";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 6 ? "夜深了" : hour < 12 ? "上午好" : hour < 18 ? "下午好" : "晚上好";
+    var recentMessages = ViewBag.RecentMessages as List<Message> ?? new List<Message>();
+    var recentRequests = ViewBag.RecentContactRequests as List<ContactRequest> ?? new List<ContactRequest>();
+    var hasActivity = recentMessages.Any() || recentRequests.Any();
+    var pendingMessages = (int)(ViewBag.PendingMessages ?? 0);
+    var messageCount = (int)(ViewBag.MessageCount ?? 0);
+    var pendingContact = (int)(ViewBag.PendingContactRequests ?? 0);
+    var contactCount = (int)(ViewBag.ContactRequestCount ?? 0);
+    var pendingChanges = (int)(ViewBag.PendingChangesCount ?? 0);
+    var resourcePending = (int)(ViewBag.ResourcePendingCount ?? 0);
+    var resourceTotal = (int)(ViewBag.ResourceTotalCount ?? 0);
+    var questionCount = (int)(ViewBag.QuestionCount ?? 0);
+}
+
+<div class="eui-admin-page eui-star-admin">
+    <section class="eui-admin-hero">
+        <div class="eui-admin-hero__stars" aria-hidden="true"></div>
+        <div class="eui-admin-hero__copy">
+            <div class="eui-kicker"><span class="eui-pulse-dot"></span> EIDOLON · COMMAND CENTER</div>
+            <h1>星语台 <em>·</em> 管理后台</h1>
+            <p>@greeting，@username。这里汇聚站点的实时星图——看见此刻在线的人，向他们发出一句问候，也照看每一颗正在运转的小星球。</p>
+            <div class="eui-admin-hero__chips">
+                <span><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("yyyy.MM.dd")</span>
+                <span><i class="bi bi-shield-check"></i> 管理员 · @username</span>
+                <span class="eui-admin-hero__live"><i></i> 全站状态实时连接</span>
+            </div>
+        </div>
+        <div class="eui-admin-hero__orb" aria-hidden="true">
+            <div class="eui-admin-hero__orb-ring"></div>
+            <div class="eui-admin-hero__orb-core"><i class="bi bi-stars"></i></div>
+            <span class="eui-admin-hero__orb-label">STAR<br />LINK</span>
+        </div>
+    </section>
+
+    <section class="eui-admin-metrics" aria-label="关键指标">
+        <div class="eui-admin-metric eui-admin-metric--online">
+            <div class="eui-admin-metric__top"><span>实时在线</span><i class="bi bi-broadcast"></i></div>
+            <div class="eui-admin-metric__value"><strong id="starOnlineCount">—</strong><small>位</small></div>
+            <div class="eui-admin-metric__foot"><span class="eui-pulse-dot"></span> 通过全站连接实时统计</div>
+        </div>
+        <div class="eui-admin-metric">
+            <div class="eui-admin-metric__top"><span>活跃用户</span><i class="bi bi-people"></i></div>
+            <div class="eui-admin-metric__value">@ViewBag.ActiveUsers<small>人</small></div>
+            <div class="eui-admin-metric__foot">总用户 @ViewBag.TotalUsers · 已删除 @ViewBag.DeletedUsers</div>
+        </div>
+        <div class="eui-admin-metric eui-admin-metric--warn">
+            <div class="eui-admin-metric__top"><span>待审核留言</span><i class="bi bi-chat-left-text"></i></div>
+            <div class="eui-admin-metric__value">@pendingMessages<small>条</small></div>
+            <div class="eui-admin-metric__foot">留言总数 @ViewBag.TotalMessages · 已审核 @ViewBag.ApprovedMessages</div>
+        </div>
+        <div class="eui-admin-metric">
+            <div class="eui-admin-metric__top"><span>待处理资源</span><i class="bi bi-box-seam"></i></div>
+            <div class="eui-admin-metric__value">@resourcePending<small>项</small></div>
+            <div class="eui-admin-metric__foot">总申请 @ViewBag.TotalResourceRequests · 已完成 @ViewBag.CompletedRequests</div>
+        </div>
+        <div class="eui-admin-metric">
+            <div class="eui-admin-metric__top"><span>待审核用户</span><i class="bi bi-person-check"></i></div>
+            <div class="eui-admin-metric__value">@ViewBag.PendingApproval<small>位</small></div>
+            <div class="eui-admin-metric__foot">今日登录 @ViewBag.LoggedInToday · 今日注册 @ViewBag.RegisteredToday</div>
+        </div>
+        <div class="eui-admin-metric">
+            <div class="eui-admin-metric__top"><span>待处理授权码</span><i class="bi bi-key"></i></div>
+            <div class="eui-admin-metric__value">@pendingContact<small>条</small></div>
+            <div class="eui-admin-metric__foot">授权码申请 @ViewBag.TotalContactRequests · 待审核更改 @pendingChanges</div>
+        </div>
+    </section>
+
+    <section class="eui-star-command" aria-labelledby="starCommandTitle">
+        <div class="eui-star-online">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker"><span class="eui-pulse-dot"></span> LIVE PRESENCE</div>
+                    <h2 id="starCommandTitle">此刻在线 <span class="eui-star-online__count" id="starOnlineListCount">0</span></h2>
+                </div>
+                <button type="button" class="eui-round-btn" id="starRefreshRoster" title="刷新在线名单" aria-label="刷新在线名单"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+            <p class="eui-star-online__hint">列表来自已登录用户的真实站内连接，多标签页会合并为同一个人。点击一位用户即可选中为消息收件人。</p>
+            <div class="eui-star-roster" id="starRoster" aria-live="polite">
+                <div class="eui-star-roster__loading"><span class="eui-loading-ring"></span> 正在接收星图信号…</div>
+            </div>
+            <div class="eui-star-online__foot">
+                <span><i class="bi bi-broadcast-pin"></i> 实时更新</span>
+                <span id="starRosterUpdated">尚未同步</span>
+            </div>
+        </div>
+
+        <div class="eui-star-compose">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">SEND A SIGNAL</div>
+                    <h2>发送一条消息</h2>
+                </div>
+                <span class="eui-star-compose__glyph" aria-hidden="true"><i class="bi bi-send"></i></span>
+            </div>
+            <form id="starMessageForm" autocomplete="off" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="eui-field">
+                    <label for="starTarget">收件人</label>
+                    <div class="eui-select-wrap">
+                        <select id="starTarget" name="targetUserId">
+                            <option value="0">所有在线用户</option>
+                        </select>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </div>
+                    <p class="eui-field__hint">默认发送给全部在线用户；也可以在左侧名单中点选一位。</p>
+                </div>
+                <div class="eui-field">
+                    <div class="eui-field__label-row">
+                        <label for="starMessage">消息内容</label>
+                        <span class="eui-char-count"><span id="starMessageCount">0</span> / 500</span>
+                    </div>
+                    <textarea id="starMessage" name="message" rows="5" maxlength="500" placeholder="写点什么吧，它会以一条星语通知出现在对方的屏幕右下角…"></textarea>
+                    <div class="eui-quick-phrases" aria-label="快捷短语">
+                        <button type="button" data-phrase="你好呀，看到你在线，来打个招呼。">打个招呼</button>
+                        <button type="button" data-phrase="欢迎来到 Chris hopper 的小宇宙，愿你今天也有好心情。">欢迎来访</button>
+                        <button type="button" data-phrase="今晚的星空很美，记得抬头看看。">分享星空</button>
+                    </div>
+                </div>
+                <div class="eui-star-compose__submit">
+                    <span class="eui-star-compose__status" id="starSendFeedback" role="status" aria-live="polite"></span>
+                    <button type="submit" class="eui-btn eui-btn--gold" id="starSendBtn"><span>发送消息</span> <i class="bi bi-send"></i></button>
+                </div>
+            </form>
+            <p class="eui-star-compose__note"><i class="bi bi-info-circle"></i> 消息仅对此刻在线且已登录的用户生效，离线后无法收到，请以发送结果为准。</p>
+        </div>
+    </section>
+
+    <section class="eui-admin-section" aria-labelledby="operationsTitle">
+        <div class="eui-panel-head">
+            <div>
+                <div class="eui-kicker">CONSTELLATION MAP</div>
+                <h2 id="operationsTitle">站点运营星图</h2>
+            </div>
+            <span class="eui-panel-head__note">管理博客、留言、用户、资源与所有站点功能</span>
+        </div>
+        <div class="eui-admin-ops">
+            <a href="/Admin/RegistrationPasses" class="eui-ops-card eui-ops-card--feature">
+                <span class="eui-ops-card__icon"><i class="bi bi-qr-code"></i></span>
+                <div><h3>扫码注册邀请 <span class="eui-ops-card__badge">PASS STUDIO</span></h3><p>录入资料生成二维码、条形码与短链 · 用户双码验证后自设密码头像并自动登录</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Blogs" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-journal-richtext"></i></span>
+                <div><h3>博客管理 <span class="eui-ops-card__badge">@ViewBag.BlogCount 篇</span></h3><p>发布、编辑、删除文章</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Messages" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-chat-square-heart"></i></span>
+                <div><h3>留言管理 <span class="eui-ops-card__badge @(pendingMessages > 0 ? "is-warn" : "")">@(pendingMessages > 0 ? pendingMessages + " 待审核" : messageCount + " 条")</span></h3><p>审核、回复、删除留言</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Users" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-people"></i></span>
+                <div><h3>用户管理 <span class="eui-ops-card__badge">@ViewBag.ActiveUsers 人</span></h3><p>查看、封禁、管理所有用户</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/ContactRequests" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-key"></i></span>
+                <div><h3>授权码管理 <span class="eui-ops-card__badge @(pendingContact > 0 ? "is-warn" : "")">@(pendingContact > 0 ? pendingContact + " 待处理" : contactCount + " 条")</span></h3><p>查看、标记、管理授权码</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/About" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-person-vcard"></i></span>
+                <div><h3>关于我编辑</h3><p>编辑个人简介、学习路线</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/PendingChanges" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-clipboard-check"></i></span>
+                <div><h3>待审核更改 <span class="eui-ops-card__badge @(pendingChanges > 0 ? "is-warn" : "")">@pendingChanges 项</span></h3><p>审核用户头像、昵称、邮箱</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/ResourceManagement" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-box-seam"></i></span>
+                <div><h3>资源管理 <span class="eui-ops-card__badge @(resourcePending > 0 ? "is-warn" : "")">@(resourcePending > 0 ? resourcePending + " 待处理" : resourceTotal + " 条")</span></h3><p>处理资源申请、确认付款</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/QuestionBank" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-collection"></i></span>
+                <div><h3>题库管理 <span class="eui-ops-card__badge">@questionCount 题</span></h3><p>管理每日一问题库</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/QuestionSchedule" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-calendar-week"></i></span>
+                <div><h3>题目安排</h3><p>查看未来 7 天题目安排</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Versions" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-signpost-split"></i></span>
+                <div><h3>版本管理 <span class="eui-ops-card__badge">更新日志</span></h3><p>发布版本 · 更新日志 · 发送通知</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Tarot/Admin" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-moon-stars"></i></span>
+                <div><h3>塔罗牌管理</h3><p>查看玩家测试内容 · 调整每日次数</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Mbti" class="eui-ops-card eui-ops-card--feature">
+                <span class="eui-ops-card__icon"><i class="bi bi-stars"></i></span>
+                <div><h3>人格星图 · 控制台 <span class="eui-ops-card__badge">EIDOLON</span></h3><p>MBTI / AI 智能体 · 配额 · Token 用量 · 完整作答</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Solver" class="eui-ops-card eui-ops-card--feature">
+                <span class="eui-ops-card__icon"><i class="bi bi-journal-check"></i></span>
+                <div><h3>智能拍题 · 控制台 <span class="eui-ops-card__badge">SOLVER</span></h3><p>开关与每日次数 · 解题要求 · 个人策略 · 使用记录</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/FeatureNotify" class="eui-ops-card eui-ops-card--feature">
+                <span class="eui-ops-card__icon"><i class="bi bi-envelope-paper"></i></span>
+                <div><h3>新功能通知 · 信笺工坊 <span class="eui-ops-card__badge">WRITE A LETTER</span></h3><p>8 种功能专属风格 · 实时预览 · 全员 / 指定 / 仅自己</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/Admin/Notifications" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-bell"></i></span>
+                <div><h3>通知管理 <span class="eui-ops-card__badge">@ViewBag.TotalNotifications 条</span></h3><p>查看全站通知发送记录</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+        </div>
+    </section>
+
+    <div class="eui-admin-columns">
+        <section class="eui-admin-section eui-admin-activity" aria-labelledby="activityTitle">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">RECENT SIGNALS</div>
+                    <h2 id="activityTitle">最近动态</h2>
+                </div>
+            </div>
+            @if (!hasActivity)
+            {
+                <div class="eui-empty-inline"><i class="bi bi-wind"></i> 此刻很安静，暂无最近动态。</div>
+            }
+            else
+            {
+                <div class="eui-activity-list">
+                    @foreach (var msg in recentMessages)
+                    {
+                        <div class="eui-activity">
+                            <span class="eui-activity__dot eui-activity__dot--violet"><i class="bi bi-chat-dots"></i></span>
+                            <div class="eui-activity__text">
+                                <strong>@msg.VisitorName</strong> 发布了新留言
+                                <p>“@(msg.Content.Length > 36 ? msg.Content.Substring(0, 36) + "…" : msg.Content)”</p>
+                            </div>
+                            <span class="eui-activity__time">@msg.CreateTime.ToString("MM-dd HH:mm")</span>
+                        </div>
+                    }
+                    @foreach (var req in recentRequests)
+                    {
+                        <div class="eui-activity">
+                            <span class="eui-activity__dot eui-activity__dot--gold"><i class="bi bi-key"></i></span>
+                            <div class="eui-activity__text">
+                                <strong>@req.Identity</strong> 申请了 @(req.Platform == "WeChat" ? "微信" : "QQ") 授权码
+                                <p>@req.AuthorizationCode</p>
+                            </div>
+                            <span class="eui-activity__time">@req.RequestTime.ToString("MM-dd HH:mm")</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="eui-admin-section eui-admin-details" aria-labelledby="detailsTitle">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">DATA OBSERVATORY</div>
+                    <h2 id="detailsTitle">详细统计</h2>
+                </div>
+                <button type="button" class="eui-btn eui-btn--ghost eui-btn--sm" id="starExportStats"><i class="bi bi-download"></i> 导出 CSV</button>
+            </div>
+
+            <div class="eui-detail-groups">
+                <details open>
+                    <summary><span><i class="bi bi-people"></i> 用户统计</span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="stat-grid">
+                        <div class="stat-item"><span class="label">总用户数</span><span class="value">@ViewBag.TotalUsers</span></div>
+                        <div class="stat-item"><span class="label">活跃用户</span><span class="value highlight">@ViewBag.ActiveUsers</span></div>
+                        <div class="stat-item"><span class="label">已删除用户</span><span class="value red">@ViewBag.DeletedUsers</span></div>
+                        <div class="stat-item"><span class="label">管理员</span><span class="value pink">@ViewBag.AdminUsers</span></div>
+                        <div class="stat-item"><span class="label">普通用户</span><span class="value">@ViewBag.NormalUsers</span></div>
+                        <div class="stat-item"><span class="label">已封禁</span><span class="value red">@ViewBag.BannedUsers</span></div>
+                        <div class="stat-item"><span class="label">永久封禁</span><span class="value red">@ViewBag.PermanentBanned</span></div>
+                        <div class="stat-item"><span class="label">临时封禁</span><span class="value orange">@ViewBag.TempBanned</span></div>
+                        <div class="stat-item"><span class="label">已过期封禁</span><span class="value">@ViewBag.ExpiredBans</span></div>
+                        <div class="stat-item"><span class="label">已验证邮箱</span><span class="value green">@ViewBag.EmailVerified</span></div>
+                        <div class="stat-item"><span class="label">未验证邮箱</span><span class="value orange">@ViewBag.EmailUnverified</span></div>
+                        <div class="stat-item"><span class="label">已审核通过</span><span class="value green">@ViewBag.ApprovedUsers</span></div>
+                        <div class="stat-item"><span class="label">待审核</span><span class="value orange">@ViewBag.PendingApproval</span></div>
+                        <div class="stat-item"><span class="label">受限用户</span><span class="value purple">@ViewBag.RestrictedUsers</span></div>
+                        <div class="stat-item"><span class="label">有头像</span><span class="value">@ViewBag.HasAvatar</span></div>
+                        <div class="stat-item"><span class="label">头像待审核</span><span class="value orange">@ViewBag.AvatarPending</span></div>
+                        <div class="stat-item"><span class="label">无头像</span><span class="value">@ViewBag.NoAvatar</span></div>
+                        <div class="stat-item"><span class="label">待审核昵称修改</span><span class="value orange">@ViewBag.PendingUsernameChanges</span></div>
+                        <div class="stat-item"><span class="label">待审核邮箱修改</span><span class="value orange">@ViewBag.PendingEmailChanges</span></div>
+                        <div class="stat-item"><span class="label">开启连对邮件</span><span class="value green">@ViewBag.StreakEmailEnabled</span></div>
+                        <div class="stat-item"><span class="label">今日注册</span><span class="value">@ViewBag.RegisteredToday</span></div>
+                        <div class="stat-item"><span class="label">本周注册</span><span class="value">@ViewBag.RegisteredThisWeek</span></div>
+                        <div class="stat-item"><span class="label">本月注册</span><span class="value">@ViewBag.RegisteredThisMonth</span></div>
+                        <div class="stat-item"><span class="label">今日登录</span><span class="value green">@ViewBag.LoggedInToday</span></div>
+                        <div class="stat-item"><span class="label">本周登录</span><span class="value green">@ViewBag.LoggedInThisWeek</span></div>
+                        <div class="stat-item"><span class="label">从未登录</span><span class="value red">@ViewBag.NeverLoggedIn</span></div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><span><i class="bi bi-chat-quote"></i> 留言统计</span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="stat-grid">
+                        <div class="stat-item"><span class="label">总留言</span><span class="value">@ViewBag.TotalMessages</span></div>
+                        <div class="stat-item"><span class="label">已审核</span><span class="value green">@ViewBag.ApprovedMessages</span></div>
+                        <div class="stat-item"><span class="label">待审核</span><span class="value orange">@pendingMessages</span></div>
+                        <div class="stat-item"><span class="label">被举报</span><span class="value red">@ViewBag.ReportedMessages</span></div>
+                        <div class="stat-item"><span class="label">总点赞</span><span class="value pink">@ViewBag.TotalLikes</span></div>
+                        <div class="stat-item"><span class="label">有回复</span><span class="value">@ViewBag.MessagesWithReply</span></div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><span><i class="bi bi-box-seam"></i> 资源申请统计</span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="stat-grid">
+                        <div class="stat-item"><span class="label">总申请</span><span class="value">@ViewBag.TotalResourceRequests</span></div>
+                        <div class="stat-item"><span class="label">待付款</span><span class="value orange">@ViewBag.PendingPayments</span></div>
+                        <div class="stat-item"><span class="label">已付款</span><span class="value green">@ViewBag.PaidRequests</span></div>
+                        <div class="stat-item"><span class="label">待处理</span><span class="value orange">@resourcePending</span></div>
+                        <div class="stat-item"><span class="label">已完成</span><span class="value green">@ViewBag.CompletedRequests</span></div>
+                        <div class="stat-item"><span class="label">已拒绝</span><span class="value red">@ViewBag.RejectedRequests</span></div>
+                        <div class="stat-item"><span class="label">已退款</span><span class="value gold">@ViewBag.RefundedRequests</span></div>
+                        <div class="stat-item"><span class="label">待人工核验</span><span class="value red">@ViewBag.ManualVerifyNeeded</span></div>
+                        <div class="stat-item"><span class="label">总金额</span><span class="value gold">¥@ViewBag.TotalResourceAmount</span></div>
+                    </div>
+                </details>
+
+                <details>
+                    <summary><span><i class="bi bi-journal-bookmark"></i> 内容、授权码与通知</span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="stat-grid">
+                        <div class="stat-item"><span class="label">博客总数</span><span class="value">@ViewBag.TotalBlogs</span></div>
+                        <div class="stat-item"><span class="label">博客总赞</span><span class="value pink">@ViewBag.TotalBlogLikes</span></div>
+                        <div class="stat-item"><span class="label">授权码申请</span><span class="value">@ViewBag.TotalContactRequests</span></div>
+                        <div class="stat-item"><span class="label">已使用授权码</span><span class="value green">@ViewBag.UsedContactRequests</span></div>
+                        <div class="stat-item"><span class="label">待处理授权码</span><span class="value orange">@pendingContact</span></div>
+                        <div class="stat-item"><span class="label">总通知</span><span class="value">@ViewBag.TotalNotifications</span></div>
+                        <div class="stat-item"><span class="label">已读通知</span><span class="value green">@ViewBag.ReadNotifications</span></div>
+                        <div class="stat-item"><span class="label">未读通知</span><span class="value orange">@ViewBag.UnreadNotifications</span></div>
+                    </div>
+                </details>
+            </div>
+        </section>
+    </div>
+
+    <div class="eui-admin-section eui-admin-hxda-links" aria-label="回响档案管理入口">
+        <div class="eui-panel-head">
+            <div>
+                <div class="eui-kicker">PRESERVED ARCHIVE</div>
+                <h2>回响档案 · 原样保留</h2>
+            </div>
+        </div>
+        <div class="eui-admin-ops eui-admin-ops--compact">
+            <a href="/AdminHxda/Players" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-book"></i></span>
+                <div><h3>回响档案 · 玩家</h3><p>查看所有玩家信息、进度、结局</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+            <a href="/AdminHxda/Live" class="eui-ops-card">
+                <span class="eui-ops-card__icon"><i class="bi bi-broadcast"></i></span>
+                <div><h3>回响档案 · 实时在线</h3><p>当前回响档案玩家监控</p></div>
+                <i class="bi bi-arrow-up-right eui-ops-card__arrow"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-star.js" asp-append-version="true"></script>
+}

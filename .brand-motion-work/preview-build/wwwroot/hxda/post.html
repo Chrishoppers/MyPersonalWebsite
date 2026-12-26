@@ -1,0 +1,1031 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+    <title>回响档案｜帖子 - Powered by Discuz!</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .post-detail {
+            max-width: 760px;
+            margin: 20px auto;
+            background: #fff;
+            border: 1px solid #aaa;
+        }
+
+            .post-detail .post-head {
+                background: #e0e0e0;
+                background-image: linear-gradient(to bottom, #f4f4f4 0%, #e0e0e0 100%);
+                border-bottom: 1px solid #aaa;
+                padding: 10px 16px;
+                font-size: 14px;
+                font-weight: bold;
+                color: #1a3a6b;
+            }
+
+            .post-detail .post-meta {
+                font-size: 11px;
+                color: #888;
+                padding: 6px 16px;
+                background: #fafafa;
+                border-bottom: 1px dashed #ddd;
+            }
+
+            .post-detail .post-body {
+                padding: 16px 20px;
+                font-size: 13px;
+                line-height: 2;
+                color: #333;
+                white-space: pre-wrap;
+            }
+
+        .attachment-area {
+            padding: 10px 20px 16px;
+            border-top: 1px dashed #eee;
+            background: #fafafa;
+        }
+
+            .attachment-area .att-label {
+                font-size: 11px;
+                color: #888;
+                margin-bottom: 6px;
+            }
+
+        .attachment-thumb {
+            display: inline-block;
+            border: 1px solid #888;
+            padding: 3px;
+            background: #f4f4f4;
+            cursor: pointer;
+            margin-right: 10px;
+            vertical-align: top;
+        }
+
+            .attachment-thumb:hover {
+                border-color: #1a3a6b;
+            }
+
+            .attachment-thumb img {
+                display: block;
+                max-width: 200px;
+                max-height: 150px;
+            }
+
+            .attachment-thumb .att-name {
+                font-size: 11px;
+                color: #666;
+                text-align: center;
+                margin-top: 3px;
+                max-width: 200px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+        .att-img-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .att-signature {
+            position: absolute;
+            right: 6%;
+            bottom: 8%;
+            width: 38%;
+            max-width: 120px;
+            opacity: 0.75;
+            transform: rotate(-6deg) skew(-4deg, 2deg);
+            pointer-events: none;
+            mix-blend-mode: multiply;
+            filter: contrast(1.2);
+        }
+
+        .audio-att {
+            display: inline-block;
+            padding: 6px 14px;
+            border: 1px solid #888;
+            background: #f4f4f4;
+            cursor: pointer;
+            font-size: 12px;
+            color: #1a3a6b;
+            margin-top: 6px;
+        }
+
+            .audio-att:hover {
+                background: #fff8d0;
+            }
+
+            .audio-att::before {
+                content: '🔊 ';
+            }
+
+        .user-profile-link {
+            padding: 8px 20px 12px;
+            border-top: 1px dashed #eee;
+            background: #fafafa;
+        }
+
+            .user-profile-link a {
+                color: #1a3a6b;
+                font-size: 12px;
+                text-decoration: none;
+            }
+
+                .user-profile-link a:hover {
+                    text-decoration: underline;
+                }
+
+        .replies {
+            border-top: 1px solid #aaa;
+        }
+
+        .replies-title {
+            background: #e0e0e0;
+            background-image: linear-gradient(to bottom, #f4f4f4 0%, #e0e0e0 100%);
+            border-bottom: 1px solid #aaa;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #1a3a6b;
+        }
+
+        .reply {
+            padding: 10px 16px;
+            border-bottom: 1px dashed #ddd;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+            .reply:last-child {
+                border-bottom: none;
+            }
+
+        .reply-floor {
+            color: #1a3a6b;
+            font-weight: bold;
+        }
+
+        .reply-who {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .reply-time {
+            color: #999;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .reply-content {
+            margin-top: 4px;
+        }
+
+        .reply-anomaly {
+            color: #a00;
+        }
+
+        .tt {
+            position: relative;
+            border-bottom: 1px dotted #a00;
+            cursor: help;
+            color: #a00;
+            font-weight: bold;
+        }
+
+        .post4-placeholder {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+            font-size: 13px;
+        }
+
+        .back-to-bbs-bottom {
+            text-align: center;
+            padding: 14px;
+        }
+
+            .back-to-bbs-bottom a {
+                display: inline-block;
+                padding: 6px 20px;
+                border: 2px outset #bbb;
+                background: #e6e6e6;
+                color: #333;
+                text-decoration: none;
+                font-size: 12px;
+                font-family: inherit;
+            }
+
+                .back-to-bbs-bottom a:hover {
+                    background: #f0f0f0;
+                    text-decoration: none;
+                }
+
+        .post-locked {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+            .post-locked input {
+                padding: 6px 12px;
+                border: 1px solid #888;
+                width: 200px;
+                font-family: inherit;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="forum-wrap" style="min-height: auto;">
+
+        <div class="forum-head">
+            <div class="head-logo"></div>
+            <div class="head-right">
+                <div class="forum-top-buttons" style="justify-content:flex-end;margin-bottom:4px;">
+                    <a href="bbs.html">论坛</a>
+                    <a href="search.html">搜索</a>
+                    <a href="about.html">帮助</a>
+                    <a href="archive.html">档案馆</a>
+                </div>
+                <div class="user-info" id="userInfo">游客</div>
+            </div>
+        </div>
+
+        <div class="forum-nav">
+            <a href="bbs.html">← 返回论坛</a>
+            <a href="bbs.html">首页</a>
+            <a href="about.html">关于本站</a>
+        </div>
+
+        <div class="forum-crumb">
+            <a href="bbs.html">回响档案</a>
+            <span class="sep">&raquo;</span>
+            <span>帖子</span>
+        </div>
+
+        <div class="forum-notice">
+            📢 本站数据于 2019 年 3 月后不再更新。感谢各位十年来的陪伴。——站长
+        </div>
+
+        <div class="post-detail" id="postDetail">
+            <div style="padding:40px;text-align:center;color:#888;">加载中...</div>
+        </div>
+
+        <div class="back-to-bbs-bottom">
+            <a href="bbs.html">← 返回论坛首页</a>
+        </div>
+
+        <div class="forum-footer">
+            <div class="footer-line"><a href="bbs.html">返回论坛</a> | <a href="about.html">关于本站</a> | <a href="cipher.html">解密</a></div>
+            <div class="footer-line footer-time">Powered by <b>EchoSystem v0.9</b> © 2009-2019 <b>Comsenz Inc.</b></div>
+        </div>
+
+    </div>
+
+    <div class="overlay" id="viewerOverlay">
+        <div class="overlay-box" style="max-width:720px;">
+            <div class="overlay-title"><span id="viewerFileName">notebook_default.jpg</span><span class="x" id="viewerClose">✕</span></div>
+            <div class="overlay-body" style="padding:0;background:#000;text-align:center;">
+                <div id="viewerImageWrap" style="background:#000;min-height:320px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+                    <img id="viewerImage" src="" style="max-width:100%;max-height:400px;transition:filter 0.3s,transform 0.3s;" alt="">
+                </div>
+                <div style="padding:14px 20px;background:#222;text-align:left;">
+                    <div style="margin-bottom:6px;"><label style="display:inline-block;width:50px;color:#999;">亮度</label><input type="range" id="ctrlBright" min="0" max="100" value="50" style="width:70%;"></div>
+                    <div style="margin-bottom:6px;"><label style="display:inline-block;width:50px;color:#999;">对比</label><input type="range" id="ctrlContrast" min="0" max="100" value="50" style="width:70%;"></div>
+                    <div style="margin-bottom:10px;"><label style="display:inline-block;width:50px;color:#999;">缩放</label><input type="range" id="ctrlScale" min="50" max="200" value="100" style="width:70%;"></div>
+                    <div style="text-align:center;">
+                        <button class="old-btn" id="btnInvert">反色</button>
+                        <button class="old-btn" id="btnRotate">旋转</button>
+                        <button class="old-btn" id="btnFileInfo">文件信息</button>
+                    </div>
+                </div>
+                <div id="viewerInfo" style="display:none;padding:12px 20px;background:#111;color:#888;font-size:11px;text-align:left;font-family:'Courier New',monospace;line-height:1.8;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="audioOverlay">
+        <div class="overlay-box" style="max-width:480px;">
+            <div class="overlay-title"><span>笔记本第43页录音.mp3</span><span class="x" id="audioClose">✕</span></div>
+            <div class="overlay-body" style="padding:20px;background:#1a1a1a;color:#ddd;text-align:center;">
+                <div style="margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#666;margin-bottom:6px;"><span id="audioCur">00:00</span><span>00:43</span></div>
+                    <div id="audioTrack" style="height:6px;background:#333;border-radius:3px;cursor:pointer;position:relative;"><div id="audioFill" style="height:100%;background:#888;border-radius:3px;width:0%;"></div></div>
+                </div>
+                <div style="margin-bottom:12px;"><button class="old-btn" id="btnPlay">▶ 播放</button><button class="old-btn" id="btnPause">⏸ 暂停</button></div>
+                <div style="margin-bottom:12px;"><button class="old-btn" id="btnSpeed05">0.5x</button><button class="old-btn" id="btnSpeed1">1x</button><button class="old-btn" id="btnSpeed15">1.5x</button><button class="old-btn" id="btnSpeed2">2x</button></div>
+                <div><button class="old-btn" id="btnReverse" style="background:#333;color:#ddd;border-color:#555;">反向播放</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/fullscreen.js"></script>
+    <script src="js/tracker.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/horror.js"></script>
+    <script src="js/explore.js"></script>
+    <script src="js/viewer.js"></script>
+    <script src="js/system-helper.js"></script>
+
+    <script>
+(function () {
+            'use strict';
+
+            function escapeHtml(s) {
+                var d = document.createElement('div');
+                d.textContent = String(s);
+                return d.innerHTML;
+            }
+
+            var params = new URLSearchParams(window.location.search);
+            var id = params.get('id') || '1';
+            var playerName = Store.get('gate_signature_name', '') || Store.get('visitor_name', '');
+            var refreshCount = Store.get('refresh_count', 0);
+
+            var POSTS = {
+                '1': {
+                    title: '寻物：一本黑色皮面笔记本',
+                    author: '林默',
+                    time: '2009-03-17 14:23',
+                    body:
+                        '我在 2009 年 3 月 15 日丢了一本笔记本。\n' +
+                        '黑色皮面，A5 大小，封面内侧写了一个"回"字。\n' +
+                        '如果有人见过，请联系我。\n' +
+                        '我不是为了拿回来，只是想知道里面写了什么。\n' +
+                        '因为那本本子不是我写的。\n' +
+                        '\n' +
+                        '如果你找到了，<b>不要翻开第43页。</b>',
+                    attachment: { type: 'image', name: 'notebook_default.jpg', src: 'img/notebook_default.jpg' },
+                    audioAttachment: { name: '笔记本第43页录音.mp3' },
+                    replies: [
+                        ['访客', '帮你顶一下', '2009-03-17 15:01'],
+                        ['匿名', '黑色皮面笔记本？我好像在旧货市场见过', '2009-04-02 09:17'],
+                        ['林默', '哪个旧货市场？', '2009-04-02 10:33'],
+                        ['匿名', '记不清了。但那个本子有点怪。', '2009-04-02 11:02'],
+                        ['林默', '怎么怪？', '2009-04-02 11:45'],
+                        ['匿名', '翻开的时候，里面有字在动。', '2009-04-02 12:01'],
+                        ['林默', '什么意思？', '2009-04-02 12:30'],
+                        ['匿名', '我合上了。没敢再看。', '2009-04-02 12:47'],
+                        ['访客', '楼主还在吗？', '2009-05-12 03:22'],
+                        ['林默', '在。我一直在找。', '2009-05-12 08:15'],
+                        ['匿名', '别找了。那本本子不干净。', '2009-06-01 23:47'],
+                        ['林默', '什么意思？', '2009-06-02 07:33'],
+                        ['匿名', '我朋友也捡到过一本。他看了第43页。', '2009-06-02 07:35'],
+                        ['林默', '然后呢？', '2009-06-02 07:40'],
+                        ['匿名', '然后他就没再上过线。', '2009-06-02 07:42'],
+                        ['林默', '你朋友叫什么？', '2009-06-02 07:45'],
+                        ['匿名', '我忘了。我好像忘了很多事。', '2009-06-02 07:50'],
+                        ['访客', '这个帖子怎么回事？', '2010-01-15 14:22'],
+                        ['林默', '我也想知道。', '2010-01-15 14:30'],
+                        ['匿名', '楼主你还在吗？', '2015-09-09 09:09'],
+                        ['林默', '在。', '2015-09-09 09:10'],
+                        ['匿名', '十年了。', '2019-02-14 23:46'],
+                        ['林默', '它开始自己写留言了。', '2019-02-14 23:47'],
+                        ['匿名', '第7层见。', '2019-02-14 23:48']
+                    ]
+                },
+                '2': {
+                    title: '有人认识一个叫"阿回"的人吗？',
+                    author: '访客',
+                    time: '2019-01-03 02:11',
+                    body:
+                        '我在整理旧物的时候发现了一本笔记本。\n' +
+                        '黑色皮面，封面内侧写了一个"回"字。\n' +
+                        '里面夹了一张纸条，上面写着："我叫阿回。我不知道我是谁。"\n' +
+                        '有人认识阿回吗？',
+                    replies: [
+                        ['访客', '阿回是版主吧？', '2019-01-03 02:15'],
+                        ['匿名', '阿回不在了。', '2019-01-03 02:19']
+                    ]
+                },
+                '3': {
+                    title: '置顶：本版留言格式说明',
+                    author: '版主',
+                    time: '2009-11-01 00:00',
+                    body:
+                        '本版为失物招领与留言簿。\n' +
+                        '请按以下格式留言：\n' +
+                        '\n' +
+                        '称呼：______（<span class="tt" id="tt-liukong">可以留空</span>）\n' +
+                        '内容：______\n' +
+                        '\n' +
+                        '注意：留空称呼者不归档。\n' +
+                        '注意：<span class="tt" id="tt-yourenma">不要回答"有人吗"</span>。\n' +
+                        '注意：<span class="tt" id="tt-buhuitou">不要回头</span>。',
+                    replies: []
+                },
+                '4': {
+                    title: '（无标题）',
+                    author: '未知',
+                    time: '2009-11-01 00:00',
+                    body: '有人吗。',
+                    replies: [],
+                    special: 'post4',
+                    encrypted: true,
+                    key: '第七个'
+                },
+                '5': {
+                    title: '寻物：一把黑色折叠伞（已找到）',
+                    author: '阿杰',
+                    time: '2011-06-12 14:22',
+                    body:
+                        '昨天下午在图书馆三楼丢了一把黑色折叠伞。\n' +
+                        '伞柄上有一道划痕。\n' +
+                        '今天早上在失物招领处找到了。\n' +
+                        '谢谢大家。',
+                    replies: [
+                        ['路人甲', '恭喜找到', '2011-06-12 15:01'],
+                        ['阿杰', '谢谢', '2011-06-12 15:20'],
+                        ['路人乙', '这个论坛还挺有人情味的', '2011-06-12 18:33'],
+                        ['阿杰', '是啊，我在这待了好几年了', '2011-06-12 19:10']
+                    ]
+                },
+                '6': {
+                    title: '新人报到，请大家多关照',
+                    author: '小夏',
+                    time: '2012-03-08 21:05',
+                    body:
+                        '大家好，我是小夏。\n' +
+                        '今天刚注册，看到这个论坛挺有意思的。\n' +
+                        '以后会常来。',
+                    replies: [
+                        ['版主', '欢迎欢迎', '2012-03-08 21:10'],
+                        ['路人甲', '欢迎新人', '2012-03-08 21:15'],
+                        ['小夏', '谢谢大家', '2012-03-08 21:30'],
+                        ['匿名', '又是一个新面孔', '2012-03-08 22:01'],
+                        ['小夏', '以后请多指教', '2012-03-08 22:20'],
+                        ['路人乙', '有什么不懂的可以问我', '2012-03-09 09:12'],
+                        ['小夏', '好的，谢谢', '2012-03-09 09:30']
+                    ]
+                },
+                '7': {
+                    title: '有人捡到一串钥匙吗？（附图）',
+                    author: '老周',
+                    time: '2013-09-21 08:40',
+                    body:
+                        '昨晚在公交车站丢了一串钥匙。\n' +
+                        '上面有一个小熊挂件。\n' +
+                        '如果有好心人捡到，麻烦联系我。',
+                    replies: [
+                        ['匿名', '好像在哪个帖子见过类似的', '2013-09-22 10:11'],
+                        ['老周', '真的吗？哪个帖子？', '2013-09-22 10:30']
+                    ]
+                },
+                '8': {
+                    title: '【灌水】今天下雨了，想起以前的事',
+                    author: '匿名',
+                    time: '2014-05-30 23:11',
+                    body:
+                        '今天是五月三十号。\n' +
+                        '下雨。\n' +
+                        '想起十年前这个时候，我也在这个论坛里。\n' +
+                        '那时候人还挺多的。',
+                    replies: [
+                        ['路人甲', '十年前我也在', '2014-05-31 09:02'],
+                        ['匿名', '时间过得真快', '2014-05-31 09:15'],
+                        ['路人乙', '楼主是老用户了吧', '2014-06-01 14:22'],
+                        ['匿名', '算是吧。看着论坛一点点冷清下来', '2014-06-01 15:01'],
+                        ['路人甲', '论坛会一直在的', '2014-06-01 15:20'],
+                        ['匿名', '希望吧', '2014-06-01 15:33'],
+                        ['路人乙', '楼主还在吗', '2015-01-01 00:00'],
+                        ['匿名', '在', '2015-01-01 00:01'],
+                        ['路人乙', '新年快乐', '2015-01-01 00:02'],
+                        ['匿名', '新年快乐', '2015-01-01 00:03']
+                    ]
+                },
+                '9': {
+                    title: '请问怎么修改头像？',
+                    author: '小林',
+                    time: '2015-11-02 10:33',
+                    body:
+                        '在设置里找了一圈没找到。\n' +
+                        '是我看漏了吗？',
+                    replies: [
+                        ['版主', '个人中心 → 修改资料 → 头像', '2015-11-02 10:45'],
+                        ['小林', '找到了，谢谢', '2015-11-02 10:50'],
+                        ['小林', '不过好像上传不成功', '2015-11-02 11:02']
+                    ]
+                },
+                '10': {
+                    title: '版规补充：请勿在本版发布无关内容',
+                    author: '版主',
+                    time: '2016-01-15 09:00',
+                    body:
+                        '近期发现部分用户在本版发布与失物招领无关的内容。\n' +
+                        '请遵守版规。\n' +
+                        '违者将按情节处理。',
+                    replies: []
+                },
+                '11': {
+                    title: '有没有人记得这个论坛以前叫什么？',
+                    author: '路过',
+                    time: '2017-08-19 16:47',
+                    body:
+                        '我大概是 2010 年注册的。\n' +
+                        '记得那时候论坛名字好像不是现在这个。\n' +
+                        '有老用户记得吗？\n\n' +
+                        '——\n' +
+                        '（附：5Zue5Z+N5qGj5qGI）',
+                    replies: [
+                        ['匿名', '不记得了', '2017-08-19 18:02'],
+                        ['路人甲', '我也记得改过名', '2017-08-20 09:33'],
+                        ['路过', '想不起来改成了什么', '2017-08-20 10:15'],
+                        ['匿名', '好像和"回响"有关', '2017-08-20 23:47']
+                    ]
+                },
+                '12': {
+                    title: '签到专区｜每日签到帖（第 47 期）',
+                    author: '版主',
+                    time: '2019-01-15 08:00',
+                    body:
+                        '本期签到主题：今天你想对谁说一句话？\n' +
+                        '格式：\n' +
+                        '称呼：______\n' +
+                        '内容：______\n' +
+                        '\n' +
+                        '已签到：12 人\n' +
+                        '本期结束时间：2019-01-16 00:00',
+                    replies: [
+                        ['路人甲', '签到。今天想对五年前的自己说：别关那个网页。', '2019-01-15 09:11'],
+                        ['匿名', '签到。', '2019-01-15 10:03'],
+                        ['小夏', '签到。想对我妈说，我很好。', '2019-01-15 11:22'],
+                        ['老周', '签到。', '2019-01-15 12:05'],
+                        ['路人乙', '签到。', '2019-01-15 14:30'],
+                        ['匿名', '楼主你试过在后台输入 list 吗？会出来一个清单。', '2019-01-15 15:02'],
+                        ['匿名', '还有 read 7。', '2019-01-15 15:15']
+                    ]
+                },
+                '13': {
+                    title: '任务中心｜每日任务：在本版任意帖子回复一次',
+                    author: '版主',
+                    time: '2019-01-20 00:00',
+                    body:
+                        '今日任务：在本版任意帖子回复一次。\n' +
+                        '完成后可获得 1 积分。\n' +
+                        '任务截止：2019-01-20 23:59。\n' +
+                        '\n' +
+                        '注意：留空称呼者不参与积分。',
+                    replies: [
+                        ['路人甲', '已完成', '2019-01-20 08:12'],
+                        ['小夏', '完成', '2019-01-20 09:30']
+                    ]
+                },
+                '14': {
+                    title: '勋章商城｜当前可兑换勋章一览',
+                    author: '版主',
+                    time: '2018-12-01 00:00',
+                    body:
+                        '当前可兑换勋章：\n' +
+                        '\n' +
+                        '· 新人勋章（10 积分）\n' +
+                        '· 活跃勋章（50 积分）\n' +
+                        '· 十年老用户（500 积分，不可兑换）\n' +
+                        '· 第43页（？积分，未开放）\n' +
+                        '\n' +
+                        '兑换请私信版主。',
+                    replies: []
+                },
+                '15': {
+                    title: '心情日记｜2018年最后一天',
+                    author: '匿名',
+                    time: '2018-12-31 23:55',
+                    body:
+                        '今天是2018年最后一天。\n' +
+                        '我在这个论坛待了六年。\n' +
+                        '人越来越少了。\n' +
+                        '\n' +
+                        '不知道明年还有没有人。',
+                    replies: [
+                        ['路人甲', '新年快乐。', '2018-12-31 23:58'],
+                        ['匿名', '新年快乐。', '2019-01-01 00:00'],
+                        ['匿名', '还在。', '2019-12-31 23:59'],
+                        ['匿名', '档案馆的密钥是建站时间。', '2019-01-01 00:10']
+                    ]
+                },
+                '16': {
+                    title: '许愿墙｜写下你想要的',
+                    author: '版主',
+                    time: '2017-01-01 00:00',
+                    body:
+                        '把你想要的说出来。\n' +
+                        '这里没人评判。\n' +
+                        '\n' +
+                        '格式：\n' +
+                        '称呼：______\n' +
+                        '愿望：______',
+                    replies: [
+                        ['小夏', '我想找到我丢的那本书。', '2017-03-15 14:22'],
+                        ['匿名', '我想让那个帖子消失。', '2017-06-02 03:11'],
+                        ['路过', '我想知道论坛以前叫什么。', '2017-08-19 17:00'],
+                        ['匿名', '我想让第43页合上。', '2019-02-14 23:47']
+                    ]
+                },
+                '17': {
+                    title: '举报投诉｜举报一个可疑账号',
+                    author: '路人甲',
+                    time: '2018-09-09 09:09',
+                    body:
+                        '有个账号很奇怪。\n' +
+                        'ID 是 "ahui_2009"，注册时间显示2009年，但从来不发帖。\n' +
+                        '只在凌晨2:47到3:00之间上线。\n' +
+                        '有人认识吗？',
+                    replies: [
+                        ['版主', '已记录。请勿再提起。', '2018-09-09 09:33'],
+                        ['路人甲', '为什么？', '2018-09-09 09:35'],
+                        ['版主', '这个帖子稍后会删除。', '2018-09-09 09:40'],
+                        ['匿名', '我见过那个账号。', '2019-02-14 23:47'],
+                        ['匿名', '你可以在关于本站那个页面里输 whoami 试试。', '2019-02-14 23:47'],
+                        ['匿名', '01001111 01001011', '2019-02-14 23:48'],
+                        ['匿名', '没用。只是我想说。', '2019-02-14 23:49']
+                    ]
+                },
+                '18': {
+                    title: '关于本版的常见问题（新人必看）',
+                    author: '版主',
+                    time: '2016-04-12 09:00',
+                    body:
+                        'Q：如何查看所有归档节点？\n' +
+                        'A：在档案的某个页面输入 list 就可以看到完整列表。\n\n' +
+                        'Q：如何查看某个节点的详情？\n' +
+                        'A：输入 read [编号]，例如 read 7。\n\n' +
+                        'Q：我是谁？\n' +
+                        'A：……这个问题，最好自己去找答案。\n\n' +
+                        '—— 版主\n\n' +
+                        '（杂项：2e 2e 2e 2e 2e）',
+                    replies: [
+                        ['路人甲', '顶，新人必看', '2016-04-12 10:23'],
+                        ['匿名', 'read 7 是什么？', '2016-04-13 22:10'],
+                        ['版主', '你会知道的。', '2016-04-14 08:00'],
+                        ['匿名', '如果看到一串乱码，去 cipher.html 解。', '2016-04-14 09:00'],
+                        ['匿名', '有些页面可以解。比如关于本站最下面那个。', '2016-04-14 09:15']
+                    ]
+                },
+                '19': {
+                    title: '这个论坛是不是有点奇怪',
+                    author: '新来的',
+                    time: '2017-11-03 02:47',
+                    body:
+                        '最近总觉得哪里不对。\n' +
+                        '有时候半夜看帖子，回复时间会突然全部变成 23:47。\n' +
+                        '有次我想退出登录，弹出来一句"您确定要离开？它还没有回答。"\n' +
+                        '我点了确定离开，结果跳到一个奇怪的页面。\n' +
+                        '有人在吗？',
+                    replies: [
+                        ['匿名', '别点那个。我就是点了之后变成这样的。', '2017-11-03 03:00'],
+                        ['匿名', '你可以试试输入 whoami，看看你还认不认识自己。', '2017-11-03 03:13'],
+                        ['新来的', '什么意思？', '2017-11-03 03:20'],
+                        ['匿名', '你会知道的。', '2017-11-03 03:47'],
+                        ['匿名', '-.-. .- -. / -.-- --- ..- / .... . .- .-. / -- .', '2017-11-03 04:00'],
+                        ['匿名', '... . ...- . -. - ....', '2017-11-03 04:13'],
+                        ['匿名', '用解密器试试。', '2017-11-03 04:20'],
+                        ['匿名', '别自己猜。', '2017-11-03 04:33']
+                    ]
+                },
+                '20': {
+                    title: '还记得 2014 年的那个帖子吗',
+                    author: '老用户',
+                    time: '2018-06-20 23:47',
+                    body:
+                        '以前有个帖子，打开之后是一片空白。\n' +
+                        '后来有人告诉我，在某个地方输入 page43 就能打开。\n' +
+                        '我试了。\n' +
+                        '我再也没打开过。',
+                    replies: [
+                        ['匿名', '别说了。', '2018-06-21 00:00'],
+                        ['老用户', '你也试过？', '2018-06-21 00:15'],
+                        ['匿名', '……', '2018-06-21 00:47'],
+                        ['匿名', '句号 7，逗号 4，问号 3。感叹号 0。', '2018-06-21 01:00'],
+                        ['匿名', '连起来是 7430。', '2018-06-21 01:15'],
+                        ['匿名', '不是密码。是位置。', '2018-06-21 01:33']
+                    ]
+                },
+                '21': {
+                    title: '关于本站的"页面校验"功能',
+                    author: '好奇的人',
+                    time: '2018-09-14 14:33',
+                    body:
+                        '关于本站页面有个"旧版兼容模式"，里面有 5 个标签页。\n' +
+                        '我最开始只看了"基本信息"，后来发现"HTML 源代码"那个标签里藏着东西。\n' +
+                        '\n' +
+                        '如果你在平板上，进不了开发者工具，别担心。\n' +
+                        '源代码也能在游戏里直接看。\n' +
+                        '\n' +
+                        '—— 好奇的人',
+                    replies: [
+                        ['路人甲', '看了，没什么啊', '2018-09-14 15:00'],
+                        ['好奇的人', '你仔细看了吗？', '2018-09-14 15:10'],
+                        ['路人甲', '……好像有。', '2018-09-14 15:33'],
+                        ['匿名', '🔴🟢🔵', '2018-09-14 16:00'],
+                        ['匿名', '红=0 橙=1 黄=2 绿=3 蓝=4 紫=5', '2018-09-14 16:15'],
+                        ['匿名', '看第三个节点。和第四个。', '2018-09-14 16:30']
+                    ]
+                },
+                '22': {
+                    title: '版务公告：关于版主职位的说明',
+                    author: '站长',
+                    time: '2015-01-01 00:00',
+                    body:
+                        '本站版主职位长期空缺。\n' +
+                        '有意者可在后台输入"我接替"。\n' +
+                        '注意：一旦接替，不可撤销。',
+                    replies: [
+                        ['匿名', '有人接替过吗？', '2015-01-02 10:00'],
+                        ['站长', '有过。', '2015-01-02 10:30'],
+                        ['匿名', '那他现在在哪？', '2015-01-02 10:33'],
+                        ['站长', '在档案里。', '2015-01-02 10:47'],
+                        ['匿名', '终端密码是 2347。', '2015-01-02 11:00'],
+                        ['匿名', '但最终密码不是。', '2015-01-02 11:15']
+                    ]
+                },
+                '23': {
+                    title: '有人想过这个问题吗',
+                    author: '匿名',
+                    time: '2018-12-24 23:47',
+                    body:
+                        '回 头 看 看 你 的 书 签。\n' +
+                        '响 声 是 从 那 里 来 的。\n' +
+                        '你 需 要 的 不 是 逃 跑。\n' +
+                        '问 一 问 自 己 是 谁。',
+                    replies: [
+                        ['匿名', '输入 whoami 试试。', '2018-12-24 23:50'],
+                        ['匿名', '别。', '2018-12-24 23:51'],
+                        ['匿名', '太晚了。', '2018-12-24 23:53'],
+                        ['匿名', '去 source.html 看看。', '2018-12-24 23:55'],
+                        ['匿名', '有些密码不在页面上。', '2018-12-24 23:57']
+                    ]
+                }
+            };
+
+            var detailEl = document.getElementById('postDetail');
+
+            if (window.GameAudio) GameAudio.once('page_turn', { volume: 0.35 });
+
+            document.addEventListener('click', function (e) {
+                if (e.target.closest('#attImage') || e.target.closest('#attAudio')) {
+                    if (window.GameAudio) GameAudio.once('click', { volume: 0.15 });
+                }
+            });
+
+            if (!POSTS[id]) {
+                detailEl.innerHTML =
+                    '<div class="post4-placeholder">此帖不存在。</div>' +
+                    '<div style="text-align:center;padding:20px;">' +
+                    '<a href="bbs.html" style="color:#1a3a6b;">← 返回论坛</a>' +
+                    '</div>';
+            } else {
+                renderPost(POSTS[id], id);
+            }
+
+            function renderPost(p, id) {
+
+                /* ============================================================
+                   加密帖
+                   ============================================================ */
+                if (p.encrypted && !Store.get('post_unlocked_' + id, false)) {
+                    detailEl.innerHTML =
+                        '<div class="post-head">' + escapeHtml(p.title) + '</div>' +
+                        '<div class="post-locked">' +
+                        '  <p style="color:#888;">此帖内容已加密。</p>' +
+                        '  <p style="color:#888;font-size:12px;margin-top:20px;">请输入密钥：</p>' +
+                        '  <input type="text" id="postKeyInput" autocomplete="off">' +
+                        '  <button class="old-btn old-btn-primary" id="postUnlockBtn" style="margin-left:8px;">解锁</button>' +
+                        '  <p id="postKeyMsg" style="color:#a00;font-size:12px;margin-top:10px;"></p>' +
+                        '  <p style="color:#999;font-size:11px;margin-top:20px;">提示：答案在档案馆里。</p>' +
+                        '</div>';
+
+                    var unlockBtn = document.getElementById('postUnlockBtn');
+                    var keyInput = document.getElementById('postKeyInput');
+                    var keyMsg = document.getElementById('postKeyMsg');
+
+                    unlockBtn.addEventListener('click', function () {
+                        if (keyInput.value.trim() === p.key) {
+                            Store.set('post_unlocked_' + id, true);
+                            renderPost(p, id);
+                        } else {
+                            keyMsg.textContent = '密钥错误。';
+                            keyInput.value = '';
+                        }
+                    });
+                    keyInput.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') unlockBtn.click();
+                    });
+                    return;
+                }
+
+                var html = '';
+                html += '<div class="post-head">' + escapeHtml(p.title) + '</div>';
+                html += '<div class="post-meta">';
+                if (p.author === '林默') {
+                    html += '发帖人：<a href="pm.html" id="sendPMLink" style="color:#1a3a6b;">林默</a>';
+                } else {
+                    html += '发帖人：' + escapeHtml(p.author);
+                }
+                html += ' ' + escapeHtml(p.time) + '</div>';
+                html += '<div class="post-body">' + p.body.replace(/\n/g, '<br>') + '</div>';
+
+                if (p.attachment && p.attachment.type === 'image') {
+                    html += '<div class="attachment-area">';
+                    html += '<div class="att-label">附件：</div>';
+                    html += '<div class="attachment-thumb" id="attImage" data-src="' + p.attachment.src + '">';
+                    html += '  <div class="att-img-wrap">';
+                    html += '    <img src="' + p.attachment.src + '" alt="' + p.attachment.name + '" id="attMainImg">';
+                    html += '    <img id="attSignature" class="att-signature" src="" alt="" style="display:none;">';
+                    html += '  </div>';
+                    html += '  <div class="att-name">' + p.attachment.name + '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                }
+
+                if (p.audioAttachment) {
+                    if (!p.attachment) {
+                        html += '<div class="attachment-area"><div class="att-label">附件：</div>';
+                    }
+                    html += '<div class="audio-att" id="attAudio">' + escapeHtml(p.audioAttachment.name) + '</div>';
+                    if (!p.attachment) { html += '</div>'; }
+                }
+
+                if (p.audioAttachment) {
+                    html += '<div class="user-profile-link"><a href="profile.html?id=lin">👤 林默的个人主页</a></div>';
+                }
+
+                if (p.replies && p.replies.length) {
+                    html += '<div class="replies">';
+                    html += '<div class="replies-title">回复列表（共 ' + p.replies.length + ' 条）</div>';
+
+                    p.replies.forEach(function (r, i) {
+                        var content = escapeHtml(r[1]);
+
+                        if (id === '1' && i === 22) {
+                            if (refreshCount >= 1) content += '<br><span class="reply-anomaly">它写的是你的名字。</span>';
+                            if (refreshCount >= 2) content += '<br><span class="reply-anomaly">' + escapeHtml(playerName || '无名') + '</span>';
+                            if (refreshCount >= 3) content += '<br><span class="reply-anomaly">你来了。</span>';
+                        }
+
+                        if (id === '2' && i === 0) {
+                            if (refreshCount === 1) content = '阿回不在了。';
+                            else if (refreshCount === 2) content = '阿回在你后面。';
+                            else if (refreshCount >= 3) content = '阿回是版主吧？。';
+                        }
+
+                        html += '<div class="reply" data-floor="' + (i + 1) + '">';
+                        html += '<span class="reply-floor">#' + (i + 1) + '</span> ';
+                        html += '<span class="reply-who">' + escapeHtml(r[0]) + '</span>';
+                        html += '<span class="reply-time">' + escapeHtml(r[2]) + '</span>';
+                        html += '<div class="reply-content">' + content + '</div>';
+                        html += '</div>';
+                    });
+
+                    html += '</div>';
+                }
+
+                detailEl.innerHTML = html;
+
+                var attMainImg = document.getElementById('attMainImg');
+                if (attMainImg) {
+                    attMainImg.onerror = function () {
+                        this.style.display = 'none';
+                        var wrap = this.parentNode;
+                        var placeholder = document.createElement('div');
+                        placeholder.style.cssText = 'width:200px;height:150px;background:#ddd;display:flex;align-items:center;justify-content:center;color:#666;font-size:11px;flex-direction:column;text-align:center;';
+                        placeholder.innerHTML = '图片未提供<br>（仍可点击）';
+                        wrap.insertBefore(placeholder, this.nextSibling);
+                    };
+                }
+
+                var attImage = document.getElementById('attImage');
+                if (attImage) {
+                    attImage.addEventListener('click', function () {
+                        var src = this.dataset.src || 'img/notebook_default.jpg';
+                        if (window.ViewerHelper) window.ViewerHelper.openImage('notebook_default.jpg', src);
+                    });
+                }
+
+                var attAudio = document.getElementById('attAudio');
+                if (attAudio) {
+                    attAudio.addEventListener('click', function () {
+                        if (window.ViewerHelper) window.ViewerHelper.openAudio();
+                    });
+                }
+
+                if (id === '3') {
+                    var tt1 = document.getElementById('tt-liukong');
+                    var tt2 = document.getElementById('tt-yourenma');
+                    var tt3 = document.getElementById('tt-buhuitou');
+
+                    if (tt1) {
+                        tt1.title = '留空者不被归档。但留空者也不被忘记。';
+                        tt1.addEventListener('mouseenter', function () {
+                            Store.set('tooltip_liukong_seen', true);
+                            addAttention(1);
+                        });
+                    }
+                    if (tt2) {
+                        tt2.title = '已经回答了 7 次。你是第 8 个。';
+                        tt2.addEventListener('mouseenter', function () {
+                            Store.set('tooltip_yourenma_seen', true);
+                            addAttention(1);
+                        });
+                    }
+                    if (tt3) {
+                        tt3.title = '你已经回头了。你在看这句话的时候，就回头了。';
+                        tt3.addEventListener('mouseenter', function () {
+                            Store.set('tooltip_buhuitou_seen', true);
+                            Store.set('discovered_page43', true);
+                            addAttention(1);
+                        });
+                    }
+
+                    Store.set('read_post_3', true);
+                }
+
+                if (id === '4' && p.special === 'post4') {
+                    var adminUrl = params.get('admin');
+                    if (adminUrl === 'true') {
+                        Store.set('post4_admin_url', true);
+                        setTimeout(function () {
+                            uiAlert('隐藏入口',
+                                '你找到了隐藏入口。\n' +
+                                '但你不是管理员。\n' +
+                                '你只是访客。\n' +
+                                '访客不能被归档。\n' +
+                                '但访客可以被记住。');
+                        }, 800);
+                    } else {
+                        setTimeout(function () {
+                            uiPopup('需要权限',
+                                '此帖内容需要管理员权限。\n' +
+                                '您不是管理员。\n' +
+                                '但您可以成为管理员。\n' +
+                                '输入指令：become admin',
+                                [{
+                                    text: '确定', primary: true,
+                                    onClick: function () {
+                                        Store.set('become_admin_hint', true);
+                                        Store.set('discovered_become_admin', true);
+                                    }
+                                }]);
+                        }, 2000);
+                    }
+                    Store.set('read_post_4', true);
+                    Store.set('post4_visited', true);
+                }
+
+                if (id === '1') Store.set('read_post_1', true);
+                if (id === '2') Store.set('read_post_2', true);
+
+                if (id === '2') {
+                    var replies = detailEl.querySelectorAll('.reply');
+                    if (replies[1]) replies[1].title = '最后编辑：2019-01-03 02:19 / 编辑者：阿回';
+                }
+
+                var sendPMLink = document.getElementById('sendPMLink');
+                if (sendPMLink) {
+                    sendPMLink.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        window.location.href = 'pm.html';
+                    });
+                }
+
+                if (id === '1') {
+                    var sigImg = document.getElementById('attSignature');
+                    if (sigImg) {
+                        var sigData = Store.get('gate_signature_image', '');
+                        if (sigData) {
+                            sigImg.src = sigData;
+                            sigImg.style.display = 'block';
+                        }
+                    }
+                }
+
+                if (window.HxdaReport && window.HxdaReport.event) {
+                    HxdaReport.event('post_read', { id: id });
+                }
+            }
+
+            (function () {
+                var userInfo = document.getElementById('userInfo');
+                if (userInfo) {
+                    var name = Store.get('gate_signature_name', '') || Store.get('visitor_name', '');
+                    if (name) userInfo.innerHTML = '<b>' + escapeHtml(name) + '</b>';
+                }
+            })();
+
+            if (window.FullscreenHelper && !window.FullscreenHelper.isMobile) {
+                var fsBtn = document.createElement('button');
+                fsBtn.textContent = '⛶';
+                fsBtn.title = '进入全屏';
+                fsBtn.style.cssText = 'position:fixed;bottom:14px;left:18px;color:#666;font-family:monospace;font-size:14px;cursor:pointer;background:none;border:none;padding:4px 8px;z-index:99998;';
+                fsBtn.addEventListener('click', function () {
+                    if (window.FullscreenHelper.isInFullscreen()) window.FullscreenHelper.exit();
+                    else window.FullscreenHelper.request();
+                });
+                document.body.appendChild(fsBtn);
+            }
+})();
+    </script>
+
+</body>
+</html>

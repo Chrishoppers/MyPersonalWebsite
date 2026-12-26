@@ -1,0 +1,282 @@
+@{
+    ViewData["Title"] = "联系我 · 发送一束信号";
+}
+@Html.AntiForgeryToken()
+
+<section class="eui-masthead" aria-labelledby="contactTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">Send a signal · 联系我</span>
+        <h1 class="eui-masthead__title" id="contactTitle">从一句你好，<br /><em>开始一段对话。</em></h1>
+        <p class="eui-masthead__lead">想交流学习、技术，或者只是交个朋友，都欢迎发来一束信号。先简单介绍一下你自己，我会把联系方式与专属授权码交给你。</p>
+    </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">S.<small>STAR LINK · 2026</small></div>
+</section>
+
+<div class="eui-page eui-contact-page">
+    <div class="eui-contact-grid">
+        <aside class="eui-contact-aside">
+            <section class="eui-panel eui-contact-platforms" aria-labelledby="platformHeading">
+                <span class="eui-eyebrow">Choose a channel</span>
+                <h2 id="platformHeading">选择你想使用的平台</h2>
+                <p>点击一张卡片，告诉我我们将在哪里见面。</p>
+                <div class="platform-grid" role="group" aria-label="平台选择">
+                    <div class="platform-card selected" data-platform="WeChat" onclick="selectPlatform('WeChat')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPlatform('WeChat');}" tabindex="0" role="button" aria-label="选择微信">
+                        <span class="icon"><i class="bi bi-chat-dots"></i></span>
+                        <div class="name">微信</div>
+                        <div class="desc">推荐 · 回复最快</div>
+                        <div class="check" aria-hidden="true">✓</div>
+                    </div>
+                    <div class="platform-card" data-platform="QQ" onclick="selectPlatform('QQ')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPlatform('QQ');}" tabindex="0" role="button" aria-label="选择 QQ">
+                        <span class="icon"><i class="bi bi-person-heart"></i></span>
+                        <div class="name">QQ</div>
+                        <div class="desc">也常用 · 欢迎来聊</div>
+                        <div class="check" aria-hidden="true">✓</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="eui-panel eui-contact-notes" aria-labelledby="contactNotesTitle">
+                <span class="eui-eyebrow">A little note</span>
+                <h3 id="contactNotesTitle">让这次相遇更自然一点</h3>
+                <ul>
+                    <li><i class="bi bi-chat-left-text"></i><span>说说你是怎么认识我的，以及想聊些什么。</span></li>
+                    <li><i class="bi bi-shield-check"></i><span>填写真实的身份与关系，通过验证后即可获得专属授权码。</span></li>
+                    <li><i class="bi bi-envelope-paper"></i><span>拿到联系方式后，加好友时记得备注授权码。</span></li>
+                </ul>
+            </section>
+        </aside>
+
+        <section class="eui-panel eui-panel--gold eui-contact-form active" id="formCard" aria-labelledby="contactFormTitle">
+            <div class="eui-contact-form__head">
+                <div>
+                    <span class="eui-eyebrow">Introduce yourself</span>
+                    <h2 id="contactFormTitle">先介绍一下你自己</h2>
+                    <p>提交后会自动生成一串授权码，加好友时备注即可验证身份。</p>
+                </div>
+                <span class="eui-contact-form__badge"><i class="bi bi-lightning-charge"></i> 即时生成</span>
+            </div>
+
+            <form id="contactForm" autocomplete="off">
+                <input type="hidden" id="selectedPlatform" value="WeChat" />
+
+                <div class="form-group">
+                    <label for="howKnowMe">你怎么认识我的？ <span class="required">*</span></label>
+                    <select id="howKnowMe" name="howKnowMe" required>
+                        <option value="">请选择...</option>
+                        <option value="同学推荐">同学推荐</option>
+                        <option value="老师推荐">老师推荐</option>
+                        <option value="朋友推荐">朋友推荐</option>
+                        <option value="网上看到">网上看到</option>
+                        <option value="社团/活动">社团/活动</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="identity">你是？ <span class="required">*</span></label>
+                    <input type="text" id="identity" name="identity" maxlength="40" placeholder="例如：高一学生、同校同学..." required />
+                    <div class="hint">简单说说你的身份就好</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="relationship">我们的关系 <span class="required">*</span></label>
+                    <select id="relationship" name="relationship" required>
+                        <option value="">请选择...</option>
+                        <option value="同校同学">同校同学</option>
+                        <option value="同班同学">同班同学</option>
+                        <option value="学长/学姐">学长/学姐</option>
+                        <option value="学弟/学妹">学弟/学妹</option>
+                        <option value="朋友">朋友</option>
+                        <option value="兴趣同好">兴趣同好</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="remarks">其它想说的 <span style="color:var(--eui-dim);font-size:.68rem;">选填</span></label>
+                    <textarea id="remarks" name="remarks" maxlength="300" placeholder="比如想交流学习、技术，或者只是想交个朋友..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary-custom" id="submitBtn">
+                    获取联系方式 <i class="bi bi-arrow-up-right"></i>
+                </button>
+                <p class="form-privacy"><i class="bi bi-lock"></i> 你的信息只用于核验身份与生成授权码。真诚一点，我们会更快认识彼此。</p>
+            </form>
+        </section>
+
+        <section class="eui-panel eui-panel--gold eui-contact-result" id="resultCard" aria-live="polite" aria-labelledby="contactResultTitle">
+            <div class="eui-contact-result__icon"><i class="bi bi-check2"></i></div>
+            <span class="eui-eyebrow">Signal received</span>
+            <h2 id="contactResultTitle" style="margin-top:.5rem;">信号已接通，很高兴认识你。</h2>
+            <p>以下是我的联系方式和你的专属授权码。加好友时请备注授权码，方便我通过验证。</p>
+
+            <div class="contact-display">
+                <div>
+                    <div class="platform-label">Platform · 平台</div>
+                    <div class="platform-value" id="resultPlatform">微信</div>
+                </div>
+                <div>
+                    <div class="platform-label">Account · 账号</div>
+                    <div class="platform-value" id="resultAccount">
+                        <span id="accountText">Chris_hopper</span>
+                        <button type="button" class="copy-btn" onclick="copyAccount()"><i class="bi bi-clipboard"></i> 复制</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-box">
+                <div>
+                    <div class="platform-label">Your passkey · 专属授权码</div>
+                    <span class="code" id="authCode">ABCD-EFGH-IJKL</span>
+                </div>
+                <button type="button" class="copy-btn" onclick="copyCode()"><i class="bi bi-clipboard"></i> 复制</button>
+            </div>
+
+            <div class="info-grid">
+                <div class="item">
+                    <div class="label">申请时间</div>
+                    <div class="value" id="resultTime">2024-01-01 12:00</div>
+                </div>
+                <div class="item">
+                    <div class="label">状态</div>
+                    <div class="value" style="color:var(--eui-mint);"><i class="bi bi-check-circle"></i> 已通过</div>
+                </div>
+            </div>
+
+            <div class="note">
+                <i class="bi bi-lightbulb"></i> 加好友时请备注授权码 <strong id="noteCode">ABCD-EFGH-IJKL</strong>，方便我通过验证。
+            </div>
+
+            <button type="button" class="btn-reset" onclick="resetForm()"><i class="bi bi-arrow-counterclockwise"></i> 重新申请</button>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedPlatform = 'WeChat';
+
+        const contactMap = {
+            'WeChat': { name: '微信', account: 'Chris_hopper' },
+            'QQ': { name: 'QQ', account: '2908685235' }
+        };
+
+        function selectPlatform(platform) {
+            selectedPlatform = platform;
+            document.querySelectorAll('.platform-card').forEach(c => {
+                const active = c.dataset.platform === platform;
+                c.classList.toggle('selected', active);
+                c.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            document.getElementById('selectedPlatform').value = platform;
+            document.getElementById('formCard').classList.add('active');
+            document.getElementById('resultCard').classList.remove('active');
+        }
+
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const platform = document.getElementById('selectedPlatform').value;
+            const howKnowMe = document.getElementById('howKnowMe').value;
+            const identity = document.getElementById('identity').value.trim();
+            const relationship = document.getElementById('relationship').value;
+            const remarks = document.getElementById('remarks').value.trim();
+
+            if (!howKnowMe || !identity || !relationship) {
+                alert('请填写所有必填项！');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '正在发送信号...';
+
+            try {
+                const response = await fetch('/Home/RequestContact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: JSON.stringify({ platform, howKnowMe, identity, relationship, remarks })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const contact = contactMap[platform];
+                    document.getElementById('resultPlatform').textContent = contact.name;
+                    document.getElementById('accountText').textContent = contact.account;
+                    document.getElementById('resultAccount').dataset.account = contact.account;
+                    document.getElementById('authCode').textContent = data.code;
+                    document.getElementById('noteCode').textContent = data.code;
+                    document.getElementById('resultTime').textContent = new Date().toLocaleString('zh-CN');
+
+                    document.getElementById('formCard').classList.remove('active');
+                    document.getElementById('resultCard').classList.add('active');
+                    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    alert(data.message || '申请失败，请重试');
+                }
+            } catch (error) {
+                alert('网络错误，请重试');
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '获取联系方式 <i class="bi bi-arrow-up-right"></i>';
+            }
+        });
+
+        function copyCode() {
+            const code = document.getElementById('authCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.querySelector('.code-box .copy-btn');
+                btn.innerHTML = '<i class="bi bi-check2"></i> 已复制';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="bi bi-clipboard"></i> 复制';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                const input = document.createElement('input');
+                input.value = code;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                alert('授权码已复制！');
+            });
+        }
+
+        function copyAccount() {
+            const account = document.getElementById('accountText').textContent;
+            navigator.clipboard.writeText(account).then(() => {
+                const btn = document.querySelector('#resultAccount .copy-btn');
+                btn.innerHTML = '<i class="bi bi-check2"></i> 已复制';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="bi bi-clipboard"></i> 复制';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                const input = document.createElement('input');
+                input.value = account;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                alert('账号已复制！');
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('resultCard').classList.remove('active');
+            document.getElementById('formCard').classList.add('active');
+            document.getElementById('contactForm').reset();
+            selectPlatform(selectedPlatform);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            selectPlatform('WeChat');
+        });
+    </script>
+}

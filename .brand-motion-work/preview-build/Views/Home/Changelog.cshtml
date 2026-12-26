@@ -1,0 +1,51 @@
+@model List<MyPersonalWebsite.Models.SiteVersion>
+@{
+    ViewData["Title"] = "更新日志";
+}
+<section class="eui-masthead" aria-labelledby="changelogTitle">
+    <div class="eui-masthead__copy">
+        <span class="eui-eyebrow eui-kicker">Changelog · 更新日志</span>
+        <h1 class="eui-masthead__title" id="changelogTitle">每一次迭代，<br /><em>都留下一颗星。</em></h1>
+        <p class="eui-masthead__lead">Chris hopper 的网站成长记录。把走过的路、修过的 bug、长出来的新能力，诚实地写进时间线里。</p>
+    </div>
+    <div class="eui-masthead__artifact" aria-hidden="true">V.<small>BUILD NOTES · 2026</small></div>
+</section>
+
+<div class="eui-page eui-changelog">
+    <div class="eui-changelog__bar">
+        <div><span class="eui-eyebrow">Release history</span><h2>建造时间线 <span>@Model.Count 个版本</span></h2></div>
+        <a href="/" class="eui-btn eui-btn--ghost eui-btn--sm"><i class="bi bi-arrow-left"></i> 返回首页</a>
+    </div>
+    @if (Model.Any())
+    {
+        var first = Model.First();
+        <div class="eui-timeline">
+            @foreach (var v in Model)
+            {
+                var isLatest = v.Id == first.Id;
+                <article class="eui-release @(isLatest ? "is-latest" : "")">
+                    <span class="eui-release__dot" aria-hidden="true"></span>
+                    <div class="eui-release__top">
+                        <span class="eui-release__version">@v.Version</span>
+                        @if (isLatest) { <span class="eui-release__latest">最新版本</span> }
+                        <span class="eui-release__date">@v.ReleaseDate.ToString("yyyy.MM.dd")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(v.Title)) { <h3>@v.Title</h3> }
+                    <p class="eui-release__notes">@v.Notes</p>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="eui-empty-state">
+            <span class="eui-empty-state__star"><i class="bi bi-clock-history"></i></span>
+            <h2>第一枚版本徽章，正在铸造</h2>
+            <p>还没有公开的更新记录。不过每一次微小的改进都在发生——等有了值得记录的里程碑，我们会把它写在这里。</p>
+            <div class="eui-btn-row" style="justify-content:center;">
+                <a class="eui-btn eui-btn--gold" href="/">回到首页 <i class="bi bi-arrow-right"></i></a>
+                <a class="eui-btn eui-btn--ghost" href="/Home/About">认识建造者 <i class="bi bi-person"></i></a>
+            </div>
+        </div>
+    }
+</div>

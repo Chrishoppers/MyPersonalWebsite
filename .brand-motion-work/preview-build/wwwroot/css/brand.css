@@ -1,0 +1,93 @@
+/* Chris Hopper · 即兴一笔 / The Wild Stroke
+   ArtierEN is the signature. The header, footer and icon use baked vector
+   outlines so the mark never waits for a font or changes between devices.
+   Deep sapphire on light surfaces; a brighter blue cut for the night UI. */
+
+@font-face {
+    font-family: "ArtierEN";
+    src: url("../fonts/artier-en.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0020-007E, U+00B7;
+}
+
+.eui-artier {
+    font-family: "ArtierEN", cursive;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.eui-header .eui-brand--lockup {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.eui-brand__logo {
+    display: block;
+    flex: none;
+    width: auto;
+}
+
+.eui-header .eui-brand__logo {
+    height: 46px;
+}
+
+/* Restricted mode: the standalone CH carries the brand beside 资源专区. */
+.eui-header .eui-brand__mark {
+    display: block;
+    flex: none;
+    width: auto;
+    height: 32px;
+}
+
+.eui-footer .eui-brand--lockup {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    text-decoration: none;
+}
+
+.eui-footer .eui-brand__logo--footer {
+    height: 44px;
+}
+
+/* The one living wordmark accent: real ArtierEN from our self-hosted WOFF2. */
+.eui-footer__motto {
+    gap: .28rem;
+    color: #77bfff;
+    font-family: "ArtierEN", cursive;
+    font-size: 1.08rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: .055em;
+    text-transform: none;
+}
+
+.eui-footer__motto i {
+    color: var(--eui-gold);
+    font-family: "bootstrap-icons" !important;
+    font-size: .8rem;
+    letter-spacing: 0;
+}
+
+@media (max-width: 991.98px) {
+    .eui-header .eui-brand__logo {
+        height: 42px;
+    }
+
+    .eui-header .eui-brand__mark {
+        height: 30px;
+    }
+
+    .eui-footer .eui-brand__logo--footer {
+        height: 42px;
+    }
+}

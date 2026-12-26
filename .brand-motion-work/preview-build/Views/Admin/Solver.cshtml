@@ -1,0 +1,1287 @@
+@{
+    ViewData["Title"] = "智能拍题 · 管理控制台";
+    var jsonOptions = new System.Text.Json.JsonSerializerOptions
+    {
+        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+    var defaultsJson = System.Text.Json.JsonSerializer.Serialize(MyPersonalWebsite.Models.SolverSettings.CreateDefault(), jsonOptions);
+}
+
+<style>
+    .sa-page {
+        --sa-bg: #0d1020;
+        --sa-panel: rgba(255, 255, 255, .045);
+        --sa-panel-solid: #14182e;
+        --sa-line: rgba(207, 212, 255, .12);
+        --sa-text: #f5f4ff;
+        --sa-muted: #949cc4;
+        --sa-violet: #a78bfa;
+        --sa-cyan: #67e8f9;
+        --sa-green: #6ee7b7;
+        --sa-amber: #fcd34d;
+        --sa-red: #fda4af;
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 24px 18px 70px;
+        color: var(--sa-text);
+        font-size: 14px;
+    }
+    .sa-page *, .sa-page *::before, .sa-page *::after { box-sizing: border-box; }
+    .sa-page button, .sa-page input, .sa-page select, .sa-page textarea { font: inherit; }
+    .sa-page [hidden] { display: none !important; }
+    .sa-hero {
+        position: relative; overflow: hidden; border-radius: 26px; padding: 30px 32px;
+        display: flex; justify-content: space-between; gap: 22px; align-items: flex-start; flex-wrap: wrap;
+        border: 1px solid rgba(204, 195, 255, .15);
+        background:
+            radial-gradient(620px 280px at 92% -30%, rgba(103, 232, 249, .18), transparent 70%),
+            radial-gradient(520px 280px at 5% 125%, rgba(167, 139, 250, .23), transparent 70%),
+            linear-gradient(140deg, #17132f, #11152b 58%, #111d30);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .26);
+    }
+    .sa-eyebrow { color: #c4b5fd; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 9px; }
+    .sa-hero h1 { font-size: clamp(25px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 9px; color: #fff; }
+    .sa-hero p { margin: 0; max-width: 660px; color: #b6bdd9; line-height: 1.75; font-size: 13px; }
+    .sa-hero-side { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+    .sa-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 700; border: 1px solid var(--sa-line); background: rgba(255,255,255,.04); color: #d5d6ef; white-space: nowrap; }
+    .sa-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sa-green); box-shadow: 0 0 0 3px rgba(110, 231, 183, .11); }
+    .sa-pill.is-off .dot { background: var(--sa-red); box-shadow: 0 0 0 3px rgba(253, 164, 175, .11); }
+    .sa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; border: 1px solid var(--sa-line); background: rgba(255,255,255,.055); color: #ecebff; padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; transition: .18s; white-space: nowrap; text-decoration: none; line-height: 1.35; }
+    .sa-btn:hover:not(:disabled) { background: rgba(255,255,255,.11); border-color: rgba(207, 212, 255, .25); color: #fff; }
+    .sa-btn:disabled { opacity: .44; cursor: not-allowed; }
+    .sa-btn-primary { border-color: transparent; background: linear-gradient(100deg, #a78bfa, #8b9cf9 52%, #67d8ef); color: #101426; box-shadow: 0 8px 22px rgba(103, 192, 239, .15); }
+    .sa-btn-primary:hover:not(:disabled) { background: linear-gradient(100deg, #b8a2ff, #9caafa 52%, #83e3f5); color: #101426; filter: brightness(1.06); }
+    .sa-btn-danger { color: #fecdd3; border-color: rgba(251, 113, 133, .22); background: rgba(251, 113, 133, .08); }
+    .sa-btn-danger:hover:not(:disabled) { background: rgba(251, 113, 133, .17); border-color: rgba(251, 113, 133, .36); color: #fff; }
+    .sa-btn-sm { padding: 6px 9px; border-radius: 8px; font-size: 11px; }
+    .sa-btn-link { background: transparent; border-color: transparent; color: #c4b5fd; padding-inline: 7px; }
+    .sa-btn-link:hover:not(:disabled) { background: rgba(167, 139, 250, .13); border-color: transparent; color: #fff; }
+    .sa-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .sa-stat { border: 1px solid var(--sa-line); background: linear-gradient(140deg, rgba(255,255,255,.055), rgba(255,255,255,.025)); border-radius: 17px; padding: 17px 17px 14px; min-width: 0; }
+    .sa-stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--sa-muted); font-size: 11px; margin-bottom: 8px; }
+    .sa-stat-top i { display: inline-flex; width: 26px; height: 26px; border-radius: 8px; align-items: center; justify-content: center; font-size: 13px; color: #d8ccff; background: rgba(167, 139, 250, .13); }
+    .sa-stat strong { display: block; font-size: 29px; line-height: 1.15; letter-spacing: -.03em; font-weight: 800; color: #fff; }
+    .sa-stat small { display: block; margin-top: 8px; color: #aeb5d3; font-size: 11px; line-height: 1.55; }
+    .sa-totals { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 4px 0; color: var(--sa-muted); font-size: 11px; line-height: 1.6; }
+    .sa-totals b { color: #e3e5ff; font-weight: 700; }
+    .sa-totals .sep { flex: 1; min-width: 8px; }
+    .sa-tabs { display: flex; gap: 5px; margin-top: 22px; padding: 5px; border: 1px solid var(--sa-line); border-radius: 14px; background: rgba(8, 11, 25, .38); width: fit-content; max-width: 100%; overflow-x: auto; }
+    .sa-tab { border: 1px solid transparent; background: transparent; color: #aab1ce; border-radius: 10px; padding: 8px 15px; cursor: pointer; font-size: 12px; font-weight: 700; display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; transition: .18s; }
+    .sa-tab:hover { color: #fff; background: rgba(255,255,255,.04); }
+    .sa-tab.is-active { color: #17112f; background: linear-gradient(100deg, #d6c8ff, #bfd3ff); box-shadow: 0 4px 14px rgba(136, 132, 255, .16); }
+    .sa-tab .count { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,.08); color: inherit; }
+    .sa-pane { margin-top: 16px; animation: saIn .22s ease; }
+    @@keyframes saIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .sa-card { border: 1px solid var(--sa-line); background: var(--sa-panel); border-radius: 20px; padding: 21px; min-width: 0; }
+    .sa-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 15px; }
+    .sa-card-head h2 { font-size: 15px; font-weight: 750; margin: 0 0 4px; color: #f1f1ff; }
+    .sa-card-head p { margin: 0; color: var(--sa-muted); font-size: 11px; line-height: 1.7; }
+    .sa-card-head .bi { color: #b8acf8; }
+    .sa-form-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: 16px; align-items: start; }
+    .sa-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .sa-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 14px; border-radius: 13px; background: rgba(167,139,250,.08); border: 1px solid rgba(196,181,253,.13); margin-bottom: 16px; }
+    .sa-switch-row strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .sa-switch-row small { color: var(--sa-muted); font-size: 11px; line-height: 1.55; display: block; }
+    .sa-switch { position: relative; display: inline-flex; flex: none; }
+    .sa-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .sa-switch span { width: 43px; height: 25px; border-radius: 99px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.1); display: block; position: relative; cursor: pointer; transition: .2s; }
+    .sa-switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+    .sa-switch input:checked + span { background: linear-gradient(100deg, #34d399, #5eead4); border-color: transparent; }
+    .sa-switch input:checked + span::after { transform: translateX(18px); }
+    .sa-switch input:focus-visible + span { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+    .sa-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .sa-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .sa-field > label, .sa-field > .sa-label { font-size: 11px; color: #cfd3ec; font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sa-field small { color: #7f88ae; font-size: 10px; line-height: 1.55; }
+    .sa-input, .sa-select, .sa-textarea { width: 100%; color: #f3f2ff; background: rgba(5, 8, 21, .43); border: 1px solid rgba(207, 212, 255, .15); border-radius: 10px; padding: 9px 11px; outline: none; transition: border-color .18s, box-shadow .18s; font-size: 12px !important; line-height: 1.5; }
+    .sa-input:hover, .sa-select:hover, .sa-textarea:hover { border-color: rgba(207, 212, 255, .27); }
+    .sa-input:focus, .sa-select:focus, .sa-textarea:focus { border-color: rgba(167, 139, 250, .8); box-shadow: 0 0 0 3px rgba(167, 139, 250, .12); }
+    .sa-input:disabled { opacity: .55; }
+    .sa-input[type="number"] { font-variant-numeric: tabular-nums; }
+    .sa-textarea { min-height: 116px; resize: vertical; }
+    .sa-select { appearance: auto; }
+    .sa-select option { background: #171b32; color: #f0f1ff; }
+    .sa-counter { color: #7f88ae; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .sa-counter.is-over { color: var(--sa-red); }
+    .sa-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 14px 18px; border: 1px solid var(--sa-line); border-radius: 15px; background: rgba(10, 13, 29, .62); }
+    .sa-save-state { font-size: 11px; color: var(--sa-muted); display: flex; align-items: center; gap: 7px; line-height: 1.55; }
+    .sa-save-state .dot { width: 6px; height: 6px; background: #6b7398; border-radius: 50%; }
+    .sa-save-state.is-dirty { color: var(--sa-amber); }
+    .sa-save-state.is-dirty .dot { background: var(--sa-amber); box-shadow: 0 0 0 3px rgba(252,211,77,.1); }
+    .sa-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sa-hintbox { margin-top: 14px; display: flex; gap: 9px; padding: 10px 12px; border-radius: 11px; background: rgba(103, 232, 249, .045); border: 1px solid rgba(103, 232, 249, .12); color: #9fcbd9; font-size: 10px; line-height: 1.7; }
+    .sa-hintbox i { color: #7dd3fc; margin-top: 2px; }
+    .sa-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 13px; }
+    .sa-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .sa-search { position: relative; }
+    .sa-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #8f98bc; font-size: 12px; pointer-events: none; }
+    .sa-search .sa-input { padding-left: 29px; width: 210px; max-width: 100%; }
+    .sa-filters .sa-select { width: auto; min-width: 108px; }
+    .sa-table-wrap { border: 1px solid var(--sa-line); border-radius: 13px; overflow: auto; background: rgba(5, 8, 21, .23); }
+    .sa-table { width: 100%; border-collapse: collapse; min-width: 830px; font-size: 12px; }
+    .sa-table th { text-align: left; padding: 11px 12px; color: #898fae; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; font-weight: 700; background: rgba(255,255,255,.025); border-bottom: 1px solid var(--sa-line); white-space: nowrap; }
+    .sa-table td { padding: 12px; border-bottom: 1px solid rgba(207, 212, 255, .07); vertical-align: middle; color: #d8dcf0; line-height: 1.55; }
+    .sa-table tr:last-child td { border-bottom: 0; }
+    .sa-table tbody tr:hover { background: rgba(167, 139, 250, .035); }
+    .sa-user { display: flex; align-items: center; gap: 9px; min-width: 150px; }
+    .sa-avatar { width: 29px; height: 29px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #e7dbff; background: linear-gradient(145deg, rgba(167,139,250,.26), rgba(103,232,249,.13)); border: 1px solid rgba(255,255,255,.08); flex: none; }
+    .sa-user strong { display: block; color: #f3f1ff; font-weight: 650; font-size: 12px; }
+    .sa-user small { color: #858dad; font-size: 10px; }
+    .sa-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; border: 1px solid rgba(207,212,255,.12); padding: 3px 8px; font-size: 10px; font-weight: 650; color: #bec5df; background: rgba(207,212,255,.055); white-space: nowrap; }
+    .sa-badge.is-green { color: #86efc3; border-color: rgba(52,211,153,.18); background: rgba(52,211,153,.09); }
+    .sa-badge.is-violet { color: #d8c8ff; border-color: rgba(167,139,250,.2); background: rgba(167,139,250,.11); }
+    .sa-badge.is-red { color: #fda4af; border-color: rgba(251,113,133,.2); background: rgba(251,113,133,.09); }
+    .sa-badge.is-amber { color: #fde68a; border-color: rgba(251,191,36,.18); background: rgba(251,191,36,.08); }
+    .sa-badge.is-cyan { color: #a5f3fc; border-color: rgba(103,232,249,.17); background: rgba(103,232,249,.07); }
+    .sa-mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #b9c0df; }
+    .sa-muted { color: #858dad !important; }
+    .sa-truncate { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .sa-note-cell { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #a7afcf; }
+    .sa-table-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; color: var(--sa-muted); font-size: 11px; }
+    .sa-pagination { display: flex; gap: 6px; align-items: center; }
+    .sa-empty { text-align: center !important; color: #8b93b3 !important; padding: 36px 14px !important; font-size: 12px; }
+    .sa-empty i { display: block; font-size: 28px; color: rgba(167, 139, 250, .45); margin-bottom: 7px; }
+    .sa-loading, .sa-error { border: 1px solid var(--sa-line); border-radius: 22px; background: var(--sa-panel); padding: 65px 20px; text-align: center; color: #b8bfdc; font-size: 13px; line-height: 1.8; }
+    .sa-spinner { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(167,139,250,.25); border-top-color: #c4b5fd; animation: saSpin .8s linear infinite; vertical-align: -4px; margin-right: 7px; }
+    @@keyframes saSpin { to { transform: rotate(360deg); } }
+    .sa-error i { display: block; font-size: 30px; color: var(--sa-red); margin-bottom: 7px; }
+    .sa-error strong { display: block; color: #fff; margin-bottom: 4px; }
+    .sa-toast { position: fixed; right: 24px; bottom: 26px; z-index: 11000; max-width: min(420px, calc(100vw - 32px)); padding: 11px 15px; border-radius: 12px; background: #1b2140; color: #f3f1ff; border: 1px solid rgba(167,139,250,.28); box-shadow: 0 14px 38px rgba(0,0,0,.42); font-size: 12px; line-height: 1.65; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
+    .sa-toast.is-shown { opacity: 1; transform: none; }
+    .sa-toast.is-success { border-color: rgba(110, 231, 183, .27); color: #d1fae5; }
+    .sa-toast.is-error { border-color: rgba(253, 164, 175, .3); color: #ffe4e6; }
+    .sa-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 4, 14, .74); backdrop-filter: blur(7px); }
+    .sa-modal[hidden] { display: none !important; }
+    .sa-dialog { width: min(560px, 100%); max-height: min(86vh, 850px); overflow: auto; border-radius: 20px; border: 1px solid rgba(207,212,255,.17); background: #151a30; color: var(--sa-text); box-shadow: 0 30px 100px rgba(0,0,0,.6); padding: 22px; }
+    .sa-dialog.is-wide { width: min(900px, 100%); }
+    .sa-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .sa-dialog-head h3 { margin: 0 0 4px; font-size: 17px; font-weight: 750; color: #fff; }
+    .sa-dialog-head p { margin: 0; color: var(--sa-muted); font-size: 11px; line-height: 1.6; }
+    .sa-icon-btn { border: 1px solid transparent; background: rgba(255,255,255,.05); color: #cbd0e8; width: 30px; height: 30px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .sa-icon-btn:hover { background: rgba(255,255,255,.11); color: #fff; }
+    .sa-dialog-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--sa-line); flex-wrap: wrap; }
+    .sa-dialog-footer .spacer { flex: 1; }
+    .sa-dialog .sa-field { margin-bottom: 13px; }
+    .sa-check-field { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border-radius: 11px; background: rgba(251, 113, 133, .055); border: 1px solid rgba(251, 113, 133, .14); margin-bottom: 13px; }
+    .sa-check-field input { margin-top: 2px; accent-color: #fb7185; }
+    .sa-check-field strong { display: block; font-size: 12px; margin-bottom: 2px; }
+    .sa-check-field small { color: #aab1cd; font-size: 10px; line-height: 1.55; }
+    .sa-record-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .sa-meta { border: 1px solid var(--sa-line); border-radius: 10px; background: rgba(255,255,255,.025); padding: 9px 10px; min-width: 0; }
+    .sa-meta span { display: block; color: #838cab; font-size: 10px; margin-bottom: 3px; }
+    .sa-meta strong { display: block; font-size: 11px; color: #edf0ff; font-weight: 650; overflow-wrap: anywhere; line-height: 1.55; }
+    .sa-detail-section { margin-top: 13px; }
+    .sa-detail-section h4 { font-size: 11px; color: #c9c2f6; margin: 0 0 7px; font-weight: 700; letter-spacing: .04em; display: flex; align-items: center; gap: 6px; }
+    .sa-pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 11px 12px; border-radius: 10px; background: rgba(5,8,21,.44); border: 1px solid var(--sa-line); color: #d9ddf2; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Microsoft YaHei", monospace; font-size: 11px; line-height: 1.8; }
+    .sa-pre.is-error { color: #fecdd3; border-color: rgba(251,113,133,.18); background: rgba(251,113,133,.055); }
+    .sa-problem-card { border: 1px solid var(--sa-line); border-radius: 12px; padding: 12px; margin-top: 8px; background: rgba(255,255,255,.025); }
+    .sa-problem-card .q { font-size: 12px; color: #f0efff; font-weight: 650; line-height: 1.7; margin-bottom: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sa-problem-card .a { white-space: pre-wrap; overflow-wrap: anywhere; color: #cdd3eb; font-size: 12px; line-height: 1.8; }
+    .sa-problem-card .err { color: #fda4af; font-size: 11px; line-height: 1.7; margin-top: 6px; }
+    .sa-empty-detail { color: #8d96b5; font-size: 11px; padding: 8px 0; }
+    @@media (max-width: 1120px) {
+        .sa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sa-form-grid { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 660px) {
+        .sa-page { padding: 12px 10px 50px; }
+        .sa-hero { padding: 22px 18px; border-radius: 19px; }
+        .sa-card { padding: 15px; border-radius: 16px; }
+        .sa-hero-side { width: 100%; }
+        .sa-hero-side .sa-btn { flex: 1; }
+        .sa-grid-2 { grid-template-columns: 1fr; }
+        .sa-stats { gap: 8px; }
+        .sa-stat { padding: 13px; }
+        .sa-stat strong { font-size: 24px; }
+        .sa-form-actions { padding: 12px; }
+        .sa-search .sa-input { width: 100%; }
+        .sa-search { width: 100%; }
+        .sa-filter { width: 100%; }
+        .sa-filters .sa-select { flex: 1; }
+        .sa-record-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sa-dialog { padding: 17px; border-radius: 17px; }
+        .sa-toast { right: 16px; bottom: 16px; }
+    }
+</style>
+
+<div class="sa-page" id="solverAdmin">
+    <div style="display:none" aria-hidden="true">@Html.AntiForgeryToken()</div>
+    <div class="sa-loading" id="saLoading"><span class="sa-spinner"></span>正在加载智能拍题管理数据…</div>
+    <div class="sa-error" id="saError" hidden>
+        <i class="bi bi-wifi-off"></i>
+        <strong>暂时未能加载数据</strong>
+        <span id="saErrorText">请稍后重试。</span>
+        <div style="margin-top:14px"><button type="button" class="sa-btn sa-btn-primary" id="saRetryBtn"><i class="bi bi-arrow-clockwise"></i> 重新加载</button></div>
+    </div>
+
+    <div id="saContent" hidden>
+        <header class="sa-hero">
+            <div>
+                <div class="sa-eyebrow"><i class="bi bi-sliders2"></i>&nbsp; SOLVER CONTROL CENTER</div>
+                <h1>智能拍题控制台</h1>
+                <p>统一管理拍题的开放状态、额度与内容要求；为特定用户设置独立策略，并通过完整记录追溯每一次识别与解答。保存后立即对新请求生效。</p>
+            </div>
+            <div class="sa-hero-side">
+                <span class="sa-pill" id="saGlobalPill"><span class="dot"></span><span id="saGlobalText">读取中</span></span>
+                <button type="button" class="sa-btn" id="saRefreshBtn"><i class="bi bi-arrow-clockwise"></i> 刷新数据</button>
+                <a class="sa-btn" href="/Admin/Dashboard"><i class="bi bi-grid"></i> 管理后台</a>
+            </div>
+        </header>
+
+        <section class="sa-stats" aria-label="今日使用概览">
+            <div class="sa-stat">
+                <div class="sa-stat-top"><span>今日使用请求</span><i class="bi bi-activity"></i></div>
+                <strong id="statTodayRequests">0</strong>
+                <small>累计请求 <span id="statTotalRequests">0</span> 次</small>
+            </div>
+            <div class="sa-stat">
+                <div class="sa-stat-top"><span>今日成功解答</span><i class="bi bi-check2-circle"></i></div>
+                <strong id="statTodaySuccess">0</strong>
+                <small>部分成功 <span id="statTodayPartial">0</span> · 失败 <span id="statTodayFailed">0</span></small>
+            </div>
+            <div class="sa-stat">
+                <div class="sa-stat-top"><span>今日消耗次数</span><i class="bi bi-lightning-charge"></i></div>
+                <strong id="statTodayQuota">0</strong>
+                <small>累计消耗 <span id="statTotalQuota">0</span> 次</small>
+            </div>
+            <div class="sa-stat">
+                <div class="sa-stat-top"><span>今日活跃用户</span><i class="bi bi-people"></i></div>
+                <strong id="statTodayActive">0</strong>
+                <small>今日 Token <span id="statTodayTokens">0</span></small>
+            </div>
+        </section>
+        <div class="sa-totals">
+            <span><i class="bi bi-journal-check"></i> 累计解答 <b id="statTotalSolved">0</b> 道 · 识别题目 <b id="statTotalQuestions">0</b> 道</span>
+            <span>累计 Token <b id="statTotalTokens">0</b></span>
+            <span>存储 <b id="saStorage">—</b></span>
+            <span>服务器时间 <b id="saServerTime">—</b></span>
+        </div>
+
+        <nav class="sa-tabs" role="tablist" aria-label="智能拍题管理模块">
+            <button type="button" class="sa-tab is-active" role="tab" aria-selected="true" data-tab="settings"><i class="bi bi-toggles2"></i> 功能与内容</button>
+            <button type="button" class="sa-tab" role="tab" aria-selected="false" data-tab="policies"><i class="bi bi-people"></i> 用户与限制 <span class="count" id="saPolicyTabCount">0</span></button>
+            <button type="button" class="sa-tab" role="tab" aria-selected="false" data-tab="records"><i class="bi bi-clock-history"></i> 使用记录 <span class="count" id="saRecordTabCount">0</span></button>
+        </nav>
+
+        <section class="sa-pane" data-pane="settings" role="tabpanel">
+            <form id="settingsForm" novalidate>
+                <div class="sa-form-grid">
+                    <div class="sa-stack">
+                        <div class="sa-card">
+                            <div class="sa-card-head">
+                                <div><h2><i class="bi bi-power"></i> 开放状态与额度</h2><p>控制拍题入口是否可用，以及每位用户每天最多可以使用多少次。</p></div>
+                            </div>
+                            <div class="sa-switch-row">
+                                <div><strong>开放智能拍题</strong><small>关闭后所有普通用户无法发起新的识别与提问，管理员配置仍然可见。</small></div>
+                                <label class="sa-switch" title="切换开放状态"><input type="checkbox" id="isEnabled" /><span></span></label>
+                            </div>
+                            <div class="sa-grid-2">
+                                <div class="sa-field">
+                                    <label for="dailyLimit">全站每日次数</label>
+                                    <input class="sa-input" id="dailyLimit" type="number" min="0" max="1000" step="1" inputmode="numeric" />
+                                    <small>0 表示全站不限次数；达到上限后当天不可再用。</small>
+                                </div>
+                                <div class="sa-field">
+                                    <label for="maxQuestionsPerRequest">单次最多题目数</label>
+                                    <input class="sa-input" id="maxQuestionsPerRequest" type="number" min="1" max="20" step="1" inputmode="numeric" />
+                                    <small>1–20 道，超过部分不会发送给 AI，也不额外扣次。</small>
+                                </div>
+                                <div class="sa-field">
+                                    <label for="maxImageSizeMb">图片大小上限（MB）</label>
+                                    <input class="sa-input" id="maxImageSizeMb" type="number" min="1" max="20" step="1" inputmode="numeric" />
+                                    <small>1–20 MB，上传时前后端都会检查文件大小与图片格式。</small>
+                                </div>
+                                <div class="sa-field">
+                                    <label for="maxQuestionChars">单题文字上限</label>
+                                    <input class="sa-input" id="maxQuestionChars" type="number" min="200" max="6000" step="50" inputmode="numeric" />
+                                    <small>200–6000 字；拍照识别出的单题也会按此上限截断。</small>
+                                </div>
+                                <div class="sa-field">
+                                    <label for="maxTokensPerQuestion">单题回答 Token 上限</label>
+                                    <input class="sa-input" id="maxTokensPerQuestion" type="number" min="300" max="4000" step="100" inputmode="numeric" />
+                                    <small>300–4000。值越大越详尽，同时响应更慢、Token 消耗更高。</small>
+                                </div>
+                            </div>
+                            <div class="sa-hintbox"><i class="bi bi-info-circle"></i><span>每张图片最多按配置题数识别并解答，一次上传只扣一次次数；全部识别／解答失败、维护关闭、被暂停或次数不足时均不扣次。部分题目成功仍按一次计算。</span></div>
+                        </div>
+                        <div class="sa-card">
+                            <div class="sa-card-head">
+                                <div><h2><i class="bi bi-journals"></i> 学科与学段范围</h2><p>告诉 AI 当前支持哪些学科和学生学段，范围外的题目应明确说明无法作答。</p></div>
+                            </div>
+                            <div class="sa-field" style="margin-bottom:13px">
+                                <label for="subjectScope"><span>支持学科</span><span class="sa-counter" id="subjectScopeCount">0 / 200</span></label>
+                                <input class="sa-input" id="subjectScope" type="text" maxlength="200" placeholder="例如：数学、物理、化学" />
+                                <small>2–200 个字符，建议用顿号或逗号分隔。</small>
+                            </div>
+                            <div class="sa-field">
+                                <label for="gradeScope"><span>适用学段</span><span class="sa-counter" id="gradeScopeCount">0 / 100</span></label>
+                                <input class="sa-input" id="gradeScope" type="text" maxlength="100" placeholder="例如：小学、初中、高中" />
+                                <small>2–100 个字符。</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sa-stack">
+                        <div class="sa-card">
+                            <div class="sa-card-head">
+                                <div><h2><i class="bi bi-stars"></i> AI 解答内容要求</h2><p>这段要求会作为系统提示词的核心部分发送给模型，决定讲解方式、格式与严谨程度。</p></div>
+                            </div>
+                            <div class="sa-field">
+                                <label for="answerRequirements"><span>解答要求</span><span class="sa-counter" id="answerRequirementsCount">0 / 2000</span></label>
+                                <textarea class="sa-textarea" id="answerRequirements" rows="11" maxlength="2000" spellcheck="false"></textarea>
+                                <small>20–2000 个字符。建议要求先分析已知条件，再分步推理，最后在「答案：」一行给出结论；系统会另外附加不可覆盖的安全边界与输出约定。</small>
+                            </div>
+                        </div>
+                        <div class="sa-card">
+                            <div class="sa-card-head">
+                                <div><h2><i class="bi bi-megaphone"></i> 前台使用须知</h2><p>显示在智能拍题页面顶部，用于向用户说明拍摄建议、计费方式与学术诚信提醒。</p></div>
+                            </div>
+                            <div class="sa-field">
+                                <label for="userNotice"><span>用户可见提示</span><span class="sa-counter" id="userNoticeCount">0 / 500</span></label>
+                                <textarea class="sa-textarea" id="userNotice" rows="6" maxlength="500"></textarea>
+                                <small>最多 500 个字符；留空则前台不显示须知。</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sa-form-actions">
+                    <div class="sa-save-state" id="saSaveState"><span class="dot"></span><span id="saSaveStateText">正在读取配置…</span></div>
+                    <div class="sa-action-row">
+                        <button type="button" class="sa-btn" id="saDefaultsBtn"><i class="bi bi-arrow-counterclockwise"></i> 填入默认内容</button>
+                        <button type="submit" class="sa-btn sa-btn-primary" id="saSaveSettingsBtn"><i class="bi bi-check2"></i> 保存并立即生效</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="sa-pane" data-pane="policies" role="tabpanel" hidden>
+            <div class="sa-card">
+                <div class="sa-card-head">
+                    <div><h2><i class="bi bi-people"></i> 用户与限制</h2><p>在全局额度之上为单个用户设置独立每日次数、暂停拍题权限或添加管理员备注。清除全部策略后自动跟随全站。</p></div>
+                    <button type="button" class="sa-btn sa-btn-sm" id="saPolicyRefreshBtn"><i class="bi bi-arrow-clockwise"></i> 刷新用户</button>
+                </div>
+                <div class="sa-toolbar">
+                    <div class="sa-search"><i class="bi bi-search"></i><input type="search" class="sa-input" id="policySearch" placeholder="搜索用户名或用户 ID" autocomplete="off" /></div>
+                    <div class="sa-filters">
+                        <select class="sa-select" id="policyFilter" aria-label="筛选用户策略">
+                            <option value="all">全部用户</option>
+                            <option value="configured">已配置专属策略</option>
+                            <option value="override">有独立额度</option>
+                            <option value="blocked">已暂停拍题</option>
+                            <option value="default">仅跟随全站</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="sa-table-wrap">
+                    <table class="sa-table">
+                        <thead><tr><th>用户</th><th>账号状态</th><th>每日额度</th><th>拍题策略</th><th>管理员备注</th><th>最近更新</th><th>操作</th></tr></thead>
+                        <tbody id="policyTbody"></tbody>
+                    </table>
+                </div>
+                <div class="sa-table-foot">
+                    <span id="policyFootText">—</span>
+                    <span><i class="bi bi-shield-check"></i> 个人策略优先于全站每日次数；暂停后立即禁止新请求</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="sa-pane" data-pane="records" role="tabpanel" hidden>
+            <div class="sa-card">
+                <div class="sa-card-head">
+                    <div><h2><i class="bi bi-clock-history"></i> 使用记录</h2><p>查看每一次拍照解题、文字提问与步骤讲解的结果、扣次情况与 Token 用量；可打开详情核对识别文本和 AI 解答。</p></div>
+                    <button type="button" class="sa-btn sa-btn-sm" id="saRecordRefreshBtn"><i class="bi bi-arrow-clockwise"></i> 刷新记录</button>
+                </div>
+                <div class="sa-toolbar">
+                    <div class="sa-search"><i class="bi bi-search"></i><input type="search" class="sa-input" id="recordSearch" placeholder="搜索用户、来源或错误信息" autocomplete="off" /></div>
+                    <div class="sa-filters">
+                        <select class="sa-select" id="recordTypeFilter" aria-label="筛选请求类型">
+                            <option value="all">全部类型</option>
+                            <option value="upload">拍照解题</option>
+                            <option value="ask">文字提问</option>
+                            <option value="explain">步骤讲解</option>
+                        </select>
+                        <select class="sa-select" id="recordStatusFilter" aria-label="筛选请求结果">
+                            <option value="all">全部结果</option>
+                            <option value="success">成功</option>
+                            <option value="partial">部分成功</option>
+                            <option value="failed">失败</option>
+                        </select>
+                        <select class="sa-select" id="recordQuotaFilter" aria-label="筛选扣次情况">
+                            <option value="all">全部扣次情况</option>
+                            <option value="consumed">已扣次数</option>
+                            <option value="free">未扣次数</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="sa-table-wrap">
+                    <table class="sa-table">
+                        <thead><tr><th>记录</th><th>时间</th><th>用户</th><th>类型</th><th>来源 / 内容</th><th>结果</th><th>扣次</th><th>Tokens</th><th>耗时</th><th>操作</th></tr></thead>
+                        <tbody id="recordTbody"></tbody>
+                    </table>
+                </div>
+                <div class="sa-table-foot">
+                    <span id="recordFootText">—</span>
+                    <div class="sa-pagination">
+                        <button type="button" class="sa-btn sa-btn-sm" id="recordPrevBtn"><i class="bi bi-chevron-left"></i> 上一页</button>
+                        <span id="recordPageText" class="sa-mono">1 / 1</span>
+                        <button type="button" class="sa-btn sa-btn-sm" id="recordNextBtn">下一页 <i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="sa-toast" id="saToast" role="status" aria-live="polite"></div>
+
+    <div class="sa-modal" id="policyModal" hidden role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+        <div class="sa-dialog">
+            <div class="sa-dialog-head">
+                <div><h3 id="policyModalTitle">调整用户策略</h3><p id="policyModalSubtitle">—</p></div>
+                <button type="button" class="sa-icon-btn" data-close-modal="policyModal" aria-label="关闭"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="sa-field">
+                <label for="policyLimitMode">每日次数策略</label>
+                <select class="sa-select" id="policyLimitMode">
+                    <option value="follow">跟随全站默认额度</option>
+                    <option value="unlimited">不限次数（独立额度）</option>
+                    <option value="custom">自定义每日次数</option>
+                </select>
+                <small>全站额度调整后，选择“跟随全站”的用户会自动使用最新值。</small>
+            </div>
+            <div class="sa-field" id="policyCustomWrap" hidden>
+                <label for="policyLimitCustom">自定义每日次数</label>
+                <input class="sa-input" id="policyLimitCustom" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="1–1000" />
+                <small>输入 1–1000；如需不限次数，请在上一项直接选择“不限次数”。按自然日重新计算。</small>
+            </div>
+            <label class="sa-check-field" for="policyBlocked">
+                <input type="checkbox" id="policyBlocked" />
+                <span><strong>暂停该用户的智能拍题权限</strong><small>勾选后该用户立即无法发起拍题、提问或步骤讲解，即使仍有剩余次数。取消勾选即可恢复。</small></span>
+            </label>
+            <div class="sa-field">
+                <label for="policyNote"><span>管理员备注</span><span class="sa-counter" id="policyNoteCount">0 / 200</span></label>
+                <textarea class="sa-textarea" id="policyNote" rows="3" maxlength="200" placeholder="选填，仅管理员可见"></textarea>
+                <small>最多 200 个字符。清空额度、取消暂停并删除备注后保存，即恢复跟随全站策略。</small>
+            </div>
+            <div class="sa-dialog-footer">
+                <button type="button" class="sa-btn sa-btn-link" id="policyResetBtn"><i class="bi bi-arrow-counterclockwise"></i> 恢复跟随全站</button>
+                <span class="spacer"></span>
+                <button type="button" class="sa-btn" data-close-modal="policyModal">取消</button>
+                <button type="button" class="sa-btn sa-btn-primary" id="policySaveBtn"><i class="bi bi-check2"></i> 保存策略</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sa-modal" id="recordModal" hidden role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
+        <div class="sa-dialog is-wide">
+            <div class="sa-dialog-head">
+                <div><h3 id="recordModalTitle">使用记录详情</h3><p>查看本次请求的完整识别文本、题目与 AI 解答内容。</p></div>
+                <button type="button" class="sa-icon-btn" data-close-modal="recordModal" aria-label="关闭"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div id="recordDetail"><div class="sa-loading" style="border:0;padding:35px 10px"><span class="sa-spinner"></span>正在读取记录…</div></div>
+            <div class="sa-dialog-footer">
+                <button type="button" class="sa-btn sa-btn-danger" id="recordModalDeleteBtn"><i class="bi bi-trash3"></i> 删除此记录</button>
+                <span class="spacer"></span>
+                <button type="button" class="sa-btn" data-close-modal="recordModal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        "use strict";
+
+        const DEFAULTS = @Html.Raw(defaultsJson);
+        const PAGE_SIZE = 12;
+        const tokenNode = document.querySelector('input[name="__RequestVerificationToken"]');
+        const antiForgeryToken = tokenNode ? tokenNode.value : "";
+
+        const state = {
+            data: null,
+            tab: "settings",
+            policyUserId: null,
+            detailRecordId: null,
+            recordPage: 1,
+            loading: false,
+            formBaseline: "",
+            settingsSaving: false,
+            policySaving: false
+        };
+
+        const $ = id => document.getElementById(id);
+        const numberFormat = new Intl.NumberFormat("zh-CN");
+
+        function make(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = String(text);
+            return node;
+        }
+
+        function append(parent, ...children) {
+            children.forEach(function (child) {
+                if (child === null || child === undefined) return;
+                parent.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+            });
+            return parent;
+        }
+
+        function icon(name) {
+            return make("i", "bi " + name);
+        }
+
+        function formatInt(value) {
+            const n = Number(value);
+            return numberFormat.format(Number.isFinite(n) ? n : 0);
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value).replace("T", " ").slice(0, 16);
+            const pad = n => String(n).padStart(2, "0");
+            return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + " " + pad(date.getHours()) + ":" + pad(date.getMinutes());
+        }
+
+        function formatDuration(ms) {
+            const n = Number(ms) || 0;
+            if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1) + " s";
+            return n + " ms";
+        }
+
+        function formatBytes(bytes) {
+            const n = Number(bytes) || 0;
+            if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + " MB";
+            if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+            return n + " B";
+        }
+
+        function typeLabel(type) {
+            if (type === "upload") return "拍照解题";
+            if (type === "ask") return "文字提问";
+            if (type === "explain") return "步骤讲解";
+            return type || "—";
+        }
+
+        function typeIcon(type) {
+            if (type === "upload") return "bi-camera";
+            if (type === "ask") return "bi-chat-left-text";
+            if (type === "explain") return "bi-list-ol";
+            return "bi-dot";
+        }
+
+        function statusMeta(status) {
+            if (status === "success") return { label: "成功", cls: "is-green" };
+            if (status === "partial") return { label: "部分成功", cls: "is-amber" };
+            return { label: "失败", cls: "is-red" };
+        }
+
+        let toastTimer = null;
+        function showToast(message, kind) {
+            if (!message) return;
+            const toast = $("saToast");
+            toast.textContent = message;
+            toast.className = "sa-toast is-shown" + (kind ? " is-" + kind : "");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { toast.classList.remove("is-shown"); }, kind === "error" ? 5200 : 3200);
+        }
+
+        function redirectToLogin(message) {
+            showToast(message || "管理员登录已失效，请重新登录。", "error");
+            setTimeout(function () { window.location.href = "/Auth/Login?returnUrl=%2FAdmin%2FSolver"; }, 1100);
+        }
+
+        async function api(url, options) {
+            const opts = Object.assign({ credentials: "same-origin", headers: { "Accept": "application/json" } }, options || {});
+            opts.headers = Object.assign({}, opts.headers || {});
+            if (opts.body && typeof opts.body !== "string") {
+                opts.headers["Content-Type"] = "application/json";
+                opts.body = JSON.stringify(opts.body);
+            }
+            if (opts.method === "POST") opts.headers["RequestVerificationToken"] = antiForgeryToken;
+
+            let response;
+            try { response = await fetch(url, opts); }
+            catch (error) { throw new Error("网络连接失败，请检查网络后重试。"); }
+
+            let data = null;
+            try { data = await response.json(); } catch (error) { data = null; }
+            if (response.status === 401) {
+                const msg = (data && data.message) || "管理员登录已失效，请重新登录。";
+                redirectToLogin(msg);
+                throw new Error(msg);
+            }
+            if (!response.ok || !data || data.success === false) {
+                throw new Error((data && data.message) || ("请求失败（HTTP " + response.status + "），请稍后重试。"));
+            }
+            return data;
+        }
+
+        function switchTab(tab) {
+            state.tab = tab;
+            document.querySelectorAll(".sa-tab").forEach(function (button) {
+                const active = button.dataset.tab === tab;
+                button.classList.toggle("is-active", active);
+                button.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            document.querySelectorAll(".sa-pane").forEach(function (pane) {
+                pane.hidden = pane.dataset.pane !== tab;
+            });
+        }
+
+        document.querySelectorAll(".sa-tab").forEach(function (button) {
+            button.addEventListener("click", function () { switchTab(button.dataset.tab); });
+        });
+
+        function renderStats() {
+            const s = state.data.stats || {};
+            $("statTodayRequests").textContent = formatInt(s.todayRequests);
+            $("statTotalRequests").textContent = formatInt(s.totalRequests);
+            $("statTodaySuccess").textContent = formatInt(s.todaySuccess);
+            $("statTodayPartial").textContent = formatInt(s.todayPartial);
+            $("statTodayFailed").textContent = formatInt(s.todayFailed);
+            $("statTodayQuota").textContent = formatInt(s.todayQuotaConsumed);
+            $("statTotalQuota").textContent = formatInt(s.totalQuotaConsumed);
+            $("statTodayActive").textContent = formatInt(s.todayActiveUsers);
+            const todayTokens = (Number(s.todayPromptTokens) || 0) + (Number(s.todayCompletionTokens) || 0);
+            const totalTokens = (Number(s.totalPromptTokens) || 0) + (Number(s.totalCompletionTokens) || 0);
+            $("statTodayTokens").textContent = formatInt(todayTokens);
+            $("statTotalTokens").textContent = formatInt(totalTokens);
+            $("statTotalSolved").textContent = formatInt(s.totalSolved);
+            $("statTotalQuestions").textContent = formatInt(s.totalQuestions);
+            $("saStorage").textContent = state.data.storage === "turso" ? "Turso 云端数据库" : (state.data.storage === "local" ? "本地 SQLite" : (state.data.storage || "—"));
+            $("saServerTime").textContent = formatDate(state.data.serverTime);
+        }
+
+        function renderGlobalPill() {
+            const settings = state.data.settings || {};
+            const pill = $("saGlobalPill");
+            pill.classList.toggle("is-off", !settings.isEnabled);
+            $("saGlobalText").textContent = settings.isEnabled ? "拍题服务开放中" : "拍题服务已关闭";
+        }
+
+        function payloadFromSettings(s) {
+            return {
+                id: 1,
+                isEnabled: !!s.isEnabled,
+                dailyLimit: Number(s.dailyLimit) || 0,
+                maxQuestionsPerRequest: Number(s.maxQuestionsPerRequest) || 1,
+                maxImageSizeMb: Number(s.maxImageSizeMb) || 1,
+                maxQuestionChars: Number(s.maxQuestionChars) || 200,
+                maxTokensPerQuestion: Number(s.maxTokensPerQuestion) || 300,
+                subjectScope: String(s.subjectScope || ""),
+                gradeScope: String(s.gradeScope || ""),
+                userNotice: String(s.userNotice || ""),
+                answerRequirements: String(s.answerRequirements || "")
+            };
+        }
+
+        function payloadFromForm() {
+            return {
+                id: 1,
+                isEnabled: $("isEnabled").checked,
+                dailyLimit: Number($("dailyLimit").value),
+                maxQuestionsPerRequest: Number($("maxQuestionsPerRequest").value),
+                maxImageSizeMb: Number($("maxImageSizeMb").value),
+                maxQuestionChars: Number($("maxQuestionChars").value),
+                maxTokensPerQuestion: Number($("maxTokensPerQuestion").value),
+                subjectScope: $("subjectScope").value,
+                gradeScope: $("gradeScope").value,
+                userNotice: $("userNotice").value,
+                answerRequirements: $("answerRequirements").value
+            };
+        }
+
+        function updateCounter(id, counterId, max) {
+            const len = $(id).value.length;
+            const counter = $(counterId);
+            counter.textContent = len + " / " + max;
+            counter.classList.toggle("is-over", len > max);
+        }
+
+        function updateSettingsCounters() {
+            updateCounter("subjectScope", "subjectScopeCount", 200);
+            updateCounter("gradeScope", "gradeScopeCount", 100);
+            updateCounter("userNotice", "userNoticeCount", 500);
+            updateCounter("answerRequirements", "answerRequirementsCount", 2000);
+        }
+
+        function updateDirtyState() {
+            if (!state.data) return;
+            const dirty = JSON.stringify(payloadFromForm()) !== state.formBaseline;
+            const indicator = $("saSaveState");
+            indicator.classList.toggle("is-dirty", dirty);
+            $("saSaveStateText").textContent = dirty ? "有尚未保存的更改 · 保存后对新请求生效" : "当前配置已保存，与线上生效版本一致";
+            $("saSaveSettingsBtn").disabled = state.settingsSaving || !dirty;
+            $("saDefaultsBtn").disabled = state.settingsSaving;
+            $("isEnabled").disabled = state.settingsSaving;
+        }
+
+        function fillSettingsForm(s) {
+            $("isEnabled").checked = !!s.isEnabled;
+            $("dailyLimit").value = s.dailyLimit ?? 0;
+            $("maxQuestionsPerRequest").value = s.maxQuestionsPerRequest ?? 1;
+            $("maxImageSizeMb").value = s.maxImageSizeMb ?? 1;
+            $("maxQuestionChars").value = s.maxQuestionChars ?? 200;
+            $("maxTokensPerQuestion").value = s.maxTokensPerQuestion ?? 300;
+            $("subjectScope").value = s.subjectScope || "";
+            $("gradeScope").value = s.gradeScope || "";
+            $("userNotice").value = s.userNotice || "";
+            $("answerRequirements").value = s.answerRequirements || "";
+            updateSettingsCounters();
+            updateDirtyState();
+        }
+
+        function renderSettings() {
+            const s = state.data.settings || {};
+            state.formBaseline = JSON.stringify(payloadFromSettings(s));
+            fillSettingsForm(s);
+            $("saSaveStateText").textContent = "当前配置已保存，与线上生效版本一致";
+        }
+
+        function settingInfoLine(s) {
+            return "最近更新：" + formatDate(s.updatedAt) + " · " + (s.updatedBy || "系统");
+        }
+
+        function markSettingsSaved(settings) {
+            state.data.settings = settings;
+            state.formBaseline = JSON.stringify(payloadFromSettings(settings));
+            fillSettingsForm(settings);
+            renderGlobalPill();
+            $("saSaveStateText").textContent = "配置已保存并立即生效 · " + settingInfoLine(settings);
+        }
+
+        function saveSettings(event) {
+            event.preventDefault();
+            if (state.settingsSaving) return;
+            const payload = payloadFromForm();
+            if (!Number.isInteger(payload.dailyLimit) || payload.dailyLimit < 0 || payload.dailyLimit > 1000) return showToast("全站每日次数必须是 0–1000 的整数。", "error");
+            if (!Number.isInteger(payload.maxQuestionsPerRequest) || payload.maxQuestionsPerRequest < 1 || payload.maxQuestionsPerRequest > 20) return showToast("单次最多题目数必须是 1–20 的整数。", "error");
+            if (!Number.isInteger(payload.maxImageSizeMb) || payload.maxImageSizeMb < 1 || payload.maxImageSizeMb > 20) return showToast("图片大小上限必须是 1–20 MB 的整数。", "error");
+            if (!Number.isInteger(payload.maxQuestionChars) || payload.maxQuestionChars < 200 || payload.maxQuestionChars > 6000) return showToast("单题文字上限必须是 200–6000 的整数。", "error");
+            if (!Number.isInteger(payload.maxTokensPerQuestion) || payload.maxTokensPerQuestion < 300 || payload.maxTokensPerQuestion > 4000) return showToast("单题回答 Token 上限必须是 300–4000 的整数。", "error");
+            if (payload.subjectScope.trim().length < 2 || payload.subjectScope.trim().length > 200) return showToast("支持学科需填写 2–200 个字符。", "error");
+            if (payload.gradeScope.trim().length < 2 || payload.gradeScope.trim().length > 100) return showToast("适用学段需填写 2–100 个字符。", "error");
+            if (payload.answerRequirements.trim().length < 20 || payload.answerRequirements.trim().length > 2000) return showToast("解答要求需填写 20–2000 个字符。", "error");
+            if (payload.userNotice.trim().length > 500) return showToast("使用须知不能超过 500 个字符。", "error");
+
+            state.settingsSaving = true;
+            const btn = $("saSaveSettingsBtn");
+            const oldText = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = "正在保存…";
+            api("/Admin/Solver/Settings", { method: "POST", body: payload })
+                .then(function (response) {
+                    markSettingsSaved(response.settings);
+                    showToast(response.message || "设置已保存并立即生效。", "success");
+                })
+                .catch(function (error) { showToast(error.message, "error"); })
+                .finally(function () {
+                    state.settingsSaving = false;
+                    btn.innerHTML = oldText;
+                    updateDirtyState();
+                });
+        }
+
+        function fillDefaultSettings() {
+            if (!state.data) return;
+            const d = payloadFromSettings(DEFAULTS);
+            fillSettingsForm(d);
+            showToast("已填入默认内容，尚未保存。请确认后点击“保存并立即生效”。", "info");
+        }
+
+        function policyIsConfigured(user) {
+            return user.dailyLimitOverride !== null && user.dailyLimitOverride !== undefined || user.isBlocked || !!(user.note && user.note.trim());
+        }
+
+        function renderPolicies() {
+            const users = Array.isArray(state.data.users) ? state.data.users : [];
+            const keyword = $("policySearch").value.trim().toLowerCase();
+            const filter = $("policyFilter").value;
+            const filtered = users.filter(function (user) {
+                if (keyword && !((user.username || "").toLowerCase().includes(keyword) || String(user.userId).includes(keyword))) return false;
+                if (filter === "configured") return policyIsConfigured(user);
+                if (filter === "override") return user.dailyLimitOverride !== null && user.dailyLimitOverride !== undefined;
+                if (filter === "blocked") return !!user.isBlocked;
+                if (filter === "default") return !policyIsConfigured(user);
+                return true;
+            });
+
+            $("saPolicyTabCount").textContent = users.length;
+            const tbody = $("policyTbody");
+            tbody.replaceChildren();
+            if (!filtered.length) {
+                const tr = make("tr");
+                const td = make("td", "sa-empty");
+                td.colSpan = 7;
+                td.appendChild(icon("bi-person-slash"));
+                td.appendChild(make("div", "", users.length ? "没有符合当前筛选条件的用户" : "暂无用户数据"));
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            } else {
+                filtered.forEach(function (user) {
+                    const tr = make("tr");
+
+                    const userTd = make("td");
+                    const userBox = make("div", "sa-user");
+                    const avatar = make("span", "sa-avatar", ((user.username || "?").trim().charAt(0) || "?").toUpperCase());
+                    const userText = make("div");
+                    append(userText, make("strong", "", user.username || "未知用户"), make("small", "", "UID " + user.userId + (user.isAdmin ? " · 管理员" : "")));
+                    append(userBox, avatar, userText);
+                    userTd.appendChild(userBox);
+                    tr.appendChild(userTd);
+
+                    const accountTd = make("td");
+                    if (user.isBanned) accountTd.appendChild(make("span", "sa-badge is-red", "已注销"));
+                    else if (user.isAdmin) accountTd.appendChild(make("span", "sa-badge is-violet", "管理员"));
+                    else accountTd.appendChild(make("span", "sa-badge is-green", "正常"));
+                    tr.appendChild(accountTd);
+
+                    const limitTd = make("td");
+                    if (user.dailyLimitOverride === null || user.dailyLimitOverride === undefined) limitTd.appendChild(make("span", "sa-muted", "跟随全站"));
+                    else if (Number(user.dailyLimitOverride) === 0) limitTd.appendChild(make("span", "sa-badge is-cyan", "不限次数"));
+                    else limitTd.textContent = Number(user.dailyLimitOverride) + " 次 / 日";
+                    tr.appendChild(limitTd);
+
+                    const policyTd = make("td");
+                    if (user.isBlocked) policyTd.appendChild(make("span", "sa-badge is-red", "已暂停拍题"));
+                    else if (user.dailyLimitOverride !== null && user.dailyLimitOverride !== undefined) policyTd.appendChild(make("span", "sa-badge is-violet", "独立额度"));
+                    else policyTd.appendChild(make("span", "sa-badge", "默认策略"));
+                    tr.appendChild(policyTd);
+
+                    const noteTd = make("td");
+                    if (user.note && user.note.trim()) {
+                        noteTd.appendChild(make("span", "sa-note-cell", user.note));
+                        noteTd.title = user.note;
+                    } else noteTd.appendChild(make("span", "sa-muted", "—"));
+                    tr.appendChild(noteTd);
+
+                    const updatedTd = make("td");
+                    append(updatedTd, make("div", "", formatDate(user.updatedAt)), user.updatedAt ? make("small", "sa-muted", user.updatedBy || "—") : null);
+                    tr.appendChild(updatedTd);
+
+                    const actionTd = make("td");
+                    const editBtn = make("button", "sa-btn sa-btn-sm");
+                    editBtn.type = "button";
+                    editBtn.dataset.policyEdit = String(user.userId);
+                    editBtn.disabled = !!user.isBanned;
+                    if (user.isBanned) editBtn.title = "已注销用户不可调整策略";
+                    append(editBtn, icon("bi-sliders"), "调整策略");
+                    actionTd.appendChild(editBtn);
+                    tr.appendChild(actionTd);
+
+                    tbody.appendChild(tr);
+                });
+            }
+            $("policyFootText").textContent = "显示 " + filtered.length + " / " + users.length + " 位用户 · 已配置专属策略 " + users.filter(policyIsConfigured).length + " 位";
+        }
+
+        let activePolicyUser = null;
+        function syncPolicyModalFields() {
+            const mode = $("policyLimitMode").value;
+            $("policyCustomWrap").hidden = mode !== "custom";
+            $("policyNoteCount").textContent = $("policyNote").value.length + " / 200";
+        }
+
+        function openPolicyModal(userId) {
+            const user = (state.data.users || []).find(function (u) { return Number(u.userId) === Number(userId); });
+            if (!user) return;
+            activePolicyUser = user;
+            state.policyUserId = user.userId;
+            $("policyModalTitle").textContent = "调整 " + (user.username || ("用户 #" + user.userId)) + " 的策略";
+            $("policyModalSubtitle").textContent = "UID " + user.userId + (user.isAdmin ? " · 管理员账号" : "") + " · 全站默认 " + (Number(state.data.settings.dailyLimit) === 0 ? "不限次数" : state.data.settings.dailyLimit + " 次 / 日");
+            $("policyBlocked").checked = !!user.isBlocked;
+            $("policyNote").value = user.note || "";
+            $("policyLimitCustom").value = "";
+            $("policyLimitCustom").disabled = false;
+            if (user.dailyLimitOverride === null || user.dailyLimitOverride === undefined) {
+                $("policyLimitMode").value = "follow";
+            } else if (Number(user.dailyLimitOverride) === 0) {
+                $("policyLimitMode").value = "unlimited";
+            } else {
+                $("policyLimitMode").value = "custom";
+                $("policyLimitCustom").value = Number(user.dailyLimitOverride);
+            }
+            syncPolicyModalFields();
+            openModal("policyModal");
+            setTimeout(function () { $("policyLimitMode").focus(); }, 30);
+        }
+
+        function resetPolicyToFollow() {
+            $("policyLimitMode").value = "follow";
+            $("policyLimitCustom").value = "";
+            $("policyBlocked").checked = false;
+            $("policyNote").value = "";
+            syncPolicyModalFields();
+        }
+
+        function savePolicy() {
+            if (state.policySaving || !state.policyUserId) return;
+            const mode = $("policyLimitMode").value;
+            let override = null;
+            if (mode === "unlimited") override = 0;
+            else if (mode === "custom") {
+                const raw = $("policyLimitCustom").value.trim();
+                if (!/^\d+$/.test(raw) || Number(raw) < 1 || Number(raw) > 1000) {
+                    showToast("自定义每日次数必须是 1–1000 的整数。", "error");
+                    $("policyLimitCustom").focus();
+                    return;
+                }
+                override = Number(raw);
+            }
+            const payload = {
+                userId: state.policyUserId,
+                dailyLimitOverride: override,
+                isBlocked: $("policyBlocked").checked,
+                note: $("policyNote").value
+            };
+            state.policySaving = true;
+            const btn = $("policySaveBtn");
+            const oldText = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = "正在保存…";
+            api("/Admin/Solver/Policy", { method: "POST", body: payload })
+                .then(async function (response) {
+                    closeModal("policyModal");
+                    showToast(response.message || "该用户的专属策略已保存。", "success");
+                    await loadDashboard(true);
+                })
+                .catch(function (error) { showToast(error.message, "error"); })
+                .finally(function () {
+                    state.policySaving = false;
+                    btn.disabled = false;
+                    btn.innerHTML = oldText;
+                });
+        }
+
+        function getFilteredRecords() {
+            const records = Array.isArray(state.data.records) ? state.data.records : [];
+            const keyword = $("recordSearch").value.trim().toLowerCase();
+            const type = $("recordTypeFilter").value;
+            const status = $("recordStatusFilter").value;
+            const quota = $("recordQuotaFilter").value;
+            return records.filter(function (record) {
+                if (type !== "all" && record.requestType !== type) return false;
+                if (status !== "all" && record.status !== status) return false;
+                if (quota === "consumed" && !record.quotaConsumed) return false;
+                if (quota === "free" && record.quotaConsumed) return false;
+                if (keyword) {
+                    const haystack = [record.username, "uid " + record.userId, record.source, record.errorMessage].join(" ").toLowerCase();
+                    if (!haystack.includes(keyword)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderRecords() {
+            const all = Array.isArray(state.data.records) ? state.data.records : [];
+            const filtered = getFilteredRecords();
+            const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+            if (state.recordPage > totalPages) state.recordPage = totalPages;
+            if (state.recordPage < 1) state.recordPage = 1;
+            const page = filtered.slice((state.recordPage - 1) * PAGE_SIZE, state.recordPage * PAGE_SIZE);
+
+            $("saRecordTabCount").textContent = all.length;
+            const tbody = $("recordTbody");
+            tbody.replaceChildren();
+            if (!page.length) {
+                const tr = make("tr");
+                const td = make("td", "sa-empty");
+                td.colSpan = 10;
+                td.appendChild(icon("bi-inbox"));
+                td.appendChild(make("div", "", all.length ? "没有符合当前筛选条件的使用记录" : "暂无使用记录，新的拍题请求会记录在这里"));
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            } else {
+                page.forEach(function (record) {
+                    const tr = make("tr");
+
+                    const idTd = make("td");
+                    idTd.appendChild(make("span", "sa-mono", "#" + record.id));
+                    tr.appendChild(idTd);
+
+                    const timeTd = make("td");
+                    append(timeTd, make("div", "", formatDate(record.createdAt).slice(0, 10)), make("small", "sa-muted", record.createdAt ? String(record.createdAt).replace("T", " ").slice(11, 19) : ""));
+                    tr.appendChild(timeTd);
+
+                    const userTd = make("td");
+                    append(userTd, make("div", "", record.username || "未知用户"), make("small", "sa-muted", "UID " + record.userId));
+                    tr.appendChild(userTd);
+
+                    const typeTd = make("td");
+                    append(typeTd, make("span", "sa-badge is-cyan", typeLabel(record.requestType)));
+                    tr.appendChild(typeTd);
+
+                    const sourceTd = make("td");
+                    const sourceSpan = make("span", "sa-truncate", record.source || "—");
+                    sourceSpan.title = record.source || "";
+                    sourceTd.appendChild(sourceSpan);
+                    tr.appendChild(sourceTd);
+
+                    const resultTd = make("td");
+                    const meta = statusMeta(record.status);
+                    resultTd.appendChild(make("span", "sa-badge " + meta.cls, meta.label));
+                    if (record.successCount > 0 || record.detectedCount > 0) {
+                        resultTd.appendChild(make("small", "sa-muted", " " + (record.successCount || 0) + " / " + (record.detectedCount || 0) + " 道"));
+                    }
+                    tr.appendChild(resultTd);
+
+                    const quotaTd = make("td");
+                    quotaTd.appendChild(make("span", "sa-badge " + (record.quotaConsumed ? "is-amber" : ""), record.quotaConsumed ? "扣 1 次" : "未扣次"));
+                    tr.appendChild(quotaTd);
+
+                    const tokenTd = make("td");
+                    const tokenSpan = make("span", "sa-mono", formatInt((Number(record.promptTokens) || 0) + (Number(record.completionTokens) || 0)));
+                    tokenSpan.title = "输入 " + formatInt(record.promptTokens) + " / 输出 " + formatInt(record.completionTokens);
+                    tokenTd.appendChild(tokenSpan);
+                    tr.appendChild(tokenTd);
+
+                    const durationTd = make("td");
+                    durationTd.appendChild(make("span", "sa-mono", formatDuration(record.durationMs)));
+                    tr.appendChild(durationTd);
+
+                    const actionTd = make("td");
+                    const viewBtn = make("button", "sa-btn sa-btn-sm sa-btn-link");
+                    viewBtn.type = "button";
+                    viewBtn.dataset.recordView = String(record.id);
+                    append(viewBtn, icon("bi-eye"), "查看");
+                    const delBtn = make("button", "sa-btn sa-btn-sm sa-btn-link");
+                    delBtn.type = "button";
+                    delBtn.dataset.recordDelete = String(record.id);
+                    delBtn.style.color = "#fda4af";
+                    append(delBtn, icon("bi-trash3"));
+                    delBtn.title = "删除记录";
+                    append(actionTd, viewBtn, delBtn);
+                    tr.appendChild(actionTd);
+
+                    tbody.appendChild(tr);
+                });
+            }
+
+            $("recordFootText").textContent = "筛选 " + filtered.length + " 条 / 最近共 " + all.length + " 条 · 最多展示最近 200 条请求";
+            $("recordPageText").textContent = state.recordPage + " / " + totalPages;
+            $("recordPrevBtn").disabled = state.recordPage <= 1;
+            $("recordNextBtn").disabled = state.recordPage >= totalPages;
+        }
+
+        function resetRecordPage() { state.recordPage = 1; renderRecords(); }
+
+        ["recordSearch", "recordTypeFilter", "recordStatusFilter", "recordQuotaFilter"].forEach(function (id) {
+            $(id).addEventListener(id === "recordSearch" ? "input" : "change", resetRecordPage);
+        });
+        ["policySearch", "policyFilter"].forEach(function (id) {
+            $(id).addEventListener(id === "policySearch" ? "input" : "change", renderPolicies);
+        });
+        $("recordPrevBtn").addEventListener("click", function () { if (state.recordPage > 1) { state.recordPage--; renderRecords(); } });
+        $("recordNextBtn").addEventListener("click", function () { state.recordPage++; renderRecords(); });
+
+        async function loadDashboard(silent) {
+            if (state.loading) return;
+            // 刷新统计、用户或记录时，不覆盖管理员尚未保存的设置草稿。
+            const preserveSettingsDraft = silent && state.data && state.formBaseline
+                && JSON.stringify(payloadFromForm()) !== state.formBaseline;
+            state.loading = true;
+            if (!silent) {
+                $("saLoading").hidden = false;
+                $("saError").hidden = true;
+                $("saContent").hidden = true;
+            }
+            const refreshButtons = [$("saRefreshBtn"), $("saPolicyRefreshBtn"), $("saRecordRefreshBtn")];
+            refreshButtons.forEach(function (b) { if (b) b.disabled = true; });
+            try {
+                const response = await api("/Admin/Solver/Data");
+                state.data = response.data || {};
+                state.data.settings = state.data.settings || {};
+                state.data.stats = state.data.stats || {};
+                state.data.users = state.data.users || [];
+                state.data.records = state.data.records || [];
+                renderStats();
+                renderGlobalPill();
+                if (!preserveSettingsDraft) renderSettings();
+                renderPolicies();
+                renderRecords();
+                $("saLoading").hidden = true;
+                $("saError").hidden = true;
+                $("saContent").hidden = false;
+                if (silent) showToast("数据已刷新。", "success");
+            } catch (error) {
+                if (!silent) {
+                    $("saLoading").hidden = true;
+                    $("saErrorText").textContent = error.message || "请稍后重试。";
+                    $("saError").hidden = false;
+                    $("saContent").hidden = true;
+                } else showToast(error.message || "刷新失败。", "error");
+            } finally {
+                state.loading = false;
+                refreshButtons.forEach(function (b) { if (b) b.disabled = false; });
+            }
+        }
+
+        function openModal(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
+        function closeModal(id) { $(id).hidden = true; document.body.style.overflow = ""; }
+
+        document.querySelectorAll("[data-close-modal]").forEach(function (button) {
+            button.addEventListener("click", function () { closeModal(button.dataset.closeModal); });
+        });
+        ["policyModal", "recordModal"].forEach(function (id) {
+            $(id).addEventListener("mousedown", function (event) { if (event.target === $(id)) closeModal(id); });
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key !== "Escape") return;
+            if (!$("policyModal").hidden) closeModal("policyModal");
+            if (!$("recordModal").hidden) closeModal("recordModal");
+        });
+
+        $("policyTbody").addEventListener("click", function (event) {
+            const button = event.target.closest("[data-policy-edit]");
+            if (button) openPolicyModal(button.dataset.policyEdit);
+        });
+        $("policyLimitMode").addEventListener("change", syncPolicyModalFields);
+        $("policyNote").addEventListener("input", syncPolicyModalFields);
+        $("policyResetBtn").addEventListener("click", resetPolicyToFollow);
+        $("policySaveBtn").addEventListener("click", savePolicy);
+        $("policyLimitCustom").addEventListener("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); savePolicy(); } });
+
+        function renderRecordDetail(record) {
+            const container = $("recordDetail");
+            container.replaceChildren();
+            $("recordModalTitle").textContent = "使用记录 #" + record.id;
+            state.detailRecordId = record.id;
+
+            const metaGrid = make("div", "sa-record-meta");
+            function meta(label, value, title) {
+                const box = make("div", "sa-meta");
+                append(box, make("span", "", label), make("strong", "", value));
+                if (title) box.title = title;
+                metaGrid.appendChild(box);
+            }
+            meta("时间", formatDate(record.createdAt));
+            meta("用户", (record.username || "未知用户") + " · UID " + record.userId);
+            meta("请求类型", typeLabel(record.requestType));
+            const st = statusMeta(record.status);
+            meta("结果", st.label + (record.quotaConsumed ? " · 已扣 1 次" : " · 未扣次"));
+            meta("题目统计", "识别 " + (record.detectedCount || 0) + " 道 / 成功 " + (record.successCount || 0) + " 道");
+            meta("Token 用量", "输入 " + formatInt(record.promptTokens) + " / 输出 " + formatInt(record.completionTokens));
+            meta("处理耗时", formatDuration(record.durationMs));
+            meta("图片大小", record.imageSizeBytes ? formatBytes(record.imageSizeBytes) : "不适用");
+            container.appendChild(metaGrid);
+
+            if (record.source) {
+                const sec = make("div", "sa-detail-section");
+                sec.appendChild(make("h4", "", "来源 / 原问题"));
+                sec.appendChild(make("div", "sa-pre", record.source));
+                container.appendChild(sec);
+            }
+            if (record.errorMessage) {
+                const sec = make("div", "sa-detail-section");
+                sec.appendChild(make("h4", "", "错误 / 提示信息"));
+                sec.appendChild(make("div", "sa-pre is-error", record.errorMessage));
+                container.appendChild(sec);
+            }
+
+            let problems = [];
+            if (record.problemsJson) {
+                try {
+                    const parsed = JSON.parse(record.problemsJson);
+                    if (Array.isArray(parsed)) problems = parsed;
+                    else if (parsed && typeof parsed === "object" && record.requestType === "ask") {
+                        problems = [{ shortText: "文字提问", fullText: parsed.question || record.source, aiAnswer: parsed.answer || "" }];
+                    } else if (parsed && typeof parsed === "object" && record.requestType === "explain") {
+                        const stepLabel = parsed.stepIndex ? " · 第 " + parsed.stepIndex + " 步" : "";
+                        problems = [{ shortText: "步骤讲解" + stepLabel, fullText: parsed.question || record.source, aiAnswer: parsed.explanation || "" }];
+                    }
+                } catch (error) { problems = []; }
+            }
+            if (problems.length) {
+                const sec = make("div", "sa-detail-section");
+                sec.appendChild(make("h4", "", "题目与 AI 解答 · " + problems.length + " 道"));
+                problems.forEach(function (problem, index) {
+                    const card = make("div", "sa-problem-card");
+                    card.appendChild(make("div", "q", "题目 " + (index + 1) + "：" + (problem.shortText || problem.fullText || "（无题目文本）")));
+                    if (problem.fullText && problem.fullText !== problem.shortText) {
+                        const full = make("div", "sa-pre", problem.fullText);
+                        full.style.marginBottom = "8px";
+                        card.appendChild(full);
+                    }
+                    if (problem.aiAnswer) card.appendChild(make("div", "a", problem.aiAnswer));
+                    else if (problem.errorMessage) card.appendChild(make("div", "err", problem.errorMessage));
+                    else card.appendChild(make("div", "err", "未生成有效解答。"));
+                    sec.appendChild(card);
+                });
+                container.appendChild(sec);
+            } else if (!record.errorMessage) {
+                const sec = make("div", "sa-detail-section");
+                sec.appendChild(make("h4", "", "题目与 AI 解答"));
+                sec.appendChild(make("div", "sa-empty-detail", "本次请求未保存可展示的解答内容。"));
+                container.appendChild(sec);
+            }
+
+            if (record.ocrText) {
+                const sec = make("div", "sa-detail-section");
+                sec.appendChild(make("h4", "", "OCR 识别全文"));
+                sec.appendChild(make("div", "sa-pre", record.ocrText));
+                container.appendChild(sec);
+            }
+
+            $("recordModalDeleteBtn").dataset.recordId = String(record.id);
+        }
+
+        async function openRecordDetail(id) {
+            state.detailRecordId = id;
+            $("recordModalDeleteBtn").dataset.recordId = "";
+            $("recordModalTitle").textContent = "使用记录 #" + id;
+            const container = $("recordDetail");
+            container.replaceChildren();
+            const loading = make("div", "sa-loading");
+            loading.style.cssText = "border:0;padding:35px 10px";
+            loading.appendChild(make("span", "sa-spinner"));
+            loading.appendChild(document.createTextNode("正在读取记录…"));
+            container.appendChild(loading);
+            openModal("recordModal");
+            try {
+                const response = await api("/Admin/Solver/Record/" + encodeURIComponent(id));
+                if (state.detailRecordId !== id || $("recordModal").hidden) return;
+                renderRecordDetail(response.record);
+            } catch (error) {
+                container.replaceChildren(make("div", "sa-error", error.message || "读取记录失败。"));
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!id) return;
+            if (!window.confirm("确定删除使用记录 #" + id + " 吗？删除后无法恢复，统计数据会同步减少。")) return;
+            try {
+                const response = await api("/Admin/Solver/DeleteRecord", { method: "POST", body: { id: Number(id) } });
+                showToast(response.message || "使用记录已删除。", "success");
+                if (!$("recordModal").hidden) closeModal("recordModal");
+                await loadDashboard(true);
+            } catch (error) { showToast(error.message, "error"); }
+        }
+
+        $("recordTbody").addEventListener("click", function (event) {
+            const view = event.target.closest("[data-record-view]");
+            if (view) { openRecordDetail(view.dataset.recordView); return; }
+            const del = event.target.closest("[data-record-delete]");
+            if (del) deleteRecord(del.dataset.recordDelete);
+        });
+        $("recordModalDeleteBtn").addEventListener("click", function () {
+            const id = $("recordModalDeleteBtn").dataset.recordId;
+            if (id) deleteRecord(id);
+        });
+
+        $("settingsForm").addEventListener("submit", saveSettings);
+        $("settingsForm").addEventListener("input", function () { updateSettingsCounters(); updateDirtyState(); });
+        $("settingsForm").addEventListener("change", function () { updateDirtyState(); });
+        $("saDefaultsBtn").addEventListener("click", fillDefaultSettings);
+        if ($("saRetryBtn")) $("saRetryBtn").addEventListener("click", function () { loadDashboard(false); });
+        ["saRefreshBtn", "saPolicyRefreshBtn", "saRecordRefreshBtn"].forEach(function (id) {
+            $(id).addEventListener("click", function () { loadDashboard(true); });
+        });
+        if (!tokenNode && !document.querySelector('input[name="__RequestVerificationToken"]')) {
+            console.warn("未找到防伪令牌节点");
+        }
+        loadDashboard(false);
+    })();
+</script>
