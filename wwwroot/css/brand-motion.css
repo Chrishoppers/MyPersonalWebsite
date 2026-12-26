@@ -1,0 +1,389 @@
+/* ==========================================================================
+   CHRIS HOPPER · THE WILD STROKE / 落笔成章
+   Homepage-only first-paint overture. The inline SVG is revealed with WAAPI,
+   then hands off to the real header brand. No JS / reduced motion = normal page.
+   ========================================================================== */
+
+html.ch-intro-pending {
+    overflow-y: scroll;                 /* reserve the gutter used once the page scrolls */
+    background: #030817;
+}
+
+html.ch-intro-pending body {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    background: #030817;
+}
+
+.ch-intro {
+    --ch-intro-ease: cubic-bezier(.22, 1, .36, 1);
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10070;                     /* above the header and eidolon's old generic veil */
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    color: #eaf4ff;
+    font-family: "Manrope", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+html.ch-intro-pending .ch-intro { display: flex; }
+.ch-intro.is-handoff { pointer-events: none; }
+
+/* ---------- midnight atmosphere ------------------------------------------ */
+.ch-intro__veil {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 76% 61% at 50% 45%, rgba(31, 93, 219, .32) 0%, rgba(15, 42, 115, .30) 32%, rgba(4, 12, 35, 0) 70%),
+        radial-gradient(ellipse 48% 61% at 96% 8%, rgba(89, 70, 223, .22) 0%, rgba(32, 46, 141, 0) 70%),
+        radial-gradient(ellipse 48% 55% at 4% 96%, rgba(20, 116, 212, .19) 0%, rgba(6, 28, 77, 0) 72%),
+        linear-gradient(135deg, #02060e 0%, #050e24 36%, #07152b 62%, #040b1a 100%);
+}
+
+.ch-intro__veil::before {
+    content: "";
+    position: absolute;
+    inset: -8%;
+    opacity: .55;
+    background-image:
+        radial-gradient(circle at 14% 22%, rgba(206, 234, 255, .8) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 71% 13%, rgba(175, 221, 255, .65) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 41% 68%, rgba(192, 226, 255, .55) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 86% 78%, rgba(205, 222, 255, .55) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 22% 86%, rgba(147, 211, 255, .55) 0 1.2px, transparent 1.9px);
+    background-size: 293px 311px, 419px 397px, 547px 521px, 661px 613px, 733px 709px;
+    background-position: 30px 12px, 170px 83px, 87px 221px, 243px 193px, 11px 65px;
+    animation: chIntroDust 26s linear infinite;
+    pointer-events: none;
+}
+
+.ch-intro__veil::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .32) 0%, transparent 17%, transparent 80%, rgba(0, 3, 13, .48) 100%),
+        radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(0, 3, 13, .46) 100%);
+    pointer-events: none;
+}
+
+/* ---------- editorial chrome --------------------------------------------- */
+.ch-intro__masthead {
+    position: absolute;
+    z-index: 3;
+    top: clamp(22px, 4.2vh, 42px);
+    left: clamp(22px, 4vw, 58px);
+    right: clamp(22px, 4vw, 58px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: rgba(208, 227, 255, .64);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .23em;
+    white-space: nowrap;
+    opacity: 0;
+}
+
+.ch-intro__sign { display: inline-flex; align-items: center; gap: 9px; }
+.ch-intro__sign i {
+    color: #94d7ff;
+    font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1;
+    text-shadow: 0 0 13px rgba(113, 205, 255, .65);
+}
+.ch-intro__sign em { color: rgba(153, 187, 236, .5); font-style: normal; font-weight: 500; }
+.ch-intro__edition { display: inline-flex; align-items: center; gap: 11px; color: rgba(165, 202, 251, .55); font-weight: 500; }
+.ch-intro__edition > i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #79c9ff; box-shadow: 0 0 10px rgba(107, 204, 255, .8); }
+.ch-intro__edition { font-family: "Manrope", "Noto Serif SC", serif; }
+
+/* ---------- the writer's desk -------------------------------------------- */
+.ch-intro__center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transform: translateY(-1vh);
+    pointer-events: none;
+}
+
+.ch-intro__whisper {
+    display: flex;
+    align-items: center;
+    gap: clamp(13px, 1.4vw, 21px);
+    margin: 0 0 clamp(15px, 2.4vh, 28px);
+    padding-left: .46em;                /* balance the engraved tracking */
+    color: rgba(199, 224, 255, .7);
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    font-size: clamp(11px, .84vw, 13px);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: .46em;
+    white-space: nowrap;
+    opacity: 0;
+}
+.ch-intro__whisper > span {
+    display: block;
+    width: clamp(30px, 4.6vw, 62px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(147, 207, 255, .44));
+}
+.ch-intro__whisper > span:last-child { transform: scaleX(-1); }
+
+.ch-intro__stage {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: min(860px, 80vw, 128vh);
+    margin: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.ch-intro__stage::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -25% -11%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(66, 159, 255, .24) 0%, rgba(43, 100, 242, .11) 37%, transparent 71%);
+    filter: blur(28px);
+    opacity: .78;
+    animation: chIntroBreath 2.8s ease-in-out infinite alternate;
+    transition: opacity .45s ease;
+    pointer-events: none;
+}
+
+.ch-intro__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 10px 34px rgba(31, 122, 255, .18));
+    transition: filter .45s ease;
+}
+.ch-intro.is-handoff .ch-intro__stage::before { opacity: 0; }
+.ch-intro.is-handoff .ch-intro__art { filter: drop-shadow(0 0 0 rgba(31, 122, 255, 0)); }
+
+.ch-intro__star { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ch-intro__burst { opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+/* ---------- the loading line / status ------------------------------------ */
+.ch-intro__loader {
+    width: min(328px, 56vw);
+    margin-top: clamp(22px, 4.5vh, 44px);
+    opacity: 0;
+}
+.ch-intro__track {
+    position: relative;
+    width: 100%;
+    height: 1px;
+    border-radius: 99px;
+    background: rgba(146, 193, 255, .15);
+}
+.ch-intro__track-flow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(86, 170, 255, .05) 0%, #5ebaff 35%, #9cddff 78%, #effbff 100%);
+    box-shadow: 0 0 10px rgba(86, 183, 255, .38);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
+}
+.ch-intro__track-tip {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #f4fbff;
+    box-shadow: 0 0 9px 1px rgba(176, 229, 255, .95), 0 0 23px 4px rgba(75, 164, 255, .7);
+    opacity: 0;
+    will-change: transform;
+}
+.ch-intro__status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 13px;
+    white-space: nowrap;
+}
+.ch-intro__status-cn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(222, 238, 255, .85);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 10.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: .24em;
+    transition: color .35s ease;
+}
+.ch-intro__status-cn > i {
+    width: 4px;
+    height: 4px;
+    flex: none;
+    border-radius: 50%;
+    background: #82d4ff;
+    box-shadow: 0 0 9px rgba(106, 208, 255, .85);
+    animation: chIntroPulse 1.25s ease-in-out infinite;
+}
+.ch-intro__status-en {
+    color: rgba(146, 183, 235, .63);
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: .24em;
+    transition: opacity .22s ease, color .35s ease;
+}
+.ch-intro.is-complete .ch-intro__status-cn { color: #f1f8ff; }
+.ch-intro.is-complete .ch-intro__status-cn > i { background: #f4fbff; box-shadow: 0 0 12px rgba(166, 224, 255, .95); animation: none; }
+.ch-intro.is-complete .ch-intro__status-en { color: rgba(177, 211, 255, .76); }
+.ch-intro.is-handoff .ch-intro__track-tip { opacity: 0 !important; animation: none !important; }
+
+/* ---------- skip --------------------------------------------------------- */
+.ch-intro__skip {
+    position: absolute;
+    z-index: 4;
+    right: clamp(22px, 4vw, 52px);
+    bottom: clamp(20px, 4vh, 38px);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 15px;
+    border: 1px solid rgba(150, 201, 255, .19);
+    border-radius: 999px;
+    background: rgba(12, 30, 63, .28);
+    color: rgba(211, 230, 255, .68);
+    font: 600 10px/1.5 "Manrope", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .18em;
+    cursor: pointer;
+    opacity: 0;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: color .25s ease, border-color .25s ease, background .25s ease, transform .25s ease;
+}
+.ch-intro__skip > span {
+    margin-left: 1px;
+    padding: 1px 4px 2px;
+    border: 1px solid rgba(170, 209, 255, .22);
+    border-radius: 3px;
+    color: rgba(169, 203, 248, .54);
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+.ch-intro__skip:hover {
+    color: #f4f9ff;
+    border-color: rgba(148, 216, 255, .55);
+    background: rgba(46, 113, 222, .19);
+    transform: translateY(-1px);
+}
+.ch-intro__skip:active { transform: translateY(0); }
+.ch-intro__skip:focus-visible { outline: 2px solid #8bdcff; outline-offset: 4px; }
+.ch-intro__skip { pointer-events: auto; }
+
+/* ---------- first-paint lifecycle --------------------------------------- */
+html.ch-intro-pending .eui-header,
+html.ch-intro-handoff .eui-header {
+    visibility: visible;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+html.ch-intro-pending .eui-header {
+    visibility: hidden;
+    pointer-events: none !important;
+}
+html.ch-intro-pending .eui-main { pointer-events: none; }
+
+/* Hold the home's choreography at its opening frame. It resumes as the ink lands. */
+html.ch-intro-pending .eui-main,
+html.ch-intro-pending .eui-main *,
+html.ch-intro-pending .eui-main *::before,
+html.ch-intro-pending .eui-main *::after,
+html.ch-intro-handoff .eui-main,
+html.ch-intro-handoff .eui-main *,
+html.ch-intro-handoff .eui-main *::before,
+html.ch-intro-handoff .eui-main *::after { animation-play-state: paused !important; }
+
+html.ch-intro-live .ch-intro__masthead { animation: chIntroChromeIn .95s .18s var(--ch-intro-ease) both; }
+html.ch-intro-live .ch-intro__whisper { animation: chIntroRise .95s .25s var(--ch-intro-ease) both; }
+html.ch-intro-live .ch-intro__loader { animation: chIntroRise .85s .42s var(--ch-intro-ease) both; }
+html.ch-intro-live .ch-intro__skip { animation: chIntroChromeIn .7s .58s var(--ch-intro-ease) both; }
+
+@keyframes chIntroChromeIn {
+    from { opacity: 0; transform: translateY(-7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes chIntroRise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes chIntroBreath {
+    from { opacity: .52; transform: scale(.94); }
+    to { opacity: .86; transform: scale(1.04); }
+}
+@keyframes chIntroPulse {
+    0%, 100% { opacity: .45; transform: scale(.78); }
+    50% { opacity: 1; transform: scale(1); }
+}
+@keyframes chIntroDust {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-19px, -26px, 0); }
+}
+
+/* ---------- smaller canvases -------------------------------------------- */
+@media (max-width: 720px) {
+    .ch-intro__masthead { font-size: 8.5px; letter-spacing: .17em; gap: 12px; }
+    .ch-intro__sign { gap: 6px; }
+    .ch-intro__sign em { display: none; }
+    .ch-intro__edition { gap: 7px; font-size: 8px; }
+    .ch-intro__whisper { font-size: 10.5px; letter-spacing: .42em; margin-bottom: clamp(15px, 3vh, 24px); }
+    .ch-intro__loader { width: min(244px, 58vw); margin-top: clamp(24px, 5.6vh, 42px); }
+    .ch-intro__status-cn { font-size: 10px; letter-spacing: .2em; }
+    .ch-intro__status-en { font-size: 7.6px; letter-spacing: .18em; }
+    .ch-intro__skip { padding: 7px 13px; letter-spacing: .16em; }
+    .ch-intro__skip > span { display: none; }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+    .ch-intro__center { transform: translateY(4px); }
+    .ch-intro__whisper { margin-bottom: 8px; }
+    .ch-intro__stage { width: min(860px, 60vw, 80vh); }
+    .ch-intro__loader { margin-top: 17px; width: min(270px, 42vw); }
+    .ch-intro__skip { bottom: 14px; right: 18px; }
+    .ch-intro__masthead { top: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.ch-intro-pending { overflow-y: auto; background: #030817; }
+    html.ch-intro-pending body { overflow: auto !important; }
+    .ch-intro { display: none !important; }
+}
+
+@media print {
+    .ch-intro { display: none !important; }
+}

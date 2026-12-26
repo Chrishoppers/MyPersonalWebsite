@@ -67,7 +67,7 @@
         on(veil, "animationend", function (e) { if (e.target === veil) remove(); });
         window.setTimeout(remove, 1500);
     }
-    if (!reduce && !admin) showVeil();
+    if (!reduce && !admin && !window.__chHomeIntroActive) showVeil();
 
     /* ---------------------------------------------------------
      * 1. 极光帷幕

@@ -642,60 +642,91 @@
                 return session.decoder.decodeWithState(bitmap);
             }
 
-            function decodeCameraBarcodeRegions(session, width, height) {
-                // A barcode may occupy only part of a wide camera frame (or be next to a QR code).
-                // Looking at smaller regions improves row sampling without changing the image content.
-                const regions = [
-                    [0.18, 0.10, 0.64, 0.80],
-                    [0.38, 0.12, 0.60, 0.76],
-                    [0.02, 0.12, 0.60, 0.76],
-                    [0.44, 0.00, 0.56, 0.55],
-                    [0.44, 0.45, 0.56, 0.55],
-                    [0.00, 0.00, 0.56, 0.55],
-                    [0.00, 0.45, 0.56, 0.55]
-                ];
-                function regionCanvas(region) {
-                    const sx = Math.round(width * region[0]);
-                    const sy = Math.round(height * region[1]);
-                    const sw = Math.max(1, Math.min(width - sx, Math.round(width * region[2])));
-                    const sh = Math.max(1, Math.min(height - sy, Math.round(height * region[3])));
-                    if (!session.cropCanvas) {
-                        session.cropCanvas = document.createElement('canvas');
-                        session.cropContext = session.cropCanvas.getContext('2d', { willReadFrequently: true });
-                    }
-                    if (session.cropCanvas.width !== sw || session.cropCanvas.height !== sh) {
-                        session.cropCanvas.width = sw;
-                        session.cropCanvas.height = sh;
-                    }
-                    session.cropContext.drawImage(session.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-                    return session.cropCanvas;
+            function decodeCameraBarcodeUpscaled(session, width, height) {
+                // Code 128 packs many narrow bars into one row. When the phone camera returns a
+                // 720p/480p stream, a normal barcode that only fills part of the frame can be just
+                // below ZXing's reliable sampling width. Decode the original frame first, then
+                // retry an enlarged copy with smooth interpolation so the bar edges stay readable.
+                // Keep the long side at or below 2560 px to avoid oversized canvases on phones.
+                const factor = Math.min(2, 2560 / Math.max(width, height));
+                if (factor <= 1) return null;
+                const enlargedWidth = Math.round(width * factor);
+                const enlargedHeight = Math.round(height * factor);
+                if (!session.upscaleCanvas) {
+                    session.upscaleCanvas = document.createElement('canvas');
+                    session.upscaleContext = session.upscaleCanvas.getContext('2d', { willReadFrequently: true });
                 }
-                // Fast pass over every region. Clear camera frames decode here immediately.
-                for (const region of regions) {
-                    try {
-                        const result = decodeCameraCanvas(session, regionCanvas(region));
-                        if (result && result.getText()) return result;
-                    } catch (err) {
-                        /* Try the next region. */
-                    }
+                if (session.upscaleCanvas.width !== enlargedWidth || session.upscaleCanvas.height !== enlargedHeight) {
+                    session.upscaleCanvas.width = enlargedWidth;
+                    session.upscaleCanvas.height = enlargedHeight;
                 }
-                // Low-contrast or motion-blurred frames may need ZXing's more expensive
-                // TRY_HARDER scan. Rotate through regions so a frame never blocks the UI
-                // on all seven expensive attempts.
-                const cursor = (session.slowRegionCursor || 0) % regions.length;
-                session.slowRegionCursor = cursor + 1;
+                session.upscaleContext.imageSmoothingEnabled = true;
+                session.upscaleContext.drawImage(session.canvas, 0, 0, width, height, 0, 0, enlargedWidth, enlargedHeight);
                 try {
-                    session.decoder.setHints(scanHints(ZXing.BarcodeFormat.CODE_128));
-                    try {
-                        const result = decodeCameraCanvas(session, regionCanvas(regions[cursor]));
-                        if (result && result.getText()) return result;
-                    } catch (err) {
-                        /* Try the next region on the next frame. */
-                    }
-                } finally {
-                    session.decoder.setHints(scanHints(ZXing.BarcodeFormat.CODE_128, true));
+                    const result = decodeCameraCanvas(session, session.upscaleCanvas);
+                    if (result && result.getText()) return result;
+                } catch (err) {
+                    /* A partially visible barcode is expected while the user is aligning it. */
                 }
                 return null;
+            }
+
+            function decodeCameraBarcodeBand(session, width, height) {
+                // A phone's portrait preview often contains a wide barcode that only spans
+                // half of the frame. Giving the reader the whole tall frame wastes its
+                // sampling budget on empty background. Try a horizontal strip around the
+                // viewfinder on each failed frame, rotating between the centre and the
+                // areas just above/below it so the user can keep the code anywhere inside
+                // the visible viewfinder.
+                const centres = [0.5, 0.32, 0.68, 0.19, 0.81];
+                const centre = centres[(session.barcodeBandAttempt || 0) % centres.length];
+                session.barcodeBandAttempt = (session.barcodeBandAttempt || 0) + 1;
+                const bandHeight = Math.min(height, Math.max(72, Math.round(height * 0.22)));
+                const factor = Math.min(3, 2560 / width);
+                if (factor <= 1) return null;
+                const sourceY = Math.min(height - bandHeight, Math.max(0, Math.round(height * centre - bandHeight / 2)));
+                const scaledWidth = Math.max(1, Math.round(width * factor));
+                const scaledHeight = Math.max(1, Math.round(bandHeight * factor));
+                if (!session.bandCanvas) {
+                    session.bandCanvas = document.createElement('canvas');
+                    session.bandContext = session.bandCanvas.getContext('2d', { willReadFrequently: true });
+                }
+                if (session.bandCanvas.width !== scaledWidth || session.bandCanvas.height !== scaledHeight) {
+                    session.bandCanvas.width = scaledWidth;
+                    session.bandCanvas.height = scaledHeight;
+                }
+                session.bandContext.imageSmoothingEnabled = true;
+                session.bandContext.drawImage(session.canvas, 0, sourceY, width, bandHeight, 0, 0, scaledWidth, scaledHeight);
+                try {
+                    const result = decodeCameraCanvas(session, session.bandCanvas);
+                    if (result && result.getText()) return result;
+                } catch (err) {
+                    /* A horizontal band that contains no complete quiet zone is a normal miss. */
+                }
+                return null;
+            }
+
+            function decodeCameraFrameWithNativeDetector(session) {
+                if (!session.nativeDetector || session.nativePending) return;
+                const expected = session.format === ZXing.BarcodeFormat.CODE_128 ? 'code_128' : 'qr_code';
+                if (!session.nativeFormats || !session.nativeFormats.includes(expected)) return;
+                session.nativePending = true;
+                try {
+                    session.nativeDetector.detect(scanVideo).then(function (found) {
+                        session.nativePending = false;
+                        if (cameraSession !== session || scanBusy || passUnlocked || scanVerified.barcode) return;
+                        const hit = (found || []).find(function (item) { return item && item.rawValue && item.format === expected; });
+                        if (hit) handleDecodedPassCode(hit.rawValue, 'camera');
+                    }).catch(function () {
+                        // If the browser's native detector rejects a frame, stop using it
+                        // for this camera session and leave ZXing to finish the scan.
+                        session.nativePending = false;
+                        session.nativeDetector = null;
+                    });
+                } catch (err) {
+                    session.nativePending = false;
+                    session.nativeDetector = null;
+                }
             }
 
             function decodeCameraFrame(session) {
@@ -703,7 +734,14 @@
                 if (!scanBusy && !passUnlocked && !scanVerified.barcode && scanVideo && scanVideo.readyState >= 2 && scanVideo.videoWidth > 0) {
                     try {
                         syncCameraDecoder(session);
-                        const scale = Math.min(1, 1280 / Math.max(scanVideo.videoWidth, scanVideo.videoHeight));
+                        // Android Chrome can use the device's native barcode engine, which is
+                        // especially good at dense 1D codes. ZXing below remains the fallback
+                        // for browsers without BarcodeDetector.
+                        decodeCameraFrameWithNativeDetector(session);
+                        // QR codes are square and stay fast at 720p. Dense 1D barcodes need
+                        // every horizontal sample we can get, so keep the native stream up to 1080p.
+                        const maxDimension = session.format === ZXing.BarcodeFormat.CODE_128 ? 1920 : 1280;
+                        const scale = Math.min(1, maxDimension / Math.max(scanVideo.videoWidth, scanVideo.videoHeight));
                         const width = Math.max(1, Math.round(scanVideo.videoWidth * scale));
                         const height = Math.max(1, Math.round(scanVideo.videoHeight * scale));
                         if (session.canvas.width !== width || session.canvas.height !== height) {
@@ -719,9 +757,14 @@
                         try {
                             result = decodeCameraCanvas(session, session.canvas);
                         } catch (err) {
-                            if (session.format === ZXing.BarcodeFormat.CODE_128) {
-                                result = decodeCameraBarcodeRegions(session, width, height);
-                            }
+                            /* Not found is thrown as an exception by ZXing. Try the fallback below. */
+                        }
+                        // A successful decode returns null (not an exception) when no barcode is in
+                        // the frame. Always run the barcode fallback in that case as well; otherwise
+                        // ordinary 720p camera frames never get a second, enlarged decoding pass.
+                        if (!result && session.format === ZXing.BarcodeFormat.CODE_128) {
+                            result = decodeCameraBarcodeUpscaled(session, width, height);
+                            if (!result) result = decodeCameraBarcodeBand(session, width, height);
                         }
                         if (result && result.getText()) {
                             handleDecodedPassCode(result.getText(), 'camera');
@@ -754,7 +797,12 @@
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({
                         audio: false,
-                        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                        video: {
+                            facingMode: { ideal: 'environment' },
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 },
+                            aspectRatio: { ideal: 16 / 9 }
+                        }
                     });
                     if (requestSerial !== cameraRequestSerial || passUnlocked || scanVerified.barcode) {
                         if (stream && stream.getTracks) stream.getTracks().forEach(function (track) { track.stop(); });
@@ -778,10 +826,19 @@
                     session.context = session.canvas.getContext('2d', { willReadFrequently: true });
                     syncCameraDecoder(session);
                     cameraSession = session;
+                    if (typeof window.BarcodeDetector !== 'undefined' && typeof window.BarcodeDetector.getSupportedFormats === 'function') {
+                        window.BarcodeDetector.getSupportedFormats().then(function (formats) {
+                            const usable = (formats || []).filter(function (item) { return item === 'qr_code' || item === 'code_128'; });
+                            if (usable.length && cameraSession === session) {
+                                session.nativeFormats = usable;
+                                try { session.nativeDetector = new window.BarcodeDetector({ formats: usable }); } catch (err) { session.nativeDetector = null; }
+                            }
+                        }).catch(function () { });
+                    }
                     cameraStarting = false;
                     setScanViewport('scanning');
                     setScanStatus(scanVerified.qr
-                        ? '二维码已通过，请将镜头对准同一张通行证上的 Code 128 条形码。'
+                        ? '二维码已通过，请将同一张通行证上的 Code 128 条形码横向对准取景框，尽量让条码占满宽度并保持清晰。'
                         : '摄像头已开启，请将二维码放入取景框内；通过后会自动切换为条形码。', 'info');
                     refreshScanUi();
                     decodeCameraFrame(session);
