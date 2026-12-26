@@ -132,11 +132,14 @@
         var sduration = parseFloat(stroke.getAttribute("data-ch-duration")) || 100;
         var slength = parseFloat(stroke.getAttribute("data-ch-length")) || 1;
         try { slength = stroke.getTotalLength() || slength; } catch (e) { /* keep authored length */ }
-        stroke.style.strokeDasharray = slength.toFixed(2) + " " + slength.toFixed(2);
-        stroke.style.strokeDashoffset = slength.toFixed(2);
+        /* A round cap at the exact dash boundary still paints a dot. Park the
+           dash a few pixels past the path so future strokes stay truly blank. */
+        var dashLength = slength + 4;
+        stroke.style.strokeDasharray = dashLength.toFixed(2) + " " + dashLength.toFixed(2);
+        stroke.style.strokeDashoffset = dashLength.toFixed(2);
         keep(stroke.animate(
             [
-                { strokeDashoffset: slength.toFixed(2) + "px" },
+                { strokeDashoffset: dashLength.toFixed(2) + "px" },
                 { strokeDashoffset: "0px" }
             ],
             {

@@ -1,4 +1,4 @@
-const task = await createTaskSpace("ch-overture-stroke-diag1");
+const task = await createTaskSpace("ch-overture-stroke-diag2");
 const page = await task.newPage();
 const S=8;
 const init = `(${function(S){

@@ -190,10 +190,14 @@
             var href = link ? link.getAttribute('href') : action;
             if (action && !link) {
                 if (id && !item.classList.contains('read')) markRead(id, item);
-                window.location.href = action;
+                if (window.CHRoute && window.CHRoute.go) window.CHRoute.go(action, "星语");
+                else window.location.href = action;
             } else if (link && link.host === window.location.host && id && !link.hasAttribute('download')) {
                 e.preventDefault();
-                markRead(id, item).then(function () { window.location.href = href; });
+                markRead(id, item).then(function () {
+                    if (window.CHRoute && window.CHRoute.go) window.CHRoute.go(href, "星语");
+                    else window.location.href = href;
+                });
             } else if (!link && id && !item.classList.contains('read')) {
                 // 没有落点的公告：点击只标记已读，不跳往任何地方。
                 markRead(id, item);
