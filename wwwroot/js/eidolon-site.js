@@ -50,11 +50,49 @@
         close.addEventListener('click', function () { removeToast(toast); });
     };
 
-    /* ---------- Header: scroll state and mobile menu ---------- */
+    /* ---------- Header: scroll state, back-to-top and mobile menu ---------- */
     var header = $('#euiHeader');
-    function syncHeader() { if (header) header.classList.toggle('is-scrolled', window.scrollY > 14); }
+    var headerInner = header ? $('.eui-header__inner', header) : null;
+    var backToTop = $('#euiBackToTop');
+    var headerCompact = null;
+
+    function syncHeader() {
+        if (!header) return;
+        var compact = window.scrollY > 4;
+        if (compact === headerCompact) return;
+        headerCompact = compact;
+        header.classList.toggle('is-scrolled', compact);
+
+        if (compact && headerInner && headerInner.contains(document.activeElement) && backToTop) {
+            backToTop.focus({ preventScroll: true });
+        }
+        if (headerInner) {
+            headerInner.inert = compact;
+            if (compact) headerInner.setAttribute('aria-hidden', 'true');
+            else headerInner.removeAttribute('aria-hidden');
+        }
+        if (backToTop) {
+            backToTop.tabIndex = compact ? 0 : -1;
+            if (compact) backToTop.removeAttribute('aria-hidden');
+            else backToTop.setAttribute('aria-hidden', 'true');
+        }
+        if (compact) {
+            if (typeof setMenuOpen === 'function') setMenuOpen(false);
+            setNotifOpen(false);
+        } else if (backToTop && document.activeElement === backToTop) {
+            var brand = $('.eui-brand', header);
+            if (brand) brand.focus({ preventScroll: true });
+        }
+    }
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });
+
+    if (backToTop) {
+        backToTop.addEventListener('click', function () {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, left: 0, behavior: reduce ? 'auto' : 'smooth' });
+        });
+    }
 
     var burger = $('.eui-burger');
     var navWrap = $('#primaryNav');

@@ -27,14 +27,13 @@ namespace MyPersonalWebsite.Controllers
         private readonly RegistrationPassService _registrationPassService;
         private readonly QrCodeService _qrCodeService;
         private readonly Code128BarcodeService _barcodeService;
-        private readonly RegistrationPassPdfService _registrationPassPdfService;
         private readonly IConfiguration _configuration;
 
         public AdminController(
             DataSyncService dataSync, BrevoEmailService emailService,
             IHubContext<MessageHub> messageHub, HxdaDb hxdaDb, MbtiService mbtiService,
             RegistrationPassService registrationPassService, QrCodeService qrCodeService,
-            Code128BarcodeService barcodeService, RegistrationPassPdfService registrationPassPdfService,
+            Code128BarcodeService barcodeService,
             IConfiguration configuration)
         {
             _dataSync = dataSync;
@@ -45,7 +44,6 @@ namespace MyPersonalWebsite.Controllers
             _registrationPassService = registrationPassService;
             _qrCodeService = qrCodeService;
             _barcodeService = barcodeService;
-            _registrationPassPdfService = registrationPassPdfService;
             _configuration = configuration;
         }
 
@@ -2747,18 +2745,46 @@ namespace MyPersonalWebsite.Controllers
             var pass = await _registrationPassService.GetByIdAsync(id);
             if (pass == null) return NotFound();
 
-            try
+            var nowUtc = DateTime.UtcNow;
+            var registerUrl = BuildRegistrationUrl(pass.Token);
+            var isActive = !pass.UsedAtUtc.HasValue && !pass.RevokedAtUtc.HasValue && pass.ExpiresAtUtc > nowUtc;
+            string? qrDataUrl = null;
+            string? barcodeDataUrl = null;
+            if (isActive)
             {
-                var pdf = _registrationPassPdfService.Generate(pass, BuildRegistrationUrl(pass.Token));
-                Response.Headers.CacheControl = "no-store";
-                return File(pdf, "application/pdf", $"注册通行证-{pass.Id:00}.pdf");
+                qrDataUrl = _qrCodeService.GeneratePngBase64(registerUrl, 12);
+                var barcodePayload = RegistrationPassCodePayload.Barcode(pass.Token);
+                barcodeDataUrl = "data:image/png;base64," +
+                                 Convert.ToBase64String(_barcodeService.GeneratePng(barcodePayload, 2, 170, 16));
             }
-            catch (Exception ex)
+
+            // 最终的 PDF 由管理员浏览器使用 html2canvas + jsPDF 生成。
+            // 这里只返回一个轻量打印页面，避免 QuestPDF/Skia 在生产容器内占用上百 MB 内存。
+            var model = new RegistrationPassPdfViewModel
             {
-                Console.WriteLine($"生成注册通行证 PDF 失败 (pass #{id}): {ex}");
-                TempData["RegistrationPassError"] = "PDF 生成失败，请稍后重试";
-                return RedirectToAction(nameof(RegistrationPassDetail), new { id });
-            }
+                Pass = pass,
+                RegisterUrl = registerUrl,
+                QrDataUrl = qrDataUrl,
+                BarcodeDataUrl = barcodeDataUrl,
+                ExportFileName = BuildRegistrationPassPdfFileName(pass),
+                NowUtc = nowUtc
+            };
+            Response.Headers.CacheControl = "no-store";
+            return View(model);
+        }
+
+        private static string BuildRegistrationPassPdfFileName(RegistrationPass pass)
+        {
+            var name = !string.IsNullOrWhiteSpace(pass.RealName)
+                ? pass.RealName!.Trim()
+                : !string.IsNullOrWhiteSpace(pass.Username)
+                    ? pass.Username.Trim()
+                    : "受邀新成员";
+            var invalid = new HashSet<char>("<>:\"/\\|?*");
+            var safe = new string(name.Where(ch => !char.IsControl(ch) && !invalid.Contains(ch)).ToArray()).Trim(' ', '.');
+            if (safe.Length > 24) safe = safe[..24];
+            if (string.IsNullOrWhiteSpace(safe)) safe = "受邀新成员";
+            return $"扫码注册通行证-{pass.Id:00}-{safe}.pdf";
         }
 
         [HttpPost]

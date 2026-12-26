@@ -158,7 +158,6 @@ builder.Services.AddScoped<QrCodeService>();
 builder.Services.AddSingleton<Code128BarcodeService>();
     builder.Services.AddScoped<RegistrationPassService>();
     builder.Services.AddScoped<RegistrationPassScanService>();
-    builder.Services.AddScoped<RegistrationPassPdfService>();
 builder.Services.AddScoped<EmailVerificationService>();
 builder.Services.AddScoped<CasualGameService>();
 builder.Services.AddScoped<MyPersonalWebsite.Services.Tarot.TarotService>();

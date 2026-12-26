@@ -26,7 +26,7 @@
         <div class="pass-detail-top__links">
             <a href="/Admin/RegistrationPasses" class="pass-mini-btn"><i class="bi bi-arrow-left"></i> 返回通行证列表</a>
             <a href="/Admin/Dashboard" class="pass-mini-btn"><i class="bi bi-grid"></i> 管理后台</a>
-            <a href="/Admin/RegistrationPassPdf/@Model.Id" class="pass-mini-btn pass-mini-btn--primary" title="下载两页 PDF：第 1 页为通行证详情，第 2 页为受邀人员操作指南"><i class="bi bi-file-earmark-arrow-down"></i> 下载 PDF</a>
+            <a href="/Admin/RegistrationPassPdf/@Model.Id" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary" title="在新标签页生成并下载两页 PDF：第 1 页为通行证详情，第 2 页为受邀人员操作指南"><i class="bi bi-file-earmark-arrow-down"></i> 下载 PDF</a>
         </div>
         <a href="/Admin/RegistrationPasses" class="pass-brand"><i class="bi bi-stars"></i> INVITATION STUDIO</a>
     </div>
@@ -254,7 +254,7 @@
                     <a href="/Admin/RegistrationPasses" class="pass-mini-btn pass-mini-btn--primary"><i class="bi bi-plus-lg"></i> 重新生成通行证</a>
                 }
                 <a href="/Admin/RegistrationPasses" class="pass-mini-btn"><i class="bi bi-arrow-left"></i> 返回列表</a>
-                <a href="/Admin/RegistrationPassPdf/@Model.Id" class="pass-mini-btn pass-mini-btn--primary" title="下载两页 PDF：第 1 页为通行证详情，第 2 页为受邀人员操作指南"><i class="bi bi-file-earmark-arrow-down"></i> 下载 PDF</a>
+                <a href="/Admin/RegistrationPassPdf/@Model.Id" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary" title="在新标签页生成并下载两页 PDF：第 1 页为通行证详情，第 2 页为受邀人员操作指南"><i class="bi bi-file-earmark-arrow-down"></i> 下载 PDF</a>
                 @if (canRevoke)
                 {
                     <form asp-controller="Admin" asp-action="RevokeRegistrationPass" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('确认撤销这张注册通行证？撤销后二维码、条形码与注册链接会立即失效。');">

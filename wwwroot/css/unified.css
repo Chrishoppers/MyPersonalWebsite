@@ -162,8 +162,16 @@ body.eui-body ::-webkit-scrollbar-thumb { background: linear-gradient(#5d5040, #
     -webkit-backdrop-filter: blur(22px) saturate(135%);
     transition: background .35s ease, box-shadow .35s ease, border-color .35s ease;
 }
-.eui-header.is-scrolled { background: rgba(5, 6, 15, .93) !important; box-shadow: 0 12px 42px rgba(0, 0, 0, .32); border-color: rgba(242, 207, 141, .13); }
-.eui-header__inner { display: flex; align-items: center; gap: 1.6rem; width: 100%; max-width: 1400px; min-height: 74px; padding: 0 34px; margin: 0 auto; }
+.eui-header.is-scrolled { background: transparent !important; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+.eui-header__inner { display: flex; align-items: center; gap: 1.6rem; width: 100%; max-width: 1400px; min-height: 74px; padding: 0 34px; margin: 0 auto; transition: opacity .3s ease, transform .45s var(--eui-ease); }
+.eui-header.is-scrolled .eui-header__inner { opacity: 0; pointer-events: none; transform: translateY(-12px) scale(.95); transition: opacity .16s ease, transform .24s ease; }
+.eui-back-to-top { position: absolute; top: 14px; right: max(34px, calc((100% - 1400px) / 2 + 34px)); z-index: 2; display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid rgba(242, 207, 141, .42); border-radius: 50%; background: rgba(9, 11, 25, .88); color: var(--eui-gold); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 0 18px rgba(242, 207, 141, .06), 0 12px 30px rgba(0, 0, 0, .42); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(10px) scale(.55); transition: opacity .18s ease, transform .32s var(--eui-ease), color .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+.eui-back-to-top svg { width: 18px; height: 18px; transition: transform .25s var(--eui-ease); }
+.eui-header.is-scrolled .eui-back-to-top { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+.eui-back-to-top:hover { color: #191307; background: var(--eui-gold); border-color: var(--eui-gold); box-shadow: 0 14px 36px rgba(0, 0, 0, .44), 0 0 0 6px rgba(242, 207, 141, .12); }
+.eui-back-to-top:hover svg { transform: translateY(-2px); }
+.eui-header.is-scrolled .eui-back-to-top:active { transform: translateY(0) scale(.93); }
+.eui-back-to-top:focus-visible { outline: 2px solid var(--eui-gold); outline-offset: 4px; }
 .eui-header .eui-brand { display: inline-flex; align-items: center; gap: .65rem; margin: 0; padding: 0; color: var(--eui-ink) !important; text-decoration: none; flex-shrink: 0; }
 .eui-header .eui-brand__logo { height: 38px; width: auto; }
 .eui-brand__mark { width: 34px; height: 34px; }
@@ -661,6 +669,7 @@ body.eui-body .eui-main .auth-card > .card, body.eui-body .eui-main .auth-contai
    ============================================================ */
 @media (max-width: 1199.98px) {
     .eui-header__inner { gap: 1rem; padding: 0 22px; }
+    .eui-back-to-top { right: 22px; }
     .eui-nav-link { padding: .44rem .55rem !important; font-size: .8rem; }
     .eui-profile__name { display: none; }
     .eui-admin-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -668,6 +677,7 @@ body.eui-body .eui-main .auth-card > .card, body.eui-body .eui-main .auth-contai
 }
 @media (max-width: 991.98px) {
     .eui-header__inner { position: relative; min-height: 66px; gap: .6rem; }
+    .eui-back-to-top { top: 10px; }
     .eui-header .eui-brand { margin-right: auto; }
     .eui-header .eui-brand__logo { height: 34px; }
     .eui-burger { display: inline-flex !important; }
@@ -708,6 +718,7 @@ body.eui-body .eui-main .auth-card > .card, body.eui-body .eui-main .auth-contai
 }
 @media (max-width: 767.98px) {
     .eui-header__inner { padding: 0 16px; }
+    .eui-back-to-top { right: 16px; }
     .eui-hero { padding-top: 108px; }
     .eui-hero__kicker { font-size: .58rem; gap: .45rem; }
     .eui-hero__kicker__tag { display: none; }

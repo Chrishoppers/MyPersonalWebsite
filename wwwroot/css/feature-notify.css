@@ -537,9 +537,13 @@
     box-shadow: 0 0 0 2px rgba(239, 201, 135, .18), 0 0 16px rgba(239, 167, 91, .35);
 }
 
+/* ---------- 移动端 / 平板：导航收成抽屉时，通知面板始终留在视口内 ---------- */
+@media (max-width: 991.98px) {
+    .notif-dropdown { position: fixed; left: 50%; right: auto; top: 76px; width: min(430px, calc(100vw - 20px)); max-height: min(590px, 78vh); margin-top: 0; transform: translateX(-50%); }
+}
+
 /* ---------- 移动端 ---------- */
 @media (max-width: 575.98px) {
-    .notif-dropdown { position: fixed; left: 10px; right: 10px; top: 62px; width: auto; max-height: 78vh; margin-top: 0; }
     .notif-list { max-height: none; }
     .notif-item.fn-item { margin: .35rem .45rem; padding: .78rem .7rem; gap: .62rem; }
     .fn-item .fn-title { font-size: .98rem; }
