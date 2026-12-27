@@ -2226,8 +2226,99 @@ body:has(.mbti-legal) main {
         font-size: .68rem;
     }
 
+    /* On phones the retention table becomes a vertical reading list:
+       no sideways gesture, no clipped explanations, no hidden labels. */
+    .mbti-legal .ml-table-hint {
+        display: none;
+    }
+
+    .mbti-legal .ml-table-wrap {
+        margin: 1rem 0 1.15rem;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
     .mbti-legal .ml-table {
-        min-width: 560px;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+    }
+
+    .mbti-legal .ml-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .mbti-legal .ml-table tbody {
+        display: grid;
+        gap: .7rem;
+    }
+
+    .mbti-legal .ml-table tbody tr {
+        display: block;
+        padding: .9rem 1rem .95rem;
+        border: 1px solid rgba(255, 255, 255, .09);
+        border-radius: 16px;
+        background:
+            radial-gradient(280px 130px at 0% 0%, rgba(139, 92, 246, .15), transparent 78%),
+            rgba(255, 255, 255, .023);
+    }
+
+    .mbti-legal .ml-table tbody td,
+    .mbti-legal .ml-table tbody td:first-child,
+    .mbti-legal .ml-table tbody td:last-child {
+        display: block;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        font-size: 14px;
+        line-height: 1.82;
+    }
+
+    .mbti-legal .ml-table tbody td + td {
+        margin-top: .62rem;
+        padding-top: .62rem !important;
+        border-top: 1px solid rgba(255, 255, 255, .075) !important;
+    }
+
+    .mbti-legal .ml-table tbody td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: .12rem;
+        color: var(--ml-gold);
+        font-family: var(--ml-font);
+        font-size: .63rem;
+        font-weight: 650;
+        line-height: 1.7;
+        letter-spacing: .14em;
+    }
+
+    .mbti-legal .ml-table tbody td:first-child {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 650;
+    }
+
+    .mbti-legal .ml-table td small {
+        display: block;
+        margin-top: .12rem;
+        color: var(--ml-faint);
+        font-size: .76rem;
+        font-weight: 400;
+        line-height: 1.75;
     }
 }
 
@@ -3189,29 +3280,29 @@ body:has(.mbti-legal) main {
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>测评数据<small>（作答、结果、报告、头衔、可信度指标、展示设置、管理员备注）</small></td>
-                                    <td>保留至你主动删除、账号注销或管理员依规删除。在「我的星图」一键删除后，本人端<strong>即时不可见且不可恢复</strong>；为安全审计、防滥用与争议处理，管理员仍保留受限访问的审计副本。</td>
-                                    <td>我们不会为测评数据承诺固定的自动到期清理时限；原则上不超过实现目的所必需的期间，一般不超过 365 天，法律另有规定或为处理争议所必需的除外。你的一键删除不会清除管理员审计副本，也不会重置本周已用次数。</td>
+                                    <td data-label="数据类别">测评数据<small>（作答、结果、报告、头衔、可信度指标、展示设置、管理员备注）</small></td>
+                                    <td data-label="保存期限">保留至你主动删除、账号注销或管理员依规删除。在「我的星图」一键删除后，本人端<strong>即时不可见且不可恢复</strong>；为安全审计、防滥用与争议处理，管理员仍保留受限访问的审计副本。</td>
+                                    <td data-label="说明">我们不会为测评数据承诺固定的自动到期清理时限；原则上不超过实现目的所必需的期间，一般不超过 365 天，法律另有规定或为处理争议所必需的除外。你的一键删除不会清除管理员审计副本，也不会重置本周已用次数。</td>
                                 </tr>
                                 <tr>
-                                    <td>AI 调用日志<small>（提示词/返回内容、模型、token、费用、延迟、错误）</small></td>
-                                    <td>通常不超过 <strong>180 天</strong>，除非法律要求或争议处理需要；你主动删除后，本人端即时不可见，管理员仍为安全审计保留受限访问的记录。</td>
-                                    <td>用于成本审计、故障排查、安全审计与质量改进。你在「我的星图」一键删除后，与账号关联的 AI 调用日志会从本人端移除；管理员仍可在受限访问下查看，为成本审计而导出留存的记录通常不超过 180 天，法律另有要求或为处理争议所必需的除外。</td>
+                                    <td data-label="数据类别">AI 调用日志<small>（提示词/返回内容、模型、token、费用、延迟、错误）</small></td>
+                                    <td data-label="保存期限">通常不超过 <strong>180 天</strong>，除非法律要求或争议处理需要；你主动删除后，本人端即时不可见，管理员仍为安全审计保留受限访问的记录。</td>
+                                    <td data-label="说明">用于成本审计、故障排查、安全审计与质量改进。你在「我的星图」一键删除后，与账号关联的 AI 调用日志会从本人端移除；管理员仍可在受限访问下查看，为成本审计而导出留存的记录通常不超过 180 天，法律另有要求或为处理争议所必需的除外。</td>
                                 </tr>
                                 <tr>
-                                    <td>同意记录<small>（版本、时间、User-Agent 等）</small></td>
-                                    <td>功能存续期间及法律要求的期限内；你主动删除测评数据时会一并删除。</td>
-                                    <td>用于证明同意与撤回情况。通过「我的星图」一键删除时，同意记录会一并删除；如你仅通过邮件撤回同意，我们可能保留同意记录本身，但不再据此处理你的测评数据。</td>
+                                    <td data-label="数据类别">同意记录<small>（版本、时间、User-Agent 等）</small></td>
+                                    <td data-label="保存期限">功能存续期间及法律要求的期限内；你主动删除测评数据时会一并删除。</td>
+                                    <td data-label="说明">用于证明同意与撤回情况。通过「我的星图」一键删除时，同意记录会一并删除；如你仅通过邮件撤回同意，我们可能保留同意记录本身，但不再据此处理你的测评数据。</td>
                                 </tr>
                                 <tr>
-                                    <td>必要会话 Cookie</td>
-                                    <td>通常在会话结束或登录状态失效时失效，具体以站点会话配置为准。</td>
-                                    <td>用于维持登录态与防止跨站请求伪造。</td>
+                                    <td data-label="数据类别">必要会话 Cookie</td>
+                                    <td data-label="保存期限">通常在会话结束或登录状态失效时失效，具体以站点会话配置为准。</td>
+                                    <td data-label="说明">用于维持登录态与防止跨站请求伪造。</td>
                                 </tr>
                                 <tr>
-                                    <td>服务器安全与错误日志</td>
-                                    <td>原则上为实现目的所必需的最短期间，一般不超过 365 天，法律另有规定除外。</td>
-                                    <td>用于安全防护、故障排查与合规，不用于广告或跨站追踪。</td>
+                                    <td data-label="数据类别">服务器安全与错误日志</td>
+                                    <td data-label="保存期限">原则上为实现目的所必需的最短期间，一般不超过 365 天，法律另有规定除外。</td>
+                                    <td data-label="说明">用于安全防护、故障排查与合规，不用于广告或跨站追踪。</td>
                                 </tr>
                             </tbody>
                         </table>

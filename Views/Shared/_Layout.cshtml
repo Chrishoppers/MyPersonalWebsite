@@ -31,7 +31,8 @@
     var isMbtiPath = currentPath == "/mbti" || currentPath.StartsWith("/mbti/");
     var isMbtiZone = isHomePath || isMbtiPath;
     var isAdminArea = currentPath.StartsWith("/admin");
-    var bodyClass = "eui-body" + (isMbtiZone ? " eui-mbti-zone" : "") + (isMbtiPath ? " eui-mbti-page" : "") + (isAdminArea ? " eui-admin-page" : "") + (isRestricted == 1 ? " eui-restricted" : "");
+    var isAuthPath = currentPath.StartsWith("/auth");
+    var bodyClass = "eui-body" + (isMbtiZone ? " eui-mbti-zone" : "") + (isMbtiPath ? " eui-mbti-page" : "") + (isAdminArea ? " eui-admin-page" : "") + (isAuthPath ? " eui-auth-route" : "") + (isRestricted == 1 ? " eui-restricted" : "");
 
     string NavClass(string href)
     {
@@ -111,6 +112,7 @@
         </script>
     }
     <link rel="stylesheet" href="~/css/registration.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/atelier.css" asp-append-version="true" />
     @if (isMbtiZone)
     {
         <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />

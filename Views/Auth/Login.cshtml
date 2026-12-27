@@ -1,7 +1,7 @@
 @{
     ViewData["Title"] = "登录";
 }
-<section class="eui-auth" aria-labelledby="loginTitle">
+<section class="eui-auth eui-auth--login" aria-labelledby="loginTitle">
     <div class="eui-auth__intro">
         <span class="eui-eyebrow eui-kicker">Welcome back · 登录</span>
         <h1 id="loginTitle">欢迎回到<br /><em>你的星图。</em></h1>
@@ -66,7 +66,7 @@
                 <label class="eui-check"><input type="checkbox" /> <span>记住我</span></label>
                 <a href="/Auth/ForgotPassword">忘记密码？</a>
             </div>
-            <button type="submit" class="eui-auth__submit" id="loginBtn">登录 <i class="bi bi-arrow-right"></i></button>
+            <button type="submit" class="eui-auth__submit" id="loginBtn"><span data-login-label>登录</span> <i class="bi bi-arrow-right"></i></button>
             <div class="eui-auth__footer">还没有账号？ <a href="/Auth/Register">创建账号 <i class="bi bi-arrow-up-right"></i></a></div>
         </form>
     </div>
@@ -75,9 +75,18 @@
 @section Scripts {
     <script>
         document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const form = this;
             const btn = document.getElementById('loginBtn');
             btn.disabled = true;
-            btn.textContent = '正在进入星图…';
+            btn.classList.add('is-loading');
+            btn.setAttribute('aria-busy', 'true');
+            btn.querySelector('[data-login-label]').textContent = '正在开启你的星图';
+            if (window.CHRoute && window.CHRoute.submit) {
+                window.CHRoute.submit(form, '你的星图', 'ENTERING YOUR CONSTELLATION');
+            } else {
+                form.submit();
+            }
         });
 
         function fillDemo(role) {

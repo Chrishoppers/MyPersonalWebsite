@@ -240,7 +240,7 @@
         var dy = to.top - from.top;
         var sx = to.width / from.width;
         var sy = to.height / from.height;
-        var flight = skipped ? 460 : 920;
+    var flight = skipped ? 420 : 680;
         var chrome = intro.querySelectorAll(".ch-intro__masthead, .ch-intro__whisper, .ch-intro__loader, .ch-intro__skip");
 
         for (var c = 0; c < chrome.length; c++) {
@@ -275,7 +275,7 @@
             { duration: flight + (skipped ? 30 : 160), easing: "cubic-bezier(.52,0,.26,1)", fill: "forwards" }
         ));
 
-        later(cleanup, flight + (skipped ? 55 : 190));
+    later(cleanup, flight + (skipped ? 48 : 160));
     }
 
     function skipIntro() {
@@ -314,7 +314,7 @@
      *     resource delays load, cap the wait so the loader never lingers.
      * --------------------------------------------------------------- */
     var MIN_DRAW_TIME = starDelay + 520;
-    var MAX_GRACE = 900;
+    var MAX_GRACE = 220;
     var startedAt = (window.performance && performance.now) ? performance.now() : Date.now();
     var loaded = document.readyState === "complete";
     var deadline = startedAt + MIN_DRAW_TIME + MAX_GRACE;

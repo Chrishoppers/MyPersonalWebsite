@@ -34,7 +34,7 @@
     --eui-max: 1180px;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; }
 html, body { max-width: 100%; }
 body.eui-body {
     margin: 0;
@@ -45,6 +45,7 @@ body.eui-body {
     line-height: 1.75;
     letter-spacing: .01em;
     overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
 }
 body.eui-body::before {
@@ -223,7 +224,7 @@ body.eui-body ::-webkit-scrollbar-thumb { background: linear-gradient(#5d5040, #
 .eui-main { position: relative; min-height: 58vh; }
 .eui-main--home { margin-top: -74px; }
 .eui-footer { position: relative; overflow: hidden; margin-top: 0; border-top: 1px solid var(--eui-line); background: rgba(4, 5, 13, .76); color: var(--eui-muted); font-family: var(--eui-sans); }
-.eui-footer__glow { position: absolute; left: 50%; top: -260px; width: 760px; height: 430px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(242, 207, 141, .11), transparent 68%); pointer-events: none; }
+.eui-footer__glow { position: absolute; left: 50%; top: -260px; width: min(760px, 100vw); height: 430px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(242, 207, 141, .11), transparent 68%); pointer-events: none; }
 .eui-footer__inner { position: relative; display: grid; grid-template-columns: 1.55fr repeat(3, 1fr); gap: 2.4rem; max-width: var(--eui-max); margin: 0 auto; padding: 68px 24px 46px; }
 .eui-footer__brand p { margin: 1rem 0 .8rem; font-family: var(--eui-serif); font-size: .92rem; line-height: 1.95; color: var(--eui-muted); }
 .eui-footer__motto { display: inline-flex; align-items: center; gap: .45rem; color: var(--eui-gold); font-family: var(--eui-mono); font-size: .62rem; letter-spacing: .2em; }
@@ -718,7 +719,9 @@ body.eui-body .eui-main .auth-card > .card, body.eui-body .eui-main .auth-contai
 }
 @media (max-width: 767.98px) {
     .eui-header__inner { padding: 0 16px; }
-    .eui-back-to-top { right: 16px; }
+    /* On phones the floating arrow can cover form actions at the top of the viewport;
+       the browser's own status-bar tap already returns to the top. */
+    .eui-back-to-top { display: none; }
     .eui-hero { padding-top: 108px; }
     .eui-hero__kicker { font-size: .58rem; gap: .45rem; }
     .eui-hero__kicker__tag { display: none; }
