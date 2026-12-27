@@ -1643,3 +1643,15 @@ body[data-difficulty="master"] .hero-diff-note { color: #d8c8ff; border-color: r
   .it-bar > i { transition: none !important; }
   .mm-opt, .ai-panel, .incident-card, .ai-badge { transition: none !important; }
 }
+
+/* ============================================================
+   v3.1 扫码端独立入口（进入后再扫显示端连接码）
+   ============================================================ */
+.top-link-scan { color: var(--mint); background: rgba(98, 227, 179, .07); border: 1px solid rgba(98, 227, 179, .18); }
+.top-link-scan:hover { color: #c9fff0; background: rgba(98, 227, 179, .14); }
+.hero-actions .hero-scan-entry { border-color: rgba(98, 227, 179, .32); color: var(--mint); background: linear-gradient(160deg, rgba(98, 227, 179, .09), rgba(98, 227, 179, .02)); }
+.hero-actions .hero-scan-entry:hover { border-color: rgba(98, 227, 179, .62); color: #c9fff0; transform: translateY(-1px); }
+.hero-scan-note { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: rgba(98, 227, 179, .07); border: 1px solid rgba(98, 227, 179, .16); color: #9fe8d3; font-size: 11px; }
+@media (max-width: 700px) {
+  .hero-actions .hero-scan-entry { flex: 1 0 100%; }
+}

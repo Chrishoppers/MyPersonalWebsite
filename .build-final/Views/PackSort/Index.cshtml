@@ -33,6 +33,7 @@
             </a>
             <div class="topbar-center" id="topbarCenter"></div>
             <nav class="topbar-nav" aria-label="主导航">
+                <a class="top-link top-link-scan" id="navScannerEntry" href="/PackSort/Scan" target="_blank" rel="noopener" title="扫码端入口：无需房间码，进入后扫描显示端的连接二维码" aria-label="扫码端入口，进入后扫描连接二维码"><i class="bi bi-qr-code-scan"></i><span>扫码端入口</span></a>
                 <a class="top-link" href="/PackSort/Print" target="_blank" rel="noopener" title="物料打印中心"><i class="bi bi-printer"></i><span>物料打印</span></a>
                 @if (isAdmin)
                 {
@@ -70,12 +71,16 @@
                             <a class="btn btn-ghost btn-xl" href="/PackSort/Print" target="_blank" rel="noopener">
                                 <i class="bi bi-printer"></i><span>打印物料</span>
                             </a>
+                            <a class="btn btn-ghost btn-xl hero-scan-entry" id="btnScannerEntry" href="/PackSort/Scan" target="_blank" rel="noopener" title="无需房间码，进入扫码端后再扫描显示端的连接二维码">
+                                <i class="bi bi-qr-code-scan"></i><span>扫码端入口</span>
+                            </a>
                         </div>
                         <div class="hero-note reveal" style="--i:4">
                             <span class="pulse-dot"></span>
                             开局后生成扫码端连接二维码 · 自动接取 <b id="heroOrderCount">6</b> 张订单 · 全部完成后结算
                             <span class="hero-diff-note" id="heroDiffNote">当前难度：基础班 · 系统推荐箱型</span>
                             <span class="hero-ai-badge" id="heroAiBadge"><i class="bi bi-cpu"></i> AI 调度 · 实时事件</span>
+                            <span class="hero-scan-note"><i class="bi bi-phone"></i> 扫码员可点「扫码端入口」直接进入，再扫显示端的连接码</span>
                         </div>
                         <div id="resumeSlot"></div>
                         <div class="hero-metrics reveal" style="--i:5">

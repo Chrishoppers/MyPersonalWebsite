@@ -683,3 +683,17 @@
     .eui-profile-page.profile-container { width: calc(100% - 32px); padding: 22px 0 60px; }
     .eui-profile-links { grid-template-columns: 1fr; }
 }
+
+/* AURORA PACKFLOW · 扫码端独立入口（/Game 游戏目录） */
+.ps-scan-entry { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .72rem .9rem .72rem 1rem; border: 1px solid rgba(242, 207, 141, .2); border-radius: 16px; background: linear-gradient(120deg, rgba(242, 207, 141, .075), rgba(255, 255, 255, .02)); }
+.ps-scan-entry__text { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.ps-scan-entry__icon { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: rgba(242, 207, 141, .1); color: var(--eui-gold); font-size: .95rem; }
+.ps-scan-entry__text > span:last-child { display: flex; flex-direction: column; gap: .12rem; }
+.ps-scan-entry b { color: var(--eui-ink); font-family: var(--eui-serif); font-size: .86rem; font-weight: 600; letter-spacing: .02em; }
+.ps-scan-entry small { color: var(--eui-muted); font-size: .62rem; line-height: 1.55; }
+.ps-scan-entry__btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .38rem; padding: .46rem .86rem; border-radius: 99px; border: 1px solid rgba(242, 207, 141, .32); background: rgba(242, 207, 141, .08); color: var(--eui-gold) !important; font-size: .64rem; font-weight: 600; text-decoration: none !important; transition: background .25s, transform .25s, color .25s; }
+.ps-scan-entry__btn:hover { background: linear-gradient(120deg, #ffe4b0, #eebc6c); color: #1a1408 !important; transform: translateY(-1px); }
+@media (max-width: 640px) {
+    .ps-scan-entry { flex-direction: column; align-items: stretch; }
+    .ps-scan-entry__btn { justify-content: center; }
+}

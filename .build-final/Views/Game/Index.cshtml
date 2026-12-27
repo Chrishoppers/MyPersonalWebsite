@@ -80,6 +80,18 @@
             </div>
         </a>
 
+        @* 扫码端独立入口：点进后无需房间码，在扫码端内再扫显示端的连接二维码 *@
+        <div class="ps-scan-entry">
+            <div class="ps-scan-entry__text">
+                <span class="ps-scan-entry__icon"><i class="bi bi-qr-code-scan"></i></span>
+                <span>
+                    <b>扫码员入口</b>
+                    <small>无需房间码：点击进入扫码端，再扫描显示端大厅生成的连接二维码即可加入包装工位。</small>
+                </span>
+            </div>
+            <a href="/PackSort/Scan" target="_blank" rel="noopener" class="ps-scan-entry__btn">进入扫码端 <i class="bi bi-arrow-right"></i></a>
+        </div>
+
         @for (var i = 0; i < games.Length; i++)
         {
             var game = games[i];
