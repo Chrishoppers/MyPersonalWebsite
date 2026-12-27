@@ -1,0 +1,713 @@
+{
+  "difficulty": "advanced",
+  "pass": 42,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "R0 真机(advanced) 开局: 页面进入作业视图 + 订单总数正确",
+      "ok": true,
+      "extra": {
+        "title": "扫码端 · AURORA PACKFLOW",
+        "view": "job",
+        "modal": false,
+        "card": false,
+        "reopen": false,
+        "orderNo": "订单号 · PS-AK7K-01",
+        "orderName": "户外卡式炉气罐",
+        "specText": "自主判箱 JUDGE 根据物品尺寸与重量，扫描正确的规格条码 本单不提供推荐规格。请结合物品的实际大小与重量，自主判断合适的包装箱型后再扫码。",
+        "specManual": true,
+        "hasRec": false,
+        "labels": [
+          "易燃易爆"
+        ],
+        "labelsDone": 0,
+        "stage": "awaiting_order",
+        "stageTitle": "扫描当前订单条码",
+        "stageDesc": "先扫描「户外卡式炉气罐」的订单条码，确认开始包装这一单。",
+        "stageTag": "订单条码",
+        "hudCompleted": "0",
+        "hudTotal": "8",
+        "hudNet": "¥0.00",
+        "hudDeduct": "¥0.00",
+        "hudDiffHidden": false,
+        "hudDiffText": "进阶班",
+        "hudDiffTone": "advanced",
+        "hudDiffTitle": "进阶班 · ADVANCED",
+        "fbHidden": true,
+        "fbTitle": "",
+        "fbMsg": "",
+        "fbAmount": "",
+        "fbTone": "success",
+        "fbRetryHidden": false,
+        "modalFields": [],
+        "modalCount": 0,
+        "modalOrderNo": "",
+        "modalOrderName": "",
+        "modalKind": "数字确认",
+        "modalTitle": "填写并确认订单数字",
+        "modalStatus": "",
+        "modalError": false,
+        "modalInvalid": false,
+        "penaltyHidden": true,
+        "penaltyAmount": "",
+        "penaltyText": "本次数字确认未通过，已产生扣款",
+        "confirmAria": "true",
+        "legendSpecs": "8 种规格",
+        "legendLabels": "12 类标签",
+        "legendSpecNames": [
+          "迷你号",
+          "小号",
+          "软包",
+          "中号",
+          "大号",
+          "加大号",
+          "超大号",
+          "巨无霸托盘箱"
+        ],
+        "legendSpecTones": [
+          "tone-pink",
+          "tone-mint",
+          "tone-cyan",
+          "tone-amber",
+          "tone-blue",
+          "tone-violet",
+          "tone-gold",
+          "tone-red"
+        ],
+        "legendLabelNames": [
+          "电子产品",
+          "轻拿轻放",
+          "易燃易爆",
+          "内含电池",
+          "液体物品",
+          "贵重物品",
+          "重物",
+          "此面向上",
+          "冷藏保鲜",
+          "防潮保存",
+          "禁止堆叠",
+          "优先派送"
+        ],
+        "legendLabelTones": [
+          "tone-blue",
+          "tone-amber",
+          "tone-red",
+          "tone-green",
+          "tone-cyan",
+          "tone-violet",
+          "tone-red",
+          "tone-green",
+          "tone-cyan",
+          "tone-blue",
+          "tone-amber",
+          "tone-violet"
+        ],
+        "overlayHidden": true,
+        "completeAmount": "+¥0.00",
+        "completeName": "",
+        "finishGrade": "S",
+        "finishNet": "¥0.00",
+        "finishEarned": "+¥0.00",
+        "finishDeducted": "−¥0.00",
+        "finishOrders": "0 / 0",
+        "finishAccuracy": "0%",
+        "finishPenalties": "0",
+        "finishTime": "00:00",
+        "finishStars": "五星评级",
+        "finishStarsOn": 0,
+        "finishTitle": "零失误，完美收官。",
+        "finishBadge": "五星工位 · GOLD STANDARD",
+        "finishSub": "",
+        "finishCardGrade": "S",
+        "confetti": 0,
+        "jobVf": "on",
+        "connectVf": "off",
+        "videoLive": true,
+        "connMode": "online",
+        "connText": "实时同步中",
+        "played": [
+          {
+            "src": "http://127.0.0.1:5088/pack-sort/audio/connect.wav",
+            "t": 1798349930602
+          },
+          {
+            "src": "",
+            "t": 1798349931810
+          }
+        ],
+        "vibrations": [],
+        "scrollY": 0,
+        "htmlHasRaw": false,
+        "bodyText": "AURORA 扫码终端 · SCANNER 实时同步中 WORKSTATION · 工位 A-07 包装作业中 进阶班 房间 M6PJYU 订单进度 0 / 8 单 当前净收入 ¥0.00 违规扣款 ¥0.00 作业用时 00:00 #01 / 08 包装工位 A-07 订单号 · PS-AK7K-01 户外卡式炉气罐 PORTABLE CAMPING GAS CANISTER +¥6.00 计件单价 0.80 kg 自主判箱 JUDGE 根据物品尺寸与重量，扫描正确的规格条码 本单不提供推荐规格。请结合物品的实际大小与重量，自主判断合适的包装箱型后再扫码。 所需标签 0 / 1 已确认 易燃易爆 需确认数字：包装数量、序号、批次号 完成后自动进入下一单 1 订单 2 规格 3 标签 4 数字 STEP 1 / 4 STEP 01 · 订单条码 扫描当前订单条码 先扫描「户外卡式炉气罐」的订单条码，确认开始包装这一单。 扫码取景 CODE 128 · QR 实时取景 · 对准条码 对准条码，保持稳定 切换镜头 停止 订单 / 规格 / 标签 / 数字卡 手动输入条码 HID 扫码枪 · 备用通道 Enter 发送 发送 摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。 物料图例 SPECS & LABELS 8 种规格 12 类标签 所有操作实时同步至显示端；网络异常时可安全重试，不会重复扣款 摄像头已就绪，对准条码即可识别",
+        "shotW": 492,
+        "shotH": 835
+      }
+    },
+    {
+      "name": "R0b 难度徽标显示「进阶班」且 data-difficulty=advanced",
+      "ok": true
+    },
+    {
+      "name": "R0c 初始不弹数字九宫格；无推荐隐藏订单的卡片显示自主判箱",
+      "ok": true
+    },
+    {
+      "name": "R0d SignalR: /packSortHub 已连接（negotiate 200 + WebSocket + 收到帧）",
+      "ok": true
+    },
+    {
+      "name": "R0e 作业页初始无 raw 条码串",
+      "ok": true
+    },
+    {
+      "name": "R1 图例规格数=8、标签数=12（动态）",
+      "ok": true
+    },
+    {
+      "name": "R1b 图例顺序/名称与 state.specs、state.allLabels 完全一致",
+      "ok": true
+    },
+    {
+      "name": "R1c 每个规格/标签都有 tone 类（未知 tone 有回退）",
+      "ok": true
+    },
+    {
+      "name": "R2 首单（无推荐）订单卡: 有订单号/名称/尺寸/标签，无“系统推荐规格”",
+      "ok": true
+    },
+    {
+      "name": "R2b 首单无推荐/无 raw 泄露: 卡片文本不含 specName/specCode/PSSPEC/requiredSpec",
+      "ok": true
+    },
+    {
+      "name": "R2c 首单标签 chips 与 labelDefs 一致（含新标签 易燃易爆）",
+      "ok": true
+    },
+    {
+      "name": "R3 首单订单条码通过（完整 raw 提交）→ awaiting_spec",
+      "ok": true
+    },
+    {
+      "name": "R3b awaiting_spec 隐藏推荐提示（自主判箱，不泄露推荐）",
+      "ok": true
+    },
+    {
+      "name": "R4 数字阶段自动弹出九宫格（3 字段）: 只读、inputmode=none、maxlength 与字段一致、顺序与 numericFields 一致",
+      "ok": true
+    },
+    {
+      "name": "R4b 初始空值不可确认（aria-disabled=true）、状态提示含未填写数",
+      "ok": true
+    },
+    {
+      "name": "R5 错填后九宫格仍可确认（全部填满）",
+      "ok": true
+    },
+    {
+      "name": "R5b 数字错误实扣（基础 1 × 倍率 1.25 = ¥1.25）: state.deducted 增加 1.25，扣款次数+1",
+      "ok": true
+    },
+    {
+      "name": "R5c 扣款事件 type=deducted/outcome=error，event.amount 为实扣负数（-1.25）",
+      "ok": true
+    },
+    {
+      "name": "R5d 错误后弹层保留、已填内容保留、就地标红 + 扣款条 −¥1.25，脱敏（无 raw / 无“应为”/不泄露期望值）",
+      "ok": true
+    },
+    {
+      "name": "R5e 错误反馈条：title 含“扣款”、金额 −¥1.25、tone=error、正文脱敏",
+      "ok": true
+    },
+    {
+      "name": "R5f 错误后 HUD 扣款/净收入同步且无 raw 泄露",
+      "ok": true
+    },
+    {
+      "name": "R5g 错误时播放扣款音效 deduction.wav",
+      "ok": true
+    },
+    {
+      "name": "R6 清空后输入清空、错误条移除、按钮回到不可确认",
+      "ok": true
+    },
+    {
+      "name": "R7-PSNUM 实体数字卡本地填格（3 | 01 | 8）: 自动跳格、值正确、0 次额外 action（应为 0）",
+      "ok": true
+    },
+    {
+      "name": "R7 订单 1 数字九宫格填写（包装数量=3 / 序号=01 / 批次号=8）: 值正确、可确认",
+      "ok": true
+    },
+    {
+      "name": "R8 数字确认成功：订单 PS-AK7K-01 完成，收入 +¥6.00，弹层关闭、进入下一单（或结算）",
+      "ok": true
+    },
+    {
+      "name": "R8b 本单完成浮层或反馈条出现（+¥6.00），成功音效 order_complete/scan_ok 已播放",
+      "ok": true
+    },
+    {
+      "name": "R7 订单 3 数字九宫格填写（包装数量=1 / 箱号=7 / 批次号=2）: 值正确、可确认",
+      "ok": true
+    },
+    {
+      "name": "R7 订单 4 数字九宫格填写（包装数量=1 / 箱号=4 / 批次号=9）: 值正确、可确认",
+      "ok": true
+    },
+    {
+      "name": "R7 订单 5 数字九宫格填写（包装数量=2 / 箱号=3 / 批次号=2）: 值正确、可确认",
+      "ok": true
+    },
+    {
+      "name": "R7 订单 7 数字九宫格填写（包装数量=1 / 订单确认码=76 / 批次号=4）: 值正确、可确认",
+      "ok": true
+    },
+    {
+      "name": "R7 订单 8 数字九宫格填写（包装数量=2 / 箱号=7 / 批次号=2）: 值正确、可确认",
+      "ok": true
+    },
+    {
+      "name": "R9 结算: status=Finished、全部 8 单完成、净收入/计件/扣款/订单数/准确率/扣款次数与 state 一致",
+      "ok": true
+    },
+    {
+      "name": "R9b 评级/徽章/星级文案: 页面评级 A、4 星、aria“4 星评级，共 5 星”，与 state.grade(A) 对应",
+      "ok": true
+    },
+    {
+      "name": "R9c 结算庆祝（礼花出现，pieces=40）、摄像头释放（videoLive=false, viewfinder=off）",
+      "ok": true
+    },
+    {
+      "name": "R9d 结算音效 settlement.wav 已播放",
+      "ok": true
+    },
+    {
+      "name": "R9e 结算页无 raw / 无期望值泄露: outerHTML 无 PS 前缀、body 文本不含 PSSPEC/PSLABEL/PSNUM/PSORD、无“应为”",
+      "ok": true
+    },
+    {
+      "name": "R10 动作审计: 42 次 action（scan 35，numeric 7），actionId 均为 UUID、均带 key；错误数字只提交 1 次且后续修正成功（numeric 次数=订单数+1）",
+      "ok": true
+    },
+    {
+      "name": "R10b 所有扫描提交均为完整 raw（含前缀），未提交裸后缀",
+      "ok": true
+    },
+    {
+      "name": "R13 页面资源完好：<img> 全部 naturalWidth>0（1 张，无破图）、无 4xx/5xx 响应；扫码页不渲染条码图（/PackSort/Barcode 请求 0 次）",
+      "ok": true
+    },
+    {
+      "name": "R11 无未捕获 JS 异常；无未预期 console error",
+      "ok": true
+    },
+    {
+      "name": "R12 全程 SignalR 在线/重连证据保留（WebSocket 建立、收到帧 49）",
+      "ok": true
+    }
+  ],
+  "notes": [
+    "总订单 8；numeric 字段分布: 3,0,3,3,3,0,3,3"
+  ],
+  "screenshots": [
+    "shots/r-advanced-legend-390.png",
+    "shots/r-advanced-order1-hidden-rec-390.png",
+    "shots/r-advanced-stage-awaiting-spec-390.png",
+    "shots/r-advanced-numeric-modal-open-390.png",
+    "shots/r-advanced-numeric-3field-390.png",
+    "shots/r-advanced-numeric-error-390.png",
+    "shots/r-advanced-numeric-psnum-filled-390.png",
+    "shots/r-advanced-numeric-filled-390.png",
+    "shots/r-advanced-order1-complete-390.png",
+    "shots/r-advanced-finish-top-390.png",
+    "shots/r-advanced-finish-bottom-390.png"
+  ],
+  "result": "COMPLETED",
+  "sessionId": "00d4311eb8444402be22f6626fadb1ce",
+  "roomCode": "M6PJYU",
+  "scannerKey": "7f78ed578dd33371433ec46fc2ac455a",
+  "scanUrl": "http://127.0.0.1:5088/PackSort/Scan/M6PJYU?k=7f78ed578dd33371433ec46fc2ac455a",
+  "final": {
+    "status": "Finished",
+    "completedOrders": 8,
+    "totalOrders": 8,
+    "earned": 64,
+    "deducted": 1.25,
+    "net": 62.75,
+    "penaltyCount": 1,
+    "wrongScans": 1,
+    "accuracyPct": 98,
+    "grade": "A",
+    "difficulty": "advanced",
+    "difficultyName": "进阶班",
+    "revision": 43
+  },
+  "orders": [
+    {
+      "seq": 1,
+      "orderNo": "PS-AK7K-01",
+      "name": "户外卡式炉气罐",
+      "sku": "gas",
+      "labelCount": 1,
+      "numeric": [
+        "qty:1:3",
+        "serial:2:01",
+        "batch:1:8"
+      ],
+      "expectedSpec": "M",
+      "weightKg": 0.8,
+      "dims": [
+        24,
+        16,
+        14
+      ]
+    },
+    {
+      "seq": 2,
+      "orderNo": "PS-RVPZ-02",
+      "name": "卷装记忆棉床垫",
+      "sku": "mattress",
+      "labelCount": 3,
+      "numeric": [],
+      "expectedSpec": "MEGA",
+      "weightKg": 23.8,
+      "dims": [
+        95,
+        38,
+        36
+      ]
+    },
+    {
+      "seq": 3,
+      "orderNo": "PS-T9YF-03",
+      "name": "空气净化器",
+      "sku": "purifier",
+      "labelCount": 3,
+      "numeric": [
+        "qty:1:1",
+        "box:1:7",
+        "batch:1:2"
+      ],
+      "expectedSpec": "XL",
+      "weightKg": 8.5,
+      "dims": [
+        52,
+        34,
+        28
+      ]
+    },
+    {
+      "seq": 4,
+      "orderNo": "PS-NGAS-04",
+      "name": "轻量冲锋衣",
+      "sku": "jacket",
+      "labelCount": 2,
+      "numeric": [
+        "qty:1:1",
+        "box:1:4",
+        "batch:1:9"
+      ],
+      "expectedSpec": "BAG",
+      "weightKg": 0.65,
+      "dims": [
+        32,
+        24,
+        5
+      ]
+    },
+    {
+      "seq": 5,
+      "orderNo": "PS-NBE6-05",
+      "name": "无线降噪耳机",
+      "sku": "earbuds",
+      "labelCount": 2,
+      "numeric": [
+        "qty:1:2",
+        "box:1:3",
+        "batch:1:2"
+      ],
+      "expectedSpec": "S",
+      "weightKg": 0.42,
+      "dims": [
+        18,
+        15,
+        8
+      ]
+    },
+    {
+      "seq": 6,
+      "orderNo": "PS-3L7P-06",
+      "name": "露营折叠桌椅套装",
+      "sku": "table",
+      "labelCount": 2,
+      "numeric": [],
+      "expectedSpec": "XXL",
+      "weightKg": 18.5,
+      "dims": [
+        78,
+        58,
+        48
+      ]
+    },
+    {
+      "seq": 7,
+      "orderNo": "PS-T47H-07",
+      "name": "智能手表",
+      "sku": "smartwatch",
+      "labelCount": 3,
+      "numeric": [
+        "qty:1:1",
+        "confirm:2:76",
+        "batch:1:4"
+      ],
+      "expectedSpec": "XS",
+      "weightKg": 0.28,
+      "dims": [
+        12,
+        12,
+        8
+      ]
+    },
+    {
+      "seq": 8,
+      "orderNo": "PS-X7FR-08",
+      "name": "玻璃花瓶",
+      "sku": "vase",
+      "labelCount": 3,
+      "numeric": [
+        "qty:1:2",
+        "box:1:7",
+        "batch:1:2"
+      ],
+      "expectedSpec": "L",
+      "weightKg": 1.4,
+      "dims": [
+        28,
+        20,
+        16
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/connect.wav",
+      "t": 1798349930602
+    },
+    {
+      "src": "",
+      "t": 1798349931810
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349937468
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349940491
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349941585
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/deduction.wav",
+      "t": 1798349946875
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/click.wav",
+      "t": 1798349950458
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/click.wav",
+      "t": 1798349951826
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/click.wav",
+      "t": 1798349952763
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/click.wav",
+      "t": 1798349954089
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798349957657
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349960017
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349961164
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349962646
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349964157
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349965816
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798349965819
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349967910
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349969186
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349970125
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349971424
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349973001
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798349975434
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349976566
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349977679
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349978937
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349980531
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798349983126
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349984466
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349985781
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349987203
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349988663
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798349990730
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349992012
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349993337
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349994917
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798349996506
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798349996509
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349998487
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798349999913
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798350001196
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798350002578
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798350003939
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798350006396
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798350007511
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/scan_ok.wav",
+      "t": 1798350008957
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798350010334
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798350011918
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/label_ok.wav",
+      "t": 1798350013632
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/order_complete.wav",
+      "t": 1798350016137
+    },
+    {
+      "src": "http://127.0.0.1:5088/pack-sort/audio/settlement.wav",
+      "t": 1798350016143
+    }
+  ],
+  "hub": {
+    "wsUrls": [
+      "ws://127.0.0.1:5088/packSortHub?id=aQmi6V_dgqcaun5m_6CPaQ"
+    ],
+    "wsFrames": 49,
+    "negotiate": [
+      200
+    ]
+  },
+  "actionCounts": {
+    "total": 42,
+    "scan": 35,
+    "numeric": 7
+  }
+}

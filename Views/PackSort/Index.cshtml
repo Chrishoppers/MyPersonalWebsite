@@ -1,0 +1,544 @@
+@using System.Text.Json
+@{
+    Layout = null;
+    var username = ViewBag.Username as string ?? "包装员";
+    var isAdmin = ViewBag.IsAdmin == true;
+    var sessionId = ViewBag.SessionId as string ?? "";
+    var initial = string.IsNullOrEmpty(username) ? "包" : username.Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>智能包装分拣模拟 · AURORA PACKFLOW</title>
+    <link rel="stylesheet" href="/pack-sort/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/pack-sort/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/pack-sort/css/display.css" asp-append-version="true" />
+</head>
+<body class="ps-body display-body" data-page="display">
+    <div class="stage-bg" aria-hidden="true">
+        <span class="stage-orb orb-a"></span>
+        <span class="stage-orb orb-b"></span>
+    </div>
+
+    <div class="app-shell" id="appShell">
+        <header class="topbar">
+            <a class="brand" href="/PackSort" aria-label="Aurora Packflow 首页">
+                <span class="brand-mark"><i class="bi bi-box-seam-fill"></i></span>
+                <span class="brand-text">
+                    <strong>AURORA<small>PACKFLOW</small></strong>
+                    <span>智能包装分拣模拟</span>
+                </span>
+            </a>
+            <div class="topbar-center" id="topbarCenter"></div>
+            <nav class="topbar-nav" aria-label="主导航">
+                <a class="top-link" href="/PackSort/Print" target="_blank" rel="noopener" title="物料打印中心"><i class="bi bi-printer"></i><span>物料打印</span></a>
+                @if (isAdmin)
+                {
+                    <a class="top-link" href="/PackSort/Admin" title="规则配置"><i class="bi bi-sliders2"></i><span>规则配置</span></a>
+                }
+                <a class="top-link" href="/" title="返回 DSH 首页"><i class="bi bi-grid-1x2"></i><span>DSH 首页</span></a>
+                <span class="user-chip" title="当前登录账号"><span class="avatar">@initial</span><span class="name">@username</span></span>
+                <button class="icon-btn" id="btnDemoToggle" type="button" title="本机双端演练" aria-label="本机双端演练"><i class="bi bi-phone"></i></button>
+                <button class="icon-btn is-on" id="soundToggle" type="button" title="音效开关" aria-label="音效开关"><i class="bi bi-volume-up-fill"></i></button>
+            </nav>
+        </header>
+
+        <main id="main">
+            <!-- ================= LOADING ================= -->
+            <section id="view-loading" class="view loading-view" aria-live="polite">
+                <div class="loading-mark"><span class="brand-mark big"><i class="bi bi-box-seam-fill"></i></span></div>
+                <div class="loading-bar"><span></span></div>
+                <p>正在接入 Aurora 履约网络…</p>
+            </section>
+
+            <!-- ================= LANDING ================= -->
+            <section id="view-landing" class="view landing-view" hidden>
+                <div class="landing-hero">
+                    <div class="hero-copy">
+                        <div class="eyebrow reveal" style="--i:0">AURORA FULFILLMENT · STATION A-07 · 晚班 18:00 — 02:00</div>
+                        <h1 class="hero-title reveal" style="--i:1">把每一件包裹，<br /><em>送到该去的地方。</em></h1>
+                        <p class="hero-lead reveal" style="--i:2">
+                            在 Aurora 履约中心，你是一名包装分拣员。接单、判规格、扫标签、核数字——
+                            用每一次精准扫描，完成从货架到出库的最后一道工序。
+                        </p>
+                        <div class="hero-actions reveal" style="--i:3">
+                            <button class="btn btn-primary btn-xl" id="btnStart" type="button">
+                                <span id="btnStartLabel">开始游戏</span><i class="bi bi-arrow-right"></i>
+                            </button>
+                            <a class="btn btn-ghost btn-xl" href="/PackSort/Print" target="_blank" rel="noopener">
+                                <i class="bi bi-printer"></i><span>打印物料</span>
+                            </a>
+                        </div>
+                        <div class="hero-note reveal" style="--i:4">
+                            <span class="pulse-dot"></span>
+                            开局后生成扫码端连接二维码 · 自动接取 <b id="heroOrderCount">6</b> 张订单 · 全部完成后结算
+                            <span class="hero-diff-note" id="heroDiffNote">当前难度：基础班 · 系统推荐箱型</span>
+                        </div>
+                        <div id="resumeSlot"></div>
+                        <div class="hero-metrics reveal" style="--i:5">
+                            <div class="hm">
+                                <span class="metric-label">当前计件</span>
+                                <span class="metric-value" id="heroPieceRange">¥4.00 – ¥12.00</span>
+                                <span class="metric-sub" id="heroPieceSub">按 基础班 6 档箱型计价</span>
+                            </div>
+                            <div class="hm">
+                                <span class="metric-label">累计净收入</span>
+                                <span class="metric-value" id="heroTotalNet">¥0.00</span>
+                                <span class="metric-sub" id="heroRoundsSub">还没有完成的对局</span>
+                            </div>
+                            <div class="hm">
+                                <span class="metric-label">最佳评级</span>
+                                <span class="metric-value" id="heroBestGrade">—</span>
+                                <span class="metric-sub" id="heroAccuracy">准确率 —</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual reveal" style="--i:2">
+                        <div class="hero-visual-glow" aria-hidden="true"></div>
+                        <div class="hero-orbit orbit-a" aria-hidden="true"></div>
+                        <div class="hero-orbit orbit-b" aria-hidden="true"></div>
+                        <div class="pass-card">
+                            <div class="pass-head">
+                                <span class="pass-brand"><i class="bi bi-box-seam-fill"></i> AURORA FULFILLMENT</span>
+                                <span class="pass-serial">SHIFT PASS · 2026</span>
+                            </div>
+                            <div class="pass-title-row">
+                                <div>
+                                    <span class="pass-label">包装员 / PACKER</span>
+                                    <h2 id="passUsername">@username</h2>
+                                    <span class="pass-role">分拣包装工位 A-07 · 晚班</span>
+                                </div>
+                                <div class="pass-qr" aria-hidden="true">
+                                    <i class="bi bi-qr-code"></i>
+                                </div>
+                            </div>
+                            <div class="pass-barcode">
+                                <img src="/PackSort/Barcode?text=AURORA-PACKER-PASS&mw=2&h=96&v=2" alt="工牌条码" loading="lazy" />
+                                <span class="mono">AURORA · PACKING PASS</span>
+                            </div>
+                            <div class="pass-meta">
+                                <div><span>工位</span><b>A-07</b></div>
+                                <div><span>班次</span><b>18:00 – 02:00</b></div>
+                                <div><span>状态</span><b class="ok">READY</b></div>
+                            </div>
+                            <div class="pass-stamp" aria-hidden="true"><span>QC</span><span>PASSED</span></div>
+                            <div class="pass-notch notch-l" aria-hidden="true"></div>
+                            <div class="pass-notch notch-r" aria-hidden="true"></div>
+                        </div>
+                        <div class="visual-float vf-1">
+                            <span class="vf-icon"><i class="bi bi-box2-heart"></i></span>
+                            <div><b id="vfSpecCodes">XS · S · M · L · XL · XXL</b><small id="vfSpecCount">六种包装规格</small></div>
+                        </div>
+                        <div class="visual-float vf-2">
+                            <span class="vf-icon mint"><i class="bi bi-broadcast-pin"></i></span>
+                            <div><b>双端实时同步</b><small>显示端 × 扫码端</small></div>
+                        </div>
+                        <div class="visual-float vf-3">
+                            <span class="vf-icon blue"><i class="bi bi-upc-scan"></i></span>
+                            <div><b>全链路条码 · 全流程</b><small>订单 / 规格 / 标签 / 数字</small></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- difficulty -->
+                <section class="landing-section difficulty-section" id="difficultySection">
+                    <div class="section-head">
+                        <div>
+                            <div class="eyebrow">CHOOSE YOUR SHIFT · 选择难度</div>
+                            <h2 class="section-title">三种班次，<em>由浅入深。</em></h2>
+                        </div>
+                        <p class="section-desc">基础班有系统推荐箱型；进阶班与大师班要自己看尺寸、称重量判箱，<br />箱型、标签、数字项与扣款倍率也随难度升级。</p>
+                    </div>
+                    <div class="difficulty-grid" id="difficultyCards" role="group" aria-label="选择班次难度"></div>
+                    <div class="diff-summary" id="difficultySummary" aria-live="polite"></div>
+                </section>
+
+                <!-- process -->
+                <section class="landing-section flow-section">
+                    <div class="section-head">
+                        <div>
+                            <div class="eyebrow">HOW A SHIFT WORKS</div>
+                            <h2 class="section-title">一单包裹的 <em>四道工序</em></h2>
+                        </div>
+                        <p class="section-desc">显示端负责信息与校验，扫码端负责读取、输入与回传。<br />两端实时互通，每一步都有声音与画面回应。</p>
+                    </div>
+                    <div class="flow-grid">
+                        <article class="flow-card reveal" style="--i:0">
+                            <span class="flow-no">01</span>
+                            <div class="flow-icon"><i class="bi bi-broadcast"></i></div>
+                            <h3>扫码连接</h3>
+                            <p>显示端生成连接二维码，扫码端扫码后建立实时通道。未连接成功前不会进入正式任务。</p>
+                            <span class="flow-tag">连接成功提示音</span>
+                        </article>
+                        <article class="flow-card reveal" style="--i:1">
+                            <span class="flow-no">02</span>
+                            <div class="flow-icon amber"><i class="bi bi-receipt-cutoff"></i></div>
+                            <h3>自动接单</h3>
+                            <p>系统自动接取包装订单与快递单，列表逐项展示；每条订单右侧横向对应唯一条形码，扫码即可接单。</p>
+                            <span class="flow-tag">订单滑入 · 条码高亮</span>
+                        </article>
+                        <article class="flow-card reveal" style="--i:2">
+                            <span class="flow-no">03</span>
+                            <div class="flow-icon mint"><i class="bi bi-box-seam"></i></div>
+                            <h3>判规格 · 贴标签</h3>
+                            <p>基础班按系统推荐扫描箱型条码；进阶班、大师班要自主判箱。再依次扫描所需标签，错规格、错标签、错订单都会触发扣款。</p>
+                            <span class="flow-tag">包装展开 · 标签飞入</span>
+                        </article>
+                        <article class="flow-card reveal" style="--i:3">
+                            <span class="flow-no">04</span>
+                            <div class="flow-icon blue"><i class="bi bi-123"></i></div>
+                            <h3>核数字 · 计件</h3>
+                            <p>在扫码端弹出的数字九宫格里输入数量、箱号或序号并确认；校验通过即完成包装、按箱型计酬，全部订单结束后进入总结算。</p>
+                            <span class="flow-tag">扫码端九宫格 · 总结算礼花</span>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- history + rules -->
+                <div class="landing-columns">
+                    <section class="panel landing-panel history-panel reveal" style="--i:0">
+                        <div class="panel-head">
+                            <div>
+                                <span class="panel-eyebrow">SHIFT HISTORY · 你的班次记录</span>
+                                <h3>历史战绩</h3>
+                            </div>
+                            <span class="count-pill" id="historyCount">0 局</span>
+                        </div>
+                        <div id="historyBody" class="history-body">
+                            <div class="empty-history">
+                                <i class="bi bi-clock-history"></i>
+                                <p>还没有完成的对局。完成第一班，成绩会记录在这里。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel landing-panel rules-panel reveal" style="--i:1">
+                        <div class="panel-head">
+                            <div>
+                                <span class="panel-eyebrow">RATE CARD · 计费规则</span>
+                                <h3>每一件，都算得清楚</h3>
+                            </div>
+                            <a class="top-link" href="/PackSort/Print#rates" target="_blank" rel="noopener">打印物料 <i class="bi bi-box-arrow-up-right"></i></a>
+                        </div>
+                        <div id="landingRates" class="rates-list"></div>
+                        <div class="rules-footnote" id="landingPenaltyNote"></div>
+                    </section>
+                </div>
+
+                <!-- devices & print -->
+                <section class="landing-section devices-section">
+                    <div class="section-head">
+                        <div>
+                            <div class="eyebrow">DEVICES &amp; MATERIALS · 设备与物料</div>
+                            <h2 class="section-title">线上有一块屏，<em>线下也有一张卡。</em></h2>
+                        </div>
+                        <p class="section-desc">多规格规格卡、多类标签贴纸、数字确认卡与订单条码——<br />按所选难度备料，条码值不印在卡面上，只能靠扫码识别；打印出来，手感与沉浸感一起到位。</p>
+                    </div>
+                    <div class="devices-grid">
+                        <article class="device-card active">
+                            <div class="device-top">
+                                <span class="device-icon amber"><i class="bi bi-phone"></i></span>
+                                <span class="tag tag-mint"><i class="bi bi-check-circle-fill"></i> 已就绪</span>
+                            </div>
+                            <h3>扫码端 · 浏览器</h3>
+                            <p>手机、平板或同一台电脑均可作为扫码端。支持摄像头扫描、图片识别与手动输入兜底，实时回传结果。</p>
+                            <span class="device-meta"><i class="bi bi-broadcast"></i> SignalR 实时通道 · 断线自动重连</span>
+                        </article>
+                        <article class="device-card">
+                            <div class="device-top">
+                                <span class="device-icon mint"><i class="bi bi-upc-scan"></i></span>
+                                <span class="tag tag-blue">扩展预留</span>
+                            </div>
+                            <h3>实体扫码枪</h3>
+                            <p>预留 HID 键盘模拟采集适配：扫码枪读入的条码经同一校验接口回传，现有双端流程无需改动。</p>
+                            <span class="device-meta"><i class="bi bi-usb-plug"></i> WebHID / 键盘监听适配点</span>
+                        </article>
+                        <article class="device-card">
+                            <div class="device-top">
+                                <span class="device-icon blue"><i class="bi bi-printer"></i></span>
+                                <span class="tag tag-blue">扩展预留</span>
+                            </div>
+                            <h3>标签打印机</h3>
+                            <p>物料中心已提供 A4 可打印 PDF 与 PNG 预览；后续可接入标签打印机驱动或浏览器直打。</p>
+                            <span class="device-meta"><i class="bi bi-filetype-pdf"></i> 打印适配层 · PDF 物料包</span>
+                        </article>
+                        <a class="device-card print-card" href="/PackSort/Print" target="_blank" rel="noopener">
+                            <div class="device-top">
+                                <span class="device-icon amber"><i class="bi bi-file-earmark-arrow-down"></i></span>
+                                <span class="tag tag-amber">PDF · 可打印</span>
+                            </div>
+                            <h3>物料打印中心</h3>
+                            <p>包装规格条码卡、标签贴纸、数字确认卡与订单条码，一次生成、真实可扫。</p>
+                            <span class="device-meta">打开物料中心 <i class="bi bi-arrow-right"></i></span>
+                        </a>
+                    </div>
+                </section>
+
+                <footer class="landing-footer">
+                    <span><i class="bi bi-box-seam-fill"></i> AURORA PACKFLOW · 智能包装分拣模拟</span>
+                    <span class="footer-mid">每一次扫描，都是一次承诺。</span>
+                    <a href="/">返回 DSH 首页 <i class="bi bi-arrow-up-right"></i></a>
+                </footer>
+            </section>
+
+            <!-- ================= LOBBY ================= -->
+            <section id="view-lobby" class="view lobby-view" hidden>
+                <div class="lobby-head">
+                    <div>
+                        <div class="eyebrow">CONNECT DEVICE · 设备连接</div>
+                        <h2 class="lobby-title">扫码端，准备好<br /><em>与你并肩作业。</em></h2>
+                        <p class="lobby-sub">用手机或平板扫描右侧二维码，连接成功后自动进入正式任务。<br />也可以在同一块屏幕上完成双端演练。</p>
+                    </div>
+                    <div class="lobby-status-card" id="lobbyStatusCard">
+                        <span class="status-led amber"></span>
+                        <div>
+                            <b id="lobbyStatusTitle">等待扫码端连接</b>
+                            <small id="lobbyStatusSub">使用扫码端扫描二维码，或开启本机双端演练</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="lobby-diff-banner" id="lobbyDiffBanner"></div>
+                <div class="lobby-grid">
+                    <div class="panel qr-panel">
+                        <div class="qr-frame">
+                            <span class="qr-corner c1"></span><span class="qr-corner c2"></span><span class="qr-corner c3"></span><span class="qr-corner c4"></span>
+                            <div class="qr-img-wrap" id="qrWrap">
+                                <div class="qr-loading" id="qrLoading"><span class="spinner"></span></div>
+                                <img id="qrImg" alt="扫码端连接二维码" hidden />
+                            </div>
+                            <span class="qr-scanline" aria-hidden="true"></span>
+                        </div>
+                        <div class="qr-room">
+                            <span>房间码</span>
+                            <b class="mono" id="lobbyRoomCode">—— ——</b>
+                            <button class="link-btn" id="copyRoom" type="button"><i class="bi bi-copy"></i> 复制</button>
+                        </div>
+                        <div class="qr-actions">
+                            <button class="btn btn-primary" id="btnDemo" type="button"><i class="bi bi-phone"></i> 本机双端演练</button>
+                            <a class="btn btn-ghost" id="btnOpenScanner" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> 新标签打开扫码端</a>
+                        </div>
+                        <div class="qr-hint"><i class="bi bi-info-circle"></i> 扫码端连接成功后将自动开始，显示端会自动接取 <b id="lobbyOrderCount">6</b> 张订单。请保持两端网络畅通。</div>
+                        <div class="qr-link-row">
+                            <span>连接链接</span>
+                            <input id="scanUrlInput" class="mono" readonly value="正在生成…" aria-label="扫码端连接链接" />
+                            <button class="link-btn" id="copyScanLink" type="button"><i class="bi bi-copy"></i> 复制链接</button>
+                        </div>
+                    </div>
+                    <div class="lobby-side">
+                        <div class="panel checklist-panel">
+                            <span class="panel-eyebrow">PRE-FLIGHT CHECKLIST</span>
+                            <h3>开工前，先确认这三步</h3>
+                            <ol class="checklist">
+                                <li>
+                                    <span class="step-no">01</span>
+                                    <div>
+                                        <b>打开扫码端</b>
+                                        <p>扫一扫二维码，或在同一屏幕开启「本机双端演练」，在右侧面板完成扫码。首次连接成功后自动开始。</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="step-no">02</span>
+                                    <div>
+                                        <b>备好实体物料（可选）</b>
+                                        <p>打印包装规格卡、标签贴纸与数字确认卡，用真实条码体验线下包装。</p>
+                                        <a href="/PackSort/Print" target="_blank" rel="noopener">前往物料打印中心 <i class="bi bi-arrow-right"></i></a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="step-no">03</span>
+                                    <div>
+                                        <b>按顺序完成每一单</b>
+                                        <p id="lobbyFlowText">扫订单条码 → 扫系统推荐的包装规格 → 扫所需标签 → 在扫码端九宫格确认数字。全部正确，即计件入账。</p>
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
+                        <div class="lobby-side-row">
+                            <div class="panel mini-rule"><span>本局订单</span><b id="lobbyOrderCount2">6</b><small>张包装订单</small></div>
+                            <div class="panel mini-rule"><span>计件区间</span><b id="lobbyRateRange">¥4 – 12</b><small id="lobbyRateRangeSub">按本局箱型计价</small></div>
+                            <a class="panel mini-rule link" href="/PackSort/Print" target="_blank" rel="noopener"><span>物料</span><b id="lobbyMaterialCount">24 张</b><small id="lobbyMaterialSub">规格 6 · 标签 8 · 数字 10 <i class="bi bi-arrow-right"></i></small></a>
+                        </div>
+                        <div class="lobby-footer-actions">
+                            <button class="link-btn" id="btnLobbyBack" type="button"><i class="bi bi-arrow-left"></i> 返回大厅</button>
+                            <button class="link-btn danger" id="btnLobbyAbandon" type="button"><i class="bi bi-x-circle"></i> 放弃本局并返回</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PLAYING ================= -->
+            <section id="view-playing" class="view playing-view" hidden>
+                <div class="shift-strip">
+                    <div class="shift-left">
+                        <div class="shift-title">
+                            <span class="live-tag"><span class="live-dot"></span> LIVE</span>
+                            <span class="diff-badge" id="shiftDiffBadge" data-diff="basic"><i class="bi bi-stars"></i> 基础班 · FOUNDATION</span>
+                            <span class="shift-station">工位 A-07</span>
+                            <span class="dot-sep">·</span>
+                            <span id="onlineText" class="shift-online">扫码端在线</span>
+                        </div>
+                        <div class="seg-progress" id="segProgress" aria-label="包装进度"></div>
+                    </div>
+                    <div class="shift-stats">
+                        <div class="sstat"><span>已用时</span><b class="mono" id="statTimer">00:00</b></div>
+                        <div class="sstat"><span>完成进度</span><b class="mono" id="statProgress">0 / 6</b></div>
+                        <div class="sstat earn"><span>计件</span><b class="mono" id="statEarned">+¥0.00</b></div>
+                        <div class="sstat deduct"><span>扣款</span><b class="mono" id="statDeducted">−¥0.00</b></div>
+                        <div class="sstat net"><span>净收入</span><b class="mono" id="statNet">¥0.00</b></div>
+                    </div>
+                </div>
+                <div class="playing-grid">
+                    <aside class="orders-panel panel" id="ordersPanel">
+                        <div class="panel-head">
+                            <div>
+                                <span class="panel-eyebrow">ORDERS · 自动接单</span>
+                                <h3>订单队列</h3>
+                            </div>
+                            <span class="count-pill" id="ordersCount">0</span>
+                        </div>
+                        <div class="orders-sub"><span>每条订单右侧对应唯一条形码</span><span class="mono" id="ordersHint">SCAN TO ACCEPT</span></div>
+                        <div class="orders-list" id="ordersList"></div>
+                    </aside>
+                    <section class="workspace" id="workspace" aria-live="polite"></section>
+                    <aside class="side-rail">
+                        <div class="panel feed-panel">
+                            <div class="panel-head">
+                                <div>
+                                    <span class="panel-eyebrow">LIVE FEED · 实时动态</span>
+                                    <h3>操作日志</h3>
+                                </div>
+                                <span class="feed-live"><span class="live-dot"></span></span>
+                            </div>
+                            <div class="feed-list" id="feedList"></div>
+                        </div>
+                        <div class="panel guide-panel" id="guidePanel"></div>
+                        <div class="rail-actions">
+                            <a class="rail-link" href="/PackSort/Print" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 物料打印中心</a>
+                            <button class="rail-link" id="btnPlayDemo" type="button"><i class="bi bi-phone"></i> 本机双端演练</button>
+                            <button class="rail-link danger" id="btnPlayAbandon" type="button"><i class="bi bi-door-closed"></i> 结束本局</button>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- ================= FINISHED ================= -->
+            <section id="view-finished" class="view finished-view" hidden>
+                <div class="finish-wrap">
+                    <div class="finish-head">
+                        <div class="eyebrow center reveal" style="--i:0">SHIFT COMPLETE · 班次总结算</div>
+                        <div class="finish-diff-wrap reveal" style="--i:1"><span class="diff-badge diff-badge-lg" id="finishDiffBadge" data-diff="basic"><i class="bi bi-stars"></i> 基础班 · FOUNDATION</span></div>
+                        <h2 class="finish-headline reveal" style="--i:1">本班次，<em>收工。</em></h2>
+                        <p class="finish-sub reveal" style="--i:2" id="finishSub">全部订单已完成包装与校验，账目已结算。</p>
+                    </div>
+                    <div class="finish-grid">
+                        <div class="finish-grade-card reveal" style="--i:2">
+                            <div class="grade-aura" aria-hidden="true"></div>
+                            <span class="grade-eyebrow">FINAL GRADE · 综合评级</span>
+                            <div class="finish-grade" id="finishGrade">A</div>
+                            <div class="finish-grade-label" id="finishGradeLabel">沉稳熟练</div>
+                            <p class="finish-grade-desc" id="finishGradeDesc"></p>
+                            <div class="finish-seal" aria-hidden="true">
+                                <span>AURORA</span><b><i class="bi bi-patch-check-fill"></i></b><span>QC PASSED</span>
+                            </div>
+                            <div class="grade-stars" id="finishStars" aria-hidden="true"></div>
+                        </div>
+                        <div class="finish-summary-card panel reveal" style="--i:3">
+                            <div class="fs-top">
+                                <div>
+                                    <span class="panel-eyebrow">SETTLEMENT · 结算明细</span>
+                                    <h3 id="finishPayslipTitle">班次结算单</h3>
+                                    <span class="finish-payslip-diff" id="finishPayslipDiff">基础班 · FOUNDATION</span>
+                                </div>
+                                <div class="finish-payslip-meta">
+                                    <span id="finishDate">—</span>
+                                    <small class="mono" id="finishRoundShort">#——</small>
+                                </div>
+                            </div>
+                            <div class="finish-money">
+                                <div class="fm-item">
+                                    <span>计件收入 <small id="finishOrderCount">0 单</small></span>
+                                    <b class="mono mint" id="finishEarned">+¥0.00</b>
+                                </div>
+                                <div class="fm-item">
+                                    <span>违规扣款 <small id="finishDeductCount">0 次</small></span>
+                                    <b class="mono red" id="finishDeduction">−¥0.00</b>
+                                </div>
+                                <div class="fm-divider"></div>
+                                <div class="fm-item net">
+                                    <span>实得净收入</span>
+                                    <b class="mono" id="finishNet">¥0.00</b>
+                                </div>
+                            </div>
+                            <div class="finish-kpis">
+                                <div><span>耗时</span><b class="mono" id="finishDuration">00:00</b></div>
+                                <div><span>准确率</span><b class="mono" id="finishAccuracy">100%</b></div>
+                                <div><span>计件订单</span><b class="mono" id="finishOrderKpi">0 / 0</b></div>
+                                <div><span>共计件</span><b class="mono" id="finishPieceKpi">¥0.00</b></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="finish-details">
+                        <div class="panel finish-orders reveal" style="--i:4">
+                            <div class="panel-head">
+                                <div>
+                                    <span class="panel-eyebrow">PACKING RECORD · 包装记录</span>
+                                    <h3>每一单的去向</h3>
+                                </div>
+                                <span class="count-pill" id="finishRecordCount">0</span>
+                            </div>
+                            <div class="finish-order-table" id="finishOrderList"></div>
+                        </div>
+                        <div class="panel finish-ledger reveal" style="--i:5">
+                            <div class="panel-head">
+                                <div>
+                                    <span class="panel-eyebrow">LEDGER · 扣款与计件流水</span>
+                                    <h3>账目明细</h3>
+                                </div>
+                            </div>
+                            <div class="finish-ledger-list" id="finishLedger"></div>
+                        </div>
+                    </div>
+                    <div class="finish-actions reveal" style="--i:6">
+                        <button class="btn btn-primary btn-lg" id="btnPlayAgain" type="button"><i class="bi bi-arrow-repeat"></i> 再来一班</button>
+                        <a class="btn btn-ghost btn-lg" href="/PackSort/Print" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 打印物料</a>
+                        <button class="btn btn-ghost btn-lg" id="btnFinishHome" type="button"><i class="bi bi-house"></i> 返回大厅</button>
+                    </div>
+                    <div class="finish-footnote"><i class="bi bi-shield-check"></i> 本结算单由 Aurora 履约系统自动生成 · 计件与扣款规则以当前配置为准<span class="finish-diff-meta" id="finishDiffMeta"></span></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- same-screen scanner drawer -->
+    <aside class="demo-drawer" id="demoDrawer" aria-hidden="true">
+        <div class="demo-drawer-head">
+            <span class="dd-title"><i class="bi bi-phone"></i> 扫码端 · 本机演练</span>
+            <span class="dd-sub" id="demoSub">等待连接</span>
+            <span class="dd-actions">
+                <button class="icon-btn" id="demoReload" type="button" title="重新载入扫码端" aria-label="重新载入扫码端"><i class="bi bi-arrow-clockwise"></i></button>
+                <a class="icon-btn" id="demoOpenTab" target="_blank" rel="noopener" title="在新标签打开扫码端" aria-label="在新标签打开扫码端"><i class="bi bi-box-arrow-up-right"></i></a>
+                <button class="icon-btn" id="demoClose" type="button" title="收起扫码端" aria-label="收起扫码端"><i class="bi bi-x-lg"></i></button>
+            </span>
+        </div>
+        <iframe id="demoFrame" title="扫码端本机演练" src="about:blank"></iframe>
+    </aside>
+
+    <!-- feedback layers -->
+    <div class="ps-toasts" id="psToasts" aria-live="polite" aria-atomic="false"></div>
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+    <script>
+        window.PACKSORT_INIT = {
+            username: @Html.Raw(JsonSerializer.Serialize(username)),
+            isAdmin: @(isAdmin ? "true" : "false"),
+            sessionId: @Html.Raw(JsonSerializer.Serialize(sessionId))
+        };
+    </script>
+    <script src="/pack-sort/vendor/signalr.min.js"></script>
+    <script src="/pack-sort/js/common.js" asp-append-version="true"></script>
+    <script src="/pack-sort/js/display.js" asp-append-version="true"></script>
+</body>
+</html>

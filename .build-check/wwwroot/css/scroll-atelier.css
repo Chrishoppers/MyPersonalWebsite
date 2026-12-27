@@ -1,0 +1,365 @@
+/* ============================================================================
+ * CHRIS HOPPER · 星海航记 / THE VOYAGE
+ * Homepage-only scroll choreography. Native scrolling stays native.
+ * Loaded after atelier.css and only on the home page.
+ * ========================================================================== */
+
+/* ---------- 01 · Aperture reveals: soft focus into crystal clarity ---------- */
+html.eui-js .eui-home-page.ch-voyage-ready [data-reveal]:not(.is-visible) {
+    --ch-reveal-x: 0px;
+    --ch-reveal-y: 34px;
+    --ch-reveal-blur: 7px;
+    opacity: 0;
+    transform: translate3d(var(--ch-reveal-x), var(--ch-reveal-y), 0) scale(.985);
+    filter: blur(var(--ch-reveal-blur));
+}
+
+html.eui-js .eui-home-page.ch-voyage-ready [data-reveal].is-visible {
+    animation: chVoyageReveal 1.06s cubic-bezier(.16, 1, .3, 1) backwards;
+    animation-delay: var(--eui-delay, 0s);
+}
+
+@keyframes chVoyageReveal {
+    0% {
+        opacity: 0;
+        transform: translate3d(var(--ch-reveal-x, 0px), var(--ch-reveal-y, 34px), 0) scale(.985);
+        filter: blur(var(--ch-reveal-blur, 7px));
+    }
+    45% { opacity: 1; }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* The portal cards enter from their own side of the star map. */
+.ch-voyage-ready .eui-portal--tarot[data-reveal],
+.ch-voyage-ready .eui-portal--message[data-reveal] { --ch-reveal-x: -20px; }
+.ch-voyage-ready .eui-portal--game[data-reveal],
+.ch-voyage-ready .eui-portal--about[data-reveal] { --ch-reveal-x: 20px; }
+
+/* ---------- 02 · Hero: a slow drift while the page passes through it ---------- */
+.ch-voyage-ready .eui-hero__copy {
+    translate: 0 var(--ch-copy-y, 0px);
+}
+
+/* A few pixels of counter-drift make the orbit feel suspended in the page. */
+.ch-voyage-ready .eui-hero__visual {
+    translate: 0 var(--ch-visual-y, 0px);
+}
+
+.ch-voyage-ready .eui-hero__stars {
+    transform: var(--ch-stars, none);
+    transform-origin: 62% 42%;
+}
+
+.eui-home-page.ch-voyage-ready .eui-hero__aurora--a {
+    transform: var(--ch-aurora-a, translate3d(0, 0, 0));
+}
+
+.eui-home-page.ch-voyage-ready .eui-hero__aurora--b {
+    transform: var(--ch-aurora-b, translate3d(0, 0, 0));
+}
+
+.eui-home-page.ch-voyage-ready .eui-orbit {
+    transform: translate3d(0, var(--ch-orbit-y, 0px), 0) scale(var(--ch-orbit-zoom, 1));
+}
+
+/* The orbit map turns very slowly like a planisphere, one ring at a time. */
+.eui-home-page.ch-voyage-ready .eui-orbit__ring--one {
+    transform: rotate(calc(20deg + var(--ch-ring-one, 0deg))) scaleY(.82);
+}
+
+.eui-home-page.ch-voyage-ready .eui-orbit__ring--two {
+    transform: rotate(calc(-32deg + var(--ch-ring-two, 0deg))) scaleY(.73);
+}
+
+.eui-home-page.ch-voyage-ready .eui-orbit__ring--three {
+    transform: rotate(calc(48deg + var(--ch-ring-three, 0deg))) scaleY(1.045);
+}
+
+.eui-home-page.ch-voyage-ready .eui-hero__scroll {
+    opacity: var(--ch-cue-opacity, 1);
+    translate: 0 var(--ch-cue-y, 0px);
+}
+
+/* ---------- 03 · A fine comet-line at the very top of the viewport ---------- */
+.ch-voyage-meter {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    z-index: 10120;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .5s ease, visibility 0s linear .5s;
+}
+
+.ch-voyage-meter.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .35s ease, visibility 0s;
+}
+
+.ch-voyage-meter__spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #4ba9f4 0%, #7bd9f3 34%, #acd4ff 61%, #f0d6a2 100%);
+    box-shadow: 0 0 12px rgba(120, 203, 255, .42);
+}
+
+.ch-voyage-meter__star {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2px;
+    border-radius: 50%;
+    background: #fff4d6;
+    box-shadow: 0 0 0 2px rgba(255, 230, 180, .10), 0 0 12px 2px rgba(244, 207, 143, .72);
+}
+
+/* ---------- 04 · Marginalia: a quiet chapter compass on wide screens -------- */
+.ch-voyage-index {
+    --ch-rail-progress: 0;
+    position: fixed;
+    top: 50%;
+    right: 19px;
+    z-index: 1042;
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 17px;
+    padding: 7px 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(12px, -50%, 0);
+    transition: opacity .55s ease, transform .7s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .55s;
+}
+
+@media (min-width: 1380px) {
+    .ch-voyage-index { display: flex; }
+}
+
+.ch-voyage-index.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, -50%, 0);
+    transition: opacity .55s ease, transform .7s cubic-bezier(.16, 1, .3, 1), visibility 0s;
+}
+
+/* Quick flicks through the page add a faint extra glint to the compass. */
+.ch-voyage-index.is-visible .ch-voyage-index__spine {
+    filter: brightness(calc(1 + var(--ch-speed, 0) * .34));
+}
+
+.ch-voyage-index__spine {
+    position: absolute;
+    right: 3px;
+    top: 16px;
+    bottom: 16px;
+    width: 1px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(153, 195, 255, .05), rgba(149, 174, 238, .24) 20%, rgba(149, 174, 238, .24) 80%, rgba(241, 208, 148, .08));
+    pointer-events: none;
+}
+
+.ch-voyage-index__spine i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleY(var(--ch-rail-progress));
+    transform-origin: 50% 0;
+    background: linear-gradient(180deg, #7bdcff 0%, #a8c9ff 36%, #b3a7ff 66%, #f2cf8d 100%);
+    box-shadow: 0 0 8px rgba(125, 210, 255, .42);
+    transition: transform .16s linear;
+}
+
+.ch-voyage-index__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    color: rgba(202, 211, 235, .48);
+    text-decoration: none !important;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-top: 0;
+}
+
+.ch-voyage-index__num {
+    width: 17px;
+    margin-right: 7px;
+    font-family: var(--eui-mono, ui-monospace, monospace);
+    font-size: 8px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: .07em;
+    text-align: center;
+    color: rgba(178, 193, 226, .46);
+    transition: color .35s ease, opacity .35s ease;
+}
+
+.ch-voyage-index__dot {
+    position: relative;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border: 1px solid rgba(172, 191, 232, .52);
+    border-radius: 50%;
+    background: #070a17;
+    box-sizing: border-box;
+    transition: transform .45s cubic-bezier(.16, 1, .3, 1), border-color .35s ease, background .35s ease, box-shadow .45s ease;
+}
+
+.ch-voyage-index__label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 0;
+    margin-right: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-width .5s cubic-bezier(.16, 1, .3, 1), opacity .32s ease, margin-right .5s cubic-bezier(.16, 1, .3, 1);
+}
+
+.ch-voyage-index__label b {
+    font-family: var(--eui-serif, "Noto Serif SC", serif);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: .16em;
+    color: #f0e9dc;
+    text-shadow: 0 1px 10px rgba(4, 7, 18, .9);
+}
+
+.ch-voyage-index__label small {
+    margin-top: 4px;
+    font-family: var(--eui-mono, ui-monospace, monospace);
+    font-size: 7px;
+    line-height: 1;
+    letter-spacing: .19em;
+    color: rgba(161, 185, 226, .68);
+    text-shadow: 0 1px 8px rgba(4, 7, 18, .94);
+}
+
+.ch-voyage-index__item:hover .ch-voyage-index__label,
+.ch-voyage-index__item:focus-visible .ch-voyage-index__label,
+.ch-voyage-index__item.is-active .ch-voyage-index__label {
+    max-width: 140px;
+    margin-right: 11px;
+    opacity: 1;
+}
+
+.ch-voyage-index__item:hover .ch-voyage-index__dot {
+    border-color: #9bd9ff;
+    transform: scale(1.16);
+}
+
+.ch-voyage-index__item.is-active .ch-voyage-index__dot {
+    border-color: transparent;
+    background: linear-gradient(135deg, #fff1c9, #f2c97f);
+    transform: scale(1.42);
+    box-shadow: 0 0 0 3px rgba(242, 207, 141, .10), 0 0 15px rgba(242, 207, 141, .62);
+}
+
+.ch-voyage-index__item.is-active .ch-voyage-index__num {
+    color: #f2cf8d;
+}
+
+.ch-voyage-index__item.is-active .ch-voyage-index__label b {
+    color: #fff3dc;
+}
+
+.ch-voyage-index__item:focus-visible .ch-voyage-index__dot {
+    box-shadow: 0 0 0 3px rgba(121, 215, 255, .35), 0 0 14px rgba(121, 215, 255, .55);
+}
+
+.ch-voyage-index__item.is-active::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    border: 1px solid rgba(242, 207, 141, .55);
+    pointer-events: none;
+    animation: chVoyagePulse 2.6s ease-out infinite;
+}
+
+@keyframes chVoyagePulse {
+    0% { transform: scale(1); opacity: .72; }
+    65%, 100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* ---------- 05 · Small screens: less travel, same sense of depth ------------ */
+@media (max-width: 767.98px) {
+    html.eui-js .eui-home-page.ch-voyage-ready [data-reveal]:not(.is-visible) {
+        --ch-reveal-y: 24px;
+        --ch-reveal-blur: 4px;
+    }
+
+    html.eui-js .eui-home-page.ch-voyage-ready [data-reveal].is-visible {
+        animation-duration: .86s;
+    }
+
+    .ch-voyage-meter__spark {
+        background: linear-gradient(90deg, #4ba9f4 0%, #83dcf6 42%, #f0d6a2 100%);
+    }
+}
+
+/* ---------- 06 · Accessibility: motion is a garnish, never a dependency ---- */
+@media (prefers-reduced-motion: reduce) {
+    .ch-voyage-meter,
+    .ch-voyage-index {
+        display: none !important;
+    }
+
+    html.eui-js .eui-home-page [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
+
+    html.eui-js .eui-home-page.ch-voyage-ready [data-reveal]:not(.is-visible),
+    html.eui-js .eui-home-page.ch-voyage-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        animation: none;
+    }
+
+    .ch-voyage-ready .eui-hero__copy,
+    .ch-voyage-ready .eui-hero__visual,
+    .ch-voyage-ready .eui-hero__stars,
+    .eui-home-page.ch-voyage-ready .eui-hero__aurora--a,
+    .eui-home-page.ch-voyage-ready .eui-hero__aurora--b,
+    .eui-home-page.ch-voyage-ready .eui-orbit {
+        translate: none !important;
+        transform: none !important;
+    }
+}
+
+@media print {
+    .ch-voyage-meter,
+    .ch-voyage-index { display: none !important; }
+}

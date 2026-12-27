@@ -1,0 +1,328 @@
+@using MyPersonalWebsite.Models
+@{
+    ViewData["Title"] = "首页";
+    var latestBlogs = ViewBag.LatestBlogs as List<Blog> ?? new List<Blog>();
+    var projects = ViewBag.Projects as List<Project> ?? new List<Project>();
+    var mbtiEnabled = ViewBag.MbtiBannerEnabled == true;
+    var spectrum = ViewBag.MbtiSpectrum as MbtiSpectrumResult;
+    var loggedIn = Context.Session.GetInt32("UserId").HasValue;
+    var isAdmin = (Context.Session.GetInt32("IsAdmin") ?? 0) == 1;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/mbti.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/star-note.css" asp-append-version="true" />
+}
+
+<div class="eui-home-page">
+    <section class="eui-hero" aria-labelledby="homeHeroTitle">
+        <div class="eui-hero__stars" aria-hidden="true"></div>
+        <div class="eui-hero__aurora eui-hero__aurora--a" aria-hidden="true"></div>
+        <div class="eui-hero__aurora eui-hero__aurora--b" aria-hidden="true"></div>
+        <div class="eui-hero__inner">
+            <div class="eui-hero__copy">
+                <div class="eui-kicker eui-hero__kicker">
+                    <span class="eui-pulse-dot"></span>
+                    <span>CHRIS HOPPER</span>
+                    <span class="eui-kicker__sep"></span>
+                    <span>DIGITAL CONSTELLATION</span>
+                    <span class="eui-kicker__tag">2026 · 全新星图</span>
+                </div>
+                <h1 id="homeHeroTitle">
+                    <span class="eui-hero__line1">在理性与想象之间，</span>
+                    <em class="eui-hero__line2">建造一座数字星云。</em>
+                </h1>
+                <p class="eui-hero__lead">
+                    欢迎来到我的个人星图。这里收纳代码、手记与天马行空的实验，也为你留了一小块可以停下来探索的宇宙。
+                </p>
+                <div class="eui-hero__actions">
+                    <a href="#worlds" class="eui-btn eui-btn--gold">探索我的世界 <i class="bi bi-arrow-down-right"></i></a>
+                    <a href="/Mbti" class="eui-btn eui-btn--ghost">开启人格星图 <i class="bi bi-stars"></i></a>
+                </div>
+                <div class="eui-hero__meta">
+                    <div class="eui-hero__roles">
+                        <span>全栈开发</span><i></i><span>创意实验</span><i></i><span>人格探索</span>
+                    </div>
+                    <div class="eui-hero__live"><span class="eui-live-dot"></span> 持续建造中 <span class="eui-hero__edition">VOL. 2026</span></div>
+                </div>
+            </div>
+
+            <div class="eui-hero__visual" aria-hidden="true">
+                <div class="eui-orbit">
+                    <div class="eui-orbit__halo"></div>
+                    <div class="eui-orbit__ring eui-orbit__ring--one"></div>
+                    <div class="eui-orbit__ring eui-orbit__ring--two"></div>
+                    <div class="eui-orbit__ring eui-orbit__ring--three"></div>
+                    <div class="eui-orbit__path eui-orbit__path--a"><span></span></div>
+                    <div class="eui-orbit__path eui-orbit__path--b"><span></span></div>
+                    <div class="eui-orbit__core">
+                        <span class="eui-orbit__monogram">C</span>
+                        <small>EST. 2026</small>
+                    </div>
+                    <span class="eui-orbit__label eui-orbit__label--a"><i>✦</i> CODE</span>
+                    <span class="eui-orbit__label eui-orbit__label--b"><i>✧</i> PLAY</span>
+                    <span class="eui-orbit__label eui-orbit__label--c"><i>✦</i> REFLECT</span>
+                </div>
+                <div class="eui-hero__coordinates">31°14′N · 121°29′E <span>/</span> 一个开放的个人宇宙</div>
+            </div>
+        </div>
+        <div class="eui-hero__scroll" aria-hidden="true"><span>SCROLL TO EXPLORE</span><i class="bi bi-chevron-down"></i></div>
+    </section>
+
+    <section class="eui-section eui-worlds" id="worlds" aria-labelledby="worldsTitle">
+        <div class="eui-section__head" data-reveal>
+            <div>
+                <div class="eui-kicker"><span class="eui-kicker__num">01</span> THE WORLDS</div>
+                <h2 id="worldsTitle">每一颗星，<em>都有入口。</em></h2>
+            </div>
+            <p>从一面映照内心的塔罗牌，到一场和朋友同频的游戏——挑一颗感兴趣的星，推开它的门。</p>
+        </div>
+
+        <div class="eui-portals">
+            <a href="/Tarot" class="eui-portal eui-portal--tarot" data-reveal>
+                <div class="eui-portal__head">
+                    <span class="eui-portal__index">01</span>
+                    <span class="eui-portal__tag">AI TAROT · 向内探索</span>
+                </div>
+                <div class="eui-portal__glyph" aria-hidden="true">☽</div>
+                <div class="eui-portal__content">
+                    <h3>AI 塔罗 <small>让潜意识开口说话</small></h3>
+                    <p>当答案暂时藏进雾里，不如换一种方式提问。让塔罗成为一面镜子，在牌面与联想之间，照见此刻真正在意的事。</p>
+                    <div class="eui-portal__chips"><span>13 种牌阵</span><span>深度联想解读</span><span>每日指引</span></div>
+                </div>
+                <div class="eui-portal__cta">翻开一张牌 <i class="bi bi-arrow-up-right"></i></div>
+            </a>
+
+            <a href="/Game" class="eui-portal eui-portal--game" data-reveal>
+                <div class="eui-portal__head">
+                    <span class="eui-portal__index">02</span>
+                    <span class="eui-portal__tag">PLAYGROUND</span>
+                </div>
+                <div class="eui-portal__glyph" aria-hidden="true"><i class="bi bi-controller"></i></div>
+                <div class="eui-portal__content">
+                    <h3>游戏星港</h3>
+                    <p>推理、猜词、记忆挑战、多人组局，还有新上线的「智能包装分拣」双端扫码互动。给大脑放一场轻盈的小烟花。</p>
+                    <div class="eui-portal__chips"><span>智能包装分拣 · 新上线</span><span>双端扫码互动</span></div>
+                </div>
+                <div class="eui-portal__cta">挑选一个游戏 <i class="bi bi-arrow-up-right"></i></div>
+            </a>
+
+            <a href="/Message/Index" class="eui-portal eui-portal--message" data-reveal>
+                <div class="eui-portal__head">
+                    <span class="eui-portal__index">03</span>
+                    <span class="eui-portal__tag">GUESTBOOK</span>
+                </div>
+                <div class="eui-portal__glyph" aria-hidden="true"><i class="bi bi-chat-quote"></i></div>
+                <div class="eui-portal__content">
+                    <h3>留言星环</h3>
+                    <p>路过的你，留下一句话再走吧。让来自不同时刻的心情，在这座小宇宙里彼此交汇。</p>
+                </div>
+                <div class="eui-portal__cta">留下此刻 <i class="bi bi-arrow-up-right"></i></div>
+            </a>
+
+            <a href="/Home/About" class="eui-portal eui-portal--about" data-reveal>
+                <div class="eui-portal__head">
+                    <span class="eui-portal__index">04</span>
+                    <span class="eui-portal__tag">THE BUILDER</span>
+                </div>
+                <div class="eui-portal__content">
+                    <h3>关于这位建造者 <small>你好，我是 Chris hopper</small></h3>
+                    <p>全栈开发者，热爱技术与创作。喜欢把脑海里一闪而过的念头，一点点打磨成可以运行、可以体验、也可以打动人的作品。</p>
+                </div>
+                <div class="eui-portal__cta">认识我 <i class="bi bi-arrow-up-right"></i></div>
+            </a>
+        </div>
+    </section>
+
+    @if (mbtiEnabled)
+    {
+        <section class="eui-section eui-section--showcase" id="constellation" aria-label="人格星图 · EIDOLON">
+            <partial name="_MbtiHomeShowcase" model="spectrum" />
+        </section>
+    }
+
+    <section class="eui-section eui-notes" id="notes" aria-labelledby="notesTitle">
+        <div class="eui-section__head" data-reveal>
+            <div>
+                <div class="eui-kicker"><span class="eui-kicker__num">@(mbtiEnabled ? "02" : "02")</span> LATEST NOTES</div>
+                <h2 id="notesTitle">最近写下的<em>思考。</em></h2>
+            </div>
+            <div class="eui-section__aside">
+                <span>把走过的路、读过的书，都折成可以回看的坐标。</span>
+                <a href="/Blog" class="eui-text-link">浏览全部手记 <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+
+        @if (latestBlogs.Any())
+        {
+            <div class="eui-notes__grid">
+                @{ var noteIndex = 0; }
+                @foreach (var blog in latestBlogs.Take(3))
+                {
+                    noteIndex++;
+                    <a class="eui-note-card" href="/Blog/Details/@blog.Id" data-reveal>
+                        <div class="eui-note-card__top">
+                            <span class="eui-note-card__index">NOTE · @noteIndex.ToString("00")</span>
+                            <span class="eui-note-card__date">@blog.PublishDate.ToString("yyyy.MM.dd")</span>
+                        </div>
+                        <div class="eui-note-card__body">
+                            <h3>@blog.Title</h3>
+                            <p>@(string.IsNullOrWhiteSpace(blog.Summary) ? "点开这篇手记，看看我在字里行间留下的坐标。" : blog.Summary)</p>
+                        </div>
+                        <div class="eui-note-card__foot"><span>阅读手记</span><i class="bi bi-arrow-up-right"></i></div>
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="eui-empty-panel" data-reveal>
+                <span class="eui-empty-panel__star" aria-hidden="true">✦</span>
+                <div>
+                    <h3>新的手记，正在星尘里成形。</h3>
+                    <p>第一篇文章还在路上。你可以先去博客逛逛，或者稍后再回来看看。</p>
+                </div>
+                <a href="/Blog" class="eui-btn eui-btn--ghost eui-btn--sm">前往博客 <i class="bi bi-arrow-right"></i></a>
+            </div>
+        }
+    </section>
+
+    <section class="eui-section eui-works" id="works" aria-labelledby="worksTitle">
+        <div class="eui-section__head" data-reveal>
+            <div>
+                <div class="eui-kicker"><span class="eui-kicker__num">03</span> SELECTED WORKS</div>
+                <h2 id="worksTitle">把想法，做成可以<em>触摸的东西。</em></h2>
+            </div>
+            <p>有些是认真打磨的产品，有些只是灵光一闪的实验。共同点是：它们都真的能够被打开。</p>
+        </div>
+
+        <div class="eui-works__grid">
+            <article class="eui-work-card eui-work-card--archive" data-reveal>
+                <div class="eui-work-card__noise" aria-hidden="true"></div>
+                <div class="eui-work-card__top">
+                    <span class="eui-work-tag eui-work-tag--ember"><i class="bi bi-fire"></i> 互动叙事 · ARG</span>
+                    <span class="eui-work-card__code">EXPERIMENT / 01</span>
+                </div>
+                <div class="eui-work-card__body">
+                    <div class="eui-work-card__page" aria-hidden="true">43</div>
+                    <h3>第43页：回响档案</h3>
+                    <p>一个 2009 年的旧论坛。书签备注只有一句话："别删，等我回来。"</p>
+                    <div class="eui-work-card__tags"><span>HTML5</span><span>Vanilla JS</span><span>Web Audio</span><span>ARG</span></div>
+                </div>
+                <a href="/hxda/gate.html" class="eui-work-card__link">进入档案 <i class="bi bi-arrow-right"></i></a>
+            </article>
+
+            <div class="eui-works__side">
+                @if (projects.Any())
+                {
+                    var projectIndex = 0;
+                    foreach (var project in projects.Take(3))
+                    {
+                        projectIndex++;
+                        var projectUrl = string.IsNullOrWhiteSpace(project.ProjectUrl) ? "#" : project.ProjectUrl;
+                        var external = projectUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+                        <a class="eui-project-card" href="@projectUrl" target="@(external ? "_blank" : "_self")" rel="@(external ? "noopener noreferrer" : null)" data-reveal>
+                            <div class="eui-project-card__top"><span>BUILD · @projectIndex.ToString("00")</span><i class="bi bi-arrow-up-right"></i></div>
+                            <h3>@project.Name</h3>
+                            <p>@project.Description</p>
+                            @if (!string.IsNullOrWhiteSpace(project.TechStack))
+                            {
+                                <span class="eui-project-card__tech">@project.TechStack</span>
+                            }
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="eui-project-card eui-project-card--placeholder" data-reveal>
+                        <div class="eui-project-card__top"><span>NEXT · IN ORBIT</span><i class="bi bi-stars"></i></div>
+                        <h3>下一颗星，正在轨道上。</h3>
+                        <p>更多作品正在认真打磨中。在它抵达之前，不妨先去看看我最近的手记与实验。</p>
+                        <a href="/Blog" class="eui-project-card__inline-link">读读最近的手记 <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="eui-stack" data-reveal>
+            <div class="eui-stack__title"><span>✦</span> 日常使用的工具箱</div>
+            <div class="eui-stack__chips">
+                <span><i class="bi bi-hash"></i> C#</span>
+                <span>ASP.NET Core</span>
+                <span>SQLite</span>
+                <span>JavaScript</span>
+                <span>Bootstrap</span>
+                <span>Git</span>
+            </div>
+            <span class="eui-stack__note">STAY CURIOUS · KEEP BUILDING</span>
+        </div>
+    </section>
+
+    <section class="eui-section home-note" id="starNote" aria-labelledby="noteSectionTitle">
+        <div class="home-note__intro" data-reveal>
+            <div class="eui-kicker"><span class="eui-kicker__num">04</span> A NOTE FOR TODAY</div>
+            <h2 id="noteSectionTitle">给今天的你，<br /><em>留一段星笺。</em></h2>
+            <p>不想再听大道理的时候，就拆开一张小纸条吧。十六张写给日常的原创星笺，关于开始、专注、休息与温柔——每天自动换一张，也可以顺着此刻的心情再抽一次。</p>
+            <div class="home-note__actions">
+                <button type="button" class="eui-btn eui-btn--gold" data-note-next>换一种心情 <i class="bi bi-shuffle"></i></button>
+                <button type="button" class="home-note__reset" id="noteReset" hidden><i class="bi bi-arrow-counterclockwise"></i> 回到今日星笺</button>
+            </div>
+            <div class="home-note__meta">
+                <div><strong>16</strong><span>张原创短笺</span></div>
+                <div><strong>4</strong><span>种元素 · 四季节奏</span></div>
+                <div><strong>1</strong><span>个只属于今天的提醒</span></div>
+            </div>
+            <p class="home-note__hint"><i class="bi bi-stars"></i> 星笺保存在这台设备里。明天再来，会遇见新的一张。</p>
+        </div>
+
+        <article class="note-card" id="noteCard" data-tone="fire" aria-live="polite" aria-atomic="true">
+            <div class="note-card__constellation" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+            <header class="note-card__top">
+                <span class="note-card__no">NOTE <b id="noteNo">01</b> / 16</span>
+                <span class="note-card__element" id="noteElement">火 · FIRE</span>
+            </header>
+            <div class="note-card__glyph" id="noteGlyph" aria-hidden="true">✷</div>
+            <div class="note-card__content">
+                <span class="note-card__tag" id="noteTag">行动签</span>
+                <h3 id="noteTitle">先做一点点，路会自己长出来。</h3>
+                <p id="noteBody">我们常以为准备好了才能出发，可很多答案并不在起点，而在走起来之后。先完成一个很小的动作，让犹疑从想象里落回地面。</p>
+            </div>
+            <div class="note-card__try">
+                <span class="note-card__try-label"><i class="bi bi-lightning-charge"></i> 今天可以试试</span>
+                <p id="noteAction">把今天最想拖延的那件事，拆成一个五分钟就能动手的版本。</p>
+            </div>
+            <footer class="note-card__foot">
+                <span id="noteDateLine">2026.12.26 · 今日星笺</span>
+                <button type="button" class="note-card__copy" id="noteCopy"><i class="bi bi-clipboard"></i> 抄下这张星笺</button>
+            </footer>
+        </article>
+    </section>
+
+    <section class="eui-section eui-cta" aria-labelledby="ctaTitle">
+        <div class="eui-cta__stars" aria-hidden="true"></div>
+        <div class="eui-cta__ring eui-cta__ring--a" aria-hidden="true"></div>
+        <div class="eui-cta__ring eui-cta__ring--b" aria-hidden="true"></div>
+        <div class="eui-cta__inner" data-reveal>
+            <div class="eui-kicker"><span class="eui-pulse-dot"></span> SAY HELLO <span class="eui-kicker__num">05</span></div>
+            <h2 id="ctaTitle">宇宙很大，<em>很高兴在这里遇见你。</em></h2>
+            <p>如果你也喜欢技术、游戏，或只是想聊聊最近读到的一句话，欢迎来留个言。</p>
+            <div class="eui-cta__actions">
+                <a href="/Home/Contact" class="eui-btn eui-btn--gold">写一封信 <i class="bi bi-envelope"></i></a>
+                <a href="/Message/Index" class="eui-btn eui-btn--ghost">留下足迹 <i class="bi bi-chat-quote"></i></a>
+            </div>
+            @if (!loggedIn)
+            {
+                <p class="eui-cta__guest">第一次来到这里？<a href="/Auth/Login">登录</a> 或 <a href="/Auth/Register">创建一个账号</a>，解锁全部星图。</p>
+            }
+            else if (isAdmin)
+            {
+                <p class="eui-cta__guest">管理后台已升级为「星语台」：<a href="/Admin/Dashboard">查看在线用户并发送消息 <i class="bi bi-arrow-right"></i></a></p>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/mbti.js" asp-append-version="true"></script>
+    <script src="~/js/star-note.js" asp-append-version="true"></script>
+}

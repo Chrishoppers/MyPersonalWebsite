@@ -14,6 +14,7 @@
     var active = !!(intro && ownsBoot && root.classList.contains("ch-intro-pending"));
     var launched = false;
     var cleaned = false;
+    var released = false;
     var timers = [];
     var heldElements = [];
 
@@ -39,8 +40,11 @@
         if (cleaned) return;
         cleaned = true;
         active = false;
+        released = true;
         clearTimers();
         releasePage();
+        window.removeEventListener("wheel", holdScroll);
+        window.removeEventListener("touchmove", holdScroll);
         root.classList.remove("ch-intro-pending", "ch-intro-live", "ch-intro-handoff", "ch-intro-skip");
         root.removeAttribute("data-ch-intro-state");
         if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
@@ -56,8 +60,11 @@
         if (cleaned) return;
         cleaned = true;
         active = false;
+        released = true;
         clearTimers();
         releasePage();
+        window.removeEventListener("wheel", holdScroll);
+        window.removeEventListener("touchmove", holdScroll);
         root.classList.remove("ch-intro-pending", "ch-intro-live", "ch-intro-handoff", "ch-intro-skip");
         root.removeAttribute("data-ch-intro-state");
         if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
@@ -304,7 +311,9 @@
     }, false);
 
     function holdScroll(event) {
-        if (active || launched) event.preventDefault();
+        // The lock belongs only to the overture. Once it cleans up (or abandons),
+        // ordinary wheel and touch scrolling must return to the browser.
+        if (!released && (active || launched)) event.preventDefault();
     }
     window.addEventListener("wheel", holdScroll, { passive: false });
     window.addEventListener("touchmove", holdScroll, { passive: false });

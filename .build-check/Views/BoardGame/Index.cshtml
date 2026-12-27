@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "♟️ 棋盘对局";
+}
+<link rel="stylesheet" href="~/css/boardgame.css" asp-append-version="true" />
+<div class="bg-body">
+    <div class="bg-lobby">
+        <header class="bg-lobby-header">
+            <h1>♟️ 棋盘对局</h1>
+            <p>五子棋 · 中国象棋 · 国际象棋</p>
+            <p>真人对弈、扫码组队、AI 三档难度与完整棋局回放</p>
+        </header>
+        <div class="bg-games-grid">
+            <button type="button" class="bg-game-card" style="--c1:#22C55E;--c2:#06B6D4;--c3:#22C55E" onclick="openMode('gomoku','五子棋')">
+                <span class="bg-icon">⚫⚪</span><span class="bg-title">五子棋</span>
+                <span class="bg-desc">15×15 标准棋盘，先连成五子者胜。经典、快速、易上手。</span>
+                <span class="bg-tags"><span class="bg-tag">快速</span><span class="bg-tag">多人</span><span class="bg-tag">AI 对弈</span></span>
+            </button>
+            <button type="button" class="bg-game-card" style="--c1:#EF4444;--c2:#F59E0B;--c3:#EF4444" onclick="openMode('xiangqi','中国象棋')">
+                <span class="bg-icon">🀄</span><span class="bg-title">中国象棋</span>
+                <span class="bg-desc">传统 9×10 棋盘，车马炮士象将卒，将死对方将帅者胜。</span>
+                <span class="bg-tags"><span class="bg-tag">传统</span><span class="bg-tag">策略</span><span class="bg-tag">AI 对弈</span></span>
+            </button>
+            <button type="button" class="bg-game-card" style="--c1:#8B5CF6;--c2:#EC4899;--c3:#F59E0B" onclick="openMode('chess','国际象棋')">
+                <span class="bg-icon">♞</span><span class="bg-title">国际象棋</span>
+                <span class="bg-desc">8×8 棋盘，王后车象马兵，将死对方国王者胜。</span>
+                <span class="bg-tags"><span class="bg-tag">国际</span><span class="bg-tag">战略</span><span class="bg-tag">AI 对弈</span></span>
+            </button>
+        </div>
+        <div class="bg-join-room">
+            <span class="bg-join-label">🚪 加入已有房间</span>
+            <input id="joinCode" class="bg-join-input" maxlength="6" placeholder="输入 6 位房间码" autocomplete="off" />
+            <button type="button" class="bg-btn bg-btn-primary" onclick="joinRoomByCode()">加入</button>
+        </div>
+        <p class="bg-lobby-footer"><a href="/Game">← 返回游戏中心</a>　<a href="/BoardGame/Replays">🎬 棋局回放</a></p>
+    </div>
+</div>
+<div class="bg-modal-mask" id="modeModal" aria-hidden="true">
+    <div class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button type="button" class="bg-modal-close" onclick="closeModal()" aria-label="关闭">×</button>
+        <h3 id="modalTitle">选择对局模式</h3>
+        <div class="bg-modal-section"><h4>真人对弈</h4>
+            <div class="bg-mode-buttons"><button type="button" class="bg-btn" onclick="startMatch('online')">🌐 在线匹配</button>
+            <button type="button" class="bg-btn" onclick="startMatch('qr')">📱 扫码组队</button></div>
+        </div>
+        <div class="bg-modal-section"><h4>AI 对弈</h4>
+            <div class="bg-mode-buttons three"><button type="button" class="bg-btn" onclick="startAI('easy')">🟢 简单</button>
+            <button type="button" class="bg-btn" onclick="startAI('medium')">🟡 中等</button>
+            <button type="button" class="bg-btn" onclick="startAI('hard')">🔴 困难</button></div>
+        </div>
+        <div class="bg-modal-section" id="qrSection" hidden>
+            <h4>扫码邀请对方</h4><div class="bg-qr-wrap" id="qrWrap"></div>
+            <p class="bg-room-code" id="roomCodeDisplay"></p>
+            <p class="bg-modal-help">等待对方加入，或复制房间码分享。</p>
+            <button type="button" class="bg-btn bg-btn-primary" onclick="goPlay()">进入对局房间</button>
+        </div>
+        <button type="button" class="bg-btn bg-btn-ghost bg-modal-cancel" onclick="closeModal()">取消</button>
+    </div>
+</div>
+<div class="bg-modal-mask" id="privacyModal" aria-hidden="true">
+    <div class="bg-modal bg-privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+        <button type="button" class="bg-modal-close" onclick="closePrivacyModal()" aria-label="关闭">×</button>
+        <h3 id="privacyModalTitle">🔒 隐私声明与使用说明</h3>
+        <p class="bg-modal-help" style="margin-top:-1rem;">棋盘对局功能 · 版本 v1</p>
+        <div class="bg-privacy-scroll">
+            <h4>一、收集和处理的信息</h4>
+            <p>使用在线对局时，系统需要处理房间码、棋类、棋局状态、走子、对局结果、聊天内容及创建时间。登录玩家使用现有账号昵称和用户编号；游客使用本次站点会话中的临时昵称、Emoji 头像和随机访客标识。临时标识用于区分同一房间中的玩家，不是实名信息，也无法反向定位你的真实身份。</p>
+            <p>聊天功能开启时，聊天文本会被保存，并发送给第三方 DeepSeek AI 服务进行内容审核；选择 AI 对弈时，棋类、棋盘状态和合法走法可能发送给该服务以生成落子。上述请求不主动包含账号密码、邮箱等身份信息。第三方服务的数据处理以其当时有效的隐私政策为准。</p>
+            <h4>二、使用目的与可见范围</h4>
+            <ul>
+                <li>用棋局状态和走子记录支持对局同步、规则校验、胜负判定及棋局回放。</li>
+                <li>聊天内容仅用于对局内显示与审核；审核未通过的消息不会被广播给其他玩家。</li>
+                <li>回放列表只显示双方均为登录玩家且已结束的真人对局；AI 对局与游客对局不进入公开回放。</li>
+                <li>隐私同意记录保存账号编号或访客标识、声明版本及同意时间，仅用于记载本功能的授权状态。</li>
+            </ul>
+            <h4>三、存储、保留与共享</h4>
+            <p>棋局、聊天与同意记录保存在本网站配置的 Turso 数据库中。网站当前未实现自动到期清理，因此不能承诺固定的删除期限；请勿在聊天中发送密码、联系方式、证件号码或其他敏感个人信息。</p>
+            <p>请求 AI 对局或聊天审核时，相关文本/棋局数据会发送到 DeepSeek 接口处理。除完成本功能所需的数据库与 AI 服务外，网站不会主动将棋局内容用于公开展示；法律法规要求或为保护服务安全的情形除外。同一房间内的对局信息会提供给该房间的其他玩家。</p>
+            <h4>四、AI 对弈与第三方服务（DeepSeek）</h4>
+            <p>AI 对弈由第三方 DeepSeek AI 服务提供棋力决策。你选择的难度（简单/中等/困难）会影响发送给该服务的提示内容。对局过程中，服务器会把棋类、当前棋盘状态与候选合法走法发送给该服务，以生成下一步落子。该等数据在传输后由第三方按其政策处理，网站无法控制其留存方式。</p>
+            <p>聊天审核同样调用 DeepSeek 服务对文本进行"和谐度"评分。评分低于设定阈值（默认 50 分）的消息会被拦截且不广播；累计多次违规会关闭聊天，并视配置对该局作出"平局"或"判负"处理。</p>
+            <h4>五、游客与账号</h4>
+            <p>游客昵称和头像仅用于对局内显示，游客身份依赖站点会话与浏览器本地存储；清除浏览器会话、本地存储或服务器会话失效后，可能无法继续使用原游客身份。登录用户的棋局会与账号关联，便于日后回放。请妥善保管登录设备与账号。</p>
+            <h4>六、Cookie 与本地存储</h4>
+            <p>为维持会话与记录"已同意隐私声明"的状态，网站会使用会话 Cookie 与浏览器本地存储（localStorage）。这些信息仅用于本站功能，不用于跨站追踪或广告投放。</p>
+            <h4>七、你的选择与权利</h4>
+            <p>你可以拒绝本声明并返回大厅之外的页面；未同意前不能创建或加入对局。停止使用即可退出后续处理。你还可以随时清理浏览器本地存储与 Cookie，以撤销"已同意"的本地标记。如需访问、更正或删除与你账号关联的棋局数据，请通过网站首页联系方式联系站点维护者。</p>
+            <h4>八、功能限制与安全</h4>
+            <p>棋局落子由服务器按当前实现的规则校验。国际象棋当前版本不支持易位和吃过路兵；AI 棋力仅供娱乐，不构成任何专业建议。网站会采取合理措施保护数据，但网络传输、第三方服务与临时会话均存在固有技术限制，无法保证绝对安全。</p>
+            <h4>九、声明更新</h4>
+            <p>功能或数据处理方式发生变化时，本声明可能更新。继续使用前请查看页面标注的版本号。重大变更时，我们会在本页面显著提示。</p>
+        </div>
+        <div class="bg-privacy-actions">
+            <button type="button" class="bg-btn bg-btn-ghost" onclick="closePrivacyModal()">🚫 拒绝并退出</button>
+            <button type="button" class="bg-btn bg-btn-primary" onclick="agreePrivacy()">✓ 我已阅读并同意</button>
+        </div>
+    </div>
+</div>
+<div class="bg-toast" id="toast" role="status" aria-live="polite"></div>
+<script src="~/js/boardgame/boardgame-lobby.js" asp-append-version="true"></script>

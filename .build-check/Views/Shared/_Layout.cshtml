@@ -1,0 +1,302 @@
+@inject MyPersonalWebsite.Services.DataSyncService DataSync
+@{
+    var currentPath = (Context.Request.Path.Value ?? "/").TrimEnd('/').ToLowerInvariant();
+    if (string.IsNullOrEmpty(currentPath)) currentPath = "/";
+    var userId = Context.Session.GetInt32("UserId");
+    var isAdmin = Context.Session.GetInt32("IsAdmin") ?? 0;
+    var isRestricted = Context.Session.GetInt32("IsRestricted") ?? 0;
+    var username = Context.Session.GetString("Username") ?? "旅人";
+
+    try
+    {
+        if (userId.HasValue)
+        {
+            var dbUser = await DataSync.GetUserByIdAsync(userId.Value);
+            if (dbUser != null) isRestricted = dbUser.IsRestricted ? 1 : isRestricted;
+        }
+    }
+    catch (Exception ex) { Console.WriteLine($"检查受限状态失败: {ex.Message}"); }
+
+    var allowedPaths = new[] { "/resource", "/auth", "/home/contact", "/home/about" };
+    var isAllowedPath = allowedPaths.Any(p => currentPath.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+    if (isRestricted == 1 && !isAllowedPath && !currentPath.Contains("/resource"))
+    {
+        Context.Response.Redirect("/Resource/Index");
+        return;
+    }
+
+    var isHomePath = currentPath == "/home" || currentPath == "/home/index";
+    // The default route ("/") serves Home/Index too. Only the full homepage gets the overture.
+    var showBrandOverture = isRestricted != 1 && (currentPath == "/" || isHomePath);
+    var isMbtiPath = currentPath == "/mbti" || currentPath.StartsWith("/mbti/");
+    var isMbtiZone = isHomePath || isMbtiPath;
+    var isAdminArea = currentPath.StartsWith("/admin");
+    var isAuthPath = currentPath.StartsWith("/auth");
+    var bodyClass = "eui-body" + (isMbtiZone ? " eui-mbti-zone" : "") + (isMbtiPath ? " eui-mbti-page" : "") + (isAdminArea ? " eui-admin-page" : "") + (isAuthPath ? " eui-auth-route" : "") + (isRestricted == 1 ? " eui-restricted" : "");
+
+    string NavClass(string href)
+    {
+        var active = href == "/" ? isHomePath : currentPath == href.TrimEnd('/').ToLowerInvariant() || currentPath.StartsWith(href.TrimEnd('/').ToLowerInvariant() + "/");
+        return "nav-link eui-nav-link" + (active ? " is-active" : "");
+    }
+
+    string? avatarUrl = null;
+    var avatarApproved = false;
+    if (userId.HasValue && isRestricted != 1)
+    {
+        try
+        {
+            var me = await DataSync.GetUserByIdAsync(userId.Value);
+            if (me != null) { avatarUrl = me.AvatarUrl; avatarApproved = me.IsAvatarApproved; }
+        }
+        catch { }
+    }
+    string siteVersion = "";
+    try { siteVersion = (await DataSync.GetLatestSiteVersionAsync())?.Version ?? ""; } catch { }
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060f" />
+    <meta name="description" content="Chris hopper 的个人星图：记录学习、思考与作品，在理性与想象之间持续建造。" />
+    <title>@ViewData["Title"] · Chris hopper</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/brand/chris-hopper-favicon.svg" asp-append-version="true" />
+    <link rel="alternate icon" type="image/x-icon" href="~/images/brand/chris-hopper-favicon.ico" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/brand/chris-hopper-favicon-180.png" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/unified.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/legacy-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/feature-notify.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/page-motion.css" asp-append-version="true" />
+    <script>
+        (function () {
+            try {
+                if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                if (window.sessionStorage.getItem("ch-route-arrival") === "1") {
+                    document.documentElement.classList.add("ch-route-arriving");
+                    window.sessionStorage.removeItem("ch-route-arrival");
+                }
+            } catch (e) { /* normal navigation remains fully usable */ }
+        })();
+    </script>
+    @if (showBrandOverture)
+    {
+        <link rel="stylesheet" href="~/css/brand-motion.css" asp-append-version="true" />
+        <script>
+            (function () {
+                try {
+                    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                    var r = document.documentElement;
+                    r.classList.add("ch-intro-pending");
+                    window.__chHomeIntroActive = true;
+                    // Belt and braces: if the motion script is blocked, never keep the page behind the curtain.
+                    window.setTimeout(function () {
+                        if (!r.classList.contains("ch-intro-pending")) return;
+                        r.classList.remove("ch-intro-pending", "ch-intro-live", "ch-intro-handoff", "ch-intro-skip");
+                        var o = document.getElementById("chHomeIntro");
+                        if (o && o.parentNode) o.parentNode.removeChild(o);
+                        window.__chHomeIntroActive = false;
+                    }, 8000);
+                } catch (e) { /* normal page is always the fallback */ }
+            })();
+        </script>
+    }
+    <link rel="stylesheet" href="~/css/registration.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/atelier.css" asp-append-version="true" />
+    @if (showBrandOverture)
+    {
+        <link rel="stylesheet" href="~/css/scroll-atelier.css" asp-append-version="true" />
+    }
+    @if (isMbtiZone)
+    {
+        <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/eidolon-scroll-cue.css" asp-append-version="true" />
+    }
+</head>
+<body class="@bodyClass" data-eui-page="@currentPath">
+    <partial name="_RouteCurtain" />
+    @if (showBrandOverture)
+    {
+        <partial name="_BrandOverture" />
+    }
+    @if (isRestricted == 1)
+    {
+        <div class="restricted-banner">
+            <i class="bi bi-lock"></i> 你当前处于 <strong>资源专区</strong> 模式 · 仅可访问资源相关页面
+            <span class="highlight">✦</span> 如需完整访问，请联系管理员
+        </div>
+    }
+
+    <header class="eui-header navbar navbar-expand-lg" id="euiHeader">
+        <div class="eui-header__inner container-fluid">
+            <a class="navbar-brand eui-brand eui-brand--lockup" href="@(isRestricted == 1 ? "/Resource/Index" : "/")" aria-label="Chris Hopper 首页">
+                @if (isRestricted == 1)
+                {
+                    <img class="eui-brand__mark" src="~/images/brand/chris-hopper-mark-on-dark.svg" alt="" width="1313" height="906" asp-append-version="true" />
+                    <span class="eui-brand__fallback">资源专区</span>
+                }
+                else
+                {
+                    <img class="eui-brand__logo" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
+                }
+            </a>
+
+            <button class="navbar-toggler eui-burger" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="打开导航菜单">
+                <span></span><span></span><span></span>
+            </button>
+
+            <div class="collapse navbar-collapse eui-nav-wrap" id="primaryNav">
+                <nav class="eui-nav" aria-label="主要导航">
+                    @if (userId.HasValue && isRestricted == 1)
+                    {
+                        <a class="nav-link eui-nav-link is-active" href="/Resource/Index"><i class="bi bi-box-seam"></i> 资源大厅</a>
+                    }
+                    else if (userId.HasValue)
+                    {
+                        <a class="@NavClass("/")" href="/"><i class="bi bi-house-door"></i> 首页</a>
+                        <a class="@NavClass("/blog")" href="/Blog"><i class="bi bi-journal-text"></i> 博客</a>
+                        <a class="@(currentPath.StartsWith("/game") || currentPath == "/boardgame" || currentPath == "/tarot" ? "nav-link eui-nav-link is-active" : "nav-link eui-nav-link")" href="/Game"><i class="bi bi-controller"></i> 游戏</a>
+                        <a class="@NavClass("/message")" href="/Message/Index"><i class="bi bi-chat-quote"></i> 留言</a>
+                        <a class="@NavClass("/home/about")" href="/Home/About"><i class="bi bi-person"></i> 关于</a>
+                        <a class="@(NavClass("/mbti")) eui-nav-link--star" href="/Mbti"><i class="bi bi-stars"></i> 人格星图</a>
+                    }
+                </nav>
+
+                <div class="eui-nav-actions">
+                    @if (userId.HasValue && isRestricted == 1)
+                    {
+                        <a class="eui-logout" href="/Auth/Logout" aria-label="退出登录"><i class="bi bi-box-arrow-right"></i><span>退出</span></a>
+                    }
+                    else if (userId.HasValue)
+                    {
+                        if (isAdmin == 1)
+                        {
+                            <a class="eui-admin-chip" href="/Admin/Dashboard" title="星语台管理后台"><i class="bi bi-stars"></i><span>星语台</span></a>
+                        }
+                        <partial name="_NotificationCenter" />
+                        <a class="eui-profile" href="/Home/Profile" title="个人资料">
+                            @if (!string.IsNullOrEmpty(avatarUrl) && avatarApproved)
+                            {
+                                <img src="@avatarUrl" alt="" class="eui-avatar" />
+                            }
+                            else
+                            {
+                                <span class="eui-avatar eui-avatar--letter">@(string.IsNullOrWhiteSpace(username) ? "?" : username[..1].ToUpperInvariant())</span>
+                            }
+                            <span class="eui-profile__name">@username</span>
+                        </a>
+                        <a class="eui-icon-btn" href="/Home/Contact" title="联系我" aria-label="联系我"><i class="bi bi-envelope"></i></a>
+                        <a class="eui-logout" href="/Auth/Logout" title="退出登录" aria-label="退出登录"><i class="bi bi-box-arrow-right"></i></a>
+                    }
+                    else
+                    {
+                        <a class="eui-login-link" href="/Auth/Login">登录</a>
+                        <a class="eui-btn eui-btn--gold eui-btn--sm" href="/Auth/Register">创建账号 <i class="bi bi-arrow-up-right"></i></a>
+                    }
+                </div>
+            </div>
+        </div>
+        <button type="button" class="eui-back-to-top" id="euiBackToTop" aria-label="返回页面顶部" title="返回顶部" tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 19V5"></path>
+                <path d="m5 12 7-7 7 7"></path>
+            </svg>
+        </button>
+    </header>
+
+    <main class="eui-main @(isHomePath ? "eui-main--home" : isMbtiPath ? "eui-main--mbti" : "")" id="mainContent">
+        @RenderBody()
+    </main>
+
+    <footer class="eui-footer">
+        <div class="eui-footer__glow" aria-hidden="true"></div>
+        <div class="eui-footer__inner">
+            <div class="eui-footer__brand">
+                <a href="/" class="eui-brand eui-brand--footer eui-brand--lockup" aria-label="Chris Hopper 首页">
+                    <img class="eui-brand__logo eui-brand__logo--footer" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
+                </a>
+                <p>把好奇心当作坐标，<br />在理性与想象之间，建造自己的星图。</p>
+                <span class="eui-footer__motto"><i class="bi bi-stars"></i> Build · Play · Reflect</span>
+            </div>
+            @if (isRestricted != 1)
+            {
+                <div class="eui-footer__col">
+                    <h2>探索</h2>
+                    <a href="/Blog">博客与手记</a>
+                    <a href="/Game">游戏与实验</a>
+                    <a href="/Tarot">AI 塔罗</a>
+                    <a href="/Message/Index">留言星环</a>
+                </div>
+                <div class="eui-footer__col">
+                    <h2>关于</h2>
+                    <a href="/Home/About">关于我</a>
+                    <a href="/Home/Contact">联系我</a>
+                    <a href="/Home/Profile">个人资料</a>
+                    <a href="/Mbti">人格星图</a>
+                </div>
+                <div class="eui-footer__col">
+                    <h2>站点</h2>
+                    @if (userId.HasValue)
+                    {
+                        <a href="/Home/Notifications">通知中心</a>
+                        <a href="/Feedback">反馈与建议</a>
+                    }
+                    @if (!string.IsNullOrEmpty(siteVersion))
+                    {
+                        <a href="/Home/Changelog"><i class="bi bi-tag"></i> @siteVersion · 更新日志</a>
+                    }
+                    <a href="/Mbti/Privacy">隐私声明</a>
+                    <a href="/Mbti/Disclaimer">免责声明</a>
+                </div>
+            }
+        </div>
+        <div class="eui-footer__bottom">
+            <span>© 2026 <strong>Chris hopper</strong>@(isRestricted == 1 ? " · 资源专区" : " · 个人星图")</span>
+            <span class="eui-footer__tech">Crafted with <i class="bi bi-suit-heart-fill"></i> &amp; ASP.NET Core 10.0</span>
+        </div>
+    </footer>
+
+    <form id="euiAntiForgery" class="d-none" aria-hidden="true">@Html.AntiForgeryToken()</form>
+    <div class="eui-toast-stack" id="euiToastStack" aria-live="polite" aria-atomic="true"></div>
+
+    @* Start the homepage overture before third-party CDN scripts so slow
+       network responses never hold the first brush stroke at an empty veil. *@
+    @if (showBrandOverture)
+    {
+        <script src="~/js/brand-motion.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/page-motion.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        window.EUI = {
+            userId: @(userId ?? 0),
+            isAdmin: @isAdmin,
+            isMbti: @(isMbtiPath ? "true" : "false"),
+            isHome: @(isHomePath ? "true" : "false"),
+            isRestricted: @(isRestricted == 1 ? "true" : "false")
+        };
+    </script>
+    <script src="~/js/eidolon-site.js" asp-append-version="true"></script>
+    @if (isMbtiZone)
+    {
+        <script src="~/js/eidolon-fx.js" asp-append-version="true"></script>
+        <script src="~/js/eidolon-scroll-cue.js" asp-append-version="true"></script>
+    }
+    @if (showBrandOverture)
+    {
+        <script src="~/js/scroll-atelier.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

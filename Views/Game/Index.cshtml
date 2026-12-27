@@ -23,7 +23,7 @@
     <div class="eui-masthead__copy">
         <span class="eui-eyebrow eui-kicker">03 / Playground · 游戏星港</span>
         <h1 class="eui-masthead__title" id="gameTitle">给大脑，<br /><em>放一场轻盈的烟花。</em></h1>
-        <p class="eui-masthead__lead">塔罗、文字、记忆与推理——这里收藏着我做过的小游戏和互动实验。不用急着通关，挑一颗感兴趣的星，先玩一会儿。</p>
+        <p class="eui-masthead__lead">塔罗、文字、记忆与推理，还有双端扫码的包装分拣——这里收藏着我做过的小游戏和互动实验。不用急着通关，挑一颗感兴趣的星，先玩一会儿。</p>
     </div>
     <div class="eui-masthead__artifact" aria-hidden="true">P.<small>PLAYGROUND · 2026</small></div>
 </section>
@@ -32,13 +32,54 @@
     <div class="eui-game-bar">
         <h2>全部游戏 <span style="color:var(--eui-dim);font-family:var(--eui-mono);font-size:.65rem;letter-spacing:.08em;">/ THE ARCADE</span></h2>
         <div class="eui-game-bar__meta">
-            <span><strong>@games.Length</strong> 款已上线</span>
+            <span><strong>@(games.Length + 1)</strong> 款已上线</span>
             <span>欢迎回来，@username</span>
             <span>@DateTime.Now.ToString("yyyy.MM.dd") 更新</span>
         </div>
     </div>
 
     <div class="eui-game-grid">
+        @* AURORA PACKFLOW · 扫码包装分拣（整行通栏特选推荐位；视图硬编码卡片，无数据库/JS 依赖） *@
+        <a href="/PackSort" class="eui-game-tile eui-game-tile--packflow eui-game-tile--featured" aria-label="智能包装分拣模拟 AURORA PACKFLOW，已上线，开始分拣">
+            <div class="ps-cover" aria-hidden="true">
+                <span class="ps-cover__glow"></span>
+                <span class="ps-cover__ring"></span>
+                <span class="ps-cover__parcel ps-cover__parcel--back">
+                    <img src="/pack-sort/images/products/earbuds.jpg" alt="" width="240" height="240" loading="lazy" />
+                    <span class="ps-cover__sku">SKU 02</span>
+                </span>
+                <span class="ps-cover__parcel ps-cover__parcel--front">
+                    <img src="/pack-sort/images/products/speaker.jpg" alt="" width="240" height="240" loading="lazy" />
+                    <span class="ps-cover__scanline"></span>
+                    <span class="ps-cover__waybill">
+                        <span class="ps-cover__waybill-brand"><i class="bi bi-box-seam-fill"></i> AURORA PACKFLOW</span>
+                        <span class="ps-cover__barcode"></span>
+                        <span class="ps-cover__waybill-code"><span>PS-AUR7-07</span><span>S · 01</span></span>
+                    </span>
+                </span>
+                <span class="ps-cover__scan"><i class="bi bi-upc-scan"></i></span>
+                <span class="ps-cover__mark">AURORA FULFILLMENT · A-07</span>
+            </div>
+
+            <div class="eui-game-tile__top ps-tile__top">
+                <span class="eui-game-tile__icon ps-tile__icon"><i class="bi bi-box-seam-fill"></i></span>
+                <span class="ps-tile__brand">
+                    <span class="ps-tile__brand-en">AURORA PACKFLOW</span>
+                    <span class="ps-tile__brand-cn"><span class="ps-brand-long">扫码包装分拣 · 双端实时互动</span><span class="ps-brand-short">扫码分拣 · 双端互动</span></span>
+                </span>
+                <span class="eui-game-tile__status ps-tile__status">已上线</span>
+                <span class="eui-game-tile__no">01</span>
+            </div>
+            <h3 class="ps-tile__title">智能包装分拣模拟</h3>
+            <p class="ps-tile__desc">登录后生成扫码端连接二维码，自动接单、判规格、扫标签、核数字、计件结算。在 Aurora 履约中心的晚班工位，用每一次精准扫描完成从货架到出库的最后一道工序。</p>
+            <div class="eui-game-tile__foot ps-tile__foot">
+                <div class="eui-game-tile__tags">
+                    <span>扫码互动</span><span>双端协同</span><span>模拟经营</span><span>实体物料</span>
+                </div>
+                <span class="ps-tile__cta">开始分拣 <i class="bi bi-arrow-right"></i></span>
+            </div>
+        </a>
+
         @for (var i = 0; i < games.Length; i++)
         {
             var game = games[i];
@@ -46,7 +87,7 @@
                 <div class="eui-game-tile__top">
                     <span class="eui-game-tile__icon"><i class="bi @game.Icon"></i></span>
                     <span class="eui-game-tile__status">@game.Status</span>
-                    <span class="eui-game-tile__no">@((i + 1).ToString("D2"))</span>
+                    <span class="eui-game-tile__no">@((i + 2).ToString("D2"))</span>
                 </div>
                 <h3>@game.Title</h3>
                 <p>@game.Desc</p>

@@ -113,6 +113,10 @@
     }
     <link rel="stylesheet" href="~/css/registration.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/atelier.css" asp-append-version="true" />
+    @if (showBrandOverture)
+    {
+        <link rel="stylesheet" href="~/css/scroll-atelier.css" asp-append-version="true" />
+    }
     @if (isMbtiZone)
     {
         <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
@@ -288,6 +292,10 @@
     {
         <script src="~/js/eidolon-fx.js" asp-append-version="true"></script>
         <script src="~/js/eidolon-scroll-cue.js" asp-append-version="true"></script>
+    }
+    @if (showBrandOverture)
+    {
+        <script src="~/js/scroll-atelier.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
 </body>

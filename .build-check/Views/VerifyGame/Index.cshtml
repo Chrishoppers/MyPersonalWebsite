@@ -1,0 +1,2897 @@
+@{
+    ViewData["Title"] = "🧩 验证大闯关";
+    var username = Context.Session.GetString("Username") ?? "玩家";
+}
+
+<style>
+    /* ===== 全局重置 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a0f; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #e0e0e0; min-height: 100vh; overflow-x: hidden; }
+
+    .game-container { max-width: 820px; margin: 0 auto; padding: 0.8rem 1.2rem 2rem; min-height: 100vh; }
+
+    /* ===== 头部 ===== */
+    .game-header { text-align: center; padding: 0.3rem 0 0.8rem; }
+    .game-header h1 { font-size: 2.4rem; font-weight: 900; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 40%, #F59E0B 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0; }
+    .game-header .subtitle { color: rgba(255,255,255,0.18); font-size: 0.9rem; margin-top: 0.05rem; }
+    .game-header .type-badge-header { display: inline-block; margin-top: 0.2rem; padding: 0.25rem 1.8rem; border-radius: 30px; background: rgba(139,92,246,0.08); color: #A78BFA; font-size: 0.85rem; border: 1px solid rgba(139,92,246,0.06); font-weight: 600; }
+
+    /* ===== 动画 ===== */
+    @@keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+    @@keyframes logoBounce { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.06) rotate(2deg); } }
+    @@keyframes gameOverBounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @@keyframes feedbackIn { from { opacity: 0; transform: translateY(12px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @@keyframes toastIn { from { opacity: 0; transform: translateY(16px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @@keyframes slideDown { from { opacity: 0; transform: translateY(-20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @@keyframes demoPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.7; } }
+    @@keyframes typingCursor { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+    @@keyframes optionHighlight { 0% { border-color: rgba(139,92,246,0.2); } 50% { border-color: rgba(139,92,246,0.6); } 100% { border-color: rgba(139,92,246,0.2); } }
+
+    /* ===== 权限弹窗 ===== */
+    .permission-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.96); backdrop-filter: blur(30px);
+        z-index: 10000; display: none; align-items: center; justify-content: center; padding: 1.5rem;
+        overflow-y: auto;
+    }
+    .permission-overlay.active { display: flex; }
+    .permission-overlay::-webkit-scrollbar { width: 4px; }
+    .permission-overlay::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.15); border-radius: 10px; }
+
+    .permission-modal {
+        background: rgba(20,20,40,0.98); border: 1px solid rgba(255,255,255,0.04);
+        border-radius: 28px; max-width: 640px; width: 100%; max-height: 94vh; overflow-y: auto;
+        padding: 2rem 2.2rem; box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+        animation: modalIn 0.4s cubic-bezier(0.23,1,0.32,1);
+    }
+    .permission-modal::-webkit-scrollbar { width: 4px; }
+    .permission-modal::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.15); border-radius: 10px; }
+
+    .permission-modal .modal-icon { font-size: 3rem; text-align: center; display: block; margin-bottom: 0.1rem; }
+    .permission-modal h3 { color: #fff; font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 0.05rem; }
+    .permission-modal .modal-sub { color: rgba(255,255,255,0.2); font-size: 0.9rem; text-align: center; margin-bottom: 0.8rem; }
+
+    .perm-section { background: rgba(255,255,255,0.02); border-radius: 14px; padding: 0.6rem 1rem; margin-bottom: 0.5rem; border: 1px solid rgba(255,255,255,0.03); }
+    .perm-section .perm-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .perm-section .perm-row .perm-label { display: flex; align-items: center; gap: 0.4rem; color: rgba(255,255,255,0.4); font-size: 0.85rem; font-weight: 500; }
+    .perm-section .perm-row .perm-label .icon { font-size: 1.2rem; }
+    .perm-section .perm-row .perm-desc { color: rgba(255,255,255,0.12); font-size: 0.65rem; }
+
+    /* 开关 */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .slider { position: absolute; cursor: pointer; inset: 0; background: rgba(255,255,255,0.06); transition: .3s; border-radius: 24px; }
+    .switch .slider::before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: .3s; border-radius: 50%; }
+    .switch input:checked + .slider { background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* 硬件测试 */
+    .hardware-test { background: rgba(255,255,255,0.02); border-radius: 14px; padding: 0.8rem 1rem; margin: 0.6rem 0; border: 1px solid rgba(255,255,255,0.04); }
+    .hardware-test .test-title { color: rgba(255,255,255,0.2); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+    .hardware-test .test-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0; border-bottom: 1px solid rgba(255,255,255,0.02); }
+    .hardware-test .test-row:last-child { border-bottom: none; }
+    .hardware-test .test-row .test-icon { font-size: 1rem; }
+    .hardware-test .test-row .test-name { flex: 1; color: rgba(255,255,255,0.3); font-size: 0.75rem; }
+    .hardware-test .test-row .test-status { font-size: 0.6rem; font-weight: 600; padding: 0.05rem 0.7rem; border-radius: 20px; transition: all 0.5s ease; white-space: nowrap; }
+    .hardware-test .test-row .test-status.pending { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.15); }
+    .hardware-test .test-row .test-status.testing { background: rgba(245,158,11,0.08); color: #F59E0B; animation: pulse 1s ease-in-out infinite; }
+    .hardware-test .test-row .test-status.pass { background: rgba(40,167,69,0.1); color: #28a745; }
+    .hardware-test .test-row .test-status.fail { background: rgba(220,53,69,0.1); color: #dc3545; }
+    .hardware-test .test-row .test-retry { background: none; border: none; color: rgba(255,255,255,0.06); cursor: pointer; font-size: 0.6rem; transition: color 0.3s ease; font-family: inherit; }
+    .hardware-test .test-row .test-retry:hover { color: rgba(255,255,255,0.15); }
+
+    /* 惩罚信息 */
+    .penalty-info { background: rgba(245,158,11,0.04); border-radius: 12px; padding: 0.5rem 1rem; margin: 0.5rem 0; border: 1px solid rgba(245,158,11,0.06); }
+    .penalty-info .penalty-title { color: rgba(255,255,255,0.15); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.2rem; font-weight: 600; }
+    .penalty-info .penalty-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; padding: 0.05rem 0; color: rgba(255,255,255,0.25); }
+    .penalty-info .penalty-row .val { font-weight: 600; }
+    .penalty-info .penalty-row .val.green { color: #28a745; }
+    .penalty-info .penalty-row .val.yellow { color: #F59E0B; }
+
+    /* 免责声明 - 完整版 */
+    .privacy-section { background: rgba(79,172,254,0.03); border-radius: 14px; padding: 0.8rem 1rem; margin: 0.5rem 0; border: 1px solid rgba(79,172,254,0.04); }
+    .privacy-section .privacy-title { color: rgba(255,255,255,0.2); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.4rem; }
+    .privacy-section .privacy-item { font-size: 0.65rem; color: rgba(255,255,255,0.12); line-height: 1.6; padding: 0.05rem 0; display: flex; align-items: flex-start; gap: 0.4rem; }
+    .privacy-section .privacy-item .mark { color: rgba(79,172,254,0.2); font-weight: 700; flex-shrink: 0; }
+    .privacy-section .privacy-item strong { color: rgba(255,255,255,0.2); }
+
+    .perm-actions { display: flex; gap: 0.8rem; margin-top: 1rem; flex-wrap: wrap; }
+    .perm-actions .btn-perm { flex: 1; padding: 0.7rem; border: none; border-radius: 40px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; font-family: inherit; min-width: 100px; }
+    .perm-actions .btn-perm.primary { background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; }
+    .perm-actions .btn-perm.primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(108,60,225,0.2); }
+    .perm-actions .btn-perm.primary:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+    .perm-actions .btn-perm.secondary { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.04); }
+    .perm-actions .btn-perm.secondary:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+    /* ===== 状态栏 ===== */
+    .status-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.6rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.04); border-radius: 16px; padding: 0.5rem 1rem; margin-bottom: 0.6rem; backdrop-filter: blur(10px); }
+    .status-item { color: rgba(255,255,255,0.3); font-size: 0.8rem; display: flex; align-items: center; gap: 0.2rem; font-weight: 500; }
+    .status-item .value { color: #fff; font-weight: 700; font-size: 1.1rem; min-width: 18px; }
+    .status-item .value.lives { color: #EC4899; font-size: 1.2rem; }
+    .status-item .value.level { color: #8B5CF6; }
+    .status-item .value.score { color: #F59E0B; }
+    .status-item .value.combo { color: #34D399; }
+    .status-item .value.passed { color: #8B5CF6; }
+    .status-item .value.cheat { color: #dc3545; font-size: 0.85rem; }
+
+    .status-indicators { display: flex; gap: 0.4rem; align-items: center; }
+    .indicator { width: 10px; height: 10px; border-radius: 50%; display: inline-block; transition: all 0.3s ease; }
+    .indicator.mic { background: rgba(255,255,255,0.06); }
+    .indicator.mic.active { background: #28a745; box-shadow: 0 0 20px rgba(40,167,69,0.2); animation: pulse 1.5s ease-in-out infinite; }
+    .indicator.mic.inactive { background: #dc3545; }
+
+    .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.04); border-radius: 10px; margin-bottom: 0.6rem; overflow: hidden; }
+    .progress-bar .fill { height: 100%; border-radius: 10px; background: linear-gradient(135deg, #8B5CF6, #EC4899); transition: width 0.6s ease; width: 0%; }
+
+    /* ===== 挑战卡片 ===== */
+    .challenge-card { background: rgba(255,255,255,0.025); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.04); border-radius: 24px; padding: 1.2rem 1.5rem; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; position: relative; overflow: hidden; transition: all 0.4s ease; box-shadow: 0 8px 40px rgba(0,0,0,0.2); }
+    .challenge-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at 30% 30%, rgba(139,92,246,0.015), transparent 70%); pointer-events: none; }
+    .challenge-card .type-badge { position: absolute; top: 0.6rem; right: 0.8rem; font-size: 0.6rem; padding: 0.1rem 0.7rem; border-radius: 20px; background: rgba(139,92,246,0.08); color: #A78BFA; border: 1px solid rgba(139,92,246,0.04); font-weight: 600; z-index: 1; }
+    .challenge-card .question-text { color: rgba(255,255,255,0.5); font-size: 1.05rem; text-align: center; line-height: 1.8; margin-bottom: 0.2rem; min-height: 32px; width: 100%; position: relative; z-index: 1; font-weight: 500; }
+
+    /* ===== 语音状态栏 ===== */
+    .voice-status-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; border-radius: 30px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); margin-bottom: 0.6rem; width: 100%; flex-wrap: wrap; }
+    .voice-status-bar .status-icon { font-size: 1.2rem; }
+    .voice-status-bar .status-text { color: rgba(255,255,255,0.15); font-size: 0.75rem; flex: 1; }
+    .voice-status-bar .transcript-display { color: rgba(255,255,255,0.3); font-size: 0.85rem; font-weight: 500; padding: 0.1rem 0.6rem; background: rgba(255,255,255,0.02); border-radius: 20px; border: 1px solid rgba(255,255,255,0.03); min-height: 28px; min-width: 80px; text-align: center; }
+    .voice-status-bar .transcript-display.active { border-color: rgba(139,92,246,0.15); color: #fff; }
+
+    /* ===== 选项 ===== */
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; width: 100%; max-width: 420px; position: relative; z-index: 1; }
+    .options-grid .option-btn { padding: 0.7rem 0.8rem; border: 2px solid rgba(255,255,255,0.06); border-radius: 16px; background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.6); font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-family: inherit; text-align: center; }
+    .options-grid .option-btn:hover:not(:disabled) { border-color: rgba(139,92,246,0.2); background: rgba(139,92,246,0.06); color: #fff; transform: translateY(-2px); }
+    .options-grid .option-btn:disabled { cursor: not-allowed; opacity: 0.3; transform: none !important; }
+    .options-grid .option-btn.correct { border-color: #28a745; background: rgba(40,167,69,0.12); color: #28a745; }
+    .options-grid .option-btn.wrong { border-color: #dc3545; background: rgba(220,53,69,0.12); color: #dc3545; }
+    .options-grid .option-btn.highlight { border-color: rgba(139,92,246,0.4); background: rgba(139,92,246,0.08); box-shadow: 0 0 40px rgba(139,92,246,0.05); animation: optionHighlight 1s ease-in-out infinite; }
+
+    /* ===== 颜色选项 ===== */
+    .color-options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: 100%; max-width: 380px; margin: 0 auto; position: relative; z-index: 1; }
+    .color-options-grid .color-option { padding: 0.6rem 0.2rem; border: 2px solid rgba(255,255,255,0.04); border-radius: 16px; background: rgba(255,255,255,0.02); cursor: pointer; transition: all 0.35s ease; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .color-options-grid .color-option:hover:not(.disabled) { border-color: rgba(139,92,246,0.15); background: rgba(139,92,246,0.04); transform: translateY(-3px); }
+    .color-options-grid .color-option.disabled { cursor: not-allowed; opacity: 0.5; transform: none !important; }
+    .color-options-grid .color-option .color-block { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); }
+    .color-options-grid .color-option .color-label { color: rgba(255,255,255,0.5); font-size: 0.85rem; font-weight: 600; }
+    .color-options-grid .color-option.correct { border-color: #28a745 !important; background: rgba(40,167,69,0.1) !important; }
+    .color-options-grid .color-option.correct .color-label { color: #28a745 !important; }
+    .color-options-grid .color-option.wrong { border-color: #dc3545 !important; background: rgba(220,53,69,0.1) !important; }
+    .color-options-grid .color-option.wrong .color-label { color: #dc3545 !important; }
+    .color-options-grid .color-option.highlight { border-color: rgba(139,92,246,0.4) !important; background: rgba(139,92,246,0.08) !important; animation: optionHighlight 1s ease-in-out infinite; }
+
+    /* ===== 1A2B ===== */
+    .ab-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 240px; margin: 0 auto; }
+    .ab-key-btn { padding: 0.6rem 0.3rem; border: 2px solid rgba(255,255,255,0.06); border-radius: 14px; background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.6); font-size: 1.3rem; font-weight: 700; cursor: pointer; transition: all 0.25s ease; font-family: inherit; text-align: center; min-height: 44px; user-select: none; }
+    .ab-key-btn:hover:not(:disabled) { background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.15); transform: scale(1.04); color: #fff; }
+    .ab-key-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+    .ab-key-btn.key-backspace { background: rgba(236,72,153,0.06); color: #EC4899; border-color: rgba(236,72,153,0.08); }
+    .ab-key-btn.key-submit { background: rgba(40,167,69,0.06); color: #28a745; border-color: rgba(40,167,69,0.08); }
+    .ab-display { font-size: 2.4rem; font-weight: 700; letter-spacing: 10px; color: #8B5CF6; padding: 0.4rem 0; font-family: monospace; background: rgba(255,255,255,0.02); border-radius: 14px; border: 1px solid rgba(255,255,255,0.04); margin: 0 auto 0.4rem; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+    .ab-status { color: rgba(255,255,255,0.25); font-size: 0.85rem; text-align: center; margin-bottom: 0.4rem; font-weight: 500; }
+    .ab-history { color: rgba(255,255,255,0.15); font-size: 0.8rem; min-height: 26px; padding: 0.2rem 0.5rem; font-family: monospace; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid rgba(255,255,255,0.03); margin-bottom: 0.6rem; max-height: 80px; overflow-y: auto; text-align: center; line-height: 1.8; }
+
+    /* ===== 三视图 ===== */
+    .view-container { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; padding: 0.3rem 0; align-items: flex-end; }
+    .view-item { text-align: center; }
+    .view-item .view-label { color: rgba(255,255,255,0.2); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.2rem; display: block; font-weight: 600; }
+    .view-item .view-grid { display: inline-grid; gap: 3px; background: rgba(255,255,255,0.02); padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.04); }
+    .view-item .view-grid .cell { width: 36px; height: 36px; border-radius: 6px; }
+    .view-item .view-grid .cell.filled { background: #8B5CF6; box-shadow: 0 0 20px rgba(139,92,246,0.1); }
+    .view-item .view-grid .cell.empty { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.02); }
+
+    /* ===== 华容道 ===== */
+    .puzzle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 190px; margin: 0 auto; background: rgba(255,255,255,0.02); padding: 5px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.04); touch-action: none; user-select: none; }
+    .puzzle-grid .puzzle-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; background: rgba(255,255,255,0.04); color: #fff; user-select: none; touch-action: none; }
+    .puzzle-grid .puzzle-cell:hover:not(.empty) { background: rgba(139,92,246,0.08); transform: scale(1.04); }
+    .puzzle-grid .puzzle-cell.empty { background: transparent; cursor: default; }
+
+    /* ===== 数字记忆 ===== */
+    .memory-keyboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; max-width: 260px; margin: 0.2rem auto; width: 100%; }
+    .memory-keyboard .key-btn { padding: 0.6rem 0.2rem; border: 2px solid rgba(255,255,255,0.04); border-radius: 14px; background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.6); font-size: 1.3rem; font-weight: 700; cursor: pointer; transition: all 0.25s ease; font-family: inherit; text-align: center; }
+    .memory-keyboard .key-btn:hover:not(:disabled) { background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.12); transform: scale(1.04); color: #fff; }
+    .memory-keyboard .key-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+    .memory-keyboard .key-btn.backspace { color: #EC4899; border-color: rgba(236,72,153,0.08); }
+    .memory-input-display { text-align: center; padding: 0.4rem; min-height: 44px; font-size: 1.8rem; font-weight: 700; color: #8B5CF6; letter-spacing: 8px; font-family: 'Courier New', monospace; background: rgba(255,255,255,0.02); border-radius: 14px; border: 1px solid rgba(255,255,255,0.04); margin: 0.2rem auto; width: 100%; max-width: 260px; }
+    .memory-controls { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.2rem; }
+    .memory-controls .btn-memory { padding: 0.4rem 1.5rem; border: none; border-radius: 40px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; font-family: inherit; }
+    .memory-controls .btn-memory.submit { background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; }
+    .memory-controls .btn-memory:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    /* ===== 找不同 ===== */
+    .char-btn { display: inline-block; padding: 0.2rem 0.6rem; margin: 0.1rem; border-radius: 12px; cursor: pointer; font-size: 2.2rem; font-weight: 700; font-family: monospace; transition: all 0.3s ease; user-select: none; color: #ffffff; border: 2px solid transparent; background: transparent; }
+    .char-btn:hover:not(.disabled) { transform: scale(1.08); background: rgba(139,92,246,0.06); }
+    .char-btn.disabled { cursor: default; opacity: 0.4; background: transparent !important; transform: none !important; }
+    .char-btn.correct-answer { border-color: #28a745 !important; background: rgba(40,167,69,0.1) !important; color: #28a745 !important; }
+    .char-btn.wrong-answer { border-color: #dc3545 !important; background: rgba(220,53,69,0.1) !important; color: #dc3545 !important; }
+    .char-btn.highlight { border-color: rgba(139,92,246,0.4) !important; background: rgba(139,92,246,0.08) !important; animation: optionHighlight 1s ease-in-out infinite; }
+
+    /* ===== 旋转图形 ===== */
+    .rotate-compare { display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap; padding: 0.2rem 0; }
+    .rotate-compare .rotate-item { text-align: center; }
+    .rotate-compare .rotate-item .label { color: rgba(255,255,255,0.15); font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.1rem; display: block; }
+    .rotate-compare .rotate-item svg { border-radius: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.03); max-width: 100px; max-height: 100px; }
+    .rotate-compare .rotate-arrow { color: rgba(255,255,255,0.06); font-size: 1.2rem; }
+
+    /* ===== 反馈 ===== */
+    .feedback { text-align: center; margin-top: 0.5rem; padding: 0.5rem 1rem; border-radius: 14px; font-size: 1rem; font-weight: 700; animation: feedbackIn 0.5s cubic-bezier(0.23,1,0.32,1); width: 100%; display: none; position: relative; z-index: 1; }
+    .feedback.show { display: block; }
+    .feedback.correct { background: rgba(40,167,69,0.08); color: #28a745; border: 1px solid rgba(40,167,69,0.06); }
+    .feedback.wrong { background: rgba(220,53,69,0.08); color: #dc3545; border: 1px solid rgba(220,53,69,0.06); }
+    .feedback .fun-message { font-weight: 400; color: rgba(255,255,255,0.3); font-size: 0.85rem; margin-top: 0.1rem; }
+
+    /* ===== 计时器（进度条样式） ===== */
+    .timer-section { width: 100%; margin-top: 0.6rem; position: relative; z-index: 1; }
+    .timer-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.04); border-radius: 10px; overflow: hidden; }
+    .timer-bar .timer-fill { height: 100%; border-radius: 10px; background: linear-gradient(135deg, #34D399, #F59E0B); transition: width 0.3s linear; width: 100%; }
+    .timer-bar .timer-fill.warning { background: linear-gradient(135deg, #F59E0B, #EC4899); }
+    .timer-bar .timer-fill.danger { background: linear-gradient(135deg, #EC4899, #dc3545); }
+    .timer-text { display: flex; justify-content: space-between; color: rgba(255,255,255,0.08); font-size: 0.7rem; margin-top: 0.15rem; font-weight: 500; letter-spacing: 0.04em; }
+
+    /* ===== 开始界面 ===== */
+    .start-screen { text-align: center; padding: 0.5rem 0.5rem 1rem; width: 100%; }
+    .start-screen .logo-icon { font-size: 4rem; margin-bottom: 0.2rem; display: block; animation: logoBounce 2.5s ease-in-out infinite; }
+    .start-screen .title { font-size: 2.4rem; font-weight: 900; background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 45%, #F59E0B 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.1rem; }
+    .start-screen .desc { color: rgba(255,255,255,0.25); font-size: 0.95rem; margin-bottom: 1.2rem; }
+    .start-screen .start-buttons { display: flex; flex-direction: column; gap: 0.5rem; max-width: 280px; margin: 0 auto; }
+    .start-screen .start-buttons .btn-start { padding: 0.7rem 1.5rem; border: none; border-radius: 60px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.35s cubic-bezier(0.23,1,0.32,1); font-family: inherit; }
+    .start-screen .start-buttons .btn-start.primary { background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; box-shadow: 0 4px 30px rgba(108,60,225,0.2); }
+    .start-screen .start-buttons .btn-start.primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 50px rgba(108,60,225,0.3); }
+    .start-screen .start-buttons .btn-start.secondary { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.06); }
+    .start-screen .start-buttons .btn-start.secondary:hover { background: rgba(255,255,255,0.08); color: #fff; transform: translateY(-2px); }
+    .start-screen .start-buttons .btn-start.ranking { background: rgba(139,92,246,0.08); color: #A78BFA; border: 1px solid rgba(139,92,246,0.06); }
+    .start-screen .start-buttons .btn-start.ranking:hover { background: rgba(139,92,246,0.15); transform: translateY(-2px); }
+    .start-screen .start-buttons .btn-start.tutorial { background: rgba(245,158,11,0.08); color: #FBBF24; border: 1px solid rgba(245,158,11,0.06); }
+    .start-screen .start-buttons .btn-start.tutorial:hover { background: rgba(245,158,11,0.15); transform: translateY(-2px); }
+
+    /* ===== 游戏结束 ===== */
+    .game-over { text-align: center; padding: 0.8rem 0.3rem; width: 100%; }
+    .game-over .big-icon { font-size: 3.5rem; margin-bottom: 0.1rem; animation: gameOverBounce 1.2s ease-in-out infinite; }
+    .game-over .title { color: #fff; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.1rem; }
+    .game-over .sub { color: rgba(255,255,255,0.2); font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .game-over .final-score { font-size: 2.8rem; font-weight: 900; color: #F59E0B; margin: 0.1rem 0; text-shadow: 0 0 60px rgba(245,158,11,0.05); }
+    .game-over .penalty-detail { font-size: 0.65rem; color: rgba(255,255,255,0.08); margin: 0.1rem 0 0.3rem; line-height: 1.6; }
+    .game-over .penalty-detail .red { color: #dc3545; }
+    .game-over .penalty-detail .yellow { color: #F59E0B; }
+    .game-over .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; max-width: 260px; margin: 0.3rem auto 0.8rem; }
+    .game-over .stats-grid .stat-item { background: rgba(255,255,255,0.02); border-radius: 14px; padding: 0.4rem; border: 1px solid rgba(255,255,255,0.03); }
+    .game-over .stats-grid .stat-item .stat-value { color: #fff; font-size: 1.1rem; font-weight: 700; }
+    .game-over .stats-grid .stat-item .stat-label { color: rgba(255,255,255,0.15); font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.05rem; }
+    .game-over .btn-group { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem; }
+    .game-over .btn-group .btn-restart { padding: 0.6rem 2.5rem; border: none; border-radius: 60px; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; font-family: inherit; box-shadow: 0 4px 30px rgba(108,60,225,0.15); }
+    .game-over .btn-group .btn-restart:hover { transform: translateY(-3px); box-shadow: 0 12px 50px rgba(108,60,225,0.25); }
+    .game-over .btn-group .btn-home { padding: 0.6rem 2.5rem; border: 1px solid rgba(255,255,255,0.06); border-radius: 60px; background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s ease; font-family: inherit; font-size: 0.9rem; text-decoration: none; }
+    .game-over .btn-group .btn-home:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+    /* ===== 排行榜 ===== */
+    .rank-section { margin-top: 1rem; padding: 0.8rem 1rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 16px; }
+    .rank-section .rank-title { color: rgba(255,255,255,0.2); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.3rem; }
+    .rank-item { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.4rem; border-bottom: 1px solid rgba(255,255,255,0.02); }
+    .rank-item:last-child { border-bottom: none; }
+    .rank-item .rank-medal { font-size: 0.8rem; min-width: 24px; text-align: center; color: rgba(255,255,255,0.15); }
+    .rank-item .rank-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.04); flex-shrink: 0; background: rgba(255,255,255,0.03); }
+    .rank-item .rank-avatar-placeholder { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: rgba(255,255,255,0.2); flex-shrink: 0; }
+    .rank-item .rank-name { flex: 1; color: rgba(255,255,255,0.4); font-size: 0.8rem; font-weight: 500; }
+    .rank-item .rank-name .me { color: #8B5CF6; font-weight: 700; }
+    .rank-item .rank-score { color: #F59E0B; font-weight: 700; font-size: 0.85rem; }
+    .rank-empty { text-align: center; color: rgba(255,255,255,0.08); font-size: 0.8rem; padding: 0.6rem 0; }
+
+    /* ===== 作弊弹窗 ===== */
+    .cheat-popup {
+        position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+        z-index: 9999; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px);
+        animation: modalIn 0.4s ease;
+    }
+    .cheat-popup.active { display: flex; }
+    .cheat-popup-content { background: #1a1a2e; border: 1px solid rgba(255,255,255,0.06); border-radius: 28px; padding: 1.8rem 2.2rem; max-width: 460px; width: 90%; text-align: center; box-shadow: 0 40px 120px rgba(0,0,0,0.5); }
+    .cheat-popup-content .cheat-icon { font-size: 3.2rem; margin-bottom: 0.2rem; }
+    .cheat-popup-content h3 { color: #F59E0B; font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .cheat-popup-content p { color: rgba(255,255,255,0.4); font-size: 0.9rem; line-height: 1.7; margin-bottom: 0.2rem; }
+    .cheat-popup-content .cheat-hint { color: rgba(255,255,255,0.15); font-size: 0.75rem; margin-top: 0.2rem; }
+    .cheat-popup-btn { margin-top: 1rem; padding: 0.7rem 2.2rem; border: none; border-radius: 40px; background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; font-family: inherit; }
+    .cheat-popup-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(108,60,225,0.2); }
+    .cheat-popup-timer { margin-top: 0.6rem; color: rgba(255,255,255,0.06); font-size: 0.7rem; }
+
+    /* ===== Toast ===== */
+    .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 2000; display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-end; }
+    .toast-msg { padding: 0.5rem 1.5rem; border-radius: 40px; color: #fff; font-weight: 600; animation: toastIn 0.4s cubic-bezier(0.23,1,0.32,1); font-size: 0.85rem; backdrop-filter: blur(12px); background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.04); }
+    .toast-msg.success { background: rgba(40,167,69,0.7); }
+    .toast-msg.error { background: rgba(220,53,69,0.7); }
+    .toast-msg.info { background: rgba(79,172,254,0.7); }
+    .toast-msg.warning { background: rgba(245,158,11,0.7); }
+
+    /* ===== 保姆级教程弹窗 ===== */
+    .tutorial-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(30px);
+        z-index: 9999; display: none; align-items: center; justify-content: center; padding: 1rem;
+        overflow-y: auto;
+    }
+    .tutorial-overlay.active { display: flex; }
+    .tutorial-overlay::-webkit-scrollbar { width: 4px; }
+    .tutorial-overlay::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.15); border-radius: 10px; }
+
+    .tutorial-modal {
+        background: rgba(20,20,40,0.98); border: 1px solid rgba(255,255,255,0.04);
+        border-radius: 28px; max-width: 780px; width: 100%; max-height: 94vh; overflow-y: auto;
+        padding: 1.8rem 2.2rem; box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+        position: relative; animation: modalIn 0.4s cubic-bezier(0.23,1,0.32,1);
+    }
+    .tutorial-modal::-webkit-scrollbar { width: 4px; }
+    .tutorial-modal::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.15); border-radius: 10px; }
+
+    .tutorial-modal .modal-close {
+        position: sticky; top: 0; float: right;
+        background: none; border: none; color: rgba(255,255,255,0.08);
+        font-size: 1.6rem; cursor: pointer; transition: color 0.3s ease;
+        font-weight: 300; z-index: 10;
+    }
+    .tutorial-modal .modal-close:hover { color: rgba(255,255,255,0.25); }
+
+    .tutorial-modal .tutorial-title {
+        color: #fff; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.05rem;
+        display: flex; align-items: center; gap: 0.5rem;
+    }
+    .tutorial-modal .tutorial-title .page-counter {
+        font-size: 1rem; font-weight: 700; color: rgba(139,92,246,0.3);
+        margin-left: auto; background: rgba(139,92,246,0.06);
+        padding: 0.05rem 0.8rem; border-radius: 30px;
+        border: 1px solid rgba(139,92,246,0.04);
+        letter-spacing: 0.04em; white-space: nowrap;
+    }
+    .tutorial-modal .tutorial-sub {
+        color: rgba(255,255,255,0.2); font-size: 0.85rem; margin-bottom: 0.8rem;
+        font-weight: 400; line-height: 1.6;
+    }
+
+    .tutorial-step {
+        background: rgba(255,255,255,0.02); border-radius: 16px; padding: 0.8rem 1rem;
+        margin-bottom: 0.6rem; border: 1px solid rgba(255,255,255,0.03);
+        transition: all 0.3s ease;
+    }
+    .tutorial-step:hover { border-color: rgba(139,92,246,0.06); }
+    .tutorial-step .step-number {
+        display: inline-block; background: rgba(139,92,246,0.08);
+        color: #8B5CF6; font-size: 0.65rem; font-weight: 700;
+        padding: 0.05rem 0.6rem; border-radius: 20px; margin-bottom: 0.1rem;
+        letter-spacing: 0.04em;
+    }
+    .tutorial-step .step-title {
+        color: rgba(255,255,255,0.6); font-weight: 600; font-size: 0.95rem;
+        margin-bottom: 0.05rem;
+    }
+    .tutorial-step .step-desc {
+        color: rgba(255,255,255,0.3); font-size: 0.85rem; line-height: 1.7;
+    }
+    .tutorial-step .step-desc strong { color: rgba(255,255,255,0.6); }
+    .tutorial-step .step-desc .cmd {
+        display: inline-block; background: rgba(139,92,246,0.06);
+        padding: 0.05rem 0.5rem; border-radius: 4px;
+        color: #A78BFA; font-weight: 600; font-size: 0.75rem;
+        font-family: monospace; margin: 0.1rem 0.1rem;
+    }
+    .tutorial-step .step-example {
+        background: rgba(139,92,246,0.03); border-radius: 12px;
+        padding: 0.4rem 0.8rem; margin-top: 0.2rem;
+        border: 1px solid rgba(139,92,246,0.04);
+        display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+    }
+    .tutorial-step .step-example .ex-label {
+        color: rgba(255,255,255,0.08); font-size: 0.5rem;
+        text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .tutorial-step .step-example .ex-content {
+        color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-top: 0.05rem;
+        flex: 1;
+    }
+    .tutorial-step .step-example .demo-badge {
+        font-size: 0.65rem; padding: 0.2rem 0.8rem; border-radius: 20px;
+        background: rgba(139,92,246,0.06); color: #8B5CF6;
+        border: 1px solid rgba(139,92,246,0.04);
+        animation: demoPulse 1.5s ease-in-out infinite;
+    }
+
+    .tutorial-demo-area {
+        background: rgba(255,255,255,0.02); border-radius: 16px; padding: 0.8rem;
+        margin-top: 0.4rem; border: 1px solid rgba(255,255,255,0.04);
+        min-height: 80px; display: none; align-items: center; justify-content: center;
+        flex-direction: column; position: relative; overflow: hidden;
+    }
+    .tutorial-demo-area.active { display: flex; animation: modalIn 0.6s ease; }
+    .tutorial-demo-area .demo-content {
+        color: rgba(255,255,255,0.5); font-size: 0.9rem; text-align: center; line-height: 1.8; width: 100%;
+    }
+    .tutorial-demo-area .demo-content .highlight-text {
+        color: #8B5CF6; font-weight: 700;
+    }
+    .tutorial-demo-area .demo-content .typing-text::after {
+        content: '|';
+        animation: typingCursor 0.8s step-end infinite;
+        color: #8B5CF6;
+    }
+
+    .tutorial-nav {
+        display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 1rem;
+        justify-content: center; position: sticky; bottom: 0;
+        background: rgba(20,20,40,0.95); padding: 0.6rem 0.5rem 0.2rem;
+        border-top: 1px solid rgba(255,255,255,0.03);
+        border-radius: 0 0 28px 28px;
+    }
+    .tutorial-nav .nav-btn {
+        padding: 0.4rem 1.2rem; border: 1px solid rgba(255,255,255,0.04);
+        border-radius: 40px; background: rgba(255,255,255,0.02);
+        color: rgba(255,255,255,0.3); font-size: 0.85rem;
+        cursor: pointer; transition: all 0.3s ease;
+        font-family: inherit; font-weight: 600;
+    }
+    .tutorial-nav .nav-btn:hover:not(:disabled) {
+        background: rgba(255,255,255,0.05); color: #fff;
+        border-color: rgba(255,255,255,0.08);
+    }
+    .tutorial-nav .nav-btn.active {
+        background: rgba(139,92,246,0.08); color: #8B5CF6;
+        border-color: rgba(139,92,246,0.06);
+    }
+    .tutorial-nav .nav-btn:disabled { opacity: 0.15; cursor: not-allowed; }
+    .tutorial-nav .nav-btn.close-tutorial {
+        background: rgba(220,53,69,0.04); color: rgba(220,53,69,0.15);
+        border-color: rgba(220,53,69,0.04);
+    }
+    .tutorial-nav .nav-btn.close-tutorial:hover { background: rgba(220,53,69,0.08); color: rgba(220,53,69,0.25); }
+
+    /* ===== 响应式 ===== */
+    @@media (max-width: 640px) {
+        .game-container { padding: 0.3rem 0.6rem 1rem; }
+        .game-header h1 { font-size: 1.8rem; }
+        .permission-modal { padding: 1.2rem 1.2rem; }
+        .permission-modal h3 { font-size: 1.2rem; }
+        .challenge-card { padding: 0.8rem 0.8rem; min-height: 240px; }
+        .status-bar { padding: 0.3rem 0.6rem; gap: 0.1rem 0.3rem; }
+        .status-item { font-size: 0.65rem; }
+        .status-item .value { font-size: 0.85rem; }
+        .options-grid .option-btn { padding: 0.5rem 0.4rem; font-size: 0.85rem; }
+        .color-options-grid .color-option .color-block { width: 36px; height: 36px; }
+        .color-options-grid .color-option .color-label { font-size: 0.7rem; }
+        .ab-display { font-size: 2rem; letter-spacing: 6px; min-height: 48px; }
+        .ab-keypad { max-width: 180px; gap: 4px; }
+        .ab-key-btn { font-size: 1rem; min-height: 36px; padding: 0.3rem 0.1rem; }
+        .view-item .view-grid .cell { width: 28px; height: 28px; }
+        .view-container { gap: 0.6rem; }
+        .rotate-compare .rotate-item svg { width: 60px; height: 60px; }
+        .puzzle-grid { max-width: 150px; }
+        .puzzle-grid .puzzle-cell { font-size: 1.1rem; }
+        .game-over .final-score { font-size: 2.2rem; }
+        .tutorial-modal { padding: 1rem 1rem; }
+        .tutorial-modal .tutorial-title { font-size: 1.2rem; }
+        .voice-status-bar { padding: 0.2rem 0.5rem; font-size: 0.7rem; }
+        .voice-status-bar .transcript-display { font-size: 0.7rem; min-height: 22px; min-width: 60px; }
+        .memory-keyboard { max-width: 200px; }
+        .memory-keyboard .key-btn { font-size: 1rem; padding: 0.4rem 0.1rem; }
+        .memory-input-display { font-size: 1.4rem; letter-spacing: 4px; max-width: 200px; }
+        .cheat-popup-content { padding: 1.2rem 1.2rem; }
+        .perm-actions .btn-perm { font-size: 0.8rem; padding: 0.6rem; }
+        .game-over .btn-group .btn-restart,
+        .game-over .btn-group .btn-home { padding: 0.4rem 1.5rem; font-size: 0.75rem; }
+    }
+
+    /* ===== 高科技感增强 ===== */
+    .game-header h1 { animation: vgTitleGlow 3s ease-in-out infinite; }
+    @@keyframes vgTitleGlow { 0%,100% { filter: drop-shadow(0 0 6px rgba(139,92,246,0.18)); } 50% { filter: drop-shadow(0 0 22px rgba(236,72,153,0.45)); } }
+    .challenge-card { box-shadow: 0 8px 40px rgba(0,0,0,0.2), 0 0 50px -22px rgba(139,92,246,0.6); }
+    .challenge-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(135deg, rgba(139,92,246,0.5), rgba(236,72,153,0.25), transparent 60%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+    .challenge-card:hover::after { opacity: 1; }
+    .timer-bar .timer-fill { box-shadow: 0 0 12px rgba(245,158,11,0.55); }
+    .status-item .value.score { text-shadow: 0 0 12px rgba(245,158,11,0.55); }
+    .status-item .value.combo { text-shadow: 0 0 12px rgba(52,211,153,0.55); }
+    .status-item .value.level { text-shadow: 0 0 12px rgba(139,92,246,0.55); }
+    .game-over .final-score { text-shadow: 0 0 26px rgba(245,158,11,0.65); }
+    .option-btn, .color-option, .ab-key-btn { box-shadow: 0 4px 20px -10px rgba(139,92,246,0.4); }
+    .btn-restart, .btn-home { box-shadow: 0 8px 28px -12px rgba(139,92,246,0.55); }
+</style>
+
+<div class="game-container">
+    <div class="game-header">
+        <h1>🧩 验证大闯关</h1>
+        <p class="subtitle">100关 · 20种玩法 · 证明你是人类</p>
+        <div class="type-badge-header" id="typeNameDisplay">🎮 准备开始</div>
+    </div>
+
+    <!-- 状态栏 -->
+    <div class="status-bar" id="statusBar" style="display:none;">
+        <div class="status-item">❤️ <span class="value lives" id="livesDisplay">❤️❤️❤️</span></div>
+        <div class="status-item">📊 关卡 <span class="value level" id="levelDisplay">1</span></div>
+        <div class="status-item">🏆 <span class="value score" id="scoreDisplay">0</span></div>
+        <div class="status-item">🔥 连击 <span class="value combo" id="comboDisplay">0</span></div>
+        <div class="status-item">✅ 通关 <span class="value passed" id="passedDisplay">0</span></div>
+        <div class="status-item">⚠️ <span class="value cheat" id="cheatDisplay">0</span></div>
+        <div class="status-indicators">
+            <span class="indicator mic" id="micIndicator"></span>
+            <span class="indicator-label">🎤</span>
+        </div>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress-bar" id="progressBar" style="display:none;"><div class="fill" id="progressFill"></div></div>
+
+    <!-- 挑战卡片 -->
+    <div class="challenge-card" id="challengeCard">
+        <div class="type-badge" id="typeBadge">第 1 关</div>
+        <div class="question-text" id="questionText">加载中...</div>
+        <div id="gameContent" style="width:100%;"></div>
+        <div class="timer-section" id="timerSection" style="display:none;">
+            <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+            <div class="timer-text">
+                <span>⏱ 剩余时间</span>
+                <span id="timerText">15s</span>
+            </div>
+        </div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- 排行榜 -->
+    <div class="rank-section" id="rankSection" style="display:none;">
+        <div class="rank-title">🏆 排行榜</div>
+        <div id="rankList"></div>
+    </div>
+</div>
+
+<!-- ===== 权限弹窗（含硬件测试 + 完整免责声明） ===== -->
+<div class="permission-overlay" id="permissionOverlay">
+    <div class="permission-modal">
+        <span class="modal-icon">🎙️</span>
+        <h3>游戏权限与硬件检测</h3>
+        <p class="modal-sub">请开启麦克风并完成硬件测试，以获得最佳游戏体验</p>
+
+        <div class="perm-section">
+            <div class="perm-row">
+                <div class="perm-label">
+                    <span class="icon">🎤</span> 麦克风
+                    <span class="perm-desc">音量检测 + 专注度检测</span>
+                </div>
+                <div class="perm-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="micToggle" checked onchange="updateHardwareTest()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="perm-row">
+                <div class="perm-label">
+                    <span class="icon">🗣️</span> 语音识别
+                    <span class="perm-desc">说指令即可操作（可关闭，仅保留麦克风检测）</span>
+                </div>
+                <div class="perm-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="speechToggle" checked onchange="updateHardwareTest()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="hardware-test" id="hardwareTest">
+            <div class="test-title">🔧 硬件状态检测</div>
+            <div class="test-row">
+                <span class="test-icon">🎤</span>
+                <span class="test-name">麦克风</span>
+                <span class="test-status pending" id="micTestStatus">⏳ 未测试</span>
+                <button class="test-retry" onclick="testMic()">🔄</button>
+            </div>
+            <div class="test-hint" style="color:rgba(255,255,255,0.06);font-size:0.6rem;margin-top:0.2rem;text-align:center;">
+                💡 点击 🔄 测试麦克风是否正常工作
+            </div>
+        </div>
+
+        <div class="penalty-info">
+            <div class="penalty-title">📊 分数公式</div>
+            <div class="penalty-row">
+                <span>最终得分 = 基础得分 - (作弊次数 × 5) - (通关数 × 4) - (通关数 × 2)</span>
+            </div>
+            <div class="penalty-row" style="margin-top:0.1rem;font-size:0.65rem;color:rgba(255,255,255,0.1);">
+                <span>⚠️ 关闭麦克风: -4分/关</span>
+            </div>
+        </div>
+
+        <!-- 完整免责声明 -->
+        <div class="privacy-section">
+            <div class="privacy-title">🔒 隐私与免责声明</div>
+            <div class="privacy-item"><span class="mark">•</span> 所有音视频数据仅在您的浏览器本地处理，<strong>绝不上传至任何服务器</strong></div>
+            <div class="privacy-item"><span class="mark">•</span> 语音识别使用浏览器内置的 <strong>Web Speech API</strong>，无需联网即可工作</div>
+            <div class="privacy-item"><span class="mark">•</span> 麦克风仅用于语音识别和音量检测，<strong>不录制或存储任何音频</strong></div>
+            <div class="privacy-item"><span class="mark">•</span> 您可随时在浏览器「设置 → 隐私与安全 → 网站权限」中<strong>撤销授权</strong></div>
+            <div class="privacy-item"><span class="mark">•</span> 本游戏致力于为所有玩家提供<strong>公平、愉快的游戏体验</strong></div>
+            <div class="privacy-item"><span class="mark">•</span> 如您未满 18 岁，请在监护人指导下进行游戏</div>
+            <div class="privacy-item"><span class="mark">•</span> 游戏过程中会进行公平性检测，所有检测数据仅用于维护游戏公平</div>
+            <div class="privacy-item"><span class="mark">•</span> 如有任何隐私相关问题，请联系：<strong style="color:rgba(79,172,254,0.3);">chris_hopper@qq.com</strong></div>
+        </div>
+
+        <div class="perm-actions">
+            <button class="btn-perm primary" id="startGameBtn" onclick="confirmPermissions()" disabled>
+                ⏳ 请完成硬件测试
+            </button>
+            <button class="btn-perm secondary" onclick="skipPermissions()">⏭️ 跳过（有惩罚）</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 作弊弹窗 ===== -->
+<div class="cheat-popup" id="cheatPopup">
+    <div class="cheat-popup-content">
+        <div class="cheat-icon">⚠️</div>
+        <h3>检测到异常行为</h3>
+        <p id="cheatPopupMsg">为了维护游戏公平性，本局将扣除 5 分。</p>
+        <p class="cheat-hint">请保持专注，继续游戏 ✌️</p>
+        <button class="cheat-popup-btn" onclick="onCheatPopupConfirm()">✅ 我知道了，继续游戏</button>
+        <div class="cheat-popup-timer" id="cheatPopupTimer">⏱ 10s 后自动恢复</div>
+    </div>
+</div>
+
+<!-- ===== 保姆级教程弹窗 ===== -->
+<div class="tutorial-overlay" id="tutorialOverlay">
+    <div class="tutorial-modal">
+        <button class="modal-close" onclick="closeTutorial()">✕</button>
+        <div id="tutorialContent"></div>
+    </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+
+<script>
+    // ============================================================
+    // 全局变量
+    // ============================================================
+    var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+    var userId = @(Context.Session.GetInt32("UserId") ?? 0);
+
+    var gameState = {
+        level: 1, score: 0, lives: 3, combo: 0, maxCombo: 0, passed: 0,
+        cheatCount: 0, isPlaying: false, isAnswered: false, timer: null, timeLeft: 15,
+        totalLevels: 100, currentChallenge: null, isGameOver: false,
+        micEnabled: true, speechEnabled: true,
+        penaltyCheat: 5, penaltyMic: 4, penaltyCam: 2,
+        answerTimes: [], questionStartTime: null
+    };
+
+    var cheatDetection = {
+        tabSwitchCount: 0, maxTabSwitches: 3,
+        clickPositions: [], clickCount: 0, lastClickTime: 0,
+        mouseLeaveCount: 0, blurCount: 0,
+        isCheatPopupActive: false, pendingPenalty: 0,
+        // 答题节奏检测
+        answerIntervals: [],
+        lastAnswerTime: null
+    };
+
+    var hardwareTest = { mic: { status: 'pending', ready: false } };
+
+    // ============================================================
+    // 硬件测试
+    // ============================================================
+    function updateHardwareTest() {
+        var micOn = document.getElementById('micToggle').checked;
+        var speechToggle = document.getElementById('speechToggle');
+        if (!micOn) {
+            hardwareTest.mic.status = 'pending';
+            hardwareTest.mic.ready = false;
+            document.getElementById('micTestStatus').className = 'test-status pending';
+            document.getElementById('micTestStatus').textContent = '⏳ 已关闭';
+            if (speechToggle) { speechToggle.checked = false; speechToggle.disabled = true; }
+        } else {
+            if (speechToggle) { speechToggle.disabled = false; }
+        }
+        updateStartButton();
+    }
+
+    function updateStartButton() {
+        var btn = document.getElementById('startGameBtn');
+        var micOk = !document.getElementById('micToggle').checked || hardwareTest.mic.ready;
+        if (micOk) {
+            btn.disabled = false;
+            btn.textContent = '✅ 开始游戏';
+        } else {
+            btn.disabled = true;
+            btn.textContent = '⏳ 请测试麦克风';
+        }
+    }
+
+    function testMic() {
+        var statusEl = document.getElementById('micTestStatus');
+        var micOn = document.getElementById('micToggle').checked;
+        if (!micOn) { showToast('⚠️ 麦克风已关闭，请先开启', 'warning'); return; }
+
+        statusEl.className = 'test-status testing';
+        statusEl.textContent = '🔄 测试中...';
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusEl.className = 'test-status fail';
+            statusEl.textContent = '❌ 不支持';
+            hardwareTest.mic.status = 'fail';
+            hardwareTest.mic.ready = false;
+            updateStartButton();
+            showToast('❌ 您的浏览器不支持麦克风', 'error');
+            return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(function(stream) {
+                var audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                var source = audioContext.createMediaStreamSource(stream);
+                var analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+                var dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                var checkInterval = setInterval(function() {
+                    analyser.getByteFrequencyData(dataArray);
+                    var sum = 0;
+                    for (var i = 0; i < dataArray.length; i++) { sum += dataArray[i]; }
+                    var avg = sum / dataArray.length;
+
+                    if (avg > 5) {
+                        clearInterval(checkInterval);
+                        statusEl.className = 'test-status pass';
+                        statusEl.textContent = '✅ 正常';
+                        hardwareTest.mic.status = 'pass';
+                        hardwareTest.mic.ready = true;
+                        updateStartButton();
+                        showToast('🎤 麦克风测试通过！', 'success');
+                        stream.getTracks().forEach(function(t) { t.stop(); });
+                        audioContext.close();
+                    }
+                }, 500);
+
+                setTimeout(function() {
+                    clearInterval(checkInterval);
+                    if (hardwareTest.mic.status !== 'pass') {
+                        statusEl.className = 'test-status pass';
+                        statusEl.textContent = '✅ 正常';
+                        hardwareTest.mic.status = 'pass';
+                        hardwareTest.mic.ready = true;
+                        updateStartButton();
+                        showToast('🎤 麦克风测试通过', 'success');
+                        stream.getTracks().forEach(function(t) { t.stop(); });
+                        audioContext.close();
+                    }
+                }, 5000);
+            })
+            .catch(function(err) {
+                statusEl.className = 'test-status fail';
+                statusEl.textContent = '❌ 被拒绝';
+                hardwareTest.mic.status = 'fail';
+                hardwareTest.mic.ready = false;
+                updateStartButton();
+                showToast('❌ 麦克风被拒绝，请在浏览器中允许', 'error');
+            });
+    }
+
+    // ============================================================
+    // 权限确认
+    // ============================================================
+    function confirmPermissions() {
+        gameState.micEnabled = document.getElementById('micToggle').checked;
+        gameState.speechEnabled = gameState.micEnabled && document.getElementById('speechToggle').checked;
+        if (gameState.micEnabled && !hardwareTest.mic.ready) {
+            showToast('⚠️ 请先测试麦克风', 'warning');
+            return;
+        }
+
+        document.getElementById('permissionOverlay').classList.remove('active');
+
+        if (gameState.speechEnabled) {
+            setTimeout(function() { showVoiceTutorial(); }, 500);
+        }
+
+        if (gameState.micEnabled) {
+            document.getElementById('micIndicator').className = 'indicator mic active';
+            if (gameState.speechEnabled) {
+                VoiceService.init();
+                VoiceService.setupEvents();
+                VoiceService.start();
+            }
+        } else {
+            document.getElementById('micIndicator').className = 'indicator mic inactive';
+            showToast('⚠️ 麦克风已关闭，每关将扣除 4 分', 'warning');
+        }
+
+        startGameInternal();
+    }
+
+    function skipPermissions() {
+        gameState.micEnabled = false;
+        gameState.speechEnabled = false;
+        document.getElementById('permissionOverlay').classList.remove('active');
+        document.getElementById('micIndicator').className = 'indicator mic inactive';
+        showToast('⚠️ 已跳过麦克风，每关将扣除 4 分', 'warning');
+        startGameInternal();
+    }
+
+    // ============================================================
+    // 语音教程（权限确认后弹出）
+    // ============================================================
+    function showVoiceTutorial() {
+        var overlay = document.createElement('div');
+        overlay.id = 'voiceTutorialOverlay';
+        overlay.style.cssText = `
+            position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(30px);
+            z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+            animation: modalIn 0.4s ease;
+        `;
+        overlay.innerHTML = `
+            <div style="background: rgba(20,20,40,0.98); border: 1px solid rgba(255,255,255,0.04); border-radius: 28px; max-width: 560px; width: 100%; padding: 2rem 2.2rem; box-shadow: 0 40px 120px rgba(0,0,0,0.6); animation: modalIn 0.4s ease; max-height: 90vh; overflow-y: auto;">
+                <div style="text-align:center;font-size:2.8rem;margin-bottom:0.2rem;">🎤</div>
+                <h3 style="color:#fff;font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:0.1rem;">语音控制快速入门</h3>
+                <p style="color:rgba(255,255,255,0.2);font-size:0.85rem;text-align:center;margin-bottom:1rem;">只需说话，无需动手！</p>
+
+                <div style="background:rgba(139,92,246,0.04);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.6rem;border:1px solid rgba(139,92,246,0.04);">
+                    <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.3);font-size:0.75rem;font-weight:600;margin-bottom:0.3rem;">🎯 选择答案</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
+                        <span style="background:rgba(139,92,246,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#A78BFA;">"选 A"</span>
+                        <span style="background:rgba(139,92,246,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#A78BFA;">"选第二个"</span>
+                        <span style="background:rgba(139,92,246,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#A78BFA;">"红色"</span>
+                        <span style="background:rgba(139,92,246,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#A78BFA;">"就这个"</span>
+                    </div>
+                </div>
+
+                <div style="background:rgba(40,167,69,0.04);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.6rem;border:1px solid rgba(40,167,69,0.04);">
+                    <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.3);font-size:0.75rem;font-weight:600;margin-bottom:0.3rem;">✅ 确认操作</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
+                        <span style="background:rgba(40,167,69,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#28a745;">"确认"</span>
+                        <span style="background:rgba(40,167,69,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#28a745;">"提交"</span>
+                        <span style="background:rgba(40,167,69,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#28a745;">"对"</span>
+                        <span style="background:rgba(40,167,69,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#28a745;">"好的"</span>
+                    </div>
+                </div>
+
+                <div style="background:rgba(245,158,11,0.04);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.6rem;border:1px solid rgba(245,158,11,0.04);">
+                    <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.3);font-size:0.75rem;font-weight:600;margin-bottom:0.3rem;">⏭️ 导航指令</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.3rem;">
+                        <span style="background:rgba(245,158,11,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#F59E0B;">"下一题"</span>
+                        <span style="background:rgba(245,158,11,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#F59E0B;">"跳过"</span>
+                        <span style="background:rgba(245,158,11,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#F59E0B;">"取消"</span>
+                        <span style="background:rgba(245,158,11,0.06);padding:0.15rem 0.6rem;border-radius:12px;font-size:0.7rem;color:#F59E0B;">"删除"</span>
+                    </div>
+                </div>
+
+                <div style="background:rgba(79,172,254,0.04);border-radius:12px;padding:0.6rem 1rem;margin-bottom:1rem;border:1px solid rgba(79,172,254,0.04);">
+                    <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.15);font-size:0.65rem;">
+                        <span>💡</span>
+                        <span>你说话时屏幕下方会显示识别文字，看到后说 <strong style="color:#8B5CF6;">"确认"</strong> 提交</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;color:rgba(255,255,255,0.15);font-size:0.65rem;margin-top:0.2rem;">
+                        <span>🎯</span>
+                        <span>说 <strong style="color:#F59E0B;">"帮助"</strong> 随时打开完整教程</span>
+                    </div>
+                </div>
+
+                <button onclick="document.getElementById('voiceTutorialOverlay').remove()" style="width:100%;padding:0.8rem;border:none;border-radius:40px;background:linear-gradient(135deg,#8B5CF6,#EC4899);color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;font-family:inherit;transition:all 0.3s ease;">
+                    ✅ 我知道了，开始游戏
+                </button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+    }
+
+    // ============================================================
+    // 语音识别服务
+    // ============================================================
+    var VoiceService = {
+        recognition: null,
+        isListening: false,
+        transcript: '',
+        interimTranscript: '',
+        isProcessing: false,
+        restartTimer: null,
+        lastActivity: Date.now(),
+
+        commands: {
+            confirm: ['确认', '确定', '是的', '对', '好', '可以', '提交', '回车', '就这个', '就是它', '没错'],
+            cancel: ['取消', '算了', '不要', '不对', '错了', '后退', '返回', '撤销', '重选'],
+            next: ['下一题', '下一关', '继续', '下一个', '再来', '下一步', '跳过', '下一题'],
+            backspace: ['删除', '退格', '回退', '清除', '擦掉', '去掉'],
+            select: ['选', '选择', '这个', '那个', '就这个', '就它', '我要选'],
+            help: ['帮助', '怎么玩', '说明', '提示', '救命', '不会'],
+            restart: ['重来', '重新开始', '再来一次', '重新']
+        },
+
+        numberMap: {
+            '零': '0', '一': '1', '二': '2', '三': '3', '四': '4',
+            '五': '5', '六': '6', '七': '7', '八': '8', '九': '9',
+            '两': '2', '俩': '2', '十': '10'
+        },
+
+        init: function() {
+            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('⚠️ 您的浏览器不支持语音识别', 'error');
+                return false;
+            }
+            this.recognition = new SpeechRecognition();
+            this.recognition.lang = 'zh-CN';
+            this.recognition.continuous = true;
+            this.recognition.interimResults = true;
+            this.recognition.maxAlternatives = 5;
+            return true;
+        },
+
+        start: function() {
+            if (!this.recognition) { if (!this.init()) return; }
+            if (this.isListening) return;
+            try {
+                this.recognition.start();
+                this.isListening = true;
+                this.lastActivity = Date.now();
+                this.transcript = '';
+                this.interimTranscript = '';
+                updateVoiceUI('listening', '🎤 正在听...');
+                this.restartTimer = setInterval(function() {
+                    if (Date.now() - VoiceService.lastActivity > 30000) { VoiceService.restart(); }
+                }, 5000);
+            } catch(e) {
+                setTimeout(function() { VoiceService.start(); }, 500);
+            }
+        },
+
+        restart: function() {
+            if (!this.isListening) return;
+            try { this.stop(); setTimeout(function() { VoiceService.start(); }, 300); } catch(e) {}
+        },
+
+        stop: function() {
+            if (this.restartTimer) { clearInterval(this.restartTimer); this.restartTimer = null; }
+            this.isListening = false;
+            try { this.recognition.stop(); } catch(e) {}
+            updateVoiceUI('idle', '🎤 语音已暂停');
+        },
+
+        setupEvents: function() {
+            var self = this;
+            this.recognition.onstart = function() { self.isListening = true; updateVoiceUI('listening', '🎤 正在听...'); };
+            this.recognition.onend = function() {
+                if (self.isListening) { setTimeout(function() { VoiceService.start(); }, 500); }
+                else { updateVoiceUI('idle', '🎤 语音已暂停'); }
+            };
+            this.recognition.onerror = function(event) {
+                if (event.error === 'not-allowed') {
+                    showToast('⚠️ 麦克风权限被拒绝', 'error');
+                    updateVoiceUI('error', '🚫 麦克风被拒绝');
+                    self.isListening = false;
+                } else if (event.error === 'no-speech') {
+                    updateVoiceUI('listening', '🎤 请说话...');
+                } else {
+                    updateVoiceUI('listening', '🎤 继续监听...');
+                }
+            };
+            this.recognition.onresult = function(event) {
+                self.lastActivity = Date.now();
+                var finalText = '', interimText = '';
+                for (var i = event.resultIndex; i < event.results.length; i++) {
+                    var result = event.results[i];
+                    var text = result[0].transcript.trim();
+                    if (result.isFinal) { finalText += text; }
+                    else { interimText += text; }
+                }
+                if (interimText) {
+                    self.interimTranscript = interimText;
+                    updateVoiceUI('listening', '🎤 识别中: ' + interimText, interimText);
+                }
+                if (finalText) {
+                    self.transcript = finalText;
+                    self.interimTranscript = '';
+                    updateVoiceUI('listening', '🎤 已识别: ' + finalText, finalText);
+                    self.processCommand(finalText);
+                }
+            };
+        },
+
+        processCommand: function(text) {
+            if (this.isProcessing) return;
+            this.isProcessing = true;
+            this.lastActivity = Date.now();
+            var normalized = text.replace(/[，。、！？\s]/g, '');
+
+            // 1. 检查控制指令
+            if (this.matchCommand(normalized)) { this.isProcessing = false; return; }
+
+            // 2. 检查数字匹配
+            var numberResult = this.matchNumber(normalized);
+            if (numberResult !== null) { this.isProcessing = false; return; }
+
+            // 3. 检查选项匹配
+            if (this.matchOption(normalized)) { this.isProcessing = false; return; }
+
+            // 4. 检查内容匹配
+            if (this.matchContent(normalized)) { this.isProcessing = false; return; }
+
+            this.isProcessing = false;
+        },
+
+        matchCommand: function(text) {
+            var cmds = [
+                { list: this.commands.confirm, action: 'confirm' },
+                { list: this.commands.cancel, action: 'cancel' },
+                { list: this.commands.next, action: 'next' },
+                { list: this.commands.backspace, action: 'backspace' },
+                { list: this.commands.select, action: 'select' },
+                { list: this.commands.help, action: 'help' },
+                { list: this.commands.restart, action: 'restart' }
+            ];
+            for (var c of cmds) {
+                for (var cmd of c.list) {
+                    if (text.includes(cmd)) { this.executeCommand(c.action); return true; }
+                }
+            }
+            return false;
+        },
+
+        executeCommand: function(cmd) {
+            switch(cmd) {
+                case 'confirm': this.handleConfirm(); break;
+                case 'cancel': this.handleCancel(); break;
+                case 'next': this.handleNext(); break;
+                case 'backspace': this.handleBackspace(); break;
+                case 'select': this.handleSelect(); break;
+                case 'help': this.handleHelp(); break;
+                case 'restart': this.handleRestart(); break;
+            }
+        },
+
+        handleConfirm: function() {
+            if (gameState.isAnswered || !gameState.isPlaying) return;
+            var highlighted = document.querySelector('.option-btn.highlight, .color-option.highlight, .char-btn.highlight');
+            if (highlighted) {
+                highlighted.click();
+                showToast('✅ 已确认选择', 'success');
+            } else {
+                var submitBtn = document.getElementById('memorySubmitBtn');
+                if (submitBtn && !submitBtn.disabled) { submitBtn.click(); }
+                else { showToast('请先选择或输入答案', 'info'); }
+            }
+        },
+
+        handleCancel: function() {
+            document.querySelectorAll('.option-btn.highlight, .color-option.highlight, .char-btn.highlight')
+                .forEach(function(el) { el.classList.remove('highlight'); });
+            showToast('已取消选择', 'info');
+        },
+
+        handleNext: function() {
+            if (gameState.isAnswered) { loadChallenge(); }
+            else if (gameState.isGameOver) { restartGame(); }
+            else { showToast('请先完成当前题目', 'info'); }
+        },
+
+        handleBackspace: function() {
+            if (window._memoryState && !window._memoryState.isMemorizing) { memoryBackspace(); }
+            if (abState && abState.isActive) { handleABKeyPress('⌫'); }
+        },
+
+        handleSelect: function() {
+            showToast('请说出要选择的选项', 'info');
+            document.querySelectorAll('.option-btn, .color-option, .char-btn').forEach(function(el) {
+                if (!el.disabled) { el.style.borderColor = 'rgba(139,92,246,0.2)'; }
+            });
+            setTimeout(function() {
+                document.querySelectorAll('.option-btn, .color-option, .char-btn').forEach(function(el) {
+                    el.style.borderColor = '';
+                });
+            }, 3000);
+        },
+
+        handleHelp: function() { showTutorial(); },
+
+        handleRestart: function() {
+            if (confirm('确定要重新开始吗？当前进度将丢失。')) { restartGame(); }
+        },
+
+        matchNumber: function(text) {
+            var numbers = text.match(/\d+/g);
+            if (numbers && numbers.length > 0) { return numbers[0]; }
+            for (var key in this.numberMap) {
+                if (text.includes(key)) { return this.numberMap[key]; }
+            }
+            return null;
+        },
+
+        matchOption: function(text) {
+            var patterns = [
+                { regex: /选([一二三四五六七八九十])/, handler: function(m) { return this.chineseToNumber(m[1]); } },
+                { regex: /选(\d+)/, handler: function(m) { return parseInt(m[1]) - 1; } },
+                { regex: /第([一二三四五六七八九十])个/, handler: function(m) { return this.chineseToNumber(m[1]) - 1; } },
+                { regex: /第(\d+)个/, handler: function(m) { return parseInt(m[1]) - 1; } },
+                { regex: /([A-D])/, handler: function(m) { return m[1].charCodeAt(0) - 65; } }
+            ];
+            for (var p of patterns) {
+                var match = text.match(p.regex);
+                if (match) {
+                    var index = p.handler.call(this, match);
+                    if (index !== null && index >= 0) {
+                        this.selectOptionByIndex(index);
+                        return true;
+                    }
+                }
+            }
+            return false;
+        },
+
+        chineseToNumber: function(ch) {
+            var map = { '一':1, '二':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9, '十':10 };
+            return map[ch] || null;
+        },
+
+        selectOptionByIndex: function(index) {
+            var options = document.querySelectorAll('.option-btn:not(.disabled), .color-option:not(.disabled)');
+            if (index < options.length) {
+                options[index].classList.add('highlight');
+                showToast('已高亮选项 ' + (index + 1) + '，请说"确认"提交', 'info');
+                options[index].scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+        },
+
+        matchContent: function(text) {
+            var options = document.querySelectorAll('.option-btn:not(.disabled), .color-option:not(.disabled)');
+            var bestMatch = null, bestScore = 0;
+
+            for (var opt of options) {
+                var optText = opt.textContent.replace(/^[A-D]\.\s*/, '').trim();
+                var score = this.fuzzyMatch(text, optText);
+                if (score > bestScore) { bestScore = score; bestMatch = opt; }
+            }
+
+            if (bestMatch && bestScore >= 0.25) {
+                bestMatch.classList.add('highlight');
+                showToast('🔍 已匹配: ' + bestMatch.textContent.trim(), 'info');
+                if (bestScore >= 0.7) {
+                    setTimeout(function() {
+                        if (bestMatch && !bestMatch.disabled) { bestMatch.click(); }
+                    }, 800);
+                }
+                return true;
+            }
+
+            // 没匹配到，提示用户
+            showToast('🔊 没找到 "' + text + '"，请再说一次或手动选择', 'warning');
+            // 高亮所有选项引导
+            document.querySelectorAll('.option-btn:not(.disabled), .color-option:not(.disabled)').forEach(function(el) {
+                el.style.borderColor = 'rgba(139,92,246,0.15)';
+                setTimeout(function() { el.style.borderColor = ''; }, 2000);
+            });
+            return false;
+        },
+
+        fuzzyMatch: function(input, target) {
+            if (!input || !target) return 0;
+            input = input.toLowerCase();
+            target = target.toLowerCase();
+            if (input === target) return 1;
+            if (target.includes(input)) return 0.85;
+            if (input.includes(target)) return 0.7;
+
+            var dist = this.levenshtein(input, target);
+            var maxLen = Math.max(input.length, target.length);
+            if (maxLen === 0) return 0;
+            return 1 - (dist / maxLen);
+        },
+
+        levenshtein: function(a, b) {
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+            var matrix = [];
+            for (var i = 0; i <= b.length; i++) { matrix[i] = [i]; }
+            for (var j = 0; j <= a.length; j++) { matrix[0][j] = j; }
+            for (var i = 1; i <= b.length; i++) {
+                for (var j = 1; j <= a.length; j++) {
+                    if (b[i-1] === a[j-1]) {
+                        matrix[i][j] = matrix[i-1][j-1];
+                    } else {
+                        matrix[i][j] = Math.min(matrix[i-1][j-1] + 1, matrix[i][j-1] + 1, matrix[i-1][j] + 1);
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+    };
+
+    // ============================================================
+    // 语音UI更新
+    // ============================================================
+    function updateVoiceUI(status, text, transcript) {
+        var statusBar = document.querySelector('.voice-status-bar');
+        if (!statusBar) {
+            var container = document.getElementById('gameContent');
+            if (!container) return;
+            var bar = document.createElement('div');
+            bar.className = 'voice-status-bar';
+            bar.id = 'voiceStatusBar';
+            bar.innerHTML = `
+                <span class="status-icon" id="voiceIcon">🎤</span>
+                <span class="status-text" id="voiceText">🎤 语音就绪</span>
+                <span class="transcript-display" id="voiceTranscript">等待指令</span>
+            `;
+            container.insertBefore(bar, container.firstChild);
+            updateVoiceUI(status, text, transcript);
+            return;
+        }
+
+        var icon = document.getElementById('voiceIcon') || statusBar.querySelector('.status-icon');
+        var textEl = document.getElementById('voiceText') || statusBar.querySelector('.status-text');
+        var transcriptEl = document.getElementById('voiceTranscript') || statusBar.querySelector('.transcript-display');
+
+        if (icon) { icon.textContent = status === 'listening' ? '🎤' : status === 'error' ? '🚫' : '🎤'; }
+        if (textEl) { textEl.innerHTML = text || '🎤 语音就绪'; }
+        if (transcriptEl) {
+            if (transcript) {
+                transcriptEl.textContent = transcript;
+                transcriptEl.classList.add('active');
+            } else {
+                transcriptEl.textContent = status === 'listening' ? '👂 听你说...' : '等待指令';
+                transcriptEl.classList.remove('active');
+            }
+        }
+    }
+
+    // ============================================================
+    // 作弊检测
+    // ============================================================
+    function triggerCheatPenalty(message, penalty) {
+        if (cheatDetection.isCheatPopupActive || gameState.isGameOver || gameState.isAnswered) return;
+
+        cheatDetection.isCheatPopupActive = true;
+        cheatDetection.pendingPenalty = penalty || 5;
+
+        // 暂停游戏
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+        document.querySelectorAll('.option-btn, .color-option, .ab-key-btn, .puzzle-cell, .char-btn, .key-btn, .btn-memory')
+            .forEach(function(el) { el.dataset._disabled = el.disabled || false; el.disabled = true; el.style.pointerEvents = 'none'; });
+
+        document.getElementById('cheatPopupMsg').textContent = message || '为了维护游戏公平性，本局将扣除 ' + (penalty || 5) + ' 分。';
+        var popup = document.getElementById('cheatPopup');
+        popup.classList.add('active');
+
+        var countdown = 10;
+        var timerEl = document.getElementById('cheatPopupTimer');
+        timerEl.textContent = '⏱ ' + countdown + 's 后自动恢复';
+        var countdownInterval = setInterval(function() {
+            countdown--;
+            if (countdown <= 0) {
+                clearInterval(countdownInterval);
+                timerEl.textContent = '⏱ 即将自动恢复...';
+                setTimeout(onCheatPopupConfirm, 500);
+            } else {
+                timerEl.textContent = '⏱ ' + countdown + 's 后自动恢复';
+            }
+        }, 1000);
+        popup._countdownInterval = countdownInterval;
+        gameState.cheatCount++;
+        updateUI();
+    }
+
+    function onCheatPopupConfirm() {
+        var popup = document.getElementById('cheatPopup');
+        if (popup._countdownInterval) { clearInterval(popup._countdownInterval); }
+        var penalty = cheatDetection.pendingPenalty || 5;
+        gameState.score = Math.max(0, gameState.score - penalty);
+        updateUI();
+        popup.classList.remove('active');
+        cheatDetection.isCheatPopupActive = false;
+        cheatDetection.pendingPenalty = 0;
+
+        // 恢复游戏
+        document.querySelectorAll('.option-btn, .color-option, .ab-key-btn, .puzzle-cell, .char-btn, .key-btn, .btn-memory')
+            .forEach(function(el) { el.disabled = el.dataset._disabled === 'true' || false; el.style.pointerEvents = ''; delete el.dataset._disabled; });
+        if (gameState.timeLeft > 0 && !gameState.isAnswered) { startTimer(gameState.timeLeft); }
+        else if (!gameState.isAnswered && gameState.timeLeft <= 0) {
+            gameState.isAnswered = true; gameState.combo = 0; gameState.lives--;
+            updateUI(); showFeedback(false, 0, '⏱ 时间到！');
+            if (gameState.lives <= 0) { setTimeout(gameOver, 1200); } else { setTimeout(loadChallenge, 1500); }
+        }
+        showToast('⚖️ 已扣除 ' + penalty + ' 分', 'warning');
+    }
+
+    function initCheatDetection() {
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && gameState.isPlaying && !gameState.isAnswered) {
+                cheatDetection.tabSwitchCount++;
+                if (cheatDetection.tabSwitchCount >= 3) { triggerCheatPenalty('检测到多次切换应用，扣除 5 分', 5); cheatDetection.tabSwitchCount = 0; }
+            }
+        });
+        window.addEventListener('blur', function() {
+            if (gameState.isPlaying && !gameState.isAnswered) {
+                cheatDetection.blurCount++;
+                if (cheatDetection.blurCount >= 3) { triggerCheatPenalty('窗口失去焦点，扣除 5 分', 5); cheatDetection.blurCount = 0; }
+            }
+        });
+        window.addEventListener('focus', function() { cheatDetection.blurCount = 0; });
+        document.addEventListener('mouseleave', function() {
+            if (gameState.isPlaying && !gameState.isAnswered) { cheatDetection.mouseLeaveCount++; }
+        });
+        document.addEventListener('mouseenter', function() {
+            if (cheatDetection.mouseLeaveCount > 5) { triggerCheatPenalty('检测到异常鼠标操作模式，扣除 5 分', 5); cheatDetection.mouseLeaveCount = 0; }
+            else { cheatDetection.mouseLeaveCount = 0; }
+        });
+        document.addEventListener('click', function(e) {
+            if (!gameState.isPlaying || gameState.isAnswered) return;
+            var now = Date.now();
+            var timeSinceLast = now - cheatDetection.lastClickTime;
+            cheatDetection.lastClickTime = now;
+            cheatDetection.clickCount++;
+            cheatDetection.clickPositions.push({ x: e.clientX, y: e.clientY, time: now });
+            if (cheatDetection.clickCount > 10 && timeSinceLast < 50) {
+                triggerCheatPenalty('检测到异常点击频率，扣除 5 分', 5);
+                cheatDetection.clickCount = 0; return;
+            }
+            if (cheatDetection.clickPositions.length > 5) {
+                var recent = cheatDetection.clickPositions.slice(-5);
+                var allSame = recent.every(function(p) { return p.x === recent[0].x && p.y === recent[0].y; });
+                if (allSame) { triggerCheatPenalty('检测到异常点击模式，扣除 5 分', 5); cheatDetection.clickPositions = []; return; }
+            }
+            if (cheatDetection.clickPositions.length > 20) { cheatDetection.clickPositions = cheatDetection.clickPositions.slice(-10); }
+        });
+        document.addEventListener('contextmenu', function(e) {
+            if (gameState.isPlaying && !gameState.isAnswered) { e.preventDefault(); triggerCheatPenalty('检测到右键操作，扣除 5 分', 5); }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (!gameState.isPlaying || gameState.isAnswered) return;
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J'))) {
+                e.preventDefault(); triggerCheatPenalty('检测到开发者工具，扣除 5 分', 5);
+            }
+        });
+        var resizeCount = 0, lastResizeTime = 0;
+        window.addEventListener('resize', function() {
+            if (!gameState.isPlaying || gameState.isAnswered) return;
+            var now = Date.now();
+            if (now - lastResizeTime < 500) {
+                resizeCount++;
+                if (resizeCount > 5) { triggerCheatPenalty('检测到异常窗口操作，扣除 5 分', 5); resizeCount = 0; }
+            } else { resizeCount = 1; }
+            lastResizeTime = now;
+        });
+    }
+
+    // ============================================================
+    // 游戏核心
+    // ============================================================
+    function startGame() {
+        document.getElementById('permissionOverlay').classList.add('active');
+        setTimeout(function() { testMic(); }, 300);
+    }
+
+    function startGameInternal() {
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+        gameState.level = 1; gameState.score = 0; gameState.lives = 3; gameState.combo = 0;
+        gameState.maxCombo = 0; gameState.passed = 0; gameState.cheatCount = 0;
+        gameState.isPlaying = true; gameState.isAnswered = false; gameState.isGameOver = false;
+        gameState.timeLeft = 15; gameState.currentChallenge = null;
+        gameState.answerTimes = []; gameState.questionStartTime = null;
+
+        cheatDetection.tabSwitchCount = 0; cheatDetection.clickPositions = [];
+        cheatDetection.clickCount = 0; cheatDetection.blurCount = 0;
+        cheatDetection.mouseLeaveCount = 0; cheatDetection.isCheatPopupActive = false;
+
+        document.getElementById('statusBar').style.display = 'flex';
+        document.getElementById('progressBar').style.display = 'block';
+        document.getElementById('rankSection').style.display = 'none';
+        document.getElementById('typeBadge').style.display = 'block';
+        document.getElementById('typeNameDisplay').textContent = '📝 第 1 关 · 入门';
+
+        if (gameState.micEnabled && gameState.speechEnabled && !document.querySelector('.voice-status-bar')) {
+            var container = document.getElementById('gameContent');
+            var bar = document.createElement('div');
+            bar.className = 'voice-status-bar';
+            bar.id = 'voiceStatusBar';
+            bar.innerHTML = `
+                <span class="status-icon" id="voiceIcon">🎤</span>
+                <span class="status-text" id="voiceText">🎤 语音就绪</span>
+                <span class="transcript-display" id="voiceTranscript">等待指令</span>
+            `;
+            container.insertBefore(bar, container.firstChild);
+        }
+
+        updateUI();
+        initCheatDetection();
+        loadChallenge();
+    }
+
+    function loadChallenge() {
+        if (!gameState.isPlaying || gameState.isGameOver) return;
+        if (gameState.level > gameState.totalLevels) { gameWin(); return; }
+
+        gameState.isAnswered = false;
+        gameState.questionStartTime = Date.now();
+
+        document.getElementById('feedback').className = 'feedback';
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('gameContent').innerHTML = '';
+
+        if (gameState.micEnabled && gameState.speechEnabled && !document.querySelector('.voice-status-bar')) {
+            var container = document.getElementById('gameContent');
+            var bar = document.createElement('div');
+            bar.className = 'voice-status-bar';
+            bar.id = 'voiceStatusBar';
+            bar.innerHTML = `
+                <span class="status-icon" id="voiceIcon">🎤</span>
+                <span class="status-text" id="voiceText">🎤 语音就绪</span>
+                <span class="transcript-display" id="voiceTranscript">等待指令</span>
+            `;
+            container.insertBefore(bar, container.firstChild);
+        }
+
+        var diffLabel = getDifficultyLabel(gameState.level);
+        document.getElementById('typeBadge').textContent = '第 ' + gameState.level + ' 关';
+
+        fetch('/VerifyGame/GetChallenge?level=' + gameState.level)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    gameState.currentChallenge = data.data;
+                    if (data.data.typeName) {
+                        document.getElementById('typeNameDisplay').textContent = '🧩 ' + data.data.typeName + ' · ' + diffLabel;
+                    }
+                    renderChallenge(data.data);
+                } else {
+                    showToast('加载挑战失败，请重试', 'error');
+                }
+            })
+            .catch(function() { showToast('网络错误，请刷新重试', 'error'); });
+    }
+
+    // ============================================================
+    // 渲染挑战
+    // ============================================================
+    function renderChallenge(challenge) {
+        gameState.currentChallenge = challenge;
+        var typeName = challenge.typeName || challenge.type || '未知';
+        var diffLabel = getDifficultyLabel(challenge.level);
+        document.getElementById('typeBadge').textContent = '第 ' + challenge.level + ' 关 · ' + typeName + ' · ' + diffLabel;
+        document.getElementById('typeNameDisplay').textContent = '🧩 ' + typeName + ' · ' + diffLabel;
+        document.getElementById('questionText').innerHTML = challenge.question || '请完成以下挑战';
+
+        var container = document.getElementById('gameContent');
+
+        if (gameState.micEnabled && gameState.speechEnabled && !document.querySelector('.voice-status-bar')) {
+            var bar = document.createElement('div');
+            bar.className = 'voice-status-bar';
+            bar.id = 'voiceStatusBar';
+            bar.innerHTML = `
+                <span class="status-icon" id="voiceIcon">🎤</span>
+                <span class="status-text" id="voiceText">🎤 语音就绪</span>
+                <span class="transcript-display" id="voiceTranscript">等待指令</span>
+            `;
+            container.insertBefore(bar, container.firstChild);
+        }
+
+        var children = container.children;
+        for (var i = children.length - 1; i >= 0; i--) {
+            if (children[i].id !== 'voiceStatusBar') { children[i].remove(); }
+        }
+
+        // 1A2B
+        if (challenge.type === 'abgame') { renderABGame(challenge); return; }
+
+        // 颜色混合
+        if (challenge.type === 'colorMix') { renderColorMix(challenge); return; }
+
+        // 图形旋转
+        if (challenge.type === 'rotate' && challenge.originalSvg) {
+            var rotateDiv = document.createElement('div');
+            rotateDiv.className = 'rotate-compare';
+            rotateDiv.innerHTML = `
+                <div class="rotate-item"><span class="label">📐 原图</span>${challenge.originalSvg}</div>
+                <div class="rotate-arrow">→</div>
+                <div class="rotate-item"><span class="label">🔄 旋转后</span>${challenge.rotatedSvg || challenge.originalSvg}</div>
+            `;
+            container.appendChild(rotateDiv);
+            renderOptions(challenge, container);
+            startTimer(challenge.timeLimit || 15);
+            updateUI();
+            return;
+        }
+
+        // 找不同
+        if (challenge.type === 'findDifferent' && challenge.originalDisplay) {
+            renderFindDifferent(challenge);
+            return;
+        }
+
+        // 数字记忆
+        if (challenge.type === 'memory' && challenge.keyboardRows) {
+            renderMemoryGame(challenge);
+            return;
+        }
+
+        // 华容道
+        if (challenge.type === 'puzzle' && challenge.puzzle) {
+            renderPuzzle(challenge.puzzle);
+            return;
+        }
+
+        // 三视图
+        if (challenge.type === 'threeView') {
+            renderThreeView(challenge);
+            return;
+        }
+
+        // 通用渲染
+        if (challenge.imageSvg) {
+            var imgDiv = document.createElement('div');
+            imgDiv.style.cssText = 'width:100%;text-align:center;margin:0.1rem 0 0.4rem;';
+            imgDiv.innerHTML = '<div class="captcha-image">' + challenge.imageSvg + '</div>';
+            container.appendChild(imgDiv);
+        }
+
+        if (challenge.displayHtml) {
+            var colorDiv = document.createElement('div');
+            colorDiv.className = 'color-display';
+            colorDiv.innerHTML = challenge.displayHtml;
+            container.appendChild(colorDiv);
+        }
+
+        if (challenge.displayText) {
+            var textDiv = document.createElement('div');
+            textDiv.className = 'display-text-container';
+            textDiv.innerHTML = '<div class="display-text">' + challenge.displayText + '</div>';
+            container.appendChild(textDiv);
+        }
+
+        renderOptions(challenge, container);
+        startTimer(challenge.timeLimit || 15);
+        updateUI();
+    }
+
+    function renderOptions(challenge, container) {
+        if (challenge.options && challenge.options.length > 0) {
+            var optGrid = document.createElement('div');
+            optGrid.className = 'options-grid';
+            var letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            challenge.options.forEach(function(opt, idx) {
+                var btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = (idx < letters.length ? letters[idx] + '. ' : '') + opt;
+                btn.dataset.answer = opt;
+                btn.dataset.index = idx;
+                btn.addEventListener('click', function() {
+                    if (gameState.isAnswered) return;
+                    submitAnswer(challenge, this.dataset.answer, this);
+                });
+                optGrid.appendChild(btn);
+            });
+            container.appendChild(optGrid);
+        }
+    }
+
+    // ============================================================
+    // 各题型渲染（精简版）
+    // ============================================================
+
+    // 1A2B
+    var abState = { password: '', digitCount: 4, maxAttempts: 15, currentGuess: '', attemptCount: 0, history: [], gameSolved: false, isActive: false };
+
+    function renderABGame(challenge) {
+        abState.password = challenge.password || '';
+        abState.digitCount = challenge.digitCount || 4;
+        abState.maxAttempts = challenge.maxAttempts || 15;
+        abState.currentGuess = '';
+        abState.attemptCount = 0;
+        abState.history = [];
+        abState.gameSolved = false;
+        abState.isActive = true;
+
+        var container = document.getElementById('gameContent');
+
+        var ruleDiv = document.createElement('div');
+        ruleDiv.style.cssText = 'background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.04);border-radius:12px;padding:0.4rem 0.6rem;margin-bottom:0.4rem;width:100%;';
+        ruleDiv.innerHTML = `
+            <div style="color:rgba(255,255,255,0.2);font-size:0.7rem;display:flex;flex-wrap:wrap;gap:0.2rem 0.6rem;justify-content:center;font-weight:500;">
+                <span>🎯 猜 <strong style="color:#8B5CF6;">${abState.digitCount}</strong> 位不重复数字</span>
+                <span style="color:rgba(255,255,255,0.05);">|</span>
+                <span style="color:#28a745;">✅ A = 位置+数字正确</span>
+                <span style="color:#F59E0B;">🟡 B = 数字正确位置不对</span>
+            </div>
+        `;
+        container.appendChild(ruleDiv);
+
+        var displayDiv = document.createElement('div');
+        displayDiv.className = 'ab-display';
+        displayDiv.id = 'abDisplay';
+        displayDiv.textContent = ' '.repeat(abState.digitCount).split('').join(' ');
+        container.appendChild(displayDiv);
+
+        var statusDiv = document.createElement('div');
+        statusDiv.className = 'ab-status';
+        statusDiv.id = 'abStatus';
+        statusDiv.innerHTML = '💡 剩余 <strong id="abAttempts">' + abState.maxAttempts + '</strong> 次机会';
+        container.appendChild(statusDiv);
+
+        var historyDiv = document.createElement('div');
+        historyDiv.className = 'ab-history';
+        historyDiv.id = 'abHistory';
+        historyDiv.textContent = '📝 输入你的猜测...';
+        container.appendChild(historyDiv);
+
+        var keypadDiv = document.createElement('div');
+        keypadDiv.className = 'ab-keypad';
+        keypadDiv.id = 'abKeypad';
+        var keypadRows = [['1','2','3'],['4','5','6'],['7','8','9'],['⌫','0','✅']];
+        keypadRows.forEach(function(row) {
+            row.forEach(function(key) {
+                var btn = document.createElement('button');
+                btn.className = 'ab-key-btn';
+                btn.textContent = key;
+                btn.dataset.key = key;
+                if (key === '⌫') btn.classList.add('key-backspace');
+                else if (key === '✅') btn.classList.add('key-submit');
+                else btn.classList.add('key-number');
+                btn.addEventListener('click', function() { handleABKeyPress(key); });
+                keypadDiv.appendChild(btn);
+            });
+        });
+        container.appendChild(keypadDiv);
+
+        function handlePhysicalKey(e) {
+            if (!abState.isActive || abState.gameSolved || gameState.isAnswered) return;
+            var key = e.key;
+            if (key >= '0' && key <= '9') { e.preventDefault(); handleABKeyPress(key); }
+            else if (key === 'Backspace' || key === 'Delete') { e.preventDefault(); handleABKeyPress('⌫'); }
+            else if (key === 'Enter') { e.preventDefault(); handleABKeyPress('✅'); }
+        }
+        document.addEventListener('keydown', handlePhysicalKey);
+        window._abCleanup = function() { document.removeEventListener('keydown', handlePhysicalKey); };
+
+        startTimer(challenge.timeLimit || 200);
+    }
+
+    function handleABKeyPress(key) {
+        if (!abState.isActive || abState.gameSolved || gameState.isAnswered) return;
+        var digitCount = abState.digitCount, maxAttempts = abState.maxAttempts, password = abState.password;
+        var displayEl = document.getElementById('abDisplay');
+        var historyEl = document.getElementById('abHistory');
+        var attemptsEl = document.getElementById('abAttempts');
+
+        if (key === '⌫') {
+            if (abState.currentGuess.length > 0) {
+                abState.currentGuess = abState.currentGuess.slice(0, -1);
+                var displayText = abState.currentGuess.padEnd(digitCount, ' ');
+                displayEl.textContent = displayText.split('').join(' ');
+            }
+            return;
+        }
+
+        if (key === '✅') {
+            if (abState.currentGuess.length !== digitCount) {
+                showToast('请完整输入 ' + digitCount + ' 位数字', 'error'); return;
+            }
+            if (new Set(abState.currentGuess).size !== abState.currentGuess.length) {
+                showToast('数字不能重复！', 'error'); return;
+            }
+            if (abState.currentGuess[0] === '0') {
+                showToast('第一位不能是0！', 'error'); return;
+            }
+
+            abState.attemptCount++;
+            var remaining = maxAttempts - abState.attemptCount;
+            attemptsEl.textContent = remaining;
+
+            var passwordArr = password.split(''), guessArr = abState.currentGuess.split('');
+            var a = 0, b = 0, matchedIndexes = [];
+            for (var i = 0; i < digitCount; i++) {
+                if (guessArr[i] === passwordArr[i]) { a++; matchedIndexes.push(i); }
+            }
+            var unmatchedPassword = [], unmatchedGuess = [];
+            for (var i = 0; i < digitCount; i++) {
+                if (matchedIndexes.indexOf(i) === -1) {
+                    unmatchedPassword.push(passwordArr[i]);
+                    unmatchedGuess.push(guessArr[i]);
+                }
+            }
+            for (var g of unmatchedGuess) {
+                var idx = unmatchedPassword.indexOf(g);
+                if (idx !== -1) { b++; unmatchedPassword.splice(idx, 1); }
+            }
+
+            var resultText = a + 'A' + b + 'B';
+            var guessDisplay = abState.currentGuess.split('').join(' ');
+            abState.history.push(guessDisplay + ' → ' + resultText);
+
+            var html = '';
+            var items = abState.history.slice(-6);
+            for (var h = 0; h < items.length; h++) {
+                html += '<div class="history-item">🔹 ' + items[h] + '</div>';
+            }
+            historyEl.innerHTML = html;
+
+            if (a === digitCount) {
+                abState.gameSolved = true;
+                abState.isActive = false;
+                gameState.isAnswered = true;
+                clearInterval(gameState.timer);
+                disableABKeyboard();
+                var points = 10 + Math.floor(gameState.level / 5) + Math.max(0, maxAttempts - abState.attemptCount);
+                showFeedback(true, points, '🎉 ' + abState.attemptCount + ' 次猜中！');
+                gameState.score += points;
+                gameState.combo++;
+                gameState.passed++;
+                if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+                updateUI();
+                setTimeout(function() { gameState.level++; updateUI(); loadChallenge(); }, 2000);
+                return;
+            }
+
+            if (remaining <= 0) {
+                abState.isActive = false;
+                gameState.isAnswered = true;
+                clearInterval(gameState.timer);
+                disableABKeyboard();
+                showFeedback(false, 0, '💀 机会用尽！密码是 ' + password);
+                gameState.combo = 0;
+                gameState.lives--;
+                updateUI();
+                if (gameState.lives <= 0) { setTimeout(gameOver, 1500); } else { setTimeout(loadChallenge, 2000); }
+                return;
+            }
+
+            abState.currentGuess = '';
+            displayEl.textContent = ' '.repeat(digitCount).split('').join(' ');
+            showToast('第 ' + abState.attemptCount + ' 次：' + resultText, 'info');
+            return;
+        }
+
+        if (abState.currentGuess.length < digitCount) {
+            if (abState.currentGuess.indexOf(key) !== -1) {
+                showToast('数字不能重复！', 'error'); return;
+            }
+            if (abState.currentGuess.length === 0 && key === '0') {
+                showToast('第一位不能是0！', 'error'); return;
+            }
+            abState.currentGuess += key;
+            var displayText2 = abState.currentGuess.padEnd(digitCount, ' ');
+            displayEl.textContent = displayText2.split('').join(' ');
+        } else {
+            showToast('已输入 ' + digitCount + ' 位，请点 ✅ 提交', 'info');
+        }
+    }
+
+    function disableABKeyboard() {
+        document.querySelectorAll('.ab-key-btn').forEach(function(b) { b.disabled = true; });
+    }
+
+    // 颜色混合
+    function renderColorMix(challenge) {
+        var container = document.getElementById('gameContent');
+        if (challenge.displayHtml) {
+            var displayDiv = document.createElement('div');
+            displayDiv.className = 'display-text-container';
+            displayDiv.style.textAlign = 'center';
+            displayDiv.style.margin = '0.1rem 0 0.4rem';
+            displayDiv.innerHTML = challenge.displayHtml;
+            container.appendChild(displayDiv);
+        }
+
+        var colorGrid = document.createElement('div');
+        colorGrid.className = 'color-options-grid';
+
+        if (challenge.optionsHtml && challenge.optionsHtml.trim().length > 0) {
+            colorGrid.innerHTML = challenge.optionsHtml;
+        } else if (challenge.options && challenge.options.length > 0) {
+            var html = '';
+            challenge.options.forEach(function(colorName) {
+                var hex = getColorHex(colorName) || '#808080';
+                var displayName = colorName.replace('色', '');
+                html += '<div class="color-option" data-color="' + colorName + '">';
+                html += '<div class="color-block" style="background:' + hex + ';"></div>';
+                html += '<span class="color-label">' + displayName + '</span>';
+                html += '</div>';
+            });
+            colorGrid.innerHTML = html;
+        } else {
+            renderOptions(challenge, container);
+            startTimer(challenge.timeLimit || 15);
+            updateUI();
+            return;
+        }
+
+        colorGrid.querySelectorAll('.color-option').forEach(function(el) {
+            el.addEventListener('click', function() {
+                if (gameState.isAnswered) return;
+                var answer = this.dataset.color;
+                if (answer) submitColorMixAnswer(challenge, answer, this);
+            });
+        });
+
+        container.appendChild(colorGrid);
+        startTimer(challenge.timeLimit || 15);
+        updateUI();
+    }
+
+    function submitColorMixAnswer(challenge, answer, element) {
+        if (gameState.isAnswered) return;
+        var isCorrect = answer === challenge.correctAnswer;
+        var container = document.getElementById('gameContent');
+
+        container.querySelectorAll('.color-option').forEach(function(el) {
+            el.classList.add('disabled');
+            if (el.dataset.color === challenge.correctAnswer) el.classList.add('correct');
+        });
+
+        if (!isCorrect) {
+            element.classList.add('wrong');
+            document.getElementById('challengeCard').classList.add('shake');
+            setTimeout(function() { document.getElementById('challengeCard').classList.remove('shake'); }, 500);
+        } else {
+            element.classList.add('correct');
+        }
+
+        handleAnswerResult(challenge, isCorrect);
+    }
+
+    // 找不同
+    function renderFindDifferent(challenge) {
+        var container = document.getElementById('gameContent');
+        var displayTime = challenge.displayTime || 3;
+
+        var textDiv = document.createElement('div');
+        textDiv.className = 'display-text-container';
+        textDiv.id = 'findDifferentDisplay';
+        textDiv.innerHTML = '<div class="display-text" style="font-size:2.4rem;font-weight:bold;color:#8B5CF6;padding:0.8rem;margin:0.2rem 0;background:rgba(255,255,255,0.02);border-radius:14px;border:1px solid rgba(255,255,255,0.04);text-align:center;letter-spacing:8px;font-family:monospace;">' + challenge.originalDisplay + '</div>';
+        container.appendChild(textDiv);
+
+        document.getElementById('timerText').textContent = '⏱ 记忆 ' + displayTime + 's';
+        document.getElementById('timerFill').style.width = '100%';
+        document.getElementById('timerFill').className = 'timer-fill';
+
+        var countdownInterval = setInterval(function() {
+            displayTime--;
+            document.getElementById('timerText').textContent = '⏱ 记忆 ' + displayTime + 's';
+            var pct = (displayTime / (challenge.displayTime || 3)) * 100;
+            document.getElementById('timerFill').style.width = pct + '%';
+            if (pct < 30) document.getElementById('timerFill').classList.add('danger');
+            else if (pct < 50) document.getElementById('timerFill').classList.add('warning');
+            if (displayTime <= 0) {
+                clearInterval(countdownInterval);
+                var displayEl = document.getElementById('findDifferentDisplay');
+                if (displayEl) {
+                    var shuffled = challenge.shuffledDisplay || '';
+                    var html = '';
+                    for (var i = 0; i < shuffled.length; i++) {
+                        var ch = shuffled[i];
+                        html += '<span class="char-btn" data-index="' + i + '" data-char="' + ch + '" onclick="selectChar(' + i + ', \'' + ch + '\', this)">' + ch + '</span>';
+                    }
+                    displayEl.innerHTML = '<div class="display-text" style="padding:0.8rem;margin:0.2rem 0;background:rgba(255,255,255,0.02);border-radius:14px;border:1px solid rgba(255,255,255,0.04);text-align:center;letter-spacing:4px;">' + html + '</div>';
+                    displayEl.dataset.correctAnswer = challenge.correctAnswer;
+                    displayEl.dataset.shuffledPos = challenge.shuffledPos;
+                    document.getElementById('timerText').textContent = '⏱ 选择';
+                    startTimer(challenge.timeLimit || 10);
+                }
+            }
+        }, 1000);
+    }
+
+    function selectChar(index, char, element) {
+        if (gameState.isAnswered) return;
+        var container = document.getElementById('findDifferentDisplay');
+        if (!container) return;
+        var shuffledPos = parseInt(container.dataset.shuffledPos);
+        var isCorrect = (index === shuffledPos);
+        var challenge = gameState.currentChallenge;
+
+        gameState.isAnswered = true;
+        clearInterval(gameState.timer);
+
+        var allChars = container.querySelectorAll('.char-btn');
+        allChars.forEach(function(el) {
+            el.classList.add('disabled');
+            el.onclick = null;
+            if (parseInt(el.dataset.index) === shuffledPos) el.classList.add('correct-answer');
+        });
+        if (!isCorrect) {
+            element.classList.add('wrong-answer');
+            document.getElementById('challengeCard').classList.add('shake');
+            setTimeout(function() { document.getElementById('challengeCard').classList.remove('shake'); }, 500);
+        }
+        handleAnswerResult(challenge, isCorrect);
+    }
+
+    // 数字记忆
+    var memoryState = { input: '', correctAnswer: '', isActive: true, isMemorizing: true };
+
+    function renderMemoryGame(challenge) {
+        var container = document.getElementById('gameContent');
+        var memoryTime = challenge.memoryTime || 5;
+        var timeLimit = challenge.timeLimit || 15;
+        var correctAnswer = challenge.correctAnswer || '';
+
+        memoryState.correctAnswer = correctAnswer;
+        memoryState.input = '';
+        memoryState.isActive = true;
+        memoryState.isMemorizing = true;
+
+        var displayDiv = document.createElement('div');
+        displayDiv.id = 'memoryDisplay';
+        displayDiv.style.cssText = 'font-size:2.8rem;font-weight:bold;color:#8B5CF6;padding:1rem;margin:0.2rem 0;background:rgba(139,92,246,0.03);border-radius:14px;border:1px solid rgba(139,92,246,0.04);text-align:center;letter-spacing:14px;font-family:monospace;';
+        displayDiv.textContent = challenge.displayNumber || '';
+        container.appendChild(displayDiv);
+
+        var statusDiv = document.createElement('div');
+        statusDiv.id = 'memoryStatus';
+        statusDiv.style.cssText = 'color:rgba(255,255,255,0.12);font-size:0.75rem;text-align:center;margin:0.1rem 0 0.2rem;font-weight:500;';
+        statusDiv.textContent = '⏱ 记忆 ' + memoryTime + 's';
+        container.appendChild(statusDiv);
+
+        var inputDiv = document.createElement('div');
+        inputDiv.className = 'memory-input-display';
+        inputDiv.id = 'memoryInputDisplay';
+        inputDiv.style.display = 'none';
+        inputDiv.textContent = '_ '.repeat(correctAnswer.length).trim();
+        container.appendChild(inputDiv);
+
+        var keyboardDiv = document.createElement('div');
+        keyboardDiv.className = 'memory-keyboard';
+        keyboardDiv.id = 'memoryKeyboard';
+        keyboardDiv.style.display = 'none';
+
+        var keyboardRows = challenge.keyboardRows || [['1','2','3'],['4','5','6'],['7','8','9'],['','0','⌫']];
+        keyboardRows.forEach(function(row) {
+            row.forEach(function(key) {
+                if (!key) { var empty = document.createElement('div'); keyboardDiv.appendChild(empty); return; }
+                var btn = document.createElement('button');
+                btn.className = 'key-btn';
+                if (key === '⌫') {
+                    btn.classList.add('backspace');
+                    btn.textContent = '⌫';
+                    btn.addEventListener('click', function() { if (gameState.isAnswered) return; memoryBackspace(); });
+                } else {
+                    btn.textContent = key;
+                    btn.addEventListener('click', function() { if (gameState.isAnswered) return; memoryKeyPress(key); });
+                }
+                keyboardDiv.appendChild(btn);
+            });
+        });
+        container.appendChild(keyboardDiv);
+
+        var controlsDiv = document.createElement('div');
+        controlsDiv.className = 'memory-controls';
+        controlsDiv.innerHTML = '<button class="btn-memory submit" id="memorySubmitBtn" style="display:none;" onclick="submitMemoryAnswer()">✅ 确认</button>';
+        container.appendChild(controlsDiv);
+
+        window._memoryState = memoryState;
+
+        var memInterval = setInterval(function() {
+            memoryTime--;
+            var statusEl = document.getElementById('memoryStatus');
+            if (statusEl) statusEl.textContent = '⏱ 记忆 ' + memoryTime + 's';
+            var pct = (memoryTime / (challenge.memoryTime || 5)) * 100;
+            document.getElementById('timerFill').style.width = Math.max(0, Math.min(100, pct)) + '%';
+            if (pct < 30) document.getElementById('timerFill').classList.add('danger');
+            else if (pct < 50) document.getElementById('timerFill').classList.add('warning');
+            else document.getElementById('timerFill').classList.remove('danger', 'warning');
+
+            if (memoryTime <= 0) {
+                clearInterval(memInterval);
+                var displayEl2 = document.getElementById('memoryDisplay');
+                if (displayEl2) {
+                    displayEl2.textContent = '✏️ 输入你记住的数字';
+                    displayEl2.style.color = 'rgba(255,255,255,0.25)';
+                    displayEl2.style.fontSize = '1.2rem';
+                    displayEl2.style.letterSpacing = 'normal';
+                    displayEl2.style.padding = '0.8rem';
+                }
+                var statusEl2 = document.getElementById('memoryStatus');
+                if (statusEl2) {
+                    statusEl2.textContent = '⌨️ 输入你记住的数字';
+                    statusEl2.style.color = 'rgba(255,255,255,0.06)';
+                }
+                document.getElementById('memoryInputDisplay').style.display = 'block';
+                document.getElementById('memoryKeyboard').style.display = 'grid';
+                document.getElementById('memorySubmitBtn').style.display = 'inline-block';
+                memoryState.isMemorizing = false;
+                document.getElementById('timerText').textContent = '⏱ ' + timeLimit + 's';
+                document.getElementById('timerFill').style.width = '100%';
+                document.getElementById('timerFill').className = 'timer-fill';
+                startTimer(timeLimit);
+            }
+        }, 1000);
+
+        window._memoryCleanup = function() { clearInterval(memInterval); };
+    }
+
+    function memoryKeyPress(value) {
+        if (gameState.isAnswered) return;
+        if (!memoryState.isActive || memoryState.isMemorizing) return;
+        var len = memoryState.correctAnswer.length;
+        if (memoryState.input.length >= len) return;
+        memoryState.input += value;
+        updateMemoryDisplay();
+    }
+
+    function memoryBackspace() {
+        if (gameState.isAnswered) return;
+        if (!memoryState.isActive || memoryState.isMemorizing) return;
+        if (memoryState.input.length > 0) {
+            memoryState.input = memoryState.input.slice(0, -1);
+            updateMemoryDisplay();
+        }
+    }
+
+    function updateMemoryDisplay() {
+        var display = document.getElementById('memoryInputDisplay');
+        if (!display) return;
+        var len = memoryState.correctAnswer.length;
+        var text = '';
+        for (var i = 0; i < len; i++) {
+            text += (i < memoryState.input.length ? memoryState.input[i] : '_') + ' ';
+        }
+        display.textContent = text.trim();
+    }
+
+    function submitMemoryAnswer() {
+        if (gameState.isAnswered) return;
+        if (memoryState.input.length !== memoryState.correctAnswer.length) {
+            showToast('请完整输入所有数字', 'error'); return;
+        }
+        var isCorrect = memoryState.input === memoryState.correctAnswer;
+        var challenge = gameState.currentChallenge;
+        document.querySelectorAll('.memory-keyboard .key-btn').forEach(function(b) { b.disabled = true; });
+        document.getElementById('memorySubmitBtn').disabled = true;
+        memoryState.isActive = false;
+
+        if (window._memoryCleanup) {
+            window._memoryCleanup();
+            window._memoryCleanup = null;
+        }
+
+        handleAnswerResult(challenge, isCorrect);
+    }
+
+    // 华容道
+    var puzzleState = null, puzzleEmptyRow = 0, puzzleEmptyCol = 0;
+
+    function renderPuzzle(puzzle) {
+        var container = document.getElementById('gameContent');
+        var hintDiv = document.createElement('div');
+        hintDiv.style.cssText = 'color:rgba(255,255,255,0.08);font-size:0.65rem;text-align:center;margin-bottom:0.2rem;font-weight:500;';
+        hintDiv.textContent = '💡 点击数字移动';
+        container.appendChild(hintDiv);
+
+        var grid = document.createElement('div');
+        grid.className = 'puzzle-grid';
+        grid.id = 'puzzleGrid';
+        container.appendChild(grid);
+
+        puzzleState = puzzle.map(function(row) { return row.slice(); });
+
+        for (var r = 0; r < 3; r++) {
+            for (var c = 0; c < 3; c++) {
+                var cell = document.createElement('div');
+                cell.className = 'puzzle-cell';
+                var val = puzzle[r][c];
+                if (val === 0) {
+                    cell.classList.add('empty');
+                    cell.textContent = '';
+                    puzzleEmptyRow = r;
+                    puzzleEmptyCol = c;
+                } else {
+                    cell.textContent = val;
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    cell.addEventListener('click', function() {
+                        if (gameState.isAnswered) return;
+                        var row = parseInt(this.dataset.row);
+                        var col = parseInt(this.dataset.col);
+                        movePuzzleTile(row, col);
+                    });
+                }
+                grid.appendChild(cell);
+            }
+        }
+
+        setupPuzzleSwipe(grid);
+        startTimer(gameState.currentChallenge && gameState.currentChallenge.timeLimit ? gameState.currentChallenge.timeLimit : 60);
+    }
+
+    function setupPuzzleSwipe(grid) {
+        var startX = 0, startY = 0, isDragging = false;
+        grid.addEventListener('mousedown', function(e) {
+            startX = e.clientX; startY = e.clientY; isDragging = true; e.preventDefault();
+        });
+        grid.addEventListener('mouseup', function(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            handleSwipe(e.clientX - startX, e.clientY - startY);
+        });
+        grid.addEventListener('mouseleave', function() { isDragging = false; });
+        grid.addEventListener('touchstart', function(e) {
+            var touch = e.touches[0];
+            startX = touch.clientX; startY = touch.clientY; isDragging = true; e.preventDefault();
+        }, { passive: false });
+        grid.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+        grid.addEventListener('touchend', function(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            var touch = e.changedTouches[0];
+            handleSwipe(touch.clientX - startX, touch.clientY - startY);
+        });
+    }
+
+    function handleSwipe(dx, dy) {
+        if (gameState.isAnswered) return;
+        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+        var targetRow = puzzleEmptyRow, targetCol = puzzleEmptyCol;
+        if (Math.abs(dx) > Math.abs(dy)) {
+            targetCol = dx > 0 ? puzzleEmptyCol - 1 : puzzleEmptyCol + 1;
+        } else {
+            targetRow = dy > 0 ? puzzleEmptyRow - 1 : puzzleEmptyRow + 1;
+        }
+        if (targetRow >= 0 && targetRow < 3 && targetCol >= 0 && targetCol < 3) {
+            movePuzzleTile(targetRow, targetCol);
+        }
+    }
+
+    function movePuzzleTile(row, col) {
+        var dr = Math.abs(row - puzzleEmptyRow);
+        var dc = Math.abs(col - puzzleEmptyCol);
+        if ((dr === 1 && dc === 0) || (dr === 0 && dc === 1)) {
+            puzzleState[puzzleEmptyRow][puzzleEmptyCol] = puzzleState[row][col];
+            puzzleState[row][col] = 0;
+            puzzleEmptyRow = row;
+            puzzleEmptyCol = col;
+            renderPuzzleState(puzzleState);
+            if (checkPuzzleSolved(puzzleState)) {
+                gameState.isAnswered = true;
+                clearInterval(gameState.timer);
+                handleAnswerResult(gameState.currentChallenge, true);
+            }
+        }
+    }
+
+    function renderPuzzleState(puzzle) {
+        var cells = document.querySelectorAll('.puzzle-grid .puzzle-cell');
+        var idx = 0;
+        for (var r = 0; r < 3; r++) {
+            for (var c = 0; c < 3; c++) {
+                var val = puzzle[r][c];
+                var cell = cells[idx];
+                if (val === 0) {
+                    cell.classList.add('empty');
+                    cell.textContent = '';
+                    cell.dataset.row = r; cell.dataset.col = c;
+                    cell.onclick = null;
+                } else {
+                    cell.classList.remove('empty');
+                    cell.textContent = val;
+                    cell.dataset.row = r; cell.dataset.col = c;
+                    cell.onclick = function() {
+                        if (gameState.isAnswered) return;
+                        var row = parseInt(this.dataset.row);
+                        var col = parseInt(this.dataset.col);
+                        movePuzzleTile(row, col);
+                    };
+                }
+                idx++;
+            }
+        }
+    }
+
+    function checkPuzzleSolved(puzzle) {
+        var expected = [[1,2,3],[4,5,6],[7,8,0]];
+        for (var r = 0; r < 3; r++) {
+            for (var c = 0; c < 3; c++) {
+                if (puzzle[r][c] !== expected[r][c]) return false;
+            }
+        }
+        return true;
+    }
+
+    // 三视图
+    function renderThreeView(challenge) {
+        var container = document.getElementById('gameContent');
+        var viewContainer = document.createElement('div');
+        viewContainer.className = 'view-container';
+
+        if (challenge.topView) {
+            var topItem = document.createElement('div');
+            topItem.className = 'view-item';
+            topItem.innerHTML = challenge.topView;
+            viewContainer.appendChild(topItem);
+        }
+        if (challenge.frontView) {
+            var frontItem = document.createElement('div');
+            frontItem.className = 'view-item';
+            frontItem.innerHTML = challenge.frontView;
+            viewContainer.appendChild(frontItem);
+        }
+        if (challenge.sideView) {
+            var sideItem = document.createElement('div');
+            sideItem.className = 'view-item';
+            sideItem.innerHTML = challenge.sideView;
+            viewContainer.appendChild(sideItem);
+        }
+        container.appendChild(viewContainer);
+
+        if (challenge.options && challenge.options.length > 0) {
+            var optGrid = document.createElement('div');
+            optGrid.className = 'options-grid';
+            var letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            challenge.options.forEach(function(opt, idx) {
+                var btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = (idx < letters.length ? letters[idx] + '. ' : '') + opt;
+                btn.dataset.answer = opt;
+                btn.addEventListener('click', function() {
+                    if (gameState.isAnswered) return;
+                    submitAnswer(challenge, this.dataset.answer, this);
+                });
+                optGrid.appendChild(btn);
+            });
+            container.appendChild(optGrid);
+        }
+        startTimer(challenge.timeLimit || 20);
+        updateUI();
+    }
+
+    // ============================================================
+    // 提交答案
+    // ============================================================
+    function submitAnswer(challenge, answer, btn) {
+        if (gameState.isAnswered) return;
+        var isCorrect = answer === challenge.correctAnswer;
+        var container = document.getElementById('gameContent');
+        container.querySelectorAll('.option-btn').forEach(function(b) {
+            b.disabled = true;
+            if (b.dataset.answer === challenge.correctAnswer) b.classList.add('correct');
+        });
+        if (!isCorrect) {
+            btn.classList.add('wrong');
+            document.getElementById('challengeCard').classList.add('shake');
+            setTimeout(function() { document.getElementById('challengeCard').classList.remove('shake'); }, 500);
+        }
+        handleAnswerResult(challenge, isCorrect);
+    }
+
+    function handleAnswerResult(challenge, isCorrect) {
+        gameState.isAnswered = true;
+        clearInterval(gameState.timer);
+
+        // 记录答题时间
+        var elapsed = (Date.now() - gameState.questionStartTime) / 1000;
+        gameState.answerTimes.push({ elapsed: elapsed, isCorrect: isCorrect, level: gameState.level });
+
+        // 作弊检测：秒答（仅提示+扣分，不阻断后续流程）
+        if (isCorrect && elapsed < 1.0) {
+            gameState.cheatCount++;
+            gameState.score = Math.max(0, gameState.score - gameState.penaltyCheat);
+            showToast('⚠️ 检测到异常快速答题，扣除 ' + gameState.penaltyCheat + ' 分', 'warning');
+        }
+
+        // 作弊检测：超慢（仅提示+扣分，不阻断后续流程）
+        var recent = gameState.answerTimes.slice(-10);
+        if (recent.length >= 5) {
+            var avgTime = recent.reduce(function(a, b) { return a + b.elapsed; }, 0) / recent.length;
+            if (elapsed > avgTime * 3 && elapsed > 15) {
+                gameState.cheatCount++;
+                gameState.score = Math.max(0, gameState.score - gameState.penaltyCheat);
+                showToast('⚠️ 检测到异常缓慢答题，扣除 ' + gameState.penaltyCheat + ' 分', 'warning');
+            }
+        }
+
+        // 计算惩罚
+        var penalty = 0;
+        if (!gameState.micEnabled) penalty += gameState.penaltyMic;
+
+        var points = 0;
+        if (isCorrect) {
+            var bonus = Math.min(gameState.combo, 10);
+            points = 10 + Math.floor(gameState.level / 5) + bonus * 2;
+            points = Math.max(0, points - penalty);
+            gameState.score += points;
+            gameState.combo++;
+            gameState.passed++;
+            if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+            var msg = '✅ 答对了！ +' + points + ' 分';
+            if (penalty > 0) msg += ' (已扣除 ' + penalty + ' 分权限惩罚)';
+            showFeedback(true, points, challenge.funMessage, penalty);
+            gameState.level++;
+        } else {
+            gameState.combo = 0;
+            gameState.lives--;
+            showFeedback(false, 0, '');
+        }
+
+        updateUI();
+
+        if (gameState.lives <= 0) {
+            setTimeout(gameOver, 1500);
+            return;
+        }
+        setTimeout(function() { loadChallenge(); }, 1800);
+    }
+
+    // ============================================================
+    // 计时器
+    // ============================================================
+    function startTimer(limit) {
+        clearInterval(gameState.timer);
+        gameState.timeLeft = limit || 15;
+        document.getElementById('timerSection').style.display = 'block';
+        updateTimerDisplay(limit || 15);
+
+        gameState.timer = setInterval(function() {
+            gameState.timeLeft--;
+            updateTimerDisplay(limit || 15);
+            if (gameState.timeLeft <= 0) {
+                clearInterval(gameState.timer);
+                if (!gameState.isAnswered) {
+                    gameState.isAnswered = true;
+                    disableAllInteractions();
+                    gameState.combo = 0;
+                    gameState.lives--;
+                    updateUI();
+                    showFeedback(false, 0, '⏱ 时间到！');
+                    if (gameState.lives <= 0) {
+                        setTimeout(gameOver, 1200);
+                    } else {
+                        setTimeout(function() { loadChallenge(); }, 1500);
+                    }
+                }
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay(limit) {
+        var pct = (gameState.timeLeft / Math.max(1, limit || 15)) * 100;
+        document.getElementById('timerFill').style.width = Math.max(0, Math.min(100, pct)) + '%';
+        document.getElementById('timerText').textContent = gameState.timeLeft + 's';
+        document.getElementById('timerFill').className = 'timer-fill';
+        if (pct < 30) document.getElementById('timerFill').classList.add('danger');
+        else if (pct < 50) document.getElementById('timerFill').classList.add('warning');
+    }
+
+    function disableAllInteractions() {
+        var container = document.getElementById('gameContent');
+        container.querySelectorAll('.option-btn, .color-option, .ab-key-btn, .puzzle-cell, .char-btn, .key-btn, .btn-memory')
+            .forEach(function(b) { b.disabled = true; });
+        document.getElementById('memorySubmitBtn')?.setAttribute('disabled', 'disabled');
+        if (window._memoryCleanup) {
+            window._memoryCleanup();
+            window._memoryCleanup = null;
+        }
+        if (window._abCleanup) {
+            window._abCleanup();
+            window._abCleanup = null;
+        }
+    }
+
+    // ============================================================
+    // 反馈
+    // ============================================================
+    function showFeedback(isCorrect, points, funMessage, penalty) {
+        var el = document.getElementById('feedback');
+        el.style.display = 'block';
+        el.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+        if (isCorrect) {
+            var msg = '✅ 答对了！ +' + points + ' 分';
+            if (penalty && penalty > 0) msg += ' (已扣除 ' + penalty + ' 分权限惩罚)';
+            el.innerHTML = msg + (funMessage ? '<div class="fun-message">' + funMessage + '</div>' : '');
+        } else {
+            el.innerHTML = '❌ ' + (funMessage || '答错了！连击中断');
+        }
+    }
+
+    // ============================================================
+    // UI 更新
+    // ============================================================
+    function updateUI() {
+        document.getElementById('levelDisplay').textContent = gameState.level;
+        document.getElementById('scoreDisplay').textContent = gameState.score;
+        document.getElementById('comboDisplay').textContent = gameState.combo;
+        document.getElementById('passedDisplay').textContent = gameState.passed;
+        document.getElementById('cheatDisplay').textContent = gameState.cheatCount;
+
+        var hearts = '❤️'.repeat(gameState.lives) + '🖤'.repeat(Math.max(0, 3 - gameState.lives));
+        document.getElementById('livesDisplay').textContent = hearts || '💀';
+
+        var progress = (gameState.passed / gameState.totalLevels) * 100;
+        document.getElementById('progressFill').style.width = Math.min(progress, 100) + '%';
+    }
+
+    function getDifficultyLabel(level) {
+        if (level >= 81) return '👑 传说';
+        if (level >= 61) return '💀 地狱';
+        if (level >= 41) return '🔥 噩梦';
+        if (level >= 21) return '⚡ 困难';
+        return '📝 入门';
+    }
+
+    function getColorHex(name) {
+        var map = {
+            '红色': '#FF0000', '深红': '#8B0000', '粉色': '#FF69B4', '浅粉': '#FFB6C1',
+            '蓝色': '#0000FF', '深蓝': '#00008B', '天蓝': '#87CEEB', '青色': '#00CED1',
+            '绿色': '#00AA00', '深绿': '#006400', '草绿': '#7CFC00', '黄色': '#FFD700',
+            '金色': '#DAA520', '橙色': '#FF6600', '深橙': '#CC5500', '紫色': '#8800CC',
+            '深紫': '#4B0082', '棕色': '#8B4513', '灰色': '#808080', '黑色': '#000000',
+            '白色': '#FFFFFF', '银色': '#C0C0C0', '紫罗兰': '#EE82EE', '靛蓝': '#4B0082'
+        };
+        return map[name] || '#808080';
+    }
+
+    // ============================================================
+    // Toast
+    // ============================================================
+    function showToast(message, type) {
+        var container = document.getElementById('toastContainer');
+        var toast = document.createElement('div');
+        toast.className = 'toast-msg ' + (type || 'info');
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function() {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(20px)';
+            setTimeout(function() { toast.remove(); }, 300);
+        }, 3000);
+    }
+
+    // ============================================================
+    // 游戏结束
+    // ============================================================
+    function gameOver() {
+    // 1. 停止所有游戏活动
+    gameState.isPlaying = false;
+    gameState.isGameOver = true;
+    clearInterval(gameState.timer);
+    if (VoiceService.isListening) VoiceService.stop();
+    
+    // 2. 清理所有交互
+    disableAllInteractions();
+    
+    // 3. 清空卡片内容（确保没有残留）
+    var card = document.getElementById('challengeCard');
+    var content = document.getElementById('gameContent');
+    if (card) card.innerHTML = '';
+    if (content) content.innerHTML = '';
+    
+    // 4. 计算最终得分
+    var currentScore = gameState.score;
+    var finalScore = currentScore
+        - (gameState.cheatCount * gameState.penaltyCheat)
+        - (gameState.passed * gameState.penaltyMic);
+    finalScore = Math.max(0, finalScore);
+    
+    // 5. 保存分数（保存完成后再刷新排行榜，避免竞态导致排名不更新）
+    saveScore(finalScore).then(function() { loadRanking(); });
+    
+    // 6. 渲染结束页面
+    if (card) {
+        card.innerHTML = `
+            <div class="game-over" style="width:100%;">
+                <div class="big-icon">${finalScore > 50 ? '🏆' : '💪'}</div>
+                <div class="title">${finalScore > 50 ? '🎉 挑战结束！' : '😅 继续加油！'}</div>
+                <div class="sub">你成功通过了 ${gameState.passed} 关</div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.1);margin-bottom:0.1rem;">本局得分</div>
+                <div class="final-score" id="finalScoreDisplay">${finalScore}</div>
+                <div class="penalty-detail">
+                    ${gameState.cheatCount > 0 ? '⚖️ 作弊扣分: -' + (gameState.cheatCount * gameState.penaltyCheat) + ' 分<br>' : ''}
+                    ${!gameState.micEnabled ? '🔇 麦克风关闭: -' + (gameState.passed * gameState.penaltyMic) + ' 分<br>' : ''}
+                    ${gameState.cheatCount === 0 && gameState.micEnabled ? '✅ 无惩罚，完美表现！' : ''}
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="stat-value">${gameState.passed}</div><div class="stat-label">通关</div></div>
+                    <div class="stat-item"><div class="stat-value">${gameState.maxCombo}</div><div class="stat-label">最高连击</div></div>
+                    <div class="stat-item"><div class="stat-value">${gameState.level - 1}</div><div class="stat-label">到达关卡</div></div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-restart" onclick="restartGame()">🔄 再来一次</button>
+                    <a href="/" class="btn-home">🏠 返回首页</a>
+                </div>
+            </div>
+        `;
+    }
+    
+    // 7. 排行榜已在保存分数完成后刷新
+}
+
+   function gameWin() {
+    // 1. 停止所有游戏活动
+    gameState.isPlaying = false;
+    gameState.isGameOver = true;
+    clearInterval(gameState.timer);
+    if (VoiceService.isListening) VoiceService.stop();
+    
+    // 2. 清理所有交互
+    disableAllInteractions();
+    
+    // 3. 清空卡片内容
+    var card = document.getElementById('challengeCard');
+    var content = document.getElementById('gameContent');
+    if (card) card.innerHTML = '';
+    if (content) content.innerHTML = '';
+    
+    // 4. 计算最终得分
+    var currentScore = gameState.score;
+    var finalScore = currentScore
+        - (gameState.cheatCount * gameState.penaltyCheat)
+        - (gameState.passed * gameState.penaltyMic);
+    finalScore = Math.max(0, finalScore);
+    
+    // 5. 保存分数（保存完成后再刷新排行榜，避免竞态导致排名不更新）
+    saveScore(finalScore).then(function() { loadRanking(); });
+    
+    // 6. 渲染通关页面
+    if (card) {
+        card.innerHTML = `
+            <div class="game-over" style="width:100%;">
+                <div class="big-icon">👑</div>
+                <div class="title">🎉 恭喜通关！</div>
+                <div class="sub">你通过了全部 100 关！</div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.1);margin-bottom:0.1rem;">最终得分</div>
+                <div class="final-score" id="finalScoreDisplay">${finalScore}</div>
+                <div class="penalty-detail">
+                    ${gameState.cheatCount > 0 ? '⚖️ 作弊扣分: -' + (gameState.cheatCount * gameState.penaltyCheat) + ' 分<br>' : ''}
+                    ${!gameState.micEnabled ? '🔇 麦克风关闭: -' + (gameState.passed * gameState.penaltyMic) + ' 分<br>' : ''}
+                    ${gameState.cheatCount === 0 && gameState.micEnabled ? '✅ 无惩罚，完美通关！' : ''}
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="stat-value">100</div><div class="stat-label">通关</div></div>
+                    <div class="stat-item"><div class="stat-value">${gameState.maxCombo}</div><div class="stat-label">最高连击</div></div>
+                    <div class="stat-item"><div class="stat-value">🏆</div><div class="stat-label">传说</div></div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-restart" onclick="restartGame()">🔄 再来一次</button>
+                    <a href="/" class="btn-home">🏠 返回首页</a>
+                </div>
+            </div>
+        `;
+    }
+    
+    // 7. 排行榜已在保存分数完成后刷新
+}
+
+    function saveScore(score) {
+        return fetch('/VerifyGame/SaveScore', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token },
+            body: 'score=' + score + '&level=' + gameState.level + '&maxCombo=' + gameState.maxCombo + '&passed=' + gameState.passed
+        }).catch(function() {});
+    }
+
+    function restartGame() {
+        if (VoiceService.isListening) VoiceService.stop();
+        if (window._memoryCleanup) { window._memoryCleanup(); window._memoryCleanup = null; }
+        if (window._abCleanup) { window._abCleanup(); window._abCleanup = null; }
+
+        document.getElementById('gameContent').innerHTML = '';
+        document.getElementById('challengeCard').innerHTML = '';
+        document.getElementById('rankSection').style.display = 'none';
+
+        renderStartScreen();
+        gameState.isPlaying = false;
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+    }
+
+    // ============================================================
+    // 排行榜
+    // ============================================================
+    function loadRanking() {
+        var userId = @(Context.Session.GetInt32("UserId") ?? 0);
+        fetch('/VerifyGame/GetRanking')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var container = document.getElementById('rankList');
+                var section = document.getElementById('rankSection');
+                if (data.success && data.data && data.data.length > 0) {
+                    var html = '', medals = ['🥇', '🥈', '🥉'];
+                    data.data.forEach(function(item, index) {
+                        var medal = index < 3 ? medals[index] : '#' + (index + 1);
+                        var avatarHtml = item.avatarUrl && item.isAvatarApproved ?
+                            '<img src="' + item.avatarUrl + '" class="rank-avatar" />' :
+                            '<div class="rank-avatar-placeholder">' + (item.username ? item.username.charAt(0).toUpperCase() : '?') + '</div>';
+                        var isMe = item.isMe || false;
+                        html += '<div class="rank-item">' +
+                            '<span class="rank-medal">' + medal + '</span>' +
+                            avatarHtml +
+                            '<span class="rank-name">' + item.username + (isMe ? ' <span class="me">(我)</span>' : '') + '</span>' +
+                            '<span class="rank-score">' + item.totalPoints + '</span>' +
+                            '</div>';
+                    });
+                    container.innerHTML = html;
+                    section.style.display = 'block';
+                } else {
+                    container.innerHTML = '<div class="rank-empty">暂无排行数据<br>快来挑战吧！</div>';
+                    section.style.display = 'block';
+                }
+            })
+            .catch(function() {
+                document.getElementById('rankList').innerHTML = '<div class="rank-empty">加载排行榜失败</div>';
+                document.getElementById('rankSection').style.display = 'block';
+            });
+    }
+
+    // ============================================================
+    // 保姆级教程（所有20种题型）
+    // ============================================================
+    var tutorialSteps = [
+        // 第1页 - 欢迎
+        {
+            title: '🎮 欢迎来到验证大闯关！',
+            desc: '这是一个通过 <strong>20 种不同挑战</strong> 来证明你是人类的游戏。<br><br>总共 <strong>100 个关卡</strong>，难度会逐步提升。<br><br>💡 从第 1 关开始，每关有 <strong>3 条命</strong>，用完则游戏结束。<br>💡 <strong>连击</strong> 越高，得分加成越多！<br>💡 <strong>语音控制</strong> 全程支持，解放双手！',
+            demo: '🎯 准备好挑战了吗？点击"下一页"学习所有玩法！'
+        },
+        // 第2页 - 语音控制
+        {
+            title: '🎤 语音控制系统',
+            desc: '本游戏支持 <strong>全程语音控制</strong>，你只需要说话就能玩游戏！<br><br>📌 <strong>核心语音指令：</strong><br>• <span class="cmd">选 A</span> / <span class="cmd">选第二个</span> — 选择选项<br>• <span class="cmd">红色</span> / <span class="cmd">3</span> — 直接说出答案内容<br>• <span class="cmd">确认</span> / <span class="cmd">提交</span> — 确认当前选择<br>• <span class="cmd">下一题</span> / <span class="cmd">跳过</span> — 跳到下一题<br>• <span class="cmd">删除</span> / <span class="cmd">退格</span> — 删除输入<br>• <span class="cmd">帮助</span> — 打开完整教程',
+            demo: '🎤 试试说 <span class="cmd">选 A</span> 或 <span class="cmd">确认</span>！'
+        },
+        // 第3页 - 题型1：文字识别
+        {
+            title: '👁️ 题型 1/20：文字识别',
+            desc: '你会看到一张 <strong>扭曲变形的图片</strong>，里面藏着几个字符。<br><br>你的任务就是：<strong>识别出图片中的文字，并选择正确的答案</strong>。<br><br>📌 语音操作：说 <span class="cmd">选 A</span> 或直接说 <span class="cmd">HELLO</span><br>💡 小技巧：眯起眼睛看，字符会更清晰！',
+            demo: '🔍 示例：图片显示 "HELLO" → 选择 "HELLO"'
+        },
+        // 第4页 - 题型2：算术计算
+        {
+            title: '🧮 题型 2/20：算术计算',
+            desc: '快速计算数学表达式，选择正确的答案。<br><br>📌 语音操作：说 <span class="cmd">选 3</span> 或 <span class="cmd">第三</span><br>💡 注意运算顺序：先乘除后加减！',
+            demo: '📐 示例：25 × 4 + 5 = 105'
+        },
+        // 第5页 - 题型3：汉字笔画
+        {
+            title: '📝 题型 3/20：汉字笔画',
+            desc: '数出汉字的笔画总数，选择正确的数字。<br><br>📌 语音操作：说 <span class="cmd">选 5</span> 或 <span class="cmd">五</span><br>💡 注意：每个字的笔画数不同！',
+            demo: '✍️ 示例：「人」有 2 画，「大」有 3 画'
+        },
+        // 第6页 - 题型4：颜色识别
+        {
+            title: '🎨 题型 4/20：颜色识别',
+            desc: '注意文字显示的 <strong>颜色</strong>，不是文字内容本身！<br><br>📌 语音操作：说 <span class="cmd">选红色</span> 或 <span class="cmd">蓝色</span><br>💡 例："红"字用蓝色显示 → 答案是 "蓝色"',
+            demo: '🎨 示例：<span style="color:#0000FF;">红</span> → 答案是 "蓝色"'
+        },
+        // 第7页 - 题型5：找不同
+        {
+            title: '🔍 题型 5/20：找不同',
+            desc: '先记住一串字符，然后找出 <strong>被替换的那个字符</strong>。<br><br>📌 语音操作：说 <span class="cmd">选 C</span> 或 <span class="cmd">选第三个</span><br>💡 注意观察每个字符的细微变化！',
+            demo: '🔍 ABCDE → ABXDE，被替换的是 C'
+        },
+        // 第8页 - 题型6：倒序识别
+        {
+            title: '🔄 题型 6/20：倒序识别',
+            desc: '文字是 <strong>倒过来</strong> 显示的，需要识别正确内容。<br><br>📌 语音操作：说 <span class="cmd">选 HELLO</span> 或 <span class="cmd">第二个</span><br>💡 尝试倒着看！',
+            demo: '🔄 示例：OLLEH → 答案是 HELLO'
+        },
+        // 第9页 - 题型7：空缺字母
+        {
+            title: '🔤 题型 7/20：空缺字母',
+            desc: '补全英文单词中 <strong>缺失的字母</strong>。<br><br>📌 语音操作：说 <span class="cmd">选 L</span> 或 <span class="cmd">第三个</span><br>💡 根据单词上下文推断！',
+            demo: '🔤 示例：APPLE → 缺 "L" 变成 APPLE'
+        },
+        // 第10页 - 题型8：时间计算
+        {
+            title: '⏰ 题型 8/20：时间计算',
+            desc: '计算两个时间点之间的 <strong>时间差</strong>。<br><br>📌 语音操作：说 <span class="cmd">选 3小时</span> 或 <span class="cmd">第二个</span><br>💡 注意小时和分钟的换算！',
+            demo: '⏰ 示例：08:00 → 12:30 = 4小时30分钟'
+        },
+        // 第11页 - 题型9：成语填空
+        {
+            title: '📖 题型 9/20：成语填空',
+            desc: '补全成语中 <strong>缺失的字</strong>。<br><br>📌 语音操作：说 <span class="cmd">选先</span> 或 <span class="cmd">第一个</span><br>💡 回忆常见的成语！',
+            demo: '📖 示例：一马当_ → "先"'
+        },
+        // 第12页 - 题型10：数字记忆
+        {
+            title: '🧠 题型 10/20：数字记忆',
+            desc: '数字显示后 <strong>会消失</strong>，输入你记住的数字。<br><br>📌 语音操作：说 <span class="cmd">3 8 4 7</span> 输入数字<br>说 <span class="cmd">确认</span> 提交<br>💡 数字越长难度越大！',
+            demo: '🧠 示例：显示 3847 → 输入 3847'
+        },
+        // 第13页 - 题型11：找规律
+        {
+            title: '📐 题型 11/20：找规律',
+            desc: '观察数列的 <strong>规律</strong>，找出缺失的数字。<br><br>📌 语音操作：说 <span class="cmd">选 8</span> 或 <span class="cmd">第三</span><br>💡 注意等差数列、等比数列！',
+            demo: '📐 示例：2,4,6,?,10 → 答案是 8'
+        },
+        // 第14页 - 题型12：颜色混合
+        {
+            title: '🎨 题型 12/20：颜色混合',
+            desc: '多种颜色 <strong>混合</strong> 后是什么颜色？<br><br>📌 语音操作：说 <span class="cmd">选紫色</span> 或 <span class="cmd">第二个</span><br>💡 红+蓝=紫，黄+蓝=绿！',
+            demo: '🎨 示例：红色 + 蓝色 = 紫色'
+        },
+        // 第15页 - 题型13：真假判断
+        {
+            title: '⚖️ 题型 13/20：逻辑判断',
+            desc: '判断数学与逻辑陈述是 <strong>真的</strong> 还是 <strong>假的</strong>。<br><br>📌 语音操作：说 <span class="cmd">选真的</span> 或 <span class="cmd">第一个</span><br>💡 涉及质数、不等式、几何、数论等，仔细推理！',
+            demo: '⚖️ 示例："所有质数都是奇数" → 假的（2 是质数）'
+        },
+        // 第16页 - 题型14：华容道
+        {
+            title: '🧩 题型 14/20：数字华容道',
+            desc: '点击数字 <strong>移动</strong>，按 1-8 顺序排列。<br><br>📌 语音操作：说 <span class="cmd">选 3</span> 移动数字<br>💡 空位是 0，点击相邻数字移动！',
+            demo: '🧩 示例：将 1-8 按顺序排好'
+        },
+        // 第17页 - 题型15：三视图
+        {
+            title: '📐 题型 15/20：立体三视图',
+            desc: '根据 <strong>三视图</strong>（俯视、主视、左视）推断正方体数量。<br><br>📌 语音操作：说 <span class="cmd">选 7</span> 或 <span class="cmd">第三</span><br>💡 注意每个视图代表的方向！',
+            demo: '📐 示例：三个视图 → 7 个正方体'
+        },
+        // 第18页 - 题型16：图形计数
+        {
+            title: '🔢 题型 16/20：图形计数',
+            desc: '统计特定图形出现的 <strong>次数</strong>。<br><br>📌 语音操作：说 <span class="cmd">选 3</span> 或 <span class="cmd">第三个</span><br>💡 仔细数，不要漏掉！',
+            demo: '🔢 示例：● ■ ● ▲ ● → ● 出现 3 次'
+        },
+        // 第19页 - 题型17：日期推理
+        {
+            title: '📅 题型 17/20：日期推理',
+            desc: '根据已知日期 <strong>推算</strong> 星期几。<br><br>📌 语音操作：说 <span class="cmd">选星期六</span> 或 <span class="cmd">第三</span><br>💡 记住：一周有 7 天！',
+            demo: '📅 示例：8月7日周五 → 8月15日周六'
+        },
+        // 第20页 - 题型18：图形旋转
+        {
+            title: '🔄 题型 18/20：图形旋转',
+            desc: '观察图形 <strong>旋转</strong> 了多少度。<br><br>📌 语音操作：说 <span class="cmd">选 90°</span> 或 <span class="cmd">第三个</span><br>💡 注意旋转方向和角度！',
+            demo: '🔄 示例：图形旋转了 90°'
+        },
+        // 第21页 - 题型19：1A2B猜数字
+        {
+            title: '🎯 题型 19/20：1A2B猜数字',
+            desc: '猜一个 <strong>不重复</strong> 的数字组合。<br><br>• <span style="color:#28a745;">A</span> = 数字和位置都正确<br>• <span style="color:#F59E0B;">B</span> = 数字正确位置不对<br><br>📌 语音操作：说 <span class="cmd">1 2 3 4</span> 输入数字<br>说 <span class="cmd">确认</span> 提交<br>💡 例如：1234 → 1243 = 2A2B',
+            demo: '🎯 示例：密码 1234，猜 1243 → 2A2B'
+        },
+        // 第22页 - 题型20：颜色三重干扰 + 结束
+        {
+            title: '🎯 题型 20/20：颜色三重干扰',
+            desc: '在 <strong>三重干扰</strong> 中找到正确答案！<br><br>• 文字颜色 <br>• 背景颜色 <br>• 文字含义 <br><br>📌 语音操作：说 <span class="cmd">选蓝色</span> 或 <span class="cmd">第二个</span><br>💡 这是最后一种题型，通关后即可获得 🏆 传说称号！',
+            demo: '🎯 示例：红字蓝底 → 文字颜色是蓝色'
+        }
+    ];
+    var currentTutorialIndex = 0;
+
+    function showTutorial() {
+        currentTutorialIndex = 0;
+        document.getElementById('tutorialOverlay').classList.add('active');
+        renderTutorial(currentTutorialIndex);
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeTutorial() {
+        document.getElementById('tutorialOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function renderTutorial(index) {
+        var container = document.getElementById('tutorialContent');
+        var total = tutorialSteps.length;
+        var step = tutorialSteps[index];
+        if (!step) return;
+
+        var prevDisabled = index === 0 ? 'disabled' : '';
+        var nextDisabled = index === total - 1 ? 'disabled' : '';
+        var isLast = index === total - 1;
+
+        container.innerHTML = `
+            <div class="tutorial-title">
+                ${step.title}
+                <span class="page-counter">${index + 1}/${total}</span>
+            </div>
+            <div class="tutorial-sub">${step.desc}</div>
+            <div class="tutorial-demo-area active">
+                <div class="demo-content">${step.demo || '💡 准备开始挑战吧！'}</div>
+            </div>
+            <div class="tutorial-nav">
+                <button class="nav-btn" onclick="renderTutorial(${index - 1})" ${prevDisabled}>← 上一页</button>
+                <button class="nav-btn ${isLast ? 'active' : ''}" onclick="${isLast ? 'closeTutorial()' : 'renderTutorial(' + (index + 1) + ')'}" ${nextDisabled}>
+                    ${isLast ? '✅ 开始挑战' : '下一页 →'}
+                </button>
+                <button class="nav-btn close-tutorial" onclick="closeTutorial()">✕ 关闭</button>
+            </div>
+        `;
+    }
+
+    // ============================================================
+    // 开始界面
+    // ============================================================
+    function renderStartScreen() {
+        var container = document.getElementById('gameContent');
+        document.getElementById('typeBadge').style.display = 'none';
+        document.getElementById('questionText').innerHTML = '';
+        document.getElementById('statusBar').style.display = 'none';
+        document.getElementById('progressBar').style.display = 'none';
+        document.getElementById('rankSection').style.display = 'none';
+        document.getElementById('feedback').className = 'feedback';
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('timerSection').style.display = 'none';
+        document.getElementById('typeNameDisplay').textContent = '🎮 准备开始';
+
+        container.innerHTML = `
+            <div class="start-screen">
+                <span class="logo-icon">🧩</span>
+                <div class="title">验证大闯关</div>
+                <p class="desc">100关 · 20种玩法 · 难度递增</p>
+                <div class="start-buttons">
+                    <button class="btn-start primary" onclick="startGame()">🚀 开始游戏</button>
+                    <button class="btn-start ranking" onclick="showRankingOnly()">🏆 排行榜</button>
+                    <button class="btn-start tutorial" onclick="showTutorial()">📖 玩法教程</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function showRankingOnly() {
+        var container = document.getElementById('gameContent');
+        container.innerHTML = `
+            <div style="width:100%;padding:0.2rem 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+                    <div style="color:#fff;font-weight:600;font-size:1rem;">🏆 排行榜</div>
+                    <button onclick="renderStartScreen()" style="padding:0.3rem 1.2rem;border:none;border-radius:30px;background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.3);cursor:pointer;font-family:inherit;font-size:0.75rem;">← 返回</button>
+                </div>
+                <div id="rankListOnly"></div>
+            </div>
+        `;
+        document.getElementById('typeNameDisplay').textContent = '🏆 排行榜';
+        loadRankingOnly();
+    }
+
+    function loadRankingOnly() {
+        var container = document.getElementById('rankListOnly');
+        if (!container) return;
+        fetch('/VerifyGame/GetRanking')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success && data.data && data.data.length > 0) {
+                    var html = '', medals = ['🥇', '🥈', '🥉'];
+                    data.data.forEach(function(item, index) {
+                        var medal = index < 3 ? medals[index] : '#' + (index + 1);
+                        var avatarHtml = item.avatarUrl && item.isAvatarApproved ?
+                            '<img src="' + item.avatarUrl + '" style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.04);flex-shrink:0;" />' :
+                            '<div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center;font-size:0.5rem;color:rgba(255,255,255,0.15);flex-shrink:0;">' + (item.username ? item.username.charAt(0).toUpperCase() : '?') + '</div>';
+                        var isMe = item.isMe || false;
+                        html += '<div style="display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0.4rem;border-bottom:1px solid rgba(255,255,255,0.02);">' +
+                            '<span style="font-size:0.75rem;min-width:24px;text-align:center;color:rgba(255,255,255,0.1);">' + medal + '</span>' +
+                            avatarHtml +
+                            '<span style="flex:1;color:rgba(255,255,255,0.35);font-size:0.75rem;font-weight:500;">' + item.username + (isMe ? ' <span style="color:#8B5CF6;font-weight:700;">(我)</span>' : '') + '</span>' +
+                            '<span style="color:#F59E0B;font-weight:700;font-size:0.8rem;">' + item.totalPoints + '</span>' +
+                            '</div>';
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.08);padding:1rem;">暂无排行数据</div>';
+                }
+            })
+            .catch(function() {
+                container.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.08);padding:1rem;">加载失败</div>';
+            });
+    }
+
+    // ============================================================
+    // 启动
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        renderStartScreen();
+        VoiceService.init();
+        VoiceService.setupEvents();
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = function() {
+                window.speechSynthesis.getVoices();
+            };
+        }
+        console.log('🧩 验证大闯关已加载');
+    });
+
+    // 暴露全局
+    window.startGame = startGame;
+    window.startGameInternal = startGameInternal;
+    window.loadChallenge = loadChallenge;
+    window.renderStartScreen = renderStartScreen;
+    window.showTutorial = showTutorial;
+    window.closeTutorial = closeTutorial;
+    window.renderTutorial = renderTutorial;
+    window.showRankingOnly = showRankingOnly;
+    window.restartGame = restartGame;
+    window.confirmPermissions = confirmPermissions;
+    window.skipPermissions = skipPermissions;
+    window.onCheatPopupConfirm = onCheatPopupConfirm;
+    window.selectChar = selectChar;
+    window.submitMemoryAnswer = submitMemoryAnswer;
+    window.memoryKeyPress = memoryKeyPress;
+    window.memoryBackspace = memoryBackspace;
+    window.handleABKeyPress = handleABKeyPress;
+    window.updateHardwareTest = updateHardwareTest;
+    window.testMic = testMic;
+    window.showVoiceTutorial = showVoiceTutorial;
+</script>

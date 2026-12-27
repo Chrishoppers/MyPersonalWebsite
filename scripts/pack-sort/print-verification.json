@@ -1,0 +1,2588 @@
+{
+  "generated_at": "2026-12-27T05:04:40+00:00",
+  "generator": "scripts/pack-sort/generate_print_pdfs.py",
+  "style": "Aurora Warehouse · PackFlow",
+  "symbology": "Code 128-B (vector), ASCII raw values, 10-module quiet zones",
+  "kits": [
+    {
+      "key": "basic",
+      "level": "L1",
+      "name": "基础物料包 / BASIC KIT"
+    },
+    {
+      "key": "advanced",
+      "level": "L2",
+      "name": "进阶物料包 / ADVANCED KIT"
+    },
+    {
+      "key": "master",
+      "level": "L3",
+      "name": "大师物料包 / MASTER KIT"
+    }
+  ],
+  "inventory": {
+    "basic": {
+      "level": "L1",
+      "cn": "基础物料包",
+      "en": "BASIC KIT",
+      "specs": 6,
+      "labels": 8,
+      "digits": 10,
+      "total_codes": 24,
+      "spec_codes": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL"
+      ],
+      "label_codes": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT"
+      ],
+      "digit_codes": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "files": {
+        "specs": "packaging-specs.pdf",
+        "labels": "labels.pdf",
+        "numeric": "numeric-cards.pdf",
+        "all": "all-in-one.pdf",
+        "specs_png": "preview-specs.png",
+        "labels_png": "preview-labels.png",
+        "numeric_png": "preview-numeric.png"
+      }
+    },
+    "advanced": {
+      "level": "L2",
+      "cn": "进阶物料包",
+      "en": "ADVANCED KIT",
+      "specs": 8,
+      "labels": 12,
+      "digits": 10,
+      "total_codes": 30,
+      "spec_codes": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA"
+      ],
+      "label_codes": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY"
+      ],
+      "digit_codes": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "files": {
+        "specs": "advanced-packaging-specs.pdf",
+        "labels": "advanced-labels.pdf",
+        "numeric": "advanced-numeric-cards.pdf",
+        "all": "advanced-all-in-one.pdf",
+        "specs_png": "preview-advanced-specs.png",
+        "labels_png": "preview-advanced-labels.png",
+        "numeric_png": "preview-advanced-numeric.png"
+      }
+    },
+    "master": {
+      "level": "L3",
+      "cn": "大师物料包",
+      "en": "MASTER KIT",
+      "specs": 10,
+      "labels": 16,
+      "digits": 10,
+      "total_codes": 36,
+      "spec_codes": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA"
+      ],
+      "label_codes": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE"
+      ],
+      "digit_codes": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "files": {
+        "specs": "master-packaging-specs.pdf",
+        "labels": "master-labels.pdf",
+        "numeric": "master-numeric-cards.pdf",
+        "all": "master-all-in-one.pdf",
+        "specs_png": "preview-master-specs.png",
+        "labels_png": "preview-master-labels.png",
+        "numeric_png": "preview-master-numeric.png"
+      }
+    },
+    "totals": {
+      "kits": 3,
+      "pdfs": 12,
+      "previews": 9,
+      "specs": 24,
+      "labels": 36,
+      "digits": 30,
+      "total_codes": 90
+    }
+  },
+  "anti_spoiler": {
+    "rule": "no raw payload (PSSPEC:/PSLABEL:/PSNUM:) is rendered as readable text or stored in any PDF text layer",
+    "all_pdfs_payload_hidden": true,
+    "raw_visible_occurrences_total": 0
+  },
+  "expected_codes": {
+    "basic": [
+      [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL"
+      ],
+      [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT"
+      ],
+      [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ]
+    ],
+    "advanced": [
+      [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA"
+      ],
+      [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY"
+      ],
+      [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ]
+    ],
+    "master": [
+      [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA"
+      ],
+      [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE"
+      ],
+      [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ]
+    ]
+  },
+  "pdfs": {
+    "packaging-specs.pdf": {
+      "path": "wwwroot/pack-sort/print/packaging-specs.pdf",
+      "bytes": 137945,
+      "kit": "basic",
+      "kind": "specs",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 基础物料包（BASIC KIT L1） · 包装规格卡 / Packaging Specs (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 1811,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 46,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL"
+      ],
+      "decoded_200dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL"
+      ],
+      "decoded_count": 6,
+      "expected_count": 6,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL"
+          ],
+          "decoded_300dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "labels.pdf": {
+      "path": "wwwroot/pack-sort/print/labels.pdf",
+      "bytes": 120536,
+      "kit": "basic",
+      "kind": "labels",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 基础物料包（BASIC KIT L1） · 运输标签 / Shipping Labels (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 2149,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 43,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT"
+      ],
+      "decoded_200dpi": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT"
+      ],
+      "decoded_count": 8,
+      "expected_count": 8,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT"
+          ],
+          "decoded_300dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "numeric-cards.pdf": {
+      "path": "wwwroot/pack-sort/print/numeric-cards.pdf",
+      "bytes": 105970,
+      "kit": "basic",
+      "kind": "numeric",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 基础物料包（BASIC KIT L1） · 数字确认卡 / Numeric Cards 0–9 (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 1769,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 15,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_200dpi": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_count": 10,
+      "expected_count": 10,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_300dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "all-in-one.pdf": {
+      "path": "wwwroot/pack-sort/print/all-in-one.pdf",
+      "bytes": 205560,
+      "kit": "basic",
+      "kind": "all",
+      "pages": 3,
+      "expected_pages": 3,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ],
+        [
+          595.28,
+          841.89
+        ],
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 基础物料包（BASIC KIT L1） · 打印总集 / All-in-One Print Pack (3 pages)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 5731,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 104,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_200dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_count": 24,
+      "expected_count": 24,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL"
+          ],
+          "decoded_300dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        },
+        {
+          "page": 2,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT"
+          ],
+          "decoded_300dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        },
+        {
+          "page": 3,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_300dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "advanced-packaging-specs.pdf": {
+      "path": "wwwroot/pack-sort/print/advanced-packaging-specs.pdf",
+      "bytes": 147979,
+      "kit": "advanced",
+      "kind": "specs",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 进阶物料包（ADVANCED KIT L2） · 包装规格卡 / Packaging Specs (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 2516,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 60,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA"
+      ],
+      "decoded_200dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA"
+      ],
+      "decoded_count": 8,
+      "expected_count": 8,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_300dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:MEGA"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "advanced-labels.pdf": {
+      "path": "wwwroot/pack-sort/print/advanced-labels.pdf",
+      "bytes": 133407,
+      "kit": "advanced",
+      "kind": "labels",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 进阶物料包（ADVANCED KIT L2） · 运输标签 / Shipping Labels (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 2727,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 63,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY"
+      ],
+      "decoded_200dpi": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY"
+      ],
+      "decoded_count": 12,
+      "expected_count": 12,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY"
+          ],
+          "decoded_300dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "advanced-numeric-cards.pdf": {
+      "path": "wwwroot/pack-sort/print/advanced-numeric-cards.pdf",
+      "bytes": 108074,
+      "kit": "advanced",
+      "kind": "numeric",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 进阶物料包（ADVANCED KIT L2） · 数字确认卡 / Numeric Cards 0–9 (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 1869,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 15,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_200dpi": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_count": 10,
+      "expected_count": 10,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_300dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "advanced-all-in-one.pdf": {
+      "path": "wwwroot/pack-sort/print/advanced-all-in-one.pdf",
+      "bytes": 227748,
+      "kit": "advanced",
+      "kind": "all",
+      "pages": 3,
+      "expected_pages": 3,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ],
+        [
+          595.28,
+          841.89
+        ],
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 进阶物料包（ADVANCED KIT L2） · 打印总集 / All-in-One Print Pack (3 pages)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 7114,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 138,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA",
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_200dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA",
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_count": 30,
+      "expected_count": 30,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_300dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:MEGA"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        },
+        {
+          "page": 2,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY"
+          ],
+          "decoded_300dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        },
+        {
+          "page": 3,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_300dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "master-packaging-specs.pdf": {
+      "path": "wwwroot/pack-sort/print/master-packaging-specs.pdf",
+      "bytes": 155282,
+      "kit": "master",
+      "kind": "specs",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 大师物料包（MASTER KIT L3） · 包装规格卡 / Packaging Specs (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 3155,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 74,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA"
+      ],
+      "decoded_200dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA"
+      ],
+      "decoded_count": 10,
+      "expected_count": 10,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:DOC",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:CRATE",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_300dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:DOC",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:CRATE",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:DOC",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:CRATE",
+            "PSSPEC:MEGA"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "master-labels.pdf": {
+      "path": "wwwroot/pack-sort/print/master-labels.pdf",
+      "bytes": 144885,
+      "kit": "master",
+      "kind": "labels",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 大师物料包（MASTER KIT L3） · 运输标签 / Shipping Labels (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 3072,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 83,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE"
+      ],
+      "decoded_200dpi": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE"
+      ],
+      "decoded_count": 16,
+      "expected_count": 16,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY",
+            "PSLABEL:SIGN",
+            "PSLABEL:SECURITY",
+            "PSLABEL:SHOCK",
+            "PSLABEL:INSURE"
+          ],
+          "decoded_300dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY",
+            "PSLABEL:SIGN",
+            "PSLABEL:SECURITY",
+            "PSLABEL:SHOCK",
+            "PSLABEL:INSURE"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY",
+            "PSLABEL:SIGN",
+            "PSLABEL:SECURITY",
+            "PSLABEL:SHOCK",
+            "PSLABEL:INSURE"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "master-numeric-cards.pdf": {
+      "path": "wwwroot/pack-sort/print/master-numeric-cards.pdf",
+      "bytes": 107806,
+      "kit": "master",
+      "kind": "numeric",
+      "pages": 1,
+      "expected_pages": 1,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 大师物料包（MASTER KIT L3） · 数字确认卡 / Numeric Cards 0–9 (A4)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 1869,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 15,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_200dpi": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_count": 10,
+      "expected_count": 10,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_300dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    },
+    "master-all-in-one.pdf": {
+      "path": "wwwroot/pack-sort/print/master-all-in-one.pdf",
+      "bytes": 249976,
+      "kit": "master",
+      "kind": "all",
+      "pages": 3,
+      "expected_pages": 3,
+      "page_sizes_pt": [
+        [
+          595.28,
+          841.89
+        ],
+        [
+          595.28,
+          841.89
+        ],
+        [
+          595.28,
+          841.89
+        ]
+      ],
+      "a4_portrait_ok": true,
+      "metadata": {
+        "title": "PackFlow · 大师物料包（MASTER KIT L3） · 打印总集 / All-in-One Print Pack (3 pages)",
+        "author": "Aurora Warehouse · PackFlow"
+      },
+      "anti_spoiler": {
+        "rule": "raw payloads are never printed as readable text and never enter the PDF text layer",
+        "text_layer_chars_fitz": 8098,
+        "leaked_raw_codes_in_text_layer": [],
+        "leaked_tokens_in_text_layer": [],
+        "raw_visible_occurrences": 0,
+        "payload_hidden_ok": true
+      },
+      "visible_content": {
+        "checked_strings": 172,
+        "missing_in_text_layer": [],
+        "all_present": true
+      },
+      "decoded_300dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA",
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE",
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_200dpi": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA",
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE",
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "decoded_count": 36,
+      "expected_count": 36,
+      "exact_match": true,
+      "pages_detail": [
+        {
+          "page": 1,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:DOC",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:CRATE",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_300dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:DOC",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:CRATE",
+            "PSSPEC:MEGA"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSSPEC:XS",
+            "PSSPEC:S",
+            "PSSPEC:BAG",
+            "PSSPEC:M",
+            "PSSPEC:DOC",
+            "PSSPEC:L",
+            "PSSPEC:XL",
+            "PSSPEC:XXL",
+            "PSSPEC:CRATE",
+            "PSSPEC:MEGA"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        },
+        {
+          "page": 2,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY",
+            "PSLABEL:SIGN",
+            "PSLABEL:SECURITY",
+            "PSLABEL:SHOCK",
+            "PSLABEL:INSURE"
+          ],
+          "decoded_300dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY",
+            "PSLABEL:SIGN",
+            "PSLABEL:SECURITY",
+            "PSLABEL:SHOCK",
+            "PSLABEL:INSURE"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSLABEL:ELEC",
+            "PSLABEL:FRAGILE",
+            "PSLABEL:FLAMMABLE",
+            "PSLABEL:BATTERY",
+            "PSLABEL:LIQUID",
+            "PSLABEL:VALUABLE",
+            "PSLABEL:HEAVY",
+            "PSLABEL:ORIENT",
+            "PSLABEL:COLD",
+            "PSLABEL:DRY",
+            "PSLABEL:NOSTACK",
+            "PSLABEL:PRIORITY",
+            "PSLABEL:SIGN",
+            "PSLABEL:SECURITY",
+            "PSLABEL:SHOCK",
+            "PSLABEL:INSURE"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        },
+        {
+          "page": 3,
+          "raster_px_300dpi": [
+            2481,
+            3508
+          ],
+          "expected": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_300dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "decoded_formats": [
+            "Code 128"
+          ],
+          "decoded_200dpi": [
+            "PSNUM:0",
+            "PSNUM:1",
+            "PSNUM:2",
+            "PSNUM:3",
+            "PSNUM:4",
+            "PSNUM:5",
+            "PSNUM:6",
+            "PSNUM:7",
+            "PSNUM:8",
+            "PSNUM:9"
+          ],
+          "exact_match_300dpi": true,
+          "exact_match_200dpi": true,
+          "all_code128": true
+        }
+      ]
+    }
+  },
+  "previews": {
+    "preview-specs.png": {
+      "kit": "basic",
+      "kind": "specs",
+      "source_pdf": "packaging-specs.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 218005,
+      "mean_luma": 177.72,
+      "std_luma": 103.84,
+      "non_paper_fraction": 0.783,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 205,
+      "expected_barcodes": 6,
+      "decode_at_preview_scale": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-labels.png": {
+      "kit": "basic",
+      "kind": "labels",
+      "source_pdf": "labels.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 336080,
+      "mean_luma": 182.89,
+      "std_luma": 84.5,
+      "non_paper_fraction": 0.7841,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 320,
+      "expected_barcodes": 8,
+      "decode_at_preview_scale": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-numeric.png": {
+      "kit": "basic",
+      "kind": "numeric",
+      "source_pdf": "numeric-cards.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 247998,
+      "mean_luma": 188.79,
+      "std_luma": 97.18,
+      "non_paper_fraction": 0.773,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 209,
+      "expected_barcodes": 10,
+      "decode_at_preview_scale": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-advanced-specs.png": {
+      "kit": "advanced",
+      "kind": "specs",
+      "source_pdf": "advanced-packaging-specs.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 285905,
+      "mean_luma": 174.39,
+      "std_luma": 104.1,
+      "non_paper_fraction": 0.7729,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 218,
+      "expected_barcodes": 8,
+      "decode_at_preview_scale": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:MEGA"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-advanced-labels.png": {
+      "kit": "advanced",
+      "kind": "labels",
+      "source_pdf": "advanced-labels.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 408328,
+      "mean_luma": 187.13,
+      "std_luma": 83.48,
+      "non_paper_fraction": 0.7634,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 351,
+      "expected_barcodes": 12,
+      "decode_at_preview_scale": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-advanced-numeric.png": {
+      "kit": "advanced",
+      "kind": "numeric",
+      "source_pdf": "advanced-numeric-cards.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 253812,
+      "mean_luma": 188.67,
+      "std_luma": 97.17,
+      "non_paper_fraction": 0.7729,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 217,
+      "expected_barcodes": 10,
+      "decode_at_preview_scale": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-master-specs.png": {
+      "kit": "master",
+      "kind": "specs",
+      "source_pdf": "master-packaging-specs.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 326626,
+      "mean_luma": 174.07,
+      "std_luma": 103.8,
+      "non_paper_fraction": 0.7701,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 270,
+      "expected_barcodes": 10,
+      "decode_at_preview_scale": [
+        "PSSPEC:XS",
+        "PSSPEC:S",
+        "PSSPEC:BAG",
+        "PSSPEC:M",
+        "PSSPEC:DOC",
+        "PSSPEC:L",
+        "PSSPEC:XL",
+        "PSSPEC:XXL",
+        "PSSPEC:CRATE",
+        "PSSPEC:MEGA"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-master-labels.png": {
+      "kit": "master",
+      "kind": "labels",
+      "source_pdf": "master-labels.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 441798,
+      "mean_luma": 186.62,
+      "std_luma": 85.02,
+      "non_paper_fraction": 0.7584,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 360,
+      "expected_barcodes": 16,
+      "decode_at_preview_scale": [
+        "PSLABEL:ELEC",
+        "PSLABEL:FRAGILE",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:BATTERY",
+        "PSLABEL:LIQUID",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:HEAVY",
+        "PSLABEL:ORIENT",
+        "PSLABEL:COLD",
+        "PSLABEL:DRY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SHOCK",
+        "PSLABEL:INSURE"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    },
+    "preview-master-numeric.png": {
+      "kit": "master",
+      "kind": "numeric",
+      "source_pdf": "master-numeric-cards.pdf",
+      "width": 1320,
+      "height": 1867,
+      "bytes": 252729,
+      "mean_luma": 188.68,
+      "std_luma": 97.17,
+      "non_paper_fraction": 0.7729,
+      "ink_bbox_mm": [
+        9.86,
+        9.86,
+        200.14,
+        287.16
+      ],
+      "ink_inside_margins": true,
+      "distinct_colors_sampled": 216,
+      "expected_barcodes": 10,
+      "decode_at_preview_scale": [
+        "PSNUM:0",
+        "PSNUM:1",
+        "PSNUM:2",
+        "PSNUM:3",
+        "PSNUM:4",
+        "PSNUM:5",
+        "PSNUM:6",
+        "PSNUM:7",
+        "PSNUM:8",
+        "PSNUM:9"
+      ],
+      "preview_decode_all_ok": true,
+      "preview_width_ok": true,
+      "non_blank": true
+    }
+  },
+  "camera_simulation": {
+    "packaging-specs.pdf": {
+      "kit": "basic",
+      "kind": "specs",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 6,
+      "decoded_count": 6,
+      "decoded": [
+        "PSSPEC:S",
+        "PSSPEC:XS",
+        "PSSPEC:L",
+        "PSSPEC:M",
+        "PSSPEC:XXL",
+        "PSSPEC:XL"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "labels.pdf": {
+      "kit": "basic",
+      "kind": "labels",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 8,
+      "decoded_count": 8,
+      "decoded": [
+        "PSLABEL:FRAGILE",
+        "PSLABEL:ELEC",
+        "PSLABEL:BATTERY",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:LIQUID",
+        "PSLABEL:ORIENT",
+        "PSLABEL:HEAVY"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "numeric-cards.pdf": {
+      "kit": "basic",
+      "kind": "numeric",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 10,
+      "decoded_count": 10,
+      "decoded": [
+        "PSNUM:1",
+        "PSNUM:0",
+        "PSNUM:3",
+        "PSNUM:2",
+        "PSNUM:5",
+        "PSNUM:4",
+        "PSNUM:7",
+        "PSNUM:6",
+        "PSNUM:9",
+        "PSNUM:8"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "advanced-packaging-specs.pdf": {
+      "kit": "advanced",
+      "kind": "specs",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 8,
+      "decoded_count": 8,
+      "decoded": [
+        "PSSPEC:S",
+        "PSSPEC:XS",
+        "PSSPEC:M",
+        "PSSPEC:BAG",
+        "PSSPEC:XL",
+        "PSSPEC:L",
+        "PSSPEC:MEGA",
+        "PSSPEC:XXL"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "advanced-labels.pdf": {
+      "kit": "advanced",
+      "kind": "labels",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 12,
+      "decoded_count": 12,
+      "decoded": [
+        "PSLABEL:FRAGILE",
+        "PSLABEL:ELEC",
+        "PSLABEL:BATTERY",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:LIQUID",
+        "PSLABEL:ORIENT",
+        "PSLABEL:HEAVY",
+        "PSLABEL:DRY",
+        "PSLABEL:COLD",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:NOSTACK"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "advanced-numeric-cards.pdf": {
+      "kit": "advanced",
+      "kind": "numeric",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 10,
+      "decoded_count": 10,
+      "decoded": [
+        "PSNUM:1",
+        "PSNUM:0",
+        "PSNUM:3",
+        "PSNUM:2",
+        "PSNUM:5",
+        "PSNUM:4",
+        "PSNUM:7",
+        "PSNUM:6",
+        "PSNUM:9",
+        "PSNUM:8"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "master-packaging-specs.pdf": {
+      "kit": "master",
+      "kind": "specs",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 10,
+      "decoded_count": 10,
+      "decoded": [
+        "PSSPEC:S",
+        "PSSPEC:XS",
+        "PSSPEC:M",
+        "PSSPEC:BAG",
+        "PSSPEC:L",
+        "PSSPEC:DOC",
+        "PSSPEC:XXL",
+        "PSSPEC:XL",
+        "PSSPEC:MEGA",
+        "PSSPEC:CRATE"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "master-labels.pdf": {
+      "kit": "master",
+      "kind": "labels",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 16,
+      "decoded_count": 16,
+      "decoded": [
+        "PSLABEL:FRAGILE",
+        "PSLABEL:ELEC",
+        "PSLABEL:BATTERY",
+        "PSLABEL:FLAMMABLE",
+        "PSLABEL:VALUABLE",
+        "PSLABEL:LIQUID",
+        "PSLABEL:ORIENT",
+        "PSLABEL:HEAVY",
+        "PSLABEL:DRY",
+        "PSLABEL:COLD",
+        "PSLABEL:PRIORITY",
+        "PSLABEL:NOSTACK",
+        "PSLABEL:SECURITY",
+        "PSLABEL:SIGN",
+        "PSLABEL:INSURE",
+        "PSLABEL:SHOCK"
+      ],
+      "all_decoded": true,
+      "missing": []
+    },
+    "master-numeric-cards.pdf": {
+      "kit": "master",
+      "kind": "numeric",
+      "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
+      "expected_count": 10,
+      "decoded_count": 10,
+      "decoded": [
+        "PSNUM:1",
+        "PSNUM:0",
+        "PSNUM:3",
+        "PSNUM:2",
+        "PSNUM:5",
+        "PSNUM:4",
+        "PSNUM:7",
+        "PSNUM:6",
+        "PSNUM:9",
+        "PSNUM:8"
+      ],
+      "all_decoded": true,
+      "missing": []
+    }
+  },
+  "failures": [],
+  "all_passed": true,
+  "elapsed_seconds": 34.4
+}

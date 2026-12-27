@@ -1,0 +1,402 @@
+{
+  "passed": 79,
+  "total": 79,
+  "failed": [],
+  "all": [
+    {
+      "name": "真实登录 admin 并跳转 /PackSort/Admin",
+      "ok": true,
+      "detail": "http://localhost:5088/PackSort/Admin"
+    },
+    {
+      "name": "Admin 标题/管理员身份",
+      "ok": true,
+      "detail": "规则配置 · 运营控制台 | AURORA PACKFLOW / admin"
+    },
+    {
+      "name": "Admin 表单可见、无错误/无权限态",
+      "ok": true,
+      "detail": "[false,true,true]"
+    },
+    {
+      "name": "10 档计件默认值与顺序",
+      "ok": true,
+      "detail": "{\"pieceRateXS\":\"4.00\",\"pieceRateS\":\"5.00\",\"pieceRateM\":\"6.00\",\"pieceRateL\":\"7.50\",\"pieceRateXL\":\"9.00\",\"pieceRateXXL\":\"12.00\",\"pieceRateBAG\":\"4.50\",\"pieceRateDOC\":\"5.50\",\"pieceRateCRATE\":\"14.00\",\"pieceRateMEGA\":\"16.00\"}"
+    },
+    {
+      "name": "5 项扣款默认值",
+      "ok": true,
+      "detail": "{\"penaltyWrongCode\":\"1.00\",\"penaltyWrongSpec\":\"2.00\",\"penaltyWrongLabel\":\"1.50\",\"penaltyWrongOrder\":\"2.00\",\"penaltyWrongQty\":\"1.00\"}"
+    },
+    {
+      "name": "ordersPerRound 默认 6",
+      "ok": true,
+      "detail": "6 / 6"
+    },
+    {
+      "name": "总览：10 档平均 ¥8.35",
+      "ok": true,
+      "detail": "8.35"
+    },
+    {
+      "name": "总览：最高单次扣款 ¥2.00",
+      "ok": true,
+      "detail": "2.00"
+    },
+    {
+      "name": "总览：五项扣款合计 ¥7.50",
+      "ok": true,
+      "detail": "7.50"
+    },
+    {
+      "name": "难度说明含 基础×1.0 / 进阶×1.25 / 大师×1.5",
+      "ok": true,
+      "detail": "DIFFICULTY & PENALTY MULTIPLIER 难度与扣款系数 计件单价三档通用、不乘系数；违规扣款按基础值乘以难度系数，四舍五入保留两位小数。管理员可预览全部难度；普通账号完成上一难度任意一局后，解锁下一难度。 实际扣款 = 基础扣款 × 难度系数 L1 基础班 FOUNDATION · 入门带教 ×1.0 推荐箱型带教，先把接单、判箱、贴"
+    },
+    {
+      "name": "速算默认：M×6 单 = 36.00，扣 2.00，净 34.00",
+      "ok": true,
+      "detail": "36.00 / 2.00 / 34.00 / 6"
+    },
+    {
+      "name": "初载无脏标、保存禁用、已同步",
+      "ok": true,
+      "detail": "[\"side-tag\",\"已保存\",true,\"已同步\"]"
+    },
+    {
+      "name": "速算·进阶：8 单，毛 48.00，扣 2.50，净 45.50",
+      "ok": true,
+      "detail": "{\"o\":\"8\",\"g\":\"48.00\",\"p\":\"2.50\",\"n\":\"45.50\",\"f\":\"基础扣款 ¥2.00 × 1.25 = ¥2.50\",\"t\":\"进阶班 ×1.25\",\"note\":\"净额只扣除一次「扫错规格」（已按所选难度系数换算），未计其他违规、奖励或评级加成；实际以对局结算页为准。\",\"grossFormula\":\"¥6.00 / 件 × 8 单 = ¥48.00（进阶班每局 8 单）\"}"
+    },
+    {
+      "name": "速算·进阶：扣款公式含 ×1.25 与 2.50",
+      "ok": true,
+      "detail": "基础扣款 ¥2.00 × 1.25 = ¥2.50 | 进阶班 ×1.25"
+    },
+    {
+      "name": "速算·大师：10 单，毛 60.00，扣 3.00，净 57.00",
+      "ok": true,
+      "detail": "{\"o\":\"10\",\"g\":\"60.00\",\"p\":\"3.00\",\"n\":\"57.00\",\"f\":\"基础扣款 ¥2.00 × 1.5 = ¥3.00\",\"t\":\"大师班 ×1.5\",\"note\":\"净额只扣除一次「扫错规格」（已按所选难度系数换算），未计其他违规、奖励或评级加成；实际以对局结算页为准。\",\"grossFormula\":\"¥6.00 / 件 × 10 单 = ¥60.00（大师班每局 10 单）\"}"
+    },
+    {
+      "name": "速算·大师：扣款公式含 ×1.5 与 3.00",
+      "ok": true,
+      "detail": "基础扣款 ¥2.00 × 1.5 = ¥3.00 | 大师班 ×1.5"
+    },
+    {
+      "name": "速算·大师+BAG：4.50×10=45.00，扣 3.00，净 42.00",
+      "ok": true,
+      "detail": "{\"g\":\"45.00\",\"p\":\"3.00\",\"n\":\"42.00\",\"o\":\"10\",\"tier\":\"软包 BAG\",\"f\":\"¥4.50 / 件 × 10 单 = ¥45.00（大师班每局 10 单）\"}"
+    },
+    {
+      "name": "修改 BAG → 标脏、保存按钮可用、总览平均联动",
+      "ok": true,
+      "detail": "{\"dis\":false,\"tagClass\":\"side-tag is-dirty\",\"dirtyText\":\"有未保存的更改\",\"avg\":\"8.43\",\"bag\":\"5.25\",\"bar\":\"save-bar is-dirty\"}"
+    },
+    {
+      "name": "CRATE=1000 → 行内报错 + 表单提示 + toast，未发请求",
+      "ok": true,
+      "detail": "{\"err\":\"金额需在 ¥0.00 – ¥999.00 之间\",\"alertShown\":true,\"toast\":\"有 1 项内容需要修正 请检查标红的字段后再保存。\",\"posts\":0}"
+    },
+    {
+      "name": "CRATE=14.123 → 三位小数被拦截",
+      "ok": true,
+      "detail": "{\"err\":\"最多保留两位小数（如 6.50）\",\"errHidden\":false,\"toast\":\"有 1 项内容需要修正 请检查标红的字段后再保存。 有 1 项内容需要修正 请检查标红的字段后再保存。\"}"
+    },
+    {
+      "name": "修正 CRATE=14 → 错误清除、保存恢复可用",
+      "ok": true,
+      "detail": "{\"errHidden\":true,\"alertHidden\":false,\"saveDisabled\":false}"
+    },
+    {
+      "name": "订单数 stepper 6→8：档位 8/10/12、速算 8 单",
+      "ok": true,
+      "detail": "{\"v\":\"8\",\"tiers\":[\"8\",\"10\",\"12\"],\"calcOrders\":\"8\",\"gross\":\"48.00\",\"example\":\"¥48.00\"}"
+    },
+    {
+      "name": "订单数帮助文案说明进阶 +2 / 大师 +4",
+      "ok": true,
+      "detail": "此处只设置基础班每局订单数（4–8 的整数）；进阶班自动 +2 单、大师班自动 +4 单。当前设置下：基础班 8 单 → 进阶班 10 单 / 大师班 12 单；基础班完成一局全为 M 中号的计件收入约 ¥48.00（未计扣款）。"
+    },
+    {
+      "name": "订单数 8→7：档位 7/9/11、速算 42.00",
+      "ok": true,
+      "detail": "{\"v\":\"7\",\"txt\":\"7\",\"example\":\"¥42.00\",\"tiers\":[\"7\",\"9\",\"11\"],\"calcOrders\":\"7\",\"calcGross\":\"42.00\"}"
+    },
+    {
+      "name": "保存成功且进入已同步态",
+      "ok": true,
+      "detail": "{\"saved\":true,\"sync\":\"已同步\"}"
+    },
+    {
+      "name": "POST /settings 返回 200",
+      "ok": true,
+      "detail": "[{\"type\":\"res\",\"url\":\"/PackSort/api/settings\",\"status\":200,\"mime\":\"application/json\"}]"
+    },
+    {
+      "name": "POST payload 恰含 16 个必填字段且值正确",
+      "ok": true,
+      "detail": "{\"pieceRateXS\":4,\"pieceRateS\":5,\"pieceRateM\":6,\"pieceRateL\":7.5,\"pieceRateXL\":9,\"pieceRateXXL\":12,\"pieceRateBAG\":5.25,\"pieceRateDOC\":5.5,\"pieceRateCRATE\":14,\"pieceRateMEGA\":16,\"penaltyWrongCode\":1,\"penaltyWrongSpec\":2,\"penaltyWrongLabel\":1.5,\"penaltyWrongOrder\":2,\"penaltyWrongQty\":1,\"ordersPerRound\":7}"
+    },
+    {
+      "name": "保存后表单=返回值：BAG 5.25 / orders 7",
+      "ok": true,
+      "detail": "5.25/7"
+    },
+    {
+      "name": "保存后清除脏标、禁用保存、审计信息更新为 admin",
+      "ok": true,
+      "detail": "{\"by\":\"admin\",\"summaryBy\":\"admin\",\"at\":\"2026-12-27 13:53\",\"tagClass\":\"side-tag\",\"dirtyText\":\"已保存\",\"dis\":true}"
+    },
+    {
+      "name": "保存后 toast 成功反馈",
+      "ok": true,
+      "detail": "有 1 项内容需要修正 请检查标红的字段后再保存。 有 1 项内容需要修正 请检查标红的字段后再保存。 规则已保存 计费规则已保存，新设置将在下一局生效。"
+    },
+    {
+      "name": "overview 已持久化：BAG 5.25 / orders 7 / updatedBy admin",
+      "ok": true,
+      "detail": "{\"bag\":5.25,\"orders\":7,\"by\":\"admin\",\"at\":\"2026-12-27T05:53:12.2143334\"}"
+    },
+    {
+      "name": "overview.difficulties orderCount 随基础单数联动（7/9/11）",
+      "ok": true,
+      "detail": "basic:7,advanced:9,master:11"
+    },
+    {
+      "name": "Print 同步到保存后的费率：BAG ¥5.25",
+      "ok": true,
+      "detail": "5.25 | ok"
+    },
+    {
+      "name": "Print 订单档位随基础 7 联动：基础 7 / 进阶 9 / 大师 11",
+      "ok": true,
+      "detail": "{\"basic\":[\"7\"],\"advanced\":[\"9\"],\"master\":[\"11\"]}"
+    },
+    {
+      "name": "Print 更新人/更新时间同步 admin",
+      "ok": true,
+      "detail": "admin / 2026-12-27 05:53"
+    },
+    {
+      "name": "Print 管理员可见“前往规则配置”",
+      "ok": true,
+      "detail": "[false,true]"
+    },
+    {
+      "name": "返回 Admin 显示已保存值 BAG 5.25 / orders 7 且非脏",
+      "ok": true,
+      "detail": "{\"bag\":\"5.25\",\"orders\":\"7\",\"tagClass\":\"side-tag\",\"dirtyText\":\"已保存\"}"
+    },
+    {
+      "name": "点击重置 → 确认弹窗打开，含默认值摘要",
+      "ok": true,
+      "detail": "RESET TO DEFAULTS 恢复默认计费规则？ 这会把 10 项计件单价、5 项违规扣款基础金额与基础班每局订单数全部恢复为系统默认标准，并立即保存、对下一局生效。 计件单价（元 / 件） 基础六档 ¥4.00 / 5.00 / 6.00 / 7.50 / 9.00 / 12.00；新增四档 BAG ¥4.50 · DOC ¥5.50 · CRATE ¥14.00 · MEGA ¥16.0"
+    },
+    {
+      "name": "重置成功：弹窗关闭、表单回填默认（BAG 4.50 / orders 6）",
+      "ok": true,
+      "detail": "{\"resetOk\":true,\"bag\":\"4.50\",\"orders\":\"6\"}"
+    },
+    {
+      "name": "POST /settings/reset 返回 200",
+      "ok": true,
+      "detail": "[{\"type\":\"req\",\"url\":\"/PackSort/api/settings/reset\",\"method\":\"POST\",\"body\":\"{}\"},{\"type\":\"res\",\"url\":\"/PackSort/api/settings/reset\",\"status\":200,\"mime\":\"application/json\"}]"
+    },
+    {
+      "name": "重置后 UI：10 档 + 5 扣款 + 订单数全部回默认",
+      "ok": true,
+      "detail": "{\"bag\":\"4.50\",\"crate\":\"14.00\",\"mega\":\"16.00\",\"orders\":\"6\",\"tagClass\":\"side-tag\",\"dirtyText\":\"已保存\"}"
+    },
+    {
+      "name": "重置后审计信息为 admin、toast 反馈",
+      "ok": true,
+      "detail": "{\"by\":\"admin\",\"at\":\"2026-12-27 13:53\",\"toast\":\"已恢复默认规则 已恢复默认计费规则（仅对下一局生效）。\"}"
+    },
+    {
+      "name": "overview 持久化恢复默认（16 字段全等）",
+      "ok": true,
+      "detail": "all equal"
+    },
+    {
+      "name": "overview.difficulties 默认 orderCount 恢复 6/8/10",
+      "ok": true,
+      "detail": "basic:6,advanced:8,master:10"
+    },
+    {
+      "name": "Print 10 档计件 + 5 项扣款金额全部动态正确（15 行）",
+      "ok": true,
+      "detail": "15 rows OK"
+    },
+    {
+      "name": "Print 订单档位 6/8/10（重置后）",
+      "ok": true,
+      "detail": "{\"basic\":[\"6\"],\"advanced\":[\"8\"],\"master\":[\"10\"]}"
+    },
+    {
+      "name": "Print 难度扣款系数：基础 ¥2.00 / 进阶 ¥2.50 / 大师 ¥3.00",
+      "ok": true,
+      "detail": "{\"base\":\"2.00\",\"coef\":{\"basic\":\"2.00\",\"advanced\":\"2.50\",\"master\":\"3.00\"},\"mult\":{\"basic\":\"1.0\",\"advanced\":\"1.25\",\"master\":\"1.5\"}}"
+    },
+    {
+      "name": "Print 费率区含 10 档中文名（软包/文件封/加固木箱/巨无霸托盘箱）",
+      "ok": true,
+      "detail": "2019 chars"
+    },
+    {
+      "name": "三档 kit 容器 = 3",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "默认显示基础班面板，另两档隐藏",
+      "ok": true,
+      "detail": "{\"b\":\"block\",\"a\":\"none\",\"m\":\"none\",\"bs\":\"true\",\"tablist\":true}"
+    },
+    {
+      "name": "基础班：6 规格 / 8 标签 / 10 数字 / 3 预览 / 9 链接（5 下载）",
+      "ok": true,
+      "detail": "{\"specs\":6,\"labels\":8,\"digits\":10,\"imgs\":[\"1320x1867\",\"1320x1867\",\"1320x1867\"],\"anchors\":9}"
+    },
+    {
+      "name": "基础班文案：24 码 / XS–XXL / ORIENT",
+      "ok": true,
+      "detail": "L1 基础班 · FOUNDATION / 入门带教 基础班物料包 入门带教 · 推荐箱型带教 系统会标出推荐箱型与理由；先把接单、判箱、贴标、数字确认的完整链路走顺。本班含 6 种规格 · 8 种标"
+    },
+    {
+      "name": "点击进阶 tab 切换面板与 aria-selected",
+      "ok": true,
+      "detail": "{\"b\":\"none\",\"a\":\"block\",\"m\":\"none\",\"as\":\"true\",\"bs\":\"false\",\"live\":\"已切换到进阶班物料包（L2 · 自主判箱）。\"}"
+    },
+    {
+      "name": "进阶班：8 规格 / 12 标签 / 10 数字 / 3 预览 / 9 链接，30 码/BAG/MEGA/COLD/PRIORITY",
+      "ok": true,
+      "detail": "{\"specs\":8,\"labels\":12,\"digits\":10,\"imgs\":[\"1320x1867\",\"1320x1867\",\"1320x1867\"],\"anchors\":9,\"pdfs\":[\"/pack-sort/print/advanced-all-in-one.pdf\",\"/pack-sort/print/advanced-packaging-specs.pdf\",\"/pack-sort/print/advanced-labels.pdf\",\"/pack-sort/print/advanced-numeric-cards.pdf\"]}"
+    },
+    {
+      "name": "点击大师 tab 切换面板",
+      "ok": true,
+      "detail": "{\"b\":\"none\",\"a\":\"none\",\"m\":\"block\",\"ms\":\"true\",\"live\":\"已切换到大师班物料包（L3 · 盲判多码）。\"}"
+    },
+    {
+      "name": "大师班：10 规格 / 16 标签 / 10 数字 / 3 预览 / 9 链接，36 码/全部新代码",
+      "ok": true,
+      "detail": "{\"specs\":10,\"labels\":16,\"digits\":10,\"imgs\":[\"1320x1867\",\"1320x1867\",\"1320x1867\"],\"anchors\":9,\"pdfs\":[\"/pack-sort/print/master-all-in-one.pdf\",\"/pack-sort/print/master-packaging-specs.pdf\",\"/pack-sort/print/master-labels.pdf\",\"/pack-sort/print/master-numeric-cards.pdf\"]}"
+    },
+    {
+      "name": "三档共 12 个不同 PDF 链接，均为绝对路径 /pack-sort/print/*.pdf",
+      "ok": true,
+      "detail": "/pack-sort/print/all-in-one.pdf,/pack-sort/print/packaging-specs.pdf,/pack-sort/print/labels.pdf,/pack-sort/print/numeric-cards.pdf,/pack-sort/print/advanced-all-in-one.pdf,/pack-sort/print/advanced-packaging-specs.pdf,/pack-sort/print/advanced-labels.pdf,/pack-sort/print/advanced-numeric-cards.pdf,/pack-sort/print/master-all-in-one.pdf,/pack-sort/print/master-packaging-specs.pdf,/pack-sort/print/master-labels.pdf,/pack-sort/print/master-numeric-cards.pdf"
+    },
+    {
+      "name": "PDF 链接新窗口 + noopener + download 仅下载按钮",
+      "ok": true,
+      "detail": "download=15"
+    },
+    {
+      "name": "页面无原始码明文（HTML/文本/属性均无 PSSPEC:/PSLABEL:/PSNUM:/PSORD:）",
+      "ok": true,
+      "detail": "{\"rawHtml\":false,\"rawText\":false,\"attrs\":false}"
+    },
+    {
+      "name": "三档共 9 张预览图，全部 1320×1867 且 src 唯一",
+      "ok": true,
+      "detail": "/pack-sort/print/preview-specs.png,/pack-sort/print/preview-labels.png,/pack-sort/print/preview-numeric.png,/pack-sort/print/preview-advanced-specs.png,/pack-sort/print/preview-advanced-labels.png,/pack-sort/print/preview-advanced-numeric.png,/pack-sort/print/preview-master-specs.png,/pack-sort/print/preview-master-labels.png,/pack-sort/print/preview-master-numeric.png"
+    },
+    {
+      "name": "大师班标签预览 → 灯箱打开，标题/图片/PDF/单页计数正确",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"大师班 · 运输标签贴纸\",\"eyebrow\":\"L3 · SHIPPING LABELS\",\"src\":\"/pack-sort/print/preview-master-labels.png\",\"nw\":1320,\"count\":\"单页 · A4 纵向\",\"pdf\":\"/pack-sort/print/master-labels.pdf\",\"prevDisp\":\"none\",\"nextDisp\":\"none\",\"dots\":1,\"scrollCls\":\"lb-scroll\",\"active\":\"lbClose\"}"
+    },
+    {
+      "name": "灯箱放大：is-zoomed + aria-pressed + 可横向滚动",
+      "ok": true,
+      "detail": "{\"zoom\":true,\"pressed\":\"true\",\"sw\":1328,\"cw\":1158}"
+    },
+    {
+      "name": "灯箱还原：取消 is-zoomed",
+      "ok": true,
+      "detail": "{\"zoom\":false,\"pressed\":\"false\"}"
+    },
+    {
+      "name": "点击关闭按钮 → 灯箱关闭",
+      "ok": true,
+      "detail": "open=false"
+    },
+    {
+      "name": "基础班规格预览灯箱：单页计数 + preview-specs.png",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"基础班 · 包装规格卡\",\"count\":\"单页 · A4 纵向\",\"src\":\"/pack-sort/print/preview-specs.png\"}"
+    },
+    {
+      "name": "Esc 关闭灯箱并归还焦点到预览按钮",
+      "ok": true,
+      "detail": "{\"open\":false,\"active\":\"preview-btn\"}"
+    },
+    {
+      "name": "打印提示条初始可见且含 A4/100% 说明",
+      "ok": true,
+      "detail": "打印前 30 秒 用 A4 纸、彩色打印，缩放务必选择「实际大小 100%」——不要选「适合页面 / 缩小以适应」，否则条码会被压密而扫不出。打印后沿虚线裁切；本页只是索引与速查卡，三档物料请到下方选定班级后分别打印三张 PDF，或直接下载本班 3 页合集。"
+    },
+    {
+      "name": "点击关闭提示条 → 隐藏并写入 localStorage",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"ls\":\"ps-print-notice-v4\"}"
+    },
+    {
+      "name": "刷新后提示条保持已关闭（localStorage）",
+      "ok": true,
+      "detail": "hidden=true"
+    },
+    {
+      "name": "12 个 PDF + 9 张 PNG 全部 HTTP 200 且体积正常",
+      "ok": true,
+      "detail": "packaging-specs.pdf:137945 labels.pdf:120536 numeric-cards.pdf:105970 all-in-one.pdf:205560 advanced-packaging-specs.pdf:147979 advanced-labels.pdf:133407 advanced-numeric-cards.pdf:108074 advanced-all-in-one.pdf:227748 master-packaging-specs.pdf:155282 master-labels.pdf:144885 master-numeric-cards.pdf:107806 master-all-in-one.pdf:249976 preview-specs.png:218005 preview-labels.png:336080 preview-numeric.png:247998 preview-advanced-specs.png:285905 preview-advanced-labels.png:408328 preview-advan"
+    },
+    {
+      "name": "Print 390px：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":390,\"sw\":390,\"wide\":[]}"
+    },
+    {
+      "name": "Print 390px 进阶面板：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":390,\"sw\":390,\"wide\":[]}"
+    },
+    {
+      "name": "Print 390px 大师面板：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":390,\"sw\":390,\"wide\":[]}"
+    },
+    {
+      "name": "Print 360px：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":360,\"sw\":360,\"wide\":[]}"
+    },
+    {
+      "name": "Print 320px：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":320,\"sw\":320,\"wide\":[]}"
+    },
+    {
+      "name": "Admin 390px：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":390,\"sw\":390,\"wide\":[]}"
+    },
+    {
+      "name": "Admin 360px：无横向溢出",
+      "ok": true,
+      "detail": "{\"iw\":360,\"sw\":360,\"wide\":[]}"
+    },
+    {
+      "name": "打印模式：隐藏顶栏/标签栏/提示条/设备/页脚，保留费率与物料",
+      "ok": true,
+      "detail": "{\"topbar\":\"none\",\"tablist\":\"none\",\"notice\":\"none\",\"hero\":\"grid\",\"ribbon\":\"none\",\"pBasic\":\"block\",\"pAdv\":\"none\",\"pMaster\":\"none\",\"allVisible\":1,\"cardsShown\":9,\"rates\":\"block\",\"ratesNotice\":\"none\",\"guide\":\"block\",\"devices\":\"none\",\"footer\":\"none\",\"kicker\":\"block\",\"kitMeta\":\"none\",\"kitActions\":\"none\",\"guideVisible\":4}"
+    },
+    {
+      "name": "打印为真实 PDF 且页数合理（2–16 页）",
+      "ok": true,
+      "detail": "pages=5 bytes=1923633"
+    }
+  ]
+}

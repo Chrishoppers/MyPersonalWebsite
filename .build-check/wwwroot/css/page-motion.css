@@ -1,0 +1,253 @@
+/* ==========================================================================
+   CHRIS HOPPER · BETWEEN PAGES / 下一幕
+   A small blue-hour interstitial for real page-to-page navigation.
+   It never fakes a progress percentage: the line is a calm, endless sweep
+   and the destination reveals as soon as the document is actually ready.
+   ========================================================================== */
+
+.ch-route {
+    --ch-route-ease: cubic-bezier(.22, 1, .36, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 10090;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    color: #eef7ff;
+    background:
+        radial-gradient(ellipse 58% 52% at 50% 46%, rgba(37, 111, 231, .25) 0%, rgba(20, 71, 161, .16) 38%, rgba(4, 13, 34, 0) 74%),
+        radial-gradient(ellipse 44% 56% at 88% 8%, rgba(85, 74, 213, .16) 0%, rgba(19, 39, 113, 0) 74%),
+        linear-gradient(135deg, #02060f 0%, #050d22 38%, #07152c 64%, #040a19 100%);
+    font-family: "Manrope", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity .26s ease, visibility 0s linear .26s;
+}
+
+html.ch-route-arriving .ch-route,
+.ch-route.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .24s ease;
+}
+
+html.ch-route-arriving { background: #030817; }
+html.ch-route-arriving body { overflow: hidden !important; }
+html.ch-route-arriving .ch-route { pointer-events: auto; }
+
+.ch-route.is-out {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .52s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .52s;
+}
+
+/* fine dust, barely there */
+.ch-route__dust {
+    position: absolute;
+    inset: -8%;
+    z-index: -1;
+    opacity: .6;
+    background-image:
+        radial-gradient(circle at 12% 23%, rgba(198, 232, 255, .75) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 72% 15%, rgba(166, 217, 255, .62) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 43% 71%, rgba(177, 225, 255, .48) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 86% 78%, rgba(176, 215, 255, .52) 0 1.2px, transparent 1.9px),
+        radial-gradient(circle at 21% 88%, rgba(139, 211, 255, .48) 0 1.2px, transparent 1.9px);
+    background-size: 293px 311px, 419px 397px, 547px 521px, 661px 613px, 733px 709px;
+    animation: chRouteDust 28s linear infinite;
+    pointer-events: none;
+}
+
+.ch-route__inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: min(88vw, 380px);
+    margin-top: -2vh;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(10px) scale(.985);
+    transition: opacity .34s ease, transform .6s var(--ch-route-ease);
+}
+
+.ch-route.is-visible .ch-route__inner,
+html.ch-route-arriving .ch-route__inner { opacity: 1; transform: none; }
+.ch-route.is-out .ch-route__inner { opacity: 0; transform: translateY(-12px) scale(1.035); transition: opacity .4s ease, transform .52s cubic-bezier(.4, 0, .2, 1); }
+
+/* the monogram: the C draws in first, the H catches it */
+.ch-route__sigil {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 118px;
+    height: 110px;
+}
+
+.ch-route__mark {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 76px;
+    height: auto;
+    filter: drop-shadow(0 0 18px rgba(82, 164, 255, .30));
+    clip-path: inset(0 0 0 0);
+}
+
+.ch-route.is-visible .ch-route__mark,
+html.ch-route-arriving .ch-route__mark {
+    animation: chRouteMark .82s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.ch-route__orbit {
+    position: absolute;
+    z-index: 1;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    border: 1px solid rgba(126, 188, 255, .22);
+    border-left-color: rgba(157, 220, 255, .72);
+    border-bottom-color: rgba(71, 145, 255, .12);
+    transform: rotate(-26deg);
+}
+
+.ch-route__orbit::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #c2ebff;
+    box-shadow: 0 0 11px 2px rgba(103, 196, 255, .85);
+}
+
+.ch-route.is-visible .ch-route__orbit,
+html.ch-route-arriving .ch-route__orbit { animation: chRouteOrbit 5.8s linear infinite; }
+
+.ch-route__spark {
+    position: absolute;
+    z-index: 3;
+    top: 8px;
+    right: 10px;
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(140deg, #f4fcff, #8cdbff);
+    clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+    filter: drop-shadow(0 0 8px rgba(128, 211, 255, .7));
+    transform: scale(.7) rotate(-25deg);
+    opacity: .65;
+}
+
+.ch-route.is-visible .ch-route__spark,
+html.ch-route-arriving .ch-route__spark { animation: chRouteSpark 1.5s ease-in-out infinite; }
+
+.ch-route__copy { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.ch-route__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    color: rgba(163, 202, 251, .55);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .28em;
+}
+.ch-route__eyebrow i { width: 3px; height: 3px; border-radius: 50%; background: #7bccff; box-shadow: 0 0 7px rgba(106, 198, 255, .8); }
+.ch-route__title {
+    margin: 0;
+    color: #edf6ff;
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-weight: 500;
+    font-size: clamp(20px, 2.4vw, 25px);
+    letter-spacing: .12em;
+    line-height: 1.5;
+    text-shadow: 0 0 30px rgba(91, 168, 255, .22);
+}
+.ch-route__track {
+    position: relative;
+    width: min(264px, 58vw);
+    height: 1px;
+    margin: 25px auto 15px;
+    overflow: hidden;
+    background: linear-gradient(90deg, transparent, rgba(139, 193, 255, .22) 16%, rgba(139, 193, 255, .22) 84%, transparent);
+}
+.ch-route__ink {
+    position: absolute;
+    inset: -1px 0;
+    background: linear-gradient(90deg, transparent, rgba(62, 134, 255, .1) 12%, #4f9dff 48%, #bcecff 82%, #fff 100%);
+    filter: drop-shadow(0 0 6px rgba(99, 185, 255, .9));
+    transform: translateX(-108%);
+    opacity: 0;
+}
+.ch-route.is-visible .ch-route__ink,
+html.ch-route-arriving .ch-route__ink { animation: chRouteInk 1.35s cubic-bezier(.5, .05, .3, 1) infinite; opacity: 1; }
+.ch-route.is-out .ch-route__ink { opacity: 0; transition: opacity .26s ease; }
+
+.ch-route__meta {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0;
+    color: rgba(164, 196, 240, .5);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .25em;
+    white-space: nowrap;
+}
+.ch-route__dots { display: inline-flex; gap: 4px; }
+.ch-route__dots b { width: 3px; height: 3px; border-radius: 50%; background: #87caff; opacity: .28; animation: chRouteDots 1.25s ease-in-out infinite; }
+.ch-route__dots b:nth-child(2) { animation-delay: .16s; }
+.ch-route__dots b:nth-child(3) { animation-delay: .32s; }
+
+.ch-route__foot {
+    position: absolute;
+    z-index: 2;
+    left: clamp(22px, 4vw, 56px);
+    right: clamp(22px, 4vw, 56px);
+    bottom: clamp(22px, 4.2vh, 40px);
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    color: rgba(161, 195, 240, .42);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .23em;
+    white-space: nowrap;
+}
+
+@keyframes chRouteMark {
+    0% { clip-path: inset(0 100% 0 0); opacity: 0; transform: translateY(4px) scale(.94); }
+    24% { opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+}
+@keyframes chRouteOrbit { to { transform: rotate(334deg); } }
+@keyframes chRouteSpark {
+    0%, 100% { transform: scale(.62) rotate(-28deg); opacity: .35; }
+    50% { transform: scale(1.08) rotate(8deg); opacity: 1; }
+}
+@keyframes chRouteInk {
+    0% { transform: translateX(-108%); }
+    62%, 100% { transform: translateX(108%); }
+}
+@keyframes chRouteDots { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-1px); } }
+@keyframes chRouteDust { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-18px, 16px, 0); } }
+
+@media (max-width: 520px) {
+    .ch-route__foot { font-size: 8px; letter-spacing: .18em; }
+    .ch-route__foot span:last-child { display: none; }
+    .ch-route__foot { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ch-route { display: none !important; }
+}

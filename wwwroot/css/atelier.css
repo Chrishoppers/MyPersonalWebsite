@@ -860,12 +860,21 @@ html.ch-route-arriving .ch-route {
     position: relative;
     z-index: 3;
     display: block;
-    width: 94px;
+    flex: 0 0 auto;
+    width: min(42vw, 548px);
     height: auto;
+    clip-path: none;
     opacity: 0;
-    filter: drop-shadow(0 0 28px rgba(113, 190, 255, .42));
+    filter: drop-shadow(0 0 28px rgba(129, 203, 255, .42));
     transform-origin: center;
     will-change: transform, opacity, filter;
+    pointer-events: none;
+}
+.ch-route__wordmark {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
 }
 .ch-route.is-visible:not(.is-out) .ch-route__mark,
 html.ch-route-arriving .ch-route__mark {
@@ -874,10 +883,10 @@ html.ch-route-arriving .ch-route__mark {
 .ch-route.is-visible.is-out .ch-route__mark { animation: chAstralMarkOut .86s var(--ch-route-out) both; }
 
 .ch-route .ch-route__spark {
-    top: 24px;
-    right: 30px;
-    width: 20px;
-    height: 20px;
+    top: -13px;
+    right: -14px;
+    width: 22px;
+    height: 22px;
     background: linear-gradient(140deg, #fffdf2 0%, #ffe1a1 48%, #fff 100%);
     filter: drop-shadow(0 0 8px rgba(255, 223, 157, .75)) drop-shadow(0 0 18px rgba(111, 191, 255, .45));
     transform-origin: center;
@@ -1128,8 +1137,8 @@ html.ch-route-arriving .ch-route__mark {
     .ch-route__astrolabe { width: 222px; height: 222px; margin: -111px 0 0 -111px; -webkit-mask: radial-gradient(circle, transparent 0 99px, #000 100px 111px, transparent 112px); mask: radial-gradient(circle, transparent 0 99px, #000 100px 111px, transparent 112px); }
     .ch-route .ch-route__orbit { width: 140px; height: 140px; margin: -70px 0 0 -70px; }
     .ch-route__gyre { width: 188px; height: 188px; margin: -94px 0 0 -94px; }
-    .ch-route .ch-route__mark { width: 86px; }
-    .ch-route .ch-route__spark { top: 22px; right: 26px; width: 17px; height: 17px; }
+    .ch-route .ch-route__mark { width: min(86vw, 356px); }
+    .ch-route .ch-route__spark { top: -9px; right: -8px; width: 18px; height: 18px; }
     .ch-route .ch-route__title { font-size: clamp(25px, 7vw, 31px); letter-spacing: .075em; }
     .ch-route .ch-route__eyebrow { margin-bottom: 12px; }
     .ch-route .ch-route__track { width: min(274px, 72vw); margin: 21px auto 15px; }

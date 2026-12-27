@@ -5,6 +5,11 @@ using MyPersonalWebsite.Services;
 using MyPersonalWebsite.Services.Mbti;
 using MyPersonalWebsite.Hubs;
 using MyPersonalWebsite.Services.BoardGame;
+using MyPersonalWebsite.PackSort;
+using MyPersonalWebsite.PackSort.Data;
+using MyPersonalWebsite.PackSort.Hubs;
+using MyPersonalWebsite.PackSort.Services;
+using MyPersonalWebsite.PackSort.Services.Devices;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
@@ -156,6 +161,16 @@ builder.Services.AddScoped<BoardGameAiService>();
 builder.Services.AddScoped<ChatModerationService>();
 builder.Services.AddScoped<QrCodeService>();
 builder.Services.AddSingleton<Code128BarcodeService>();
+
+// ⭐ 智能包装分拣模拟（PackSort）—— 独立 SQLite + 设备适配注册表
+builder.Services.AddDbContext<PackSortDbContext>(options =>
+    options.UseSqlite($"Data Source={Path.Combine(builder.Environment.ContentRootPath, "App_Data", "packsort.db")}"));
+builder.Services.AddSingleton<IPackSortDeviceAdapter, CameraBarcodeScannerAdapter>();
+builder.Services.AddSingleton<IPackSortDeviceAdapter, KeyboardWedgeScannerAdapter>();
+builder.Services.AddSingleton<IPackSortDeviceAdapter, ManualTileScannerAdapter>();
+builder.Services.AddSingleton<IPackSortDeviceAdapter, PdfSheetPrinterAdapter>();
+builder.Services.AddSingleton<PackSortDeviceRegistry>();
+builder.Services.AddSingleton<PackSortService>();
     builder.Services.AddScoped<RegistrationPassService>();
     builder.Services.AddScoped<RegistrationPassScanService>();
 builder.Services.AddScoped<EmailVerificationService>();
@@ -253,6 +268,15 @@ using (var scope = app.Services.CreateScope())
         await LocalSchemaUpgrader.EnsureAsync(db);
         Console.WriteLine("✅ 本地扫码注册与邮箱重发数据表已就绪");
 
+        try
+        {
+            await scope.ServiceProvider.GetRequiredService<PackSortService>().InitializeAsync();
+        }
+        catch (Exception packEx)
+        {
+            Console.WriteLine($"⚠️ 智能包装分拣数据库初始化失败: {packEx.Message}");
+        }
+
         await EnsureTursoTablesAsync(dataSync);
         try
         {
@@ -326,6 +350,7 @@ app.MapHub<SolverHub>("/solverHub");
 app.MapHub<BoardGameHub>("/boardGameHub");
 app.MapHub<TicketHub>("/ticketHub");
 app.MapHub<SpyGameHub>("/spyGameHub");
+app.MapHub<PackSortHub>("/packSortHub");
 
 // ============================================================
 // ⭐ TrainTicketWeb 抢票模拟中心（整合）

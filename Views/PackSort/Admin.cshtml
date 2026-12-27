@@ -1,0 +1,706 @@
+@{
+    Layout = null;
+    var username = (ViewBag.Username as string) ?? "管理员";
+    var isAdmin = ViewBag.IsAdmin == true;
+    var avatarChar = string.IsNullOrWhiteSpace(username) ? "A" : username.Trim().Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070a10" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="AURORA PACKFLOW 运营控制台 · 规则配置：10 档箱型计件单价、违规扣款基础值与难度系数、基础班每局订单数。仅管理员可访问。" />
+    <title>规则配置 · 运营控制台 | AURORA PACKFLOW</title>
+    <link rel="stylesheet" href="/pack-sort/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/pack-sort/css/base.css" />
+    <link rel="stylesheet" href="/pack-sort/css/admin.css" />
+</head>
+<body class="admin-body">
+    <a class="skip-link" href="#adminMain">跳到主要内容</a>
+
+    <div class="ops-bg" aria-hidden="true">
+        <div class="ops-glow ops-glow-a"></div>
+        <div class="ops-glow ops-glow-b"></div>
+        <div class="ops-grid"></div>
+        <div class="ops-scanline"></div>
+    </div>
+
+    <div class="app-shell admin-shell">
+        <!-- ======================= TOPBAR ======================= -->
+        <header class="topbar admin-topbar">
+            <a class="brand" href="/PackSort" aria-label="AURORA PACKFLOW · 返回智能包装分拣模拟">
+                <span class="brand-mark" aria-hidden="true">PF</span>
+                <span class="brand-text"><strong>AURORA PACKFLOW</strong><small>智能包装分拣模拟 · OPS CONSOLE</small></span>
+            </a>
+            <span class="admin-crumb" aria-hidden="true"><i class="bi bi-chevron-right"></i><span>运营控制台</span><i class="bi bi-chevron-right"></i><b>规则配置</b></span>
+            <nav class="admin-nav" aria-label="控制台导航">
+                <a class="top-link" href="/PackSort"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>返回游戏</span></a>
+                <a class="top-link" href="/PackSort/Print"><i class="bi bi-printer" aria-hidden="true"></i><span>打印中心</span></a>
+                <span class="admin-badge" title="仅管理员可访问本页">
+                    <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                    <span class="admin-badge-text">管理员</span>
+                    <span class="admin-badge-sep" aria-hidden="true"></span>
+                    <span class="admin-badge-user"><span class="admin-avatar" aria-hidden="true">@avatarChar</span><b>@username</b></span>
+                </span>
+            </nav>
+        </header>
+
+        <main class="admin-main" id="adminMain">
+            <!-- ======================= HERO ======================= -->
+            <section class="admin-hero" aria-labelledby="adminTitle">
+                <div class="admin-hero-copy">
+                    <span class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>OPERATIONS CONSOLE · 规则配置</span>
+                    <h1 id="adminTitle">规则配置，<em>一锤定音。</em></h1>
+                    <p class="admin-hero-lead">在这里设定 <strong>10 档箱型</strong>的计件单价、<strong>5 项违规扣款</strong>的基础金额，以及<strong>基础班每局订单数</strong>。保存后，新规则从下一局开始生效，不追溯正在进行或已经结算的对局；进阶班 / 大师班自动 +2 / +4 单，违规扣款按 ×1.25 / ×1.5 的难度系数放大。玩家侧可在<a href="/PackSort/Print#rates" target="_blank" rel="noopener">打印中心 · 费率速查</a>查看当前标准。</p>
+                    <div class="admin-hero-tags">
+                        <span class="hero-tag hero-tag-lock"><i class="bi bi-shield-lock" aria-hidden="true"></i>仅管理员可访问</span>
+                        <span class="hero-tag hero-tag-amber"><i class="bi bi-lightning-charge" aria-hidden="true"></i>保存即写入 · 下一局生效</span>
+                        <span class="hero-tag"><i class="bi bi-layers" aria-hidden="true"></i>三档难度 · 扣款系数 ×1.0 / ×1.25 / ×1.5</span>
+                        <span class="hero-tag"><i class="bi bi-journal-text" aria-hidden="true"></i>自动记录更新人与更新时间</span>
+                    </div>
+                </div>
+
+                <aside class="audit-card" aria-label="配置状态摘要">
+                    <div class="audit-head">
+                        <span class="audit-eyebrow"><i class="bi bi-broadcast-pin" aria-hidden="true"></i> CONFIG STATUS</span>
+                        <span class="sync-pill" id="syncPill" data-state="loading" role="status" aria-live="polite"><span class="sync-led" aria-hidden="true"></span><span id="syncText">正在同步…</span></span>
+                    </div>
+                    <dl class="audit-rows">
+                        <div class="audit-row"><dt>当前登录</dt><dd><span class="audit-user"><span class="audit-avatar" aria-hidden="true">@avatarChar</span><b id="auditUser">@username</b></span><span class="audit-role"><i class="bi bi-shield-check" aria-hidden="true"></i>管理员</span></dd></div>
+                        <div class="audit-row"><dt>上次更新</dt><dd><b id="auditUpdatedAt" class="mono">读取中…</b></dd></div>
+                        <div class="audit-row"><dt>更新人</dt><dd><b id="auditUpdatedBy">—</b></dd></div>
+                        <div class="audit-row"><dt>生效范围</dt><dd><b>下一局开始 · 全局生效</b></dd></div>
+                    </dl>
+                    <div class="audit-foot"><i class="bi bi-info-circle" aria-hidden="true"></i><span>修改立即对全部玩家生效；三档难度共用计件价与基础扣款，进阶 / 大师按系数放大扣款。</span></div>
+                </aside>
+            </section>
+
+            <!-- ======================= 加载失败提示 ======================= -->
+            <div class="form-alert load-alert" id="loadError" role="alert" hidden>
+                <span class="form-alert-ic"><i class="bi bi-cloud-slash" aria-hidden="true"></i></span>
+                <div class="form-alert-body">
+                    <strong id="loadErrorTitle">无法读取当前规则</strong>
+                    <p id="loadErrorText">请检查网络连接后重试。</p>
+                </div>
+                <div class="form-alert-actions">
+                    <button type="button" class="btn btn-dark btn-sm" id="btnLoadRetry"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>重新读取</span></button>
+                    <a class="btn btn-ghost btn-sm" id="adminLoginLink" href="/Auth/Login?returnUrl=%2FPackSort%2FAdmin" hidden><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>去登录</span></a>
+                </div>
+            </div>
+
+            <!-- ======================= 无权限 ======================= -->
+            <section class="no-access" id="noAccess" aria-labelledby="noAccessTitle" hidden>
+                <span class="no-access-ic" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+                <span class="eyebrow">ACCESS RESTRICTED · 仅管理员</span>
+                <h2 id="noAccessTitle">当前账号无法访问规则配置</h2>
+                <p>计件单价、违规扣款与每局订单数仅对管理员开放。你的账号仍可正常使用游戏与打印中心；如需调整规则，请让管理员登录后再来。</p>
+                <div class="no-access-actions">
+                    <a class="btn btn-primary" href="/PackSort"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>返回游戏</span></a>
+                    <a class="btn btn-dark" href="/PackSort/Print"><i class="bi bi-printer" aria-hidden="true"></i><span>前往打印中心</span></a>
+                </div>
+            </section>
+
+            <!-- ======================= 主布局：表单 + 摘要 ======================= -->
+            <div class="admin-layout" id="adminLayout" aria-busy="true">
+                <!-- 加载遮罩 -->
+                <div class="form-skeleton" id="formSkeleton" role="status" aria-live="polite">
+                    <div class="skeleton-card">
+                        <span class="spinner-ring" aria-hidden="true"></span>
+                        <strong>正在读取当前计费规则…</strong>
+                        <span>同步 10 档计件单价、违规扣款与基础班每局订单数</span>
+                    </div>
+                </div>
+
+                <!-- ---------- 左：表单 ---------- -->
+                <div class="admin-form-col">
+                    <form class="settings-form" id="settingsForm" novalidate autocomplete="off">
+                        <!-- 表单级提示 -->
+                        <div class="form-alert form-alert-inline" id="formAlert" role="alert" hidden>
+                            <span class="form-alert-ic"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i></span>
+                            <div class="form-alert-body">
+                                <strong id="formAlertTitle">保存失败</strong>
+                                <p id="formAlertText"></p>
+                            </div>
+                            <div class="form-alert-actions">
+                                <a class="btn btn-ghost btn-sm" id="formAlertLogin" href="/Auth/Login?returnUrl=%2FPackSort%2FAdmin" hidden><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>重新登录</span></a>
+                                <button type="button" class="form-alert-x" id="formAlertClose" aria-label="关闭提示"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- ============ 01 计件单价 ============ -->
+                        <section class="form-group" aria-labelledby="grpPieceTitle">
+                            <header class="group-head">
+                                <div class="group-head-main">
+                                    <span class="group-no" aria-hidden="true">01</span>
+                                    <span class="group-ic" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                    <div>
+                                        <h2 class="group-title" id="grpPieceTitle">计件单价</h2>
+                                        <p class="group-sub">按完成订单所选箱型入账 · 十种箱型各自定价（基础六档 + 进阶 / 大师新增四档）</p>
+                                    </div>
+                                </div>
+                                <div class="group-meta">
+                                    <span class="unit-badge">元 / 件</span>
+                                    <span class="group-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 0–999 · 最多两位小数</span>
+                                </div>
+                            </header>
+                            <div class="edit-rows">
+                                <div class="edit-row" data-row="pieceRateXS">
+                                    <span class="edit-spec tone-pink" aria-hidden="true"><b>XS</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateXS">迷你号 <span class="latin">MINI</span></label>
+                                        <p>16 × 14 × 9 cm · 限重 0.8 kg · 三层瓦楞</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateXS" name="pieceRateXS" inputmode="decimal" step="0.01" min="0" max="999" value="4.00" data-default="4.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateXS" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateXS" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateS">
+                                    <span class="edit-spec tone-mint" aria-hidden="true"><b>S</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateS">小号 <span class="latin">SMALL</span></label>
+                                        <p>22 × 16 × 10 cm · 限重 1.5 kg · 三层瓦楞</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateS" name="pieceRateS" inputmode="decimal" step="0.01" min="0" max="999" value="5.00" data-default="5.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateS" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateS" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateM">
+                                    <span class="edit-spec tone-amber" aria-hidden="true"><b>M</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateM">中号 <span class="latin">MEDIUM</span></label>
+                                        <p>30 × 20 × 15 cm · 限重 4 kg · 三层瓦楞</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateM" name="pieceRateM" inputmode="decimal" step="0.01" min="0" max="999" value="6.00" data-default="6.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateM" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateM" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateL">
+                                    <span class="edit-spec tone-blue" aria-hidden="true"><b>L</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateL">大号 <span class="latin">LARGE</span></label>
+                                        <p>40 × 30 × 20 cm · 限重 8 kg · 五层加强瓦楞</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateL" name="pieceRateL" inputmode="decimal" step="0.01" min="0" max="999" value="7.50" data-default="7.50" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateL" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateL" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateXL">
+                                    <span class="edit-spec tone-violet" aria-hidden="true"><b>XL</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateXL">加大号 <span class="latin">EXTRA LARGE</span></label>
+                                        <p>60 × 40 × 30 cm · 限重 15 kg · 五层加强瓦楞 + 护角</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateXL" name="pieceRateXL" inputmode="decimal" step="0.01" min="0" max="999" value="9.00" data-default="9.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateXL" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateXL" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row edit-row-xxl" data-row="pieceRateXXL">
+                                    <span class="edit-spec tone-gold" aria-hidden="true"><b>XXL</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateXXL">超大号 <span class="latin">JUMBO</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
+                                        <p>80 × 60 × 50 cm · 限重 25 kg · 五层加强瓦楞 + 护角 + 打包带</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateXXL" name="pieceRateXXL" inputmode="decimal" step="0.01" min="0" max="999" value="12.00" data-default="12.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateXXL" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateXXL" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-divider" role="presentation">
+                                    <span class="edit-divider-label"><i class="bi bi-layers" aria-hidden="true"></i>进阶 / 大师新增箱型</span>
+                                    <span class="edit-divider-note">计件单价三档通用 · 对应难度对局中才会出现</span>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateBAG">
+                                    <span class="edit-spec tone-cyan" aria-hidden="true"><b>BAG</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateBAG">软包 <span class="latin">MAILER</span> <span class="row-hint row-hint-adv"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班</span></label>
+                                        <p>35 × 28 × 6 cm · 限重 1.2 kg · 共挤气泡膜</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateBAG" name="pieceRateBAG" inputmode="decimal" step="0.01" min="0" max="999" value="4.50" data-default="4.50" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateBAG" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateBAG" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateDOC">
+                                    <span class="edit-spec tone-amber" aria-hidden="true"><b>DOC</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateDOC">文件封 <span class="latin">DOCUMENT MAILER</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span></label>
+                                        <p>40 × 30 × 4 cm · 限重 1.0 kg · 牛皮纸气泡信封</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateDOC" name="pieceRateDOC" inputmode="decimal" step="0.01" min="0" max="999" value="5.50" data-default="5.50" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateDOC" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateDOC" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateCRATE">
+                                    <span class="edit-spec code-long tone-gold" aria-hidden="true"><b>CRATE</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateCRATE">加固木箱 <span class="latin">WOODEN CRATE</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
+                                        <p>70 × 50 × 40 cm · 限重 32 kg · 实木框架 + 防震内衬 + 钢带</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateCRATE" name="pieceRateCRATE" inputmode="decimal" step="0.01" min="0" max="999" value="14.00" data-default="14.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateCRATE" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateCRATE" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateMEGA">
+                                    <span class="edit-spec code-mid tone-red" aria-hidden="true"><b>MEGA</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateMEGA">巨无霸托盘箱 <span class="latin">MEGA PALLET</span> <span class="row-hint row-hint-adv"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
+                                        <p>100 × 80 × 70 cm · 限重 40 kg · 蜂窝板 + 托盘 + 缠绕膜</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateMEGA" name="pieceRateMEGA" inputmode="decimal" step="0.01" min="0" max="999" value="16.00" data-default="16.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateMEGA" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateMEGA" role="alert" hidden></p>
+                                </div>
+                            </div>
+                            <footer class="group-foot">
+                                <p><i class="bi bi-stars" aria-hidden="true"></i><span><b>XXL 超大号</b>默认 <b class="mono">12.00</b> 元 / 件；<b>BAG 软包</b>、<b>MEGA 巨无霸托盘箱</b>自进阶班启用，<b>DOC 文件封</b>、<b>CRATE 加固木箱</b>自大师班启用，默认 <b class="mono">4.50 / 5.50 / 14.00 / 16.00</b> 元 / 件。箱型越大、搬运与防护成本越高，建议结合工时合理定价。</span></p>
+                                <a class="group-link" href="/PackSort/Print#rates" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>玩家侧费率展示</a>
+                            </footer>
+                        </section>
+
+                        <!-- ============ 02 违规扣款 ============ -->
+                        <section class="form-group" aria-labelledby="grpPenaltyTitle">
+                            <header class="group-head">
+                                <div class="group-head-main">
+                                    <span class="group-no" aria-hidden="true">02</span>
+                                    <span class="group-ic group-ic-red" aria-hidden="true"><i class="bi bi-exclamation-diamond"></i></span>
+                                    <div>
+                                        <h2 class="group-title" id="grpPenaltyTitle">违规扣款</h2>
+                                        <p class="group-sub">每触发一次错误，按对应项目扣除一次 · 同一局内重复犯错累计；以下为各难度共用的基础扣款</p>
+                                    </div>
+                                </div>
+                                <div class="group-meta">
+                                    <span class="unit-badge unit-badge-red">基础值 · 元 / 次</span>
+                                    <span class="group-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 0–999 · 最多两位小数</span>
+                                </div>
+                            </header>
+                            <div class="edit-rows">
+                                <div class="edit-row" data-row="penaltyWrongCode">
+                                    <span class="edit-spec edit-spec-pen tone-amber" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
+                                    <div class="edit-label">
+                                        <label for="penaltyWrongCode">扫错条码 <span class="latin">WRONG CODE</span></label>
+                                        <p>扫到当前步骤以外的物料，或操作顺序有误</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap input-wrap-pen">
+                                            <span class="input-prefix input-prefix-red" aria-hidden="true">−¥</span>
+                                            <input class="money-input money-input-pen" type="number" id="penaltyWrongCode" name="penaltyWrongCode" inputmode="decimal" step="0.01" min="0" max="999" value="1.00" data-default="1.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-penaltyWrongCode" />
+                                            <span class="input-suffix" aria-hidden="true">/ 次</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-penaltyWrongCode" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="penaltyWrongSpec">
+                                    <span class="edit-spec edit-spec-pen tone-blue" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                    <div class="edit-label">
+                                        <label for="penaltyWrongSpec">扫错规格 <span class="latin">WRONG SPEC</span></label>
+                                        <p>扫入的箱型与订单推荐规格不符（进阶 / 大师班为自主判箱）</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap input-wrap-pen">
+                                            <span class="input-prefix input-prefix-red" aria-hidden="true">−¥</span>
+                                            <input class="money-input money-input-pen" type="number" id="penaltyWrongSpec" name="penaltyWrongSpec" inputmode="decimal" step="0.01" min="0" max="999" value="2.00" data-default="2.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-penaltyWrongSpec" />
+                                            <span class="input-suffix" aria-hidden="true">/ 次</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-penaltyWrongSpec" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="penaltyWrongLabel">
+                                    <span class="edit-spec edit-spec-pen tone-violet" aria-hidden="true"><i class="bi bi-tags"></i></span>
+                                    <div class="edit-label">
+                                        <label for="penaltyWrongLabel">贴错标签 <span class="latin">WRONG LABEL</span></label>
+                                        <p>扫入本单不需要的运输标签</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap input-wrap-pen">
+                                            <span class="input-prefix input-prefix-red" aria-hidden="true">−¥</span>
+                                            <input class="money-input money-input-pen" type="number" id="penaltyWrongLabel" name="penaltyWrongLabel" inputmode="decimal" step="0.01" min="0" max="999" value="1.50" data-default="1.50" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-penaltyWrongLabel" />
+                                            <span class="input-suffix" aria-hidden="true">/ 次</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-penaltyWrongLabel" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="penaltyWrongOrder">
+                                    <span class="edit-spec edit-spec-pen tone-cyan" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+                                    <div class="edit-label">
+                                        <label for="penaltyWrongOrder">扫错订单 <span class="latin">WRONG ORDER</span></label>
+                                        <p>扫到非当前工位应处理的订单条码</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap input-wrap-pen">
+                                            <span class="input-prefix input-prefix-red" aria-hidden="true">−¥</span>
+                                            <input class="money-input money-input-pen" type="number" id="penaltyWrongOrder" name="penaltyWrongOrder" inputmode="decimal" step="0.01" min="0" max="999" value="2.00" data-default="2.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-penaltyWrongOrder" />
+                                            <span class="input-suffix" aria-hidden="true">/ 次</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-penaltyWrongOrder" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="penaltyWrongQty">
+                                    <span class="edit-spec edit-spec-pen tone-red" aria-hidden="true"><i class="bi bi-123"></i></span>
+                                    <div class="edit-label">
+                                        <label for="penaltyWrongQty">数字确认错误 <span class="latin">WRONG QTY</span></label>
+                                        <p>数量、箱号、序号或订单确认码填写有误后提交</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap input-wrap-pen">
+                                            <span class="input-prefix input-prefix-red" aria-hidden="true">−¥</span>
+                                            <input class="money-input money-input-pen" type="number" id="penaltyWrongQty" name="penaltyWrongQty" inputmode="decimal" step="0.01" min="0" max="999" value="1.00" data-default="1.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-penaltyWrongQty" />
+                                            <span class="input-suffix" aria-hidden="true">/ 次</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-penaltyWrongQty" role="alert" hidden></p>
+                                </div>
+                            </div>
+                            <footer class="group-foot">
+                                <p><i class="bi bi-info-circle" aria-hidden="true"></i><span>以上为<b>基础扣款</b>：实际扣款 = 基础值 × 难度系数（基础班 ×1.0、进阶班 ×1.25、大师班 ×1.5），四舍五入保留两位小数。金额设为 <b class="mono">0.00</b> 表示该项不扣款；扣款从本局计件收入中扣除。</span></p>
+                            </footer>
+                        </section>
+
+                        <!-- ============ 03 基础班每局订单数 ============ -->
+                        <section class="form-group" aria-labelledby="grpOrdersTitle">
+                            <header class="group-head">
+                                <div class="group-head-main">
+                                    <span class="group-no" aria-hidden="true">03</span>
+                                    <span class="group-ic group-ic-mint" aria-hidden="true"><i class="bi bi-stack"></i></span>
+                                    <div>
+                                        <h2 class="group-title" id="grpOrdersTitle">基础班每局订单数</h2>
+                                        <p class="group-sub">基础班一局的订单数量 · 进阶班自动 +2 单、大师班自动 +4 单 · 全部完成即自动结算</p>
+                                    </div>
+                                </div>
+                                <div class="group-meta">
+                                    <span class="unit-badge unit-badge-mint">单 / 局</span>
+                                    <span class="group-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> 仅限 4–8 的整数</span>
+                                </div>
+                            </header>
+                            <div class="orders-editor">
+                                <div class="orders-display">
+                                    <div class="orders-big-wrap" aria-live="polite">
+                                        <span class="orders-big" id="ordersValue">6</span>
+                                        <span class="orders-big-unit">单<span>/ 局</span></span>
+                                    </div>
+                                    <div class="orders-stepper" role="group" aria-label="微调每局订单数">
+                                        <button type="button" class="order-step-btn" id="ordersMinus" aria-label="减少一单"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                        <span class="orders-stepper-val"><span id="ordersStepperVal">6</span><small>单</small></span>
+                                        <button type="button" class="order-step-btn" id="ordersPlus" aria-label="增加一单"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                                    </div>
+                                </div>
+                                <div class="orders-range-wrap">
+                                    <input type="range" class="orders-range" id="ordersPerRound" name="ordersPerRound" min="4" max="8" step="1" value="6" aria-label="基础班每局订单数滑块" aria-describedby="err-ordersPerRound ordersHelp" />
+                                    <div class="orders-ticks" role="group" aria-label="快捷选择每局订单数">
+                                        <button type="button" class="orders-tick" data-orders-tick="4"><span>4</span><small>紧凑</small></button>
+                                        <button type="button" class="orders-tick" data-orders-tick="5"><span>5</span><small>轻量</small></button>
+                                        <button type="button" class="orders-tick" data-orders-tick="6"><span>6</span><small>标准</small></button>
+                                        <button type="button" class="orders-tick" data-orders-tick="7"><span>7</span><small>加量</small></button>
+                                        <button type="button" class="orders-tick" data-orders-tick="8"><span>8</span><small>满载</small></button>
+                                    </div>
+                                </div>
+                                <div class="orders-derived" aria-label="三档难度对应的每局订单数">
+                                    <div class="orders-derived-item is-basic">
+                                        <span class="orders-derived-tier"><i class="bi bi-flag" aria-hidden="true"></i>基础班 <small>L1</small></span>
+                                        <b><span data-diff-orders="basic">6</span> 单</b>
+                                        <em>基础设置 · ×1.0</em>
+                                    </div>
+                                    <div class="orders-derived-item is-adv">
+                                        <span class="orders-derived-tier"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班 <small>L2</small></span>
+                                        <b><span data-diff-orders="advanced">8</span> 单</b>
+                                        <em>自动 +2 单 · ×1.25</em>
+                                    </div>
+                                    <div class="orders-derived-item is-master">
+                                        <span class="orders-derived-tier"><i class="bi bi-gem" aria-hidden="true"></i>大师班 <small>L3</small></span>
+                                        <b><span data-diff-orders="master">10</span> 单</b>
+                                        <em>自动 +4 单 · ×1.5</em>
+                                    </div>
+                                </div>
+                                <p class="orders-help" id="ordersHelp"><i class="bi bi-info-circle" aria-hidden="true"></i><span>此处只设置<b>基础班</b>每局订单数（<b>4–8</b> 的整数）；进阶班自动 <b>+2</b> 单、大师班自动 <b>+4</b> 单。当前设置下：基础班 <b data-diff-orders="basic">6</b> 单 → 进阶班 <b data-diff-orders="advanced">8</b> 单 / 大师班 <b data-diff-orders="master">10</b> 单；基础班完成一局全为 M 中号的计件收入约 <b class="mono" id="ordersHelpExample">¥36.00</b>（未计扣款）。</span></p>
+                                <p class="field-error field-error-block" id="err-ordersPerRound" role="alert" hidden></p>
+                            </div>
+                        </section>
+
+                        <!-- ============ 保存栏（sticky） ============ -->
+                        <div class="save-bar" id="saveBar">
+                            <div class="save-status">
+                                <span class="save-status-dot is-clean" id="dirtyDot" aria-hidden="true"></span>
+                                <div class="save-status-text">
+                                    <strong id="dirtyHint" role="status" aria-live="polite">全部更改已保存</strong>
+                                    <span class="save-sub"><i class="bi bi-lightning-charge" aria-hidden="true"></i> 新规则仅在下一局生效 <span class="save-kbd-hint">· <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">S</kbd> 快速保存</span></span>
+                                </div>
+                            </div>
+                            <div class="save-actions">
+                                <button type="button" class="btn btn-ghost btn-reset" id="btnReset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>重置默认</span></button>
+                                <button type="button" class="btn btn-dark" id="btnDiscard" disabled><i class="bi bi-arrow-return-left" aria-hidden="true"></i><span>放弃更改</span></button>
+                                <button type="button" class="btn btn-primary btn-save" id="btnSave" disabled><i class="bi bi-check2-circle" id="btnSaveIcon" aria-hidden="true"></i><span id="btnSaveText">保存更改</span></button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ---------- 右：摘要 + 速算 ---------- -->
+                <aside class="admin-side" aria-label="配置摘要与速算预览">
+                    <div class="side-sticky">
+                        <!-- 总览 -->
+                        <section class="side-card summary-card" aria-labelledby="summaryTitle">
+                            <header class="side-card-head">
+                                <div>
+                                    <span class="side-eyebrow">POLICY OVERVIEW</span>
+                                    <h2 class="side-title" id="summaryTitle">当前配置总览</h2>
+                                </div>
+                                <span class="side-tag" id="summaryDirtyTag"><i class="bi bi-check2-circle" aria-hidden="true"></i><span id="summaryDirtyText">已保存</span></span>
+                            </header>
+                            <div class="summary-block">
+                                <div class="summary-block-head"><span>计件单价 <small>元 / 件</small></span><span>一局满额 <small>× 基础班 <b id="summaryOrderCount">6</b> 单</small></span></div>
+                                <ul class="summary-list" aria-label="各箱型计件单价与一局满额收入">
+                                    <li class="summary-row"><span class="summary-code tone-pink">XS</span><span class="summary-name">迷你号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateXS">4.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateXS">24.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-mint">S</span><span class="summary-name">小号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateS">5.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateS">30.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-amber">M</span><span class="summary-name">中号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateM">6.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateM">36.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-blue">L</span><span class="summary-name">大号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateL">7.50</b></span><span class="summary-full">¥<b data-sum-full="pieceRateL">45.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-violet">XL</span><span class="summary-name">加大号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateXL">9.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateXL">54.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-gold">XXL</span><span class="summary-name">超大号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateXXL">12.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateXXL">72.00</b></span></li>
+                                    <li class="summary-sep" aria-hidden="true"><span>进阶 / 大师新增箱型</span></li>
+                                    <li class="summary-row"><span class="summary-code tone-cyan">BAG</span><span class="summary-name">软包</span><span class="summary-rate">¥<b data-sum-rate="pieceRateBAG">4.50</b></span><span class="summary-full">¥<b data-sum-full="pieceRateBAG">27.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-amber">DOC</span><span class="summary-name">文件封</span><span class="summary-rate">¥<b data-sum-rate="pieceRateDOC">5.50</b></span><span class="summary-full">¥<b data-sum-full="pieceRateDOC">33.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-gold">CRATE</span><span class="summary-name">加固木箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateCRATE">14.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateCRATE">84.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-red">MEGA</span><span class="summary-name">巨无霸托盘箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateMEGA">16.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateMEGA">96.00</b></span></li>
+                                </ul>
+                                <p class="summary-legend"><i class="bi bi-calculator" aria-hidden="true"></i> 满额 = 单价 × 基础班每局订单数，未计违规扣款；进阶班 / 大师班每局分别 +2 / +4 单，扣款按 ×1.25 / ×1.5 放大；实际按完成订单的箱型逐单计件。</p>
+                            </div>
+                            <div class="summary-avg">
+                                <div class="summary-avg-copy">
+                                    <span class="summary-avg-label">十种箱型平均计件</span>
+                                    <span class="summary-avg-sub">等权平均 · 10 档每单平均计件参考</span>
+                                </div>
+                                <span class="summary-avg-num">¥<b id="summaryAvg">8.35</b><small>/ 件</small></span>
+                            </div>
+                            <div class="summary-mini-grid">
+                                <div class="summary-mini"><span>每局订单数（三档）</span><b><span data-diff-orders="basic">6</span> / <span data-diff-orders="advanced">8</span> / <span data-diff-orders="master">10</span> 单</b></div>
+                                <div class="summary-mini"><span>最高单次扣款（基础）</span><b class="is-red">−¥<span id="summaryMaxPenalty">2.00</span></b></div>
+                                <div class="summary-mini"><span>五项扣款合计（基础）</span><b>¥<span id="summaryPenaltyTotal">8.50</span></b></div>
+                            </div>
+                            <div class="summary-updated"><i class="bi bi-clock-history" aria-hidden="true"></i><span>上次更新：<b id="summaryUpdatedAt">—</b> · <span id="summaryUpdatedBy">—</span></span></div>
+                        </section>
+
+                        <!-- 速算预览 -->
+                        <section class="side-card calc-card" aria-labelledby="calcTitle">
+                            <header class="side-card-head">
+                                <div>
+                                    <span class="side-eyebrow">WHAT-IF CALCULATOR</span>
+                                    <h2 class="side-title" id="calcTitle">速算预览 <small>工人视角</small></h2>
+                                </div>
+                                <span class="side-tag side-tag-amber" id="calcSourceTag"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span id="calcSourceText">实时试算</span></span>
+                            </header>
+                            <div class="calc-tiers" role="group" aria-label="选择试算箱型">
+                                <button type="button" class="calc-tier" data-calc-tier="XS" aria-pressed="false">XS</button>
+                                <button type="button" class="calc-tier" data-calc-tier="S" aria-pressed="false">S</button>
+                                <button type="button" class="calc-tier is-active" data-calc-tier="M" aria-pressed="true">M</button>
+                                <button type="button" class="calc-tier" data-calc-tier="L" aria-pressed="false">L</button>
+                <button type="button" class="calc-tier" data-calc-tier="XL" aria-pressed="false">XL</button>
+                <button type="button" class="calc-tier" data-calc-tier="XXL" aria-pressed="false">XXL</button>
+                <button type="button" class="calc-tier" data-calc-tier="BAG" aria-pressed="false" title="软包 MAILER · 进阶班">BAG</button>
+                <button type="button" class="calc-tier" data-calc-tier="DOC" aria-pressed="false" title="文件封 DOCUMENT MAILER · 大师班">DOC</button>
+                <button type="button" class="calc-tier" data-calc-tier="CRATE" aria-pressed="false" title="加固木箱 WOODEN CRATE · 大师班">CRATE</button>
+                <button type="button" class="calc-tier" data-calc-tier="MEGA" aria-pressed="false" title="巨无霸托盘箱 MEGA PALLET · 进阶班">MEGA</button>
+              </div>
+                            <div class="calc-diffs" role="group" aria-label="选择试算难度">
+                                <button type="button" class="calc-diff is-active" data-calc-diff="basic" aria-pressed="true"><i class="bi bi-flag" aria-hidden="true"></i><span>基础班</span><small>×1.0</small></button>
+                                <button type="button" class="calc-diff" data-calc-diff="advanced" aria-pressed="false"><i class="bi bi-unlock" aria-hidden="true"></i><span>进阶班</span><small>×1.25</small></button>
+                                <button type="button" class="calc-diff" data-calc-diff="master" aria-pressed="false"><i class="bi bi-gem" aria-hidden="true"></i><span>大师班</span><small>×1.5</small></button>
+                            </div>
+                            <div class="calc-scenario">
+                                <div class="calc-line">
+                                    <span class="calc-label"><i class="bi bi-box-seam" aria-hidden="true"></i><span><em class="calc-diff-tag" id="calcDiffTag">基础班 ×1.0</em>完成 <b id="calcOrders">6</b> 单全部为 <b id="calcTierName">中号 M</b></span></span>
+                                    <span class="calc-val">¥<b id="calcGross">36.00</b></span>
+                                </div>
+                                <p class="calc-formula" id="calcFormula">¥6.00 / 件 × 6 单 = ¥36.00（基础班每局 6 单）</p>
+                                <div class="calc-line is-deduct">
+                                    <span class="calc-label"><i class="bi bi-exclamation-diamond" aria-hidden="true"></i><span>若其中一次扫错规格</span></span>
+                                    <span class="calc-val">−¥<b id="calcPenalty">2.00</b></span>
+                                </div>
+                                <p class="calc-formula calc-formula-deduct" id="calcPenaltyFormula">基础扣款 ¥2.00 × 1.0 = ¥2.00</p>
+                                <div class="calc-divider" aria-hidden="true"></div>
+                                <div class="calc-line is-total">
+                                    <span class="calc-label"><i class="bi bi-wallet2" aria-hidden="true"></i><span>预计到手净额</span></span>
+                                    <span class="calc-val">¥<b id="calcNet">34.00</b></span>
+                                </div>
+                            </div>
+                            <p class="calc-note" id="calcNote"><i class="bi bi-info-circle" aria-hidden="true"></i><span>净额只扣除一次「扫错规格」（已按所选难度系数换算），未计其他违规、奖励或评级加成；实际以对局结算页为准。</span></p>
+                        </section>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- ======================= 难度与扣款系数 ======================= -->
+            <section class="diff-panel" id="difficultyPanel" aria-labelledby="diffTitle">
+                <header class="diff-head">
+                    <div class="diff-head-copy">
+                        <span class="effect-eyebrow">DIFFICULTY &amp; PENALTY MULTIPLIER</span>
+                        <h2 id="diffTitle">难度与扣款系数</h2>
+                        <p>计件单价三档通用、<strong>不乘系数</strong>；违规扣款按基础值乘以难度系数，<strong>四舍五入保留两位小数</strong>。管理员可预览全部难度；普通账号完成上一难度任意一局后，解锁下一难度。</p>
+                    </div>
+                    <span class="diff-formula"><i class="bi bi-calculator" aria-hidden="true"></i>实际扣款 = 基础扣款 × 难度系数</span>
+                </header>
+                <div class="diff-grid">
+                    <article class="diff-card diff-basic" aria-labelledby="diffBasicTitle">
+                        <header class="diff-card-head">
+                            <span class="diff-badge"><i class="bi bi-flag" aria-hidden="true"></i>L1</span>
+                            <div class="diff-card-title"><b id="diffBasicTitle">基础班</b><span>FOUNDATION · 入门带教</span></div>
+                            <span class="diff-coef">×1.0</span>
+                        </header>
+                        <p class="diff-tagline">推荐箱型带教，先把接单、判箱、贴标、数字确认的完整链路走顺。</p>
+                        <dl class="diff-facts">
+                            <div><dt>每局订单</dt><dd><b><span data-diff-orders="basic">6</span> 单</b><small>基础设置 +0</small></dd></div>
+                            <div><dt>数字字段</dt><dd><b>最多 2 项</b><small>系统标出推荐箱型</small></dd></div>
+                            <div><dt>扣款系数</dt><dd><b>×1.0</b><small>按基础值</small></dd></div>
+                            <div><dt>物料规模</dt><dd><b>6 箱型 · 8 标签 · 10 数字</b><small>共 24 码</small></dd></div>
+                        </dl>
+                        <p class="diff-example"><span>示例 · 扫错规格</span><b data-diff-example="basic">¥2.00 × 1.0 = ¥2.00</b></p>
+                    </article>
+                    <article class="diff-card diff-adv" aria-labelledby="diffAdvTitle">
+                        <header class="diff-card-head">
+                            <span class="diff-badge"><i class="bi bi-unlock" aria-hidden="true"></i>L2</span>
+                            <div class="diff-card-title"><b id="diffAdvTitle">进阶班</b><span>ADVANCED · 自主判箱</span></div>
+                            <span class="diff-coef">×1.25</span>
+                        </header>
+                        <p class="diff-tagline">推荐箱型下线，按尺寸与限重自主判箱；新增 BAG 软包、MEGA 巨无霸托盘箱与 4 类标签。</p>
+                        <dl class="diff-facts">
+                            <div><dt>每局订单</dt><dd><b><span data-diff-orders="advanced">8</span> 单</b><small>基础 +2 单</small></dd></div>
+                            <div><dt>数字字段</dt><dd><b>最多 3 项</b><small>自主判箱 · 更多物料</small></dd></div>
+                            <div><dt>扣款系数</dt><dd><b>×1.25</b><small>基础扣款 ×1.25</small></dd></div>
+                            <div><dt>物料规模</dt><dd><b>8 箱型 · 12 标签 · 10 数字</b><small>共 30 码</small></dd></div>
+                        </dl>
+                        <p class="diff-example"><span>示例 · 扫错规格</span><b data-diff-example="advanced">¥2.00 × 1.25 = ¥2.50</b></p>
+                    </article>
+                    <article class="diff-card diff-master" aria-labelledby="diffMasterTitle">
+                        <header class="diff-card-head">
+                            <span class="diff-badge"><i class="bi bi-gem" aria-hidden="true"></i>L3</span>
+                            <div class="diff-card-title"><b id="diffMasterTitle">大师班</b><span>MASTER · 盲判多码</span></div>
+                            <span class="diff-coef">×1.5</span>
+                        </header>
+                        <p class="diff-tagline">再加 DOC 文件封、CRATE 加固木箱，最多 4 项数字与更长确认码，一局十单、每一步都要稳。</p>
+                        <dl class="diff-facts">
+                            <div><dt>每局订单</dt><dd><b><span data-diff-orders="master">10</span> 单</b><small>基础 +4 单</small></dd></div>
+                            <div><dt>数字字段</dt><dd><b>最多 4 项</b><small>盲判多码 · 长串确认</small></dd></div>
+                            <div><dt>扣款系数</dt><dd><b>×1.5</b><small>基础扣款 ×1.5</small></dd></div>
+                            <div><dt>物料规模</dt><dd><b>10 箱型 · 16 标签 · 10 数字</b><small>共 36 码</small></dd></div>
+                        </dl>
+                        <p class="diff-example"><span>示例 · 扫错规格</span><b data-diff-example="master">¥2.00 × 1.5 = ¥3.00</b></p>
+                    </article>
+                </div>
+                <p class="diff-foot"><i class="bi bi-info-circle" aria-hidden="true"></i><span>扣款示例按「扫错规格」当前基础值实时试算，其余四项同理；计件单价不乘系数。总览「一局满额」按基础班订单数计算，速算预览可切换三档难度；进阶 / 大师班每局订单数随上方基础设置自动 +2 / +4 单。</span></p>
+            </section>
+
+            <!-- ======================= 生效说明 ======================= -->
+            <section class="effect-panel" id="effectPanel" aria-labelledby="effectTitle">
+                <div class="effect-main">
+                    <span class="effect-ic" aria-hidden="true"><i class="bi bi-lightning-charge"></i></span>
+                    <div>
+                        <span class="effect-eyebrow">TAKES EFFECT NEXT ROUND</span>
+                        <h2 id="effectTitle">新规则，下一局生效。</h2>
+                        <p>保存成功即写入配置并记录更新人与更新时间，但不会影响正在进行或已经结算的对局；下一局开局时，系统将读取最新标准用于计件、违规扣款与订单数量，并按所选难度套用扣款系数。</p>
+                    </div>
+                </div>
+                <ol class="effect-steps">
+                    <li><span class="effect-step-no">01</span><div><b>保存配置</b><span>前端校验通过后整体提交 16 项字段</span></div></li>
+                    <li><span class="effect-step-no">02</span><div><b>下一局开局</b><span>读取最新计件、扣款系数与三档订单数</span></div></li>
+                    <li><span class="effect-step-no">03</span><div><b>按新标准结算</b><span>玩家侧费率页同步展示最新标准</span></div></li>
+                </ol>
+                <div class="effect-links">
+                    <a href="/PackSort/Print#rates" target="_blank" rel="noopener"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>查看玩家侧费率页</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                    <a href="/PackSort"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>返回游戏</span></a>
+                </div>
+            </section>
+        </main>
+
+        <!-- ======================= FOOTER ======================= -->
+        <footer class="admin-footer">
+            <div class="footer-brand">
+                <span class="brand-mark footer-mark" aria-hidden="true">PF</span>
+                <div class="footer-brand-text">
+                    <strong>AURORA PACKFLOW <small>· OPS CONSOLE</small></strong>
+                    <span>规则配置 v3 · 仅管理员可访问 · 金额单位为人民币元（¥）</span>
+                </div>
+            </div>
+            <nav class="footer-links" aria-label="页脚导航">
+                <a href="/PackSort"><i class="bi bi-arrow-left" aria-hidden="true"></i> 返回游戏</a>
+                <a href="/PackSort/Print"><i class="bi bi-printer" aria-hidden="true"></i> 打印中心</a>
+                <a href="/PackSort/Print#rates"><i class="bi bi-cash-coin" aria-hidden="true"></i> 费率速查</a>
+                <a href="/"><i class="bi bi-house-door" aria-hidden="true"></i> DSH 首页</a>
+            </nav>
+        </footer>
+    </div>
+
+    <!-- ======================= 重置确认弹窗 ======================= -->
+    <div class="modal-backdrop" id="resetModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc" tabindex="-1">
+            <button type="button" class="modal-x" id="btnResetX" aria-label="关闭弹窗"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <span class="modal-ic" aria-hidden="true"><i class="bi bi-arrow-counterclockwise"></i></span>
+            <span class="modal-eyebrow">RESET TO DEFAULTS</span>
+            <h2 class="modal-title" id="resetTitle">恢复默认计费规则？</h2>
+            <p class="modal-text" id="resetDesc">这会把 10 项计件单价、5 项违规扣款基础金额与基础班每局订单数全部恢复为系统默认标准，并<strong>立即保存、对下一局生效</strong>。</p>
+            <dl class="modal-detail">
+                <div><dt>计件单价（元 / 件）</dt><dd>基础六档 ¥4.00 / 5.00 / 6.00 / 7.50 / 9.00 / 12.00；新增四档 BAG ¥4.50 · DOC ¥5.50 · CRATE ¥14.00 · MEGA ¥16.00</dd></div>
+                <div><dt>违规扣款（元 / 次）</dt><dd>基础值 ¥1.00 / 2.00 / 1.50 / 2.00 / 1.00</dd></div>
+                <div><dt>基础班每局订单数</dt><dd>6 单（进阶班 8 单 / 大师班 10 单）</dd></div>
+                <div><dt>难度系数</dt><dd>基础 ×1.0 · 进阶 ×1.25 · 大师 ×1.5（固定规则，不在重置范围）</dd></div>
+            </dl>
+            <p class="modal-warn"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>当前未保存的修改也会被丢弃，且此操作不可撤销。</span></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" id="btnResetCancel">先不重置</button>
+                <button type="button" class="btn btn-danger" id="btnResetConfirm"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span id="btnResetConfirmText">确认恢复默认</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ps-toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="/pack-sort/js/admin.js"></script>
+</body>
+</html>

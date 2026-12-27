@@ -1,0 +1,344 @@
+@model MyPersonalWebsite.Models.RegistrationPass
+@{
+    ViewData["Title"] = "注册通行证详情";
+    var registerUrl = ViewBag.RegisterUrl as string ?? string.Empty;
+    var qrDataUrl = ViewBag.QrDataUrl as string;
+    var barcodeDataUrl = ViewBag.BarcodeDataUrl as string;
+    var nowUtc = DateTime.UtcNow;
+    var isUsed = Model.UsedAtUtc.HasValue;
+    var isRevoked = !isUsed && Model.RevokedAtUtc.HasValue;
+    var isExpired = !isUsed && !isRevoked && Model.ExpiresAtUtc <= nowUtc;
+    var isActive = !isUsed && !isRevoked && !isExpired;
+    var statusClass = isUsed ? "pass-status--used" : isExpired ? "pass-status--expired" : isRevoked ? "pass-status--revoked" : "";
+    var statusLabel = isUsed ? "已使用" : isExpired ? "已过期" : isRevoked ? "已撤销" : "可使用";
+    var canRevoke = isActive;
+    var statusMessage = ViewBag.StatusMessage as string;
+    var errorMessage = ViewBag.ErrorMessage as string;
+    var remainingDays = Math.Max(0, (int)Math.Ceiling((Model.ExpiresAtUtc - nowUtc).TotalDays));
+    var displayUsername = isUsed
+        ? (string.IsNullOrWhiteSpace(Model.Username) ? "已注册用户" : Model.Username)
+        : "待用户设置用户名";
+    var displayTitle = displayUsername + (string.IsNullOrWhiteSpace(Model.RealName) ? "" : " · " + Model.RealName);
+}
+
+<div class="eui-admin-page pass-admin-page pass-detail-page">
+    <div class="pass-detail-top">
+        <div class="pass-detail-top__links">
+            <a href="/Admin/RegistrationPasses" class="pass-mini-btn"><i class="bi bi-arrow-left"></i> 返回通行证列表</a>
+            <a href="/Admin/Dashboard" class="pass-mini-btn"><i class="bi bi-grid"></i> 管理后台</a>
+            <a href="/Admin/RegistrationPassPdf/@Model.Id" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary" title="在新标签页生成并下载两页 PDF：第 1 页为通行证详情，第 2 页为受邀人员操作指南"><i class="bi bi-file-earmark-arrow-down"></i> 下载 PDF</a>
+        </div>
+        <a href="/Admin/RegistrationPasses" class="pass-brand"><i class="bi bi-stars"></i> INVITATION STUDIO</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(statusMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="pass-alerts">
+            @if (!string.IsNullOrWhiteSpace(statusMessage))
+            {
+                <div class="pass-alert" role="status"><i class="bi bi-check-circle"></i><span>@statusMessage</span></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="pass-alert pass-alert--error" role="alert"><i class="bi bi-exclamation-circle"></i><span>@errorMessage</span></div>
+            }
+        </div>
+    }
+
+    <div class="pass-detail-banner">
+        <div class="pass-detail-banner__id">
+            <span class="pass-detail-banner__avatar"><i class="bi bi-person-badge"></i></span>
+            <div>
+                <h1>@displayTitle</h1>
+                <p>PASS #@Model.Id &nbsp;·&nbsp; @Model.Email</p>
+            </div>
+        </div>
+        <div class="pass-detail-banner__meta">
+            <span class="pass-status @statusClass">@statusLabel</span>
+            @if (isActive)
+            {
+                <span class="pass-status"><i class="bi bi-hourglass-split"></i> 有效期还剩 @remainingDays 天</span>
+            }
+        </div>
+    </div>
+
+    <section class="eui-admin-section pass-codes-section" aria-labelledby="passCodesTitle">
+        <div class="eui-panel-head">
+            <div>
+                <div class="eui-kicker">SCAN TWICE · 双码验证</div>
+                <h2 id="passCodesTitle">双重扫码验证入口</h2>
+            </div>
+            <span class="eui-panel-head__note">第 1 步 扫描二维码 · 第 2 步 扫描同一张通行证的条形码<br />两码都通过后才解锁注册表单</span>
+        </div>
+
+        @if (isActive)
+        {
+            <div class="pass-codes">
+                <article class="pass-code-card">
+                    <div class="pass-code-card__head">
+                        <strong><i class="bi bi-qr-code"></i> 二维码</strong>
+                        <span>STEP 1 · QR CODE</span>
+                    </div>
+                    <div class="pass-code-stage">
+                        @if (!string.IsNullOrWhiteSpace(qrDataUrl))
+                        {
+                            <img src="@qrDataUrl" alt="第一步验证二维码：@displayUsername" class="pass-qr-img" />
+                        }
+                    </div>
+                    <div class="pass-code-card__foot">
+                        <a href="/Admin/RegistrationPassQr/@Model.Id" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary"><i class="bi bi-box-arrow-up-right"></i> 打开二维码原图</a>
+                        <button type="button" class="pass-mini-btn" data-copy-value="@registerUrl"><i class="bi bi-link-45deg"></i> 复制注册链接</button>
+                    </div>
+                </article>
+
+                <article class="pass-code-card">
+                    <div class="pass-code-card__head">
+                        <strong><i class="bi bi-upc-scan"></i> 条形码</strong>
+                        <span>STEP 2 · CODE 128 PASS CHECK</span>
+                    </div>
+                    <div class="pass-code-stage pass-code-stage--barcode">
+                        <div class="pass-code-scroll">
+                            @if (!string.IsNullOrWhiteSpace(barcodeDataUrl))
+                            {
+                                <img src="@barcodeDataUrl" alt="第二步验证条形码：@displayUsername" class="pass-barcode-img" />
+                            }
+                        </div>
+                    </div>
+                    <div class="pass-code-card__foot">
+                        <a href="/Admin/RegistrationPassBarcode/@Model.Id" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary"><i class="bi bi-box-arrow-up-right"></i> 打开条码原图</a>
+                        <button type="button" class="pass-mini-btn" data-copy-value="@registerUrl"><i class="bi bi-link-45deg"></i> 复制注册链接</button>
+                        <button type="button" class="pass-mini-btn" id="printPassBtn"><i class="bi bi-printer"></i> 打印邀请卡</button>
+                    </div>
+                </article>
+            </div>
+
+            <div class="pass-token-line pass-detail-url" id="passLinkBox">
+                <label for="passRegisterUrl" class="pass-detail-url__label"><i class="bi bi-link-45deg"></i> 注册链接</label>
+                <input type="text" id="passRegisterUrl" class="pass-copy-input" value="@registerUrl" readonly aria-label="注册链接" />
+                <div class="pass-copy-actions">
+                    <button type="button" class="pass-mini-btn pass-mini-btn--primary" data-copy-target="passRegisterUrl"><i class="bi bi-copy"></i> 复制链接</button>
+                    <a href="@registerUrl" target="_blank" rel="noopener" class="pass-mini-btn"><i class="bi bi-box-arrow-up-right"></i> 打开注册页</a>
+                </div>
+            </div>
+            <p class="pass-copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+            <p class="pass-detail-note"><i class="bi bi-info-circle"></i> 二维码用于打开专属注册页，条形码是独立的第二重验证码，二者缺一不可。请按“先二维码、后条形码”的顺序各扫一次；点击“打开条码原图”可保存清晰原图，打印时浏览器会自动适配纸张。每张邀请只能成功注册一次。</p>
+        }
+        else
+        {
+            <div class="pass-code-empty">
+                <i class="bi bi-slash-circle"></i>
+                @if (isUsed)
+                {
+                    <span>此通行证已使用，二维码、条形码与注册链接均已失效。</span>
+                }
+                else if (isRevoked)
+                {
+                    <span>此通行证已撤销，二维码、条形码与注册链接均已失效。</span>
+                }
+                else
+                {
+                    <span>此通行证已过期，二维码、条形码与注册链接均已失效。</span>
+                }
+                <small>如需邀请新用户，请返回列表重新生成一张通行证。</small>
+            </div>
+        }
+    </section>
+
+    <div class="pass-detail-grid">
+        <section class="eui-admin-section" aria-labelledby="passProfileTitle">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">INVITATION PROFILE · 邀请资料</div>
+                    <h2 id="passProfileTitle">邀请资料与账号信息</h2>
+                </div>
+            </div>
+            <dl class="pass-detail-list">
+                <div>
+                    <dt>用户名</dt>
+                    <dd>@(isUsed ? displayUsername : "由用户完成双码验证后自行填写")</dd>
+                </div>
+                <div>
+                    <dt>邮箱</dt>
+                    <dd>@Model.Email</dd>
+                </div>
+                <div>
+                    <dt>真实姓名</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(Model.RealName) ? "未填写" : Model.RealName)</dd>
+                </div>
+                <div>
+                    <dt>用户标签</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(Model.Tag) ? "未填写" : "#" + Model.Tag)</dd>
+                </div>
+                <div>
+                    <dt>创建人</dt>
+                    <dd>@Model.CreatedBy</dd>
+                </div>
+                <div>
+                    <dt>创建时间</dt>
+                    <dd>@Model.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+                </div>
+                <div>
+                    <dt>有效期至</dt>
+                    <dd>@Model.ExpiresAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+                </div>
+                <div>
+                    <dt>当前状态</dt>
+                    <dd><span class="pass-status @statusClass">@statusLabel</span></dd>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.AdminNote))
+                {
+                    <div class="pass-wide">
+                        <dt>管理员留言（注册页向用户展示）</dt>
+                        <dd>@Model.AdminNote</dd>
+                    </div>
+                }
+                <div class="pass-wide">
+                    <dt>通行证令牌</dt>
+                    <dd><span class="pass-token-value">@Model.Token</span> <button type="button" class="pass-mini-btn" data-copy-value="@Model.Token" title="复制令牌"><i class="bi bi-copy"></i> 复制</button></dd>
+                </div>
+            </dl>
+            <div class="pass-detail-timeline">
+                <span><i class="bi bi-shield-lock"></i><span>邮箱验证：<strong>扫码注册时自动通过</strong>，无需等待验证码。</span></span>
+                <span><i class="bi bi-person-check"></i><span>账号审核：<strong>扫码注册时自动通过</strong>，创建后可直接登录。</span></span>
+                <span><i class="bi bi-hourglass-split"></i><span>有效期：<strong>@Model.CreatedAtUtc.ToLocalTime().ToString("MM-dd HH:mm") 至 @Model.ExpiresAtUtc.ToLocalTime().ToString("MM-dd HH:mm")</strong>@(isActive ? "（剩余 " + remainingDays + " 天）" : "")。</span></span>
+            </div>
+        </section>
+
+        <section class="eui-admin-section" aria-labelledby="passLifecycleTitle">
+            <div class="eui-panel-head">
+                <div>
+                    <div class="eui-kicker">LIFECYCLE · 流转记录</div>
+                    <h2 id="passLifecycleTitle">使用进度与操作</h2>
+                </div>
+                <span class="eui-panel-head__note">未使用、未撤销且在有效期内可注册</span>
+            </div>
+            <div class="pass-detail-timeline">
+                <span><i class="bi bi-plus-circle"></i><span><strong>已创建</strong> · @Model.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm") · 由 @Model.CreatedBy 生成。</span></span>
+                @if (isUsed)
+                {
+                    <span><i class="bi bi-check-circle"></i><span><strong>已完成注册</strong> · @Model.UsedAtUtc!.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm") · 用户已设置用户名、密码与头像，邮箱验证和账号审核自动通过@(Model.UsedByUserId.HasValue ? "，用户 ID #" + Model.UsedByUserId.Value : "")。</span></span>
+                }
+                else if (isRevoked)
+                {
+                    <span><i class="bi bi-slash-circle"></i><span><strong>已撤销</strong> · @Model.RevokedAtUtc!.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")@(string.IsNullOrWhiteSpace(Model.RevokedBy) ? "" : " · 操作人 " + Model.RevokedBy) · 二维码、条形码与注册链接已全部失效。</span></span>
+                }
+                else if (isExpired)
+                {
+                    <span><i class="bi bi-clock-history"></i><span><strong>已过期</strong> · 超过有效期且未使用，二维码、条形码与注册链接已全部失效。</span></span>
+                }
+                else
+                {
+                    <span><i class="bi bi-hourglass-split"></i><span><strong>等待用户完成双码验证</strong> · 用户先扫二维码、再扫条形码；解锁后填写用户名、设置密码并上传头像，提交即自动通过并直接登录。</span></span>
+                }
+            </div>
+
+            @if (isActive)
+            {
+                <div class="pass-token-line">
+                    <input type="text" class="pass-copy-input" value="@registerUrl" readonly aria-label="注册短链" onclick="this.select()" />
+                    <div class="pass-copy-actions">
+                        <button type="button" class="pass-mini-btn pass-mini-btn--primary" data-copy-value="@registerUrl"><i class="bi bi-link-45deg"></i> 复制注册链接</button>
+                        <a href="@registerUrl" target="_blank" rel="noopener" class="pass-mini-btn"><i class="bi bi-box-arrow-up-right"></i> 测试打开</a>
+                    </div>
+                </div>
+            }
+
+            <div class="pass-detail-actions">
+                @if (isActive)
+                {
+                    <a href="@registerUrl" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary"><i class="bi bi-box-arrow-up-right"></i> 打开注册页</a>
+                    <button type="button" class="pass-mini-btn" id="copyLinkAction"><i class="bi bi-copy"></i> 复制注册链接</button>
+                }
+                else
+                {
+                    <a href="/Admin/RegistrationPasses" class="pass-mini-btn pass-mini-btn--primary"><i class="bi bi-plus-lg"></i> 重新生成通行证</a>
+                }
+                <a href="/Admin/RegistrationPasses" class="pass-mini-btn"><i class="bi bi-arrow-left"></i> 返回列表</a>
+                <a href="/Admin/RegistrationPassPdf/@Model.Id" target="_blank" rel="noopener" class="pass-mini-btn pass-mini-btn--primary" title="在新标签页生成并下载两页 PDF：第 1 页为通行证详情，第 2 页为受邀人员操作指南"><i class="bi bi-file-earmark-arrow-down"></i> 下载 PDF</a>
+                @if (canRevoke)
+                {
+                    <form asp-controller="Admin" asp-action="RevokeRegistrationPass" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('确认撤销这张注册通行证？撤销后二维码、条形码与注册链接会立即失效。');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="pass-mini-btn pass-mini-btn--danger"><i class="bi bi-slash-circle"></i> 撤销通行证</button>
+                    </form>
+                }
+            </div>
+            <p class="pass-detail-note"><i class="bi bi-lightbulb"></i> 用户打开注册页后，需在扫码窗口先扫二维码、再扫同一张通行证的条形码。双码验证通过后表单自动解锁，预填的邮箱等资料不可修改；用户填写自己的用户名、设置密码并上传头像后提交，即可直接进入已登录状态。有效期内请勿将双码发给多人；成功注册后自动失效。</p>
+        </section>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const feedback = document.getElementById('copyFeedback');
+        let feedbackTimer = null;
+
+        function showFeedback(message, isError) {
+            if (!feedback) return;
+            feedback.textContent = message;
+            feedback.style.color = isError ? '#ffb3bd' : '';
+            if (feedbackTimer) clearTimeout(feedbackTimer);
+            feedbackTimer = setTimeout(function () {
+                feedback.textContent = '';
+                feedback.style.color = '';
+            }, 2600);
+        }
+
+        function legacyCopy(text) {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(area);
+            return ok;
+        }
+
+        async function copyText(text) {
+            if (!text) return false;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (e) { /* 回退到 execCommand */ }
+            return legacyCopy(text);
+        }
+
+        document.querySelectorAll('[data-copy-value], [data-copy-target]').forEach(function (button) {
+            button.addEventListener('click', async function () {
+                const targetId = button.getAttribute('data-copy-target');
+                const target = targetId ? document.getElementById(targetId) : null;
+                const text = target ? (target.value || target.textContent || '') : (button.getAttribute('data-copy-value') || '');
+                const ok = await copyText(text);
+                showFeedback(ok ? '已复制到剪贴板。' : '复制失败，请手动选中链接后复制。', !ok);
+                if (ok) {
+                    const old = button.innerHTML;
+                    button.innerHTML = '<i class="bi bi-check2"></i> 已复制';
+                    setTimeout(function () { button.innerHTML = old; }, 1800);
+                }
+            });
+        });
+
+        const copyLinkAction = document.getElementById('copyLinkAction');
+        if (copyLinkAction) {
+            copyLinkAction.addEventListener('click', async function () {
+                const url = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(registerUrl));
+                const ok = await copyText(url);
+                showFeedback(ok ? '注册链接已复制到剪贴板。' : '复制失败，请手动选中链接后复制。', !ok);
+            });
+        }
+
+        const printBtn = document.getElementById('printPassBtn');
+        if (printBtn) {
+            printBtn.addEventListener('click', function () {
+                window.print();
+            });
+        }
+    })();
+</script>

@@ -1,0 +1,216 @@
+@model MyPersonalWebsite.Models.EmailVerificationViewModel
+@{
+    ViewData["Title"] = "验证邮箱";
+    var hasEmail = !string.IsNullOrWhiteSpace(Model.Email);
+    var initialCooldown = Math.Max(0, Model.CooldownSeconds);
+    var initialRemaining = Math.Max(0, Model.RemainingResends);
+    var resendDisabled = initialRemaining <= 0 || initialCooldown > 0;
+    var initialButtonText = initialRemaining <= 0
+        ? "重新发送次数已用完"
+        : (initialCooldown > 0 ? $"重新发送（{initialCooldown} 秒）" : "重新发送验证码");
+    var hasDemoCode = !string.IsNullOrEmpty(Model.DemoCode);
+    var fallbackError = string.IsNullOrEmpty(Model.ErrorMessage) && !ViewData.ModelState.IsValid
+        ? ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).FirstOrDefault(m => !string.IsNullOrWhiteSpace(m))
+        : null;
+}
+
+<section class="verify-page registration-page" aria-labelledby="verifyTitle">
+    <div class="verify-card">
+        <div class="verify-card__glow" aria-hidden="true"></div>
+        <span class="eui-eyebrow eui-kicker">Email verification · 邮箱验证</span>
+        <div class="verify-icon" aria-hidden="true"><i class="bi bi-envelope-check"></i></div>
+        <h1 id="verifyTitle">验证你的邮箱</h1>
+        <p class="verify-lead">
+            @if (hasEmail)
+            {
+                <text>验证码已发送至 <strong>@Model.Email</strong>，请查收邮件并输入 6 位验证码。</text>
+            }
+            else
+            {
+                <text>请先回到注册页面填写邮箱，再完成邮箱验证。</text>
+            }
+        </p>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage) || !string.IsNullOrEmpty(fallbackError))
+        {
+            <div class="registration-alert verify-alert verify-alert--error" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <div><p>@(Model.ErrorMessage ?? fallbackError)</p></div>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.StatusMessage))
+        {
+            <div class="registration-alert verify-alert verify-alert--success" role="status">
+                <i class="bi bi-check-circle"></i>
+                <div><p>@Model.StatusMessage</p></div>
+            </div>
+        }
+
+        <div class="demo-code-box @(hasDemoCode ? "" : "is-hidden")" id="demoCodeBox" aria-live="polite">
+            <div class="demo-code-box__label"><i class="bi bi-terminal"></i> 本地演示验证码</div>
+            <code id="demoCodeValue">@Model.DemoCode</code>
+            <small>当前站点未配置真实邮件服务，仅在本机演示模式下直接显示验证码；部署后请通过邮箱收件。</small>
+        </div>
+
+        <form asp-action="VerifyEmail" method="post" class="verify-form" id="verifyForm">
+            <input type="hidden" name="email" value="@Model.Email" />
+            <label for="verificationCode">6 位邮箱验证码</label>
+            <div class="verify-code-field">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <input type="text" id="verificationCode" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                       placeholder="输入 6 位数字" autocomplete="one-time-code" required aria-describedby="verifyExpiryHint" />
+            </div>
+            <p class="verify-expiry" id="verifyExpiryHint"><i class="bi bi-clock"></i> 验证码有效期为 10 分钟</p>
+            <button type="submit" class="eui-auth__submit verify-submit" id="verifySubmitBtn">
+                <i class="bi bi-check2-circle"></i> 验证邮箱并继续
+            </button>
+        </form>
+
+        <div class="resend-panel">
+            <div class="resend-panel__head">
+                <div>
+                    <strong>没收到邮件？</strong>
+                    <span id="resendHint">还可重新发送 @initialRemaining 次 · 每 60 秒可发送一次</span>
+                </div>
+                <span class="resend-badge" id="resendBadge">已重发 @Model.ResendCount / @Model.MaxResends 次</span>
+            </div>
+            <button type="button" class="resend-btn" id="resendBtn"
+                    data-remaining="@initialRemaining" data-cooldown="@initialCooldown" data-sent="@Model.ResendCount"
+                    data-max="@Model.MaxResends"
+                    disabled="@(resendDisabled ? "disabled" : null)">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                <span id="resendBtnText">@initialButtonText</span>
+            </button>
+            <div class="resend-feedback" id="resendFeedback" role="status" aria-live="polite" hidden></div>
+            <p class="resend-note">每 60 秒可重新发送 1 次，最多重发 <strong>@Model.MaxResends 次</strong>；每次重发后，新验证码有效期为 10 分钟，旧验证码立即失效。</p>
+        </div>
+
+        <div class="verify-footer-links">
+            <a href="/Auth/Login"><i class="bi bi-box-arrow-in-right"></i> 返回登录</a>
+            <span aria-hidden="true">·</span>
+            <a href="/Auth/Register">使用其他邮箱重新注册</a>
+        </div>
+    </div>
+</section>
+
+<script>
+    (function () {
+        const btn = document.getElementById('resendBtn');
+        const btnText = document.getElementById('resendBtnText');
+        const hint = document.getElementById('resendHint');
+        const badge = document.getElementById('resendBadge');
+        const feedback = document.getElementById('resendFeedback');
+        const demoBox = document.getElementById('demoCodeBox');
+        const demoValue = document.getElementById('demoCodeValue');
+        const form = document.getElementById('verifyForm');
+        const codeInput = document.getElementById('verificationCode');
+        const emailInput = form ? form.querySelector('input[name="email"]') : null;
+        if (!btn || !form) return;
+
+        let remaining = Number(btn.dataset.remaining) || 0;
+        let cooldown = Number(btn.dataset.cooldown) || 0;
+        let sent = Number(btn.dataset.sent) || 0;
+        const max = Number(btn.dataset.max) || 3;
+        let timer = null;
+        let sending = false;
+
+        function renderState() {
+            hint.textContent = '还可重新发送 ' + remaining + ' 次 · 每 60 秒可发送一次';
+            badge.textContent = '已重发 ' + sent + ' / ' + max + ' 次';
+            if (sending) {
+                btn.disabled = true;
+                btnText.textContent = '正在发送…';
+            } else if (remaining <= 0) {
+                btn.disabled = true;
+                btnText.textContent = '重新发送次数已用完';
+            } else if (cooldown > 0) {
+                btn.disabled = true;
+                btnText.textContent = '重新发送（' + cooldown + ' 秒）';
+            } else {
+                btn.disabled = false;
+                btnText.textContent = '重新发送验证码';
+            }
+        }
+
+        function startCountdown() {
+            if (timer) clearInterval(timer);
+            timer = null;
+            renderState();
+            if (cooldown > 0) {
+                timer = setInterval(function () {
+                    cooldown = Math.max(0, cooldown - 1);
+                    renderState();
+                    if (cooldown === 0 && timer) {
+                        clearInterval(timer);
+                        timer = null;
+                    }
+                }, 1000);
+            }
+        }
+
+        function showFeedback(message, ok) {
+            feedback.hidden = false;
+            feedback.textContent = message;
+            feedback.className = 'resend-feedback ' + (ok ? 'is-success' : 'is-error');
+        }
+
+        btn.addEventListener('click', async function () {
+            if (sending || remaining <= 0 || cooldown > 0) return;
+            const email = emailInput ? emailInput.value.trim() : '';
+            if (!email) {
+                showFeedback('邮箱地址丢失，请重新注册', false);
+                return;
+            }
+            const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+            if (!tokenInput) {
+                showFeedback('页面已过期，请刷新后重试', false);
+                return;
+            }
+
+            sending = true;
+            feedback.hidden = true;
+            renderState();
+            try {
+                const body = new FormData();
+                body.append('email', email);
+                body.append('__RequestVerificationToken', tokenInput.value);
+                const response = await fetch('@Url.Action("ResendVerificationCode", "Auth")', {
+                    method: 'POST',
+                    body: body,
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                remaining = Math.max(0, Number(data.remainingResends) || 0);
+                cooldown = Math.max(0, Number(data.cooldownSeconds) || 0);
+                sent = Math.max(0, Number(data.resendCount) || 0);
+                if (data.demoCode) {
+                    demoValue.textContent = data.demoCode;
+                    demoBox.classList.remove('is-hidden');
+                }
+                if (data.success) {
+                    codeInput.value = '';
+                    codeInput.focus();
+                }
+                if (data.message) showFeedback(data.message, !!data.success);
+            } catch (err) {
+                showFeedback('网络连接失败，请检查网络后重试。', false);
+            } finally {
+                sending = false;
+                startCountdown();
+            }
+        });
+
+        form.addEventListener('submit', function () {
+            if (!form.checkValidity()) return;
+            const submit = document.getElementById('verifySubmitBtn');
+            if (submit) {
+                submit.disabled = true;
+                submit.innerHTML = '<i class="bi bi-arrow-repeat"></i> 正在验证…';
+            }
+        });
+
+        startCountdown();
+    })();
+</script>

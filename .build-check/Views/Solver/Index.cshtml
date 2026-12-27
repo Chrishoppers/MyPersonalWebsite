@@ -1,0 +1,665 @@
+@model MyPersonalWebsite.Models.SolverPageViewModel
+@{
+    ViewData["Title"] = "智能拍题";
+    var access = Model.Access;
+    var settings = access.Settings;
+    var hasLoadError = !string.IsNullOrWhiteSpace(Model.LoadError);
+    var denialMessage = hasLoadError ? Model.LoadError! : (access.GetDenialMessage() ?? string.Empty);
+    var usable = !hasLoadError && access.CanUse;
+    var quotaPaused = hasLoadError || !access.IsEnabled || access.IsBlockedByPolicy;
+    var unlimitedText = hasLoadError ? "暂不可用" : (!access.IsEnabled || access.IsBlockedByPolicy) ? "已暂停" : access.IsUnlimited ? "不限次数" : "次可用";
+    var remainingText = quotaPaused ? "0" : access.IsUnlimited ? "∞" : access.Remaining.ToString();
+    var limitText = hasLoadError ? "额度暂不可用" : !access.IsEnabled ? "服务维护中" : access.IsUnlimited ? "全站不限次数" : $"每日上限 {access.DailyLimit} 次";
+}
+
+<style>
+    .solver-page {
+        --sp-ink: #f5f2ff;
+        --sp-muted: rgba(231, 224, 255, .64);
+        --sp-line: rgba(202, 184, 255, .16);
+        --sp-violet: #a78bfa;
+        --sp-pink: #f472b6;
+        --sp-cyan: #67e8f9;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 26px 16px 64px;
+    }
+    .solver-shell {
+        color: var(--sp-ink);
+        background:
+            radial-gradient(780px 360px at 88% -8%, rgba(244, 114, 182, .20), transparent 65%),
+            radial-gradient(700px 420px at -10% 13%, rgba(103, 232, 249, .13), transparent 60%),
+            linear-gradient(155deg, rgba(24, 19, 49, .98), rgba(27, 17, 45, .97));
+        border: 1px solid rgba(222, 210, 255, .14);
+        border-radius: 28px;
+        padding: 34px;
+        box-shadow: 0 28px 80px rgba(5, 2, 18, .42), inset 0 1px 0 rgba(255, 255, 255, .07);
+        overflow: hidden;
+        position: relative;
+    }
+    .solver-shell::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+        background-image: radial-gradient(rgba(255,255,255,.8) .6px, transparent .6px);
+        background-size: 24px 24px;
+    }
+    .solver-shell > * { position: relative; z-index: 1; }
+    .solver-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .solver-eyebrow { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: #d8b4fe; font-weight: 700; margin-bottom: 10px; }
+    .solver-title { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; margin: 0 0 12px; font-weight: 800; letter-spacing: -.02em; }
+    .solver-title span { background: linear-gradient(100deg, #fff, #d8b4fe 45%, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .solver-lead { margin: 0; color: var(--sp-muted); max-width: 580px; line-height: 1.75; font-size: 14px; }
+    .admin-link { display: inline-flex; align-items: center; gap: 8px; color: #ece7ff; text-decoration: none; padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(216, 180, 254, .28); background: rgba(167, 139, 250, .12); font-size: 13px; font-weight: 600; transition: .2s; white-space: nowrap; }
+    .admin-link:hover { background: rgba(167, 139, 250, .24); border-color: rgba(216, 180, 254, .5); color: #fff; }
+    .quota-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 26px; border: 1px solid var(--sp-line); background: linear-gradient(110deg, rgba(167, 139, 250, .14), rgba(244, 114, 182, .07)); border-radius: 20px; padding: 18px 22px; }
+    .quota-main { display: flex; align-items: baseline; gap: 8px; }
+    .quota-main strong { font-size: 32px; line-height: 1; letter-spacing: -.03em; }
+    .quota-main small { font-size: 13px; color: var(--sp-muted); }
+    .quota-sub { text-align: right; color: var(--sp-muted); font-size: 12px; line-height: 1.7; }
+    .quota-sub b { color: #fff; font-weight: 700; }
+    .quota-meter { height: 4px; width: 100%; background: rgba(255,255,255,.09); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .quota-meter > i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #a78bfa, #f472b6); transition: width .35s ease; }
+    .solver-notice { display: none; align-items: flex-start; gap: 10px; margin-top: 18px; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(251, 191, 36, .28); background: rgba(251, 191, 36, .09); color: #fde68a; font-size: 13px; line-height: 1.65; }
+    .solver-notice.is-shown { display: flex; }
+    .solver-notice[data-kind="info"] { border-color: rgba(103, 232, 249, .25); background: rgba(103, 232, 249, .08); color: #a5f3fc; }
+    .solver-notice[data-kind="error"] { border-color: rgba(251, 113, 133, .28); background: rgba(251, 113, 133, .09); color: #fecdd3; }
+    .user-notice { margin-top: 16px; display: flex; gap: 11px; padding: 14px 16px; border-left: 3px solid rgba(156, 247, 239, .72); border-radius: 4px 14px 14px 4px; background: rgba(255,255,255,.045); color: rgba(238, 232, 255, .79); font-size: 13px; line-height: 1.75; white-space: pre-line; }
+    .user-notice i { color: #99f6e4; margin-top: 3px; }
+    .solver-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .stat-chip { border: 1px solid var(--sp-line); background: rgba(255,255,255,.035); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+    .stat-chip span { display: block; color: var(--sp-muted); font-size: 11px; margin-bottom: 4px; }
+    .stat-chip strong { font-size: 14px; font-weight: 700; color: #f4f0ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .solver-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr); gap: 18px; margin-top: 24px; align-items: start; }
+    .solver-panel { border: 1px solid var(--sp-line); background: rgba(11, 8, 25, .30); border-radius: 22px; padding: 20px; min-width: 0; }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .panel-top h2 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: .01em; }
+    .panel-top p { margin: 0; font-size: 11px; color: var(--sp-muted); }
+    .step-pill { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(167, 139, 250, .2); border: 1px solid rgba(196, 181, 253, .27); color: #e9dcff; font-size: 11px; font-weight: 700; flex: 0 0 auto; }
+    .upload-zone { border: 1.5px dashed rgba(196, 181, 253, .36); border-radius: 18px; background: linear-gradient(160deg, rgba(167,139,250,.075), rgba(103,232,249,.03)); min-height: 288px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px 18px; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; outline: none; }
+    .upload-zone:hover, .upload-zone:focus-visible, .upload-zone.is-dragover { border-color: rgba(216, 180, 254, .86); background-color: rgba(167, 139, 250, .10); }
+    .upload-zone.is-disabled { opacity: .48; cursor: not-allowed; pointer-events: none; }
+    .upload-orb { width: 68px; height: 68px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 29px; color: #ede5ff; background: linear-gradient(145deg, rgba(167,139,250,.3), rgba(244,114,182,.17)); border: 1px solid rgba(255,255,255,.15); box-shadow: 0 12px 30px rgba(76, 29, 149, .26); }
+    .upload-zone h3 { margin: 5px 0 0; font-size: 17px; font-weight: 700; }
+    .upload-zone p { margin: 0; color: var(--sp-muted); font-size: 12px; line-height: 1.65; }
+    .upload-actions { display: flex; gap: 9px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+    .btn-soft { border: 1px solid rgba(216,180,254,.28); background: rgba(167,139,250,.16); color: #f1eaff; padding: 9px 15px; border-radius: 11px; font-size: 12px; font-weight: 600; cursor: pointer; transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-soft:hover { background: rgba(167,139,250,.28); color: #fff; }
+    .btn-soft.is-ghost { background: rgba(255,255,255,.04); }
+    .btn-primary { width: 100%; margin-top: 14px; border: 0; border-radius: 13px; padding: 13px 18px; font-size: 14px; font-weight: 800; letter-spacing: .02em; color: #201336; background: linear-gradient(100deg, #c4b5fd, #f0abfc 55%, #fbcfe8); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .2s; box-shadow: 0 8px 24px rgba(192,132,252,.18); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: .42; cursor: not-allowed; box-shadow: none; transform: none; }
+    .preview-box { display: none; border: 1px solid var(--sp-line); background: rgba(4,2,12,.38); border-radius: 18px; overflow: hidden; }
+    .preview-box.is-shown { display: block; }
+    .preview-img { display: block; width: 100%; max-height: 345px; object-fit: contain; background: rgba(5,3,14,.5); }
+    .preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--sp-line); }
+    .preview-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--sp-muted); }
+    .upload-zone.is-hidden { display: none; }
+    .progress-wrap { display: none; margin-top: 14px; padding: 13px 14px; border-radius: 14px; background: rgba(167,139,250,.09); border: 1px solid var(--sp-line); }
+    .progress-wrap.is-shown { display: block; }
+    .progress-label { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; color: #e6dcff; margin-bottom: 9px; }
+    .progress-label span:last-child { color: #d8b4fe; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .progress-track { height: 5px; background: rgba(255,255,255,.09); border-radius: 99px; overflow: hidden; }
+    .progress-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #818cf8, #e879f9, #f9a8d4); transition: width .35s ease; }
+    .hint-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .hint-tag { font-size: 11px; color: var(--sp-muted); padding: 5px 9px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.025); }
+    .answer-empty { min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 12px; color: var(--sp-muted); gap: 8px; font-size: 12px; line-height: 1.7; }
+    .answer-empty i { font-size: 38px; color: rgba(196,181,253,.48); margin-bottom: 3px; }
+    .answer-empty strong { color: #e6deff; font-size: 14px; font-weight: 600; }
+    .result-notice { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 11px; background: rgba(251,191,36,.09); border: 1px solid rgba(251,191,36,.22); color: #fde68a; font-size: 12px; line-height: 1.6; }
+    .result-notice.is-shown { display: block; }
+    .result-list { display: flex; flex-direction: column; gap: 12px; }
+    .result-item { border: 1px solid var(--sp-line); background: rgba(255,255,255,.035); border-radius: 16px; padding: 14px; }
+    .result-head { display: flex; align-items: flex-start; gap: 9px; }
+    .result-head .num { display: inline-flex; width: 24px; height: 24px; border-radius: 8px; align-items: center; justify-content: center; background: rgba(167,139,250,.22); color: #e9dcff; font-size: 11px; font-weight: 800; flex: 0 0 auto; }
+    .result-question { flex: 1; min-width: 0; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; color: #ede6ff; }
+    .status-badge { flex: 0 0 auto; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(52,211,153,.13); color: #6ee7b7; border: 1px solid rgba(52,211,153,.18); }
+    .status-badge.is-failed { background: rgba(251,113,133,.11); color: #fda4af; border-color: rgba(251,113,133,.18); }
+    .result-error { margin: 10px 0 0 33px; padding: 9px 11px; border-radius: 10px; background: rgba(251,113,133,.07); color: #fecdd3; font-size: 12px; line-height: 1.65; }
+    .answer-toggle { margin: 10px 0 0 33px; border: 1px solid rgba(196,181,253,.24); background: rgba(167,139,250,.11); border-radius: 9px; color: #e9d5ff; padding: 6px 11px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .2s; }
+    .answer-toggle:hover { background: rgba(167,139,250,.22); }
+    .answer-toggle i { transition: transform .2s; }
+    .answer-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+    .answer-body { display: none; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 11px; }
+    .answer-body.is-shown { display: block; animation: solverFade .22s ease; }
+    .answer-content { color: rgba(242,236,255,.9); font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .answer-line { padding-left: 2px; }
+    .answer-line.is-step { padding-left: 11px; border-left: 2px solid rgba(167,139,250,.34); margin: 7px 0; }
+    .answer-line.is-final { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: rgba(52,211,153,.09); border: 1px solid rgba(52,211,153,.17); color: #d1fae5; font-weight: 600; }
+    .solver-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 20px; color: var(--sp-muted); font-size: 11px; line-height: 1.65; }
+    .solver-foot span i { color: #c4b5fd; margin-right: 4px; }
+    .solver-toast { position: fixed; z-index: 9999; left: 50%; bottom: 30px; transform: translate(-50%, 18px); max-width: min(88vw, 500px); padding: 11px 18px; border-radius: 13px; background: rgba(25,18,46,.97); color: #f5edff; font-size: 13px; line-height: 1.5; border: 1px solid rgba(216,180,254,.3); box-shadow: 0 16px 45px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: .25s; text-align: center; }
+    .solver-toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
+    @@keyframes solverFade { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+    @@media (max-width: 820px) {
+        .solver-grid { grid-template-columns: 1fr; }
+        .solver-shell { padding: 25px 20px; border-radius: 23px; }
+    }
+    @@media (max-width: 540px) {
+        .solver-page { padding: 14px 10px 42px; }
+        .solver-shell { padding: 22px 15px; }
+        .solver-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .quota-sub { text-align: left; }
+        .solver-panel { padding: 15px; border-radius: 18px; }
+        .upload-zone { min-height: 250px; padding: 20px 12px; }
+    }
+</style>
+
+<div class="solver-page">
+    <div style="display:none" aria-hidden="true">@Html.AntiForgeryToken()</div>
+    <div class="solver-shell">
+        <div class="solver-head">
+            <div>
+                <div class="solver-eyebrow"><i class="bi bi-sparkles"></i>&nbsp; AI Solver · 逐题解析</div>
+                <h1 class="solver-title">让难题，<span>有迹可循。</span></h1>
+                <p class="solver-lead">上传一张清晰完整的题目照片，智能拍题会识别题目、分题讲解，并给出可核验的解答过程。</p>
+            </div>
+            @if (Model.IsAdmin)
+            {
+                <a class="admin-link" href="/Admin/Solver"><i class="bi bi-sliders"></i> 拍题管理</a>
+            }
+        </div>
+
+        <div class="quota-card">
+            <div>
+                <div class="quota-main"><strong id="quotaRemaining">@remainingText</strong><small id="quotaUnit">@unlimitedText</small></div>
+                <div class="quota-meter" aria-hidden="true"><i id="quotaMeter"></i></div>
+            </div>
+            <div class="quota-sub">今日已使用 <b id="quotaUsed">@access.UsedToday</b> 次<br><span id="quotaLimit">@limitText</span> · 按北京时间自然日计算</div>
+        </div>
+
+        <div id="availabilityNotice" class="solver-notice @(usable ? "" : "is-shown")" role="status" data-kind="error">
+            <i class="bi bi-info-circle"></i><span id="availabilityText">@denialMessage</span>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(settings.UserNotice))
+        {
+            <div class="user-notice"><i class="bi bi-shield-check"></i><span>@settings.UserNotice</span></div>
+        }
+
+        <div class="solver-stats">
+            <div class="stat-chip"><span>单次最多识别</span><strong>@settings.MaxQuestionsPerRequest 道题</strong></div>
+            <div class="stat-chip"><span>图片大小上限</span><strong>@settings.MaxImageSizeMb MB</strong></div>
+            <div class="stat-chip"><span>单题文字上限</span><strong>@settings.MaxQuestionChars 字</strong></div>
+            <div class="stat-chip"><span>支持学科</span><strong title="@settings.SubjectScope">@settings.SubjectScope</strong></div>
+        </div>
+
+        <div class="solver-grid">
+            <section class="solver-panel" aria-labelledby="uploadPanelTitle">
+                <div class="panel-top">
+                    <div style="display:flex;align-items:center;gap:9px"><span class="step-pill">1</span><h2 id="uploadPanelTitle">上传题目</h2></div>
+                    <p>JPG / PNG / GIF / WebP</p>
+                </div>
+
+                <div id="uploadZone" class="upload-zone @(usable ? "" : "is-disabled")" role="button" tabindex="@(usable ? "0" : "-1")" aria-label="上传题目图片">
+                    <div class="upload-orb"><i class="bi bi-camera"></i></div>
+                    <h3>拖拽图片到这里，或点击选择</h3>
+                    <p>建议只拍一道题或一页题目，保证文字清晰、光线均匀<br>单张图片不超过 @settings.MaxImageSizeMb MB</p>
+                    <div class="upload-actions">
+                        <button type="button" id="pickFileBtn" class="btn-soft"><i class="bi bi-image"></i> 选择图片</button>
+                        <button type="button" id="cameraBtn" class="btn-soft is-ghost"><i class="bi bi-camera"></i> 拍照上传</button>
+                    </div>
+                </div>
+
+                <input id="fileInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none" />
+                <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none" />
+
+                <div id="previewBox" class="preview-box">
+                    <img id="previewImg" class="preview-img" alt="待识别题目图片预览" />
+                    <div class="preview-meta">
+                        <span id="previewName"></span>
+                        <button type="button" id="clearBtn" class="btn-soft is-ghost" style="padding:6px 10px"><i class="bi bi-x-lg"></i> 更换图片</button>
+                    </div>
+                </div>
+
+                <button type="button" id="recognizeBtn" class="btn-primary" disabled>
+                    <i class="bi bi-stars"></i><span id="recognizeBtnText">开始智能解题</span>
+                </button>
+
+                <div id="progressWrap" class="progress-wrap" aria-live="polite">
+                    <div class="progress-label"><span id="progressText">准备中…</span><span id="progressPercent">0%</span></div>
+                    <div class="progress-track"><i id="progressBar"></i></div>
+                </div>
+
+                <div class="hint-row">
+                    <span class="hint-tag"><i class="bi bi-check2-circle"></i> 只有解答成功才扣次数</span>
+                    <span class="hint-tag"><i class="bi bi-people"></i> 部分题目成功按一次计算</span>
+                </div>
+            </section>
+
+            <section class="solver-panel" aria-labelledby="answerPanelTitle">
+                <div class="panel-top">
+                    <div style="display:flex;align-items:center;gap:9px"><span class="step-pill">2</span><h2 id="answerPanelTitle">题目与解答</h2></div>
+                    <p id="resultSummary">等待上传</p>
+                </div>
+                <div id="resultNotice" class="result-notice" role="status"></div>
+                <div id="resultList" class="result-list">
+                    <div class="answer-empty">
+                        <i class="bi bi-journal-text"></i>
+                        <strong>你的解题过程会显示在这里</strong>
+                        <span>先上传一张清晰的题目图片<br>AI 将逐题给出解题思路、步骤与答案</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="solver-foot">
+            <span><i class="bi bi-shield-lock"></i> 图片仅用于本次识别，处理完成后自动清理临时文件</span>
+            <span>AI 解答仅供参考，请独立思考并核对关键步骤</span>
+        </div>
+    </div>
+</div>
+<div id="solverToast" class="solver-toast" role="status" aria-live="polite"></div>
+
+<script>
+    (function () {
+        "use strict";
+
+        const state = {
+            canUse: @(usable ? "true" : "false"),
+            busy: false,
+            maxImageSizeMb: @settings.MaxImageSizeMb,
+            maxQuestions: @settings.MaxQuestionsPerRequest,
+            hasFile: false,
+            uploadedFile: null
+        };
+        let solverConnection = null;
+        let hubConnectPromise = null;
+        let toastTimer = null;
+
+        const el = id => document.getElementById(id);
+        const uploadZone = el("uploadZone");
+        const fileInput = el("fileInput");
+        const cameraInput = el("cameraInput");
+        const previewBox = el("previewBox");
+        const previewImg = el("previewImg");
+        const previewName = el("previewName");
+        const recognizeBtn = el("recognizeBtn");
+        const clearBtn = el("clearBtn");
+        const progressWrap = el("progressWrap");
+        const progressBar = el("progressBar");
+        const progressText = el("progressText");
+        const progressPercent = el("progressPercent");
+        const resultList = el("resultList");
+        const resultNotice = el("resultNotice");
+        const resultSummary = el("resultSummary");
+        const availNotice = el("availabilityNotice");
+        const availText = el("availabilityText");
+        const toastEl = el("solverToast");
+        const antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
+
+        function showToast(message, kind) {
+            if (!message) return;
+            toastEl.textContent = message;
+            toastEl.classList.add("is-shown");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove("is-shown"), kind === "error" ? 4800 : 3000);
+        }
+
+        function showAvailability(message, kind) {
+            const text = message || "";
+            availText.textContent = text;
+            availNotice.dataset.kind = kind || "error";
+            availNotice.classList.toggle("is-shown", !!text);
+        }
+
+        function renderQuota(quota) {
+            if (!quota) return;
+            state.canUse = !!quota.canUse;
+            el("quotaUsed").textContent = quota.usedToday ?? 0;
+            if (!quota.enabled || quota.blocked) {
+                const limit = Math.max(0, quota.dailyLimit ?? 0);
+                el("quotaRemaining").textContent = "0";
+                el("quotaUnit").textContent = quota.enabled ? "已暂停" : "维护中";
+                el("quotaLimit").textContent = quota.enabled ? ("每日上限 " + limit + " 次") : "服务暂不可用";
+                el("quotaMeter").style.width = "0%";
+            } else if (quota.unlimited) {
+                el("quotaRemaining").textContent = "∞";
+                el("quotaUnit").textContent = "不限次数";
+                el("quotaLimit").textContent = "全站不限次数";
+                el("quotaMeter").style.width = "100%";
+            } else {
+                const limit = Math.max(0, quota.dailyLimit ?? 0);
+                const remaining = Math.max(0, quota.remaining ?? 0);
+                el("quotaRemaining").textContent = remaining;
+                el("quotaUnit").textContent = "次可用";
+                el("quotaLimit").textContent = "每日上限 " + limit + " 次";
+                el("quotaMeter").style.width = (limit > 0 ? Math.min(100, (remaining / limit) * 100) : 0) + "%";
+            }
+            uploadZone.classList.toggle("is-disabled", !state.canUse);
+            uploadZone.setAttribute("tabindex", state.canUse ? "0" : "-1");
+            if (state.canUse) {
+                showAvailability("", "error");
+            } else if (!quota.enabled) {
+                showAvailability("智能拍题正在维护升级，暂时不可用，请稍后再来。", "error");
+            } else if (quota.blocked) {
+                showAvailability("你的智能拍题权限已被管理员暂停，如有疑问请联系管理员。", "error");
+            } else {
+                showAvailability("今日拍题次数已用完，明天 0 点自动重置。", "error");
+            }
+            syncButton();
+        }
+
+        function setProgress(percent, text, visible) {
+            const p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+            progressBar.style.width = p + "%";
+            progressPercent.textContent = p + "%";
+            if (text) progressText.textContent = text;
+            progressWrap.classList.toggle("is-shown", visible !== false);
+        }
+
+        function syncButton() {
+            recognizeBtn.disabled = !state.canUse || !state.uploadedFile || state.busy;
+            recognizeBtn.querySelector("span").textContent = state.busy ? "正在识别与解答…" : "开始智能解题";
+        }
+
+        function setBusy(busy) {
+            state.busy = busy;
+            clearBtn.disabled = busy;
+            syncButton();
+        }
+
+        function resetInputs() {
+            fileInput.value = "";
+            cameraInput.value = "";
+        }
+
+        function clearImage(showMessage) {
+            if (state.busy) return;
+            state.uploadedFile = null;
+            state.hasFile = false;
+            previewBox.classList.remove("is-shown");
+            uploadZone.classList.remove("is-hidden");
+            progressWrap.classList.remove("is-shown");
+            resetInputs();
+            syncButton();
+            if (showMessage) showToast("已移除题目图片，可以重新选择");
+        }
+
+        function validateAndPreview(file) {
+            if (!file) return;
+            if (!state.canUse) {
+                showToast(availText.textContent || "当前暂时无法使用智能拍题", "error");
+                resetInputs();
+                return;
+            }
+            if (!file.type || !/^image\/(jpeg|png|gif|webp)$/i.test(file.type)) {
+                showToast("仅支持 JPG、PNG、GIF、WebP 格式的图片", "error");
+                resetInputs();
+                return;
+            }
+            if (file.size > state.maxImageSizeMb * 1024 * 1024) {
+                showToast("图片不能超过 " + state.maxImageSizeMb + " MB，请压缩后重试", "error");
+                resetInputs();
+                return;
+            }
+            if (file.size <= 0) {
+                showToast("图片文件为空，请重新选择", "error");
+                resetInputs();
+                return;
+            }
+            if (previewImg.src && previewImg.src.startsWith("blob:")) URL.revokeObjectURL(previewImg.src);
+            state.uploadedFile = file;
+            state.hasFile = true;
+            previewImg.src = URL.createObjectURL(file);
+            previewName.textContent = file.name + " · " + (file.size / 1024 / 1024).toFixed(2) + " MB";
+            uploadZone.classList.add("is-hidden");
+            previewBox.classList.add("is-shown");
+            progressWrap.classList.remove("is-shown");
+            resultNotice.classList.remove("is-shown");
+            resultSummary.textContent = "图片已就绪";
+            syncButton();
+            showToast("图片已就绪，点击“开始智能解题”");
+        }
+
+        function openPicker(input) {
+            if (!state.canUse || state.busy) return;
+            input.click();
+        }
+
+        el("pickFileBtn").addEventListener("click", function (e) { e.stopPropagation(); openPicker(fileInput); });
+        el("cameraBtn").addEventListener("click", function (e) { e.stopPropagation(); openPicker(cameraInput); });
+        uploadZone.addEventListener("click", function (e) {
+            if (e.target.closest("button")) return;
+            openPicker(fileInput);
+        });
+        uploadZone.addEventListener("keydown", function (e) {
+            if (e.target !== uploadZone) return;
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(fileInput); }
+        });
+        fileInput.addEventListener("change", function () { validateAndPreview(fileInput.files && fileInput.files[0]); });
+        cameraInput.addEventListener("change", function () { validateAndPreview(cameraInput.files && cameraInput.files[0]); });
+        clearBtn.addEventListener("click", function () { clearImage(true); });
+
+        ["dragenter", "dragover"].forEach(function (name) {
+            uploadZone.addEventListener(name, function (e) {
+                e.preventDefault();
+                if (state.canUse) uploadZone.classList.add("is-dragover");
+            });
+        });
+        ["dragleave", "drop"].forEach(function (name) {
+            uploadZone.addEventListener(name, function (e) {
+                e.preventDefault();
+                uploadZone.classList.remove("is-dragover");
+            });
+        });
+        uploadZone.addEventListener("drop", function (e) {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            validateAndPreview(file);
+        });
+        window.addEventListener("beforeunload", function () {
+            if (previewImg.src && previewImg.src.startsWith("blob:")) URL.revokeObjectURL(previewImg.src);
+        });
+
+        function make(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = String(text);
+            return node;
+        }
+
+        function formatAnswer(answer) {
+            const box = make("div", "answer-content");
+            const lines = String(answer || "").replace(/\r\n/g, "\n").split("\n");
+            lines.forEach(function (raw) {
+                const line = raw.replace(/\s+$/, "");
+                if (!line.trim()) { box.appendChild(make("div", "answer-line", "\u00a0")); return; }
+                const trimmed = line.trim();
+                const finalLine = /^(最终答案|答案|结论|答)\s*[:：]/.test(trimmed) || /^\*\*(最终答案|答案|结论)\*\*/.test(trimmed);
+                const stepLine = /^(第?\s*\d+\s*[\.、\)）步]|步骤\s*\d+\s*[:：\.、]|Step\s*\d+)/i.test(trimmed);
+                const row = make("div", "answer-line" + (stepLine ? " is-step" : "") + (finalLine ? " is-final" : ""), line);
+                box.appendChild(row);
+            });
+            return box;
+        }
+
+        function renderResults(problems, notice) {
+            resultList.replaceChildren();
+            const list = Array.isArray(problems) ? problems : [];
+            resultNotice.textContent = notice || "";
+            resultNotice.classList.toggle("is-shown", !!notice);
+
+            if (!list.length) {
+                const empty = make("div", "answer-empty");
+                empty.appendChild(make("i", "bi bi-exclamation-circle"));
+                empty.appendChild(make("strong", "", "暂时没有可展示的题目"));
+                empty.appendChild(make("span", "", "请换一张更清晰、完整的题目图片再试一次"));
+                resultList.appendChild(empty);
+                resultSummary.textContent = "未识别到题目";
+                return;
+            }
+
+            let solvedCount = 0;
+            list.forEach(function (problem, index) {
+                const hasAnswer = problem.isSolved && typeof problem.aiAnswer === "string" && problem.aiAnswer.trim().length > 0;
+                if (hasAnswer) solvedCount++;
+                const item = make("article", "result-item");
+                const head = make("div", "result-head");
+                head.appendChild(make("span", "num", index + 1));
+                head.appendChild(make("div", "result-question", problem.shortText || ("第 " + (index + 1) + " 题")));
+                head.appendChild(make("span", "status-badge" + (hasAnswer ? "" : " is-failed"), hasAnswer ? "已解答" : "未解答"));
+                item.appendChild(head);
+
+                if (hasAnswer) {
+                    const bodyId = "solverAnswer" + index;
+                    const toggle = make("button", "answer-toggle");
+                    toggle.type = "button";
+                    toggle.setAttribute("aria-expanded", "false");
+                    toggle.setAttribute("aria-controls", bodyId);
+                    toggle.appendChild(make("span", "", "查看解答"));
+                    const caret = make("i", "bi bi-chevron-down");
+                    toggle.appendChild(caret);
+                    item.appendChild(toggle);
+
+                    const body = make("div", "answer-body");
+                    body.id = bodyId;
+                    const answer = problem.aiAnswer.trim();
+                    let displayAnswer = answer;
+                    // 优先展示带“步骤/答案”行的方法，纯段落同样完整显示
+                    const displayBox = formatAnswer(displayAnswer);
+                    body.appendChild(displayBox);
+                    item.appendChild(body);
+
+                    toggle.addEventListener("click", function () {
+                        const open = toggle.getAttribute("aria-expanded") === "true";
+                        toggle.setAttribute("aria-expanded", open ? "false" : "true");
+                        body.classList.toggle("is-shown", !open);
+                        toggle.firstElementChild.textContent = open ? "查看解答" : "收起解答";
+                    });
+                } else {
+                    item.appendChild(make("div", "result-error", problem.errorMessage || "该题暂时未能解答，可以尝试裁剪后单独拍摄这一题再试。"));
+                }
+                resultList.appendChild(item);
+            });
+            resultSummary.textContent = "已识别 " + list.length + " 道 · 已解答 " + solvedCount + " 道";
+        }
+
+        function readJson(response) {
+            return response.text().then(function (text) {
+                let data = {};
+                try { data = text ? JSON.parse(text) : {}; }
+                catch (e) {
+                    data = { success: false, message: response.status === 401 ? "登录已失效，请重新登录后再使用智能拍题。" : "服务器返回异常（" + response.status + "），请稍后重试。" };
+                }
+                return data;
+            });
+        }
+
+        function connectSolverHub() {
+            if (!window.signalR) return Promise.resolve("");
+            if (window._solverConnectionId && solverConnection && solverConnection.state === signalR.HubConnectionState.Connected) {
+                return Promise.resolve(window._solverConnectionId);
+            }
+            if (hubConnectPromise) return hubConnectPromise;
+
+            if (!solverConnection) {
+                solverConnection = new signalR.HubConnectionBuilder()
+                    .withUrl("/solverHub")
+                    .withAutomaticReconnect()
+                    .build();
+                solverConnection.on("SolverProgress", function (message) {
+                    if (!state.busy || !message) return;
+                    const match = String(message).match(/[（(](\d{1,3})\s*%/);
+                    const pct = match ? Number(match[1]) : null;
+                    progressText.textContent = String(message).replace(/\s*[（(]\d{1,3}\s*%[）)]\s*$/, "");
+                    if (pct !== null) {
+                        progressBar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+                        progressPercent.textContent = Math.max(0, Math.min(100, pct)) + "%";
+                    }
+                });
+                solverConnection.onreconnected(function () {
+                    solverConnection.invoke("GetConnectionId").then(function (id) { window._solverConnectionId = id; }).catch(function () { });
+                });
+                solverConnection.onclose(function () { window._solverConnectionId = ""; hubConnectPromise = null; });
+            }
+
+            hubConnectPromise = solverConnection.start()
+                .then(function () { return solverConnection.invoke("GetConnectionId"); })
+                .then(function (id) { window._solverConnectionId = id; return id; })
+                .catch(function (error) { console.warn("智能拍题进度连接不可用，将直接等待结果", error); hubConnectPromise = null; return ""; });
+            return hubConnectPromise;
+        }
+
+        function waitForConnectionId(ms) {
+            return Promise.race([
+                connectSolverHub(),
+                new Promise(function (resolve) { setTimeout(function () { resolve(window._solverConnectionId || ""); }, ms); })
+            ]).catch(function () { return ""; });
+        }
+
+        async function startRecognition() {
+            if (state.busy) return;
+            if (!state.canUse) {
+                showToast("当前暂时无法使用智能拍题，请查看页面提示", "error");
+                return;
+            }
+            if (!state.uploadedFile) {
+                showToast("请先选择一张题目图片", "error");
+                return;
+            }
+            if (window._solverUploadInFlight) return;
+            window._solverUploadInFlight = true;
+            setBusy(true);
+            resultNotice.classList.remove("is-shown");
+            resultList.replaceChildren();
+            resultSummary.textContent = "正在识别题目…";
+            setProgress(4, "正在上传图片…", true);
+
+            try {
+                const connectionId = await waitForConnectionId(1400);
+                const formData = new FormData();
+                formData.append("file", state.uploadedFile, state.uploadedFile.name || "problem.jpg");
+                if (connectionId) formData.append("connectionId", connectionId);
+
+                const response = await fetch("/Solver/Upload", {
+                    method: "POST",
+                    headers: { "RequestVerificationToken": antiForgeryToken },
+                    body: formData,
+                    credentials: "same-origin"
+                });
+                const data = await readJson(response);
+                if (data.quota) renderQuota(data.quota);
+
+                if (response.status === 401) {
+                    setProgress(0, "登录状态已失效", false);
+                    resultSummary.textContent = "等待登录";
+                    showToast(data.message || "请重新登录", "error");
+                    setTimeout(function () { window.location.href = "/Auth/Login?returnUrl=%2FSolver"; }, 900);
+                    return;
+                }
+                if (!data.success) {
+                    const msg = data.message || "智能拍题暂时不可用，请稍后重试。";
+                    showToast(msg, "error");
+                    setProgress(0, "未能完成解答", false);
+                    resultNotice.textContent = msg;
+                    resultNotice.classList.add("is-shown");
+                    resultSummary.textContent = "本次未解答";
+                    return;
+                }
+
+                setProgress(100, "解答完成", true);
+                renderResults(data.problems || [], data.message || "");
+                if (data.processedCount > 0) {
+                    const partial = data.successCount < data.processedCount;
+                    showToast(partial ? ("已解答 " + data.successCount + " 道题，部分题目未能解答，本次按一次计算。") : (data.message || "解答完成"), partial ? "info" : "success");
+                } else {
+                    showToast(data.message || "没有识别到题目，本次不扣次数", "info");
+                }
+            } catch (error) {
+                console.error(error);
+                setProgress(0, "请求失败", false);
+                resultNotice.textContent = "网络开小差了，请检查网络后重试。";
+                resultNotice.classList.add("is-shown");
+                resultSummary.textContent = "请求失败";
+                showToast("网络开小差了，请稍后重试", "error");
+            } finally {
+                window._solverUploadInFlight = false;
+                setBusy(false);
+            }
+        }
+
+        recognizeBtn.addEventListener("click", startRecognition);
+
+        // 初始化界面状态；若刷新时服务端发现次数已用完，会立刻显示不可用提示
+        syncButton();
+        if (state.canUse) setTimeout(connectSolverHub, 350);
+    })();
+</script>

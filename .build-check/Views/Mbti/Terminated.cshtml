@@ -1,0 +1,183 @@
+@model MyPersonalWebsite.Models.MbtiTerminationViewData
+@using System.Linq
+@using MyPersonalWebsite.Services.Mbti
+@{
+    ViewData["Title"] = "本次探索已终止 · 心象 EIDOLON";
+    var s = Model.Session!;
+    var isAi = s.Mode == MbtiCatalog.ModeAi;
+    var codeList = (s.TerminationCode ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var rapid = codeList.Contains(MbtiIntegrityGuard.CodeRapidContradiction);
+    var cross = codeList.Contains(MbtiIntegrityGuard.CodeCrossSessionAnomaly);
+    var limit = Math.Max(1, Model.QuotaLimit);
+    var meter = Math.Min(100, (int)Math.Round(Model.QuotaUsed * 100.0 / limit));
+    var overLimit = !Model.QuotaUnlimited && Model.QuotaUsed > Model.QuotaLimit;
+    var modeLabel = MbtiCatalog.ModeLabel(s.Mode);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/mbti-terminated.css" asp-append-version="true" />
+}
+
+<div class="eidolon-page mbti-terminated-page" id="terminatedPage">
+    <div class="term-nebula term-nebula--a" aria-hidden="true"></div>
+    <div class="term-nebula term-nebula--b" aria-hidden="true"></div>
+    <div class="term-gridlines" aria-hidden="true"></div>
+
+    <div class="eidolon-container term-wrap">
+        @if (Model.IsAdminViewer)
+        {
+            <div class="term-admin-banner" role="status">
+                <span class="term-admin-banner__tag">ADMIN VIEW</span>
+                <p>你正在以管理员身份查看玩家的终止说明页。风控量化证据、逐题作答与判定记录请前往控制台详情；管理员账号不适用本规则。</p>
+                <a href="/Admin/Mbti?session=@s.PublicId">查看管理端记录 →</a>
+            </div>
+        }
+
+        <header class="term-hero">
+            <div class="term-eyebrow"><span class="term-eyebrow__dot" aria-hidden="true"></span> AI INTEGRITY GUARD <i>·</i> 行为风控</div>
+            <div class="term-sigil" aria-hidden="true">
+                <span class="term-sigil__ring"></span>
+                <span class="term-sigil__ring term-sigil__ring--b"></span>
+                <span class="term-sigil__core">⊘</span>
+            </div>
+            <h1 class="term-title">本次探索，<br /><em>止步于 AI 风控。</em></h1>
+            <p class="term-lead">
+                星图这一次没有继续展开。不是因为你“不像某种类型”，而是本次作答在很短时间内触发了
+                <strong>AI 行为风控</strong>——系统判断作答行为异常，并已直接终止本次测评。
+            </p>
+            <div class="term-tags" aria-label="判定类别">
+                @if (rapid)
+                {
+                    <span class="term-tag term-tag--rose"><i aria-hidden="true">✦</i> 短时极端反差</span>
+                }
+                @if (cross)
+                {
+                    <span class="term-tag term-tag--violet"><i aria-hidden="true">✦</i> 跨场次异常</span>
+                }
+                <span class="term-tag"><i aria-hidden="true">✦</i> @modeLabel</span>
+                <span class="term-tag"><i aria-hidden="true">✦</i> 已作答 @Model.Answered / @Model.Planned 题</span>
+            </div>
+        </header>
+
+        <div class="term-grid">
+            <article class="term-card term-card--reason" aria-labelledby="termReasonTitle">
+                <div class="term-card__kicker"><span>01</span> WHAT HAPPENED</div>
+                <h2 class="term-card__title" id="termReasonTitle">@(s.TerminationTitle ?? "作答行为异常")</h2>
+                <p class="term-reason">@(s.TerminationReason ?? "AI 行为风控检测到异常作答模式，本次测评已终止。")</p>
+                <div class="term-facts">
+                    <div class="term-fact">
+                        <span>终止时间</span>
+                        <strong>@Model.TerminatedAtLabel</strong>
+                    </div>
+                    <div class="term-fact">
+                        <span>作答进度</span>
+                        <strong>@Model.Answered 题 <em>/ 计划 @Model.Planned 题</em></strong>
+                    </div>
+                    <div class="term-fact">
+                        <span>判定引擎</span>
+                        <strong>EIDOLON Integrity Guard</strong>
+                    </div>
+                    <div class="term-fact">
+                        <span>规则版本</span>
+                        <strong>eidolon-integrity-v1</strong>
+                    </div>
+                </div>
+                <div class="term-callout term-callout--rose">
+                    <span class="term-callout__icon" aria-hidden="true">!</span>
+                    <p>这是一次<strong>自动化的行为风控判断</strong>，不是对你人格、诚信或心理状态的诊断或定性。具体阈值不对外公开，以避免规则被恶意规避。</p>
+                </div>
+            </article>
+
+            <aside class="term-card term-card--due" aria-labelledby="termDueTitle">
+                <div class="term-card__kicker"><span>02</span> CONSEQUENCE</div>
+                <h2 class="term-card__title" id="termDueTitle">本次后果</h2>
+                <ul class="term-due-list">
+                    <li>
+                        <span class="term-due-list__mark" aria-hidden="true">−1</span>
+                        <div><strong>本周基础测评次数已扣除，不予返还。</strong><em>异常终止同样计入本周已用次数；@(isAi ? "AI 版本次还会同时扣除 1 次基础次数。" : "本场基础机会不会退回。")</em></div>
+                    </li>
+                    @if (isAi)
+                    {
+                        <li>
+                            <span class="term-due-list__mark" aria-hidden="true">✦</span>
+                            <div><strong>AI 星钥已消耗，不予返还。</strong><em>本场不再生成新的星钥。</em></div>
+                        </li>
+                    }
+                    <li>
+                        <span class="term-due-list__mark" aria-hidden="true">∅</span>
+                        <div><strong>不生成报告、头衔或新的 AI 星钥。</strong><em>已作答的题目不会形成人格结果，也不会展示在成员光谱。</em></div>
+                    </li>
+                    <li>
+                        <span class="term-due-list__mark" aria-hidden="true">↺</span>
+                        <div><strong>记录保留，可申请复核。</strong><em>管理员可查看判定依据并决定是否撤回记录、返还次数。管理员账号不适用本规则。</em></div>
+                    </li>
+                </ul>
+
+                <div class="term-quota">
+                    <div class="term-quota__head">
+                        <span>本周基础次数</span>
+                        <strong>@Model.QuotaUsed <em>/ @Model.QuotaLimit</em></strong>
+                    </div>
+                    <div class="term-quota__track" role="img" aria-label="本周基础次数已用 @Model.QuotaUsed，共 @Model.QuotaLimit 次"><i style="width:@(meter)%"></i></div>
+                    <div class="term-quota__foot">
+                        <span>剩余 <b>@Model.QuotaRemaining</b> 次</span>
+                        <span>下次重置 @(Model.NextResetAtLabel ?? "下周一")</span>
+                    </div>
+                    @if (overLimit)
+                    {
+                        <p class="term-quota__over">异常终止使本周已用次数超出上限；超出部分将在下次周重置时清零。</p>
+                    }
+                </div>
+            </aside>
+        </div>
+
+        <section class="term-rule" aria-labelledby="termRuleTitle">
+            <div class="term-rule__head">
+                <div>
+                    <div class="term-card__kicker"><span>03</span> WHY IT HAPPENED</div>
+                    <h2 class="term-rule__title" id="termRuleTitle">AI 行为风控在判断什么？</h2>
+                </div>
+                <span class="term-rule__seal" aria-hidden="true">✦</span>
+            </div>
+            <div class="term-rule__cols">
+                <div class="term-rule__col">
+                    <span class="term-rule__num">A</span>
+                    <h3>本次短时反差</h3>
+                    <p>在很短时间内，方向校正后的多个相邻选择落在<strong>完全相反的两极</strong>，或前半段与后半段出现强烈的整体反转；且选项同时落在高低两端。</p>
+                </div>
+                <div class="term-rule__col">
+                    <span class="term-rule__num">B</span>
+                    <h3>与此前有效作答对比</h3>
+                    <p>快速作答中，你相对上一次有效测评在<strong>多个维度上显著反转</strong>，并伴随同一题目的强反转、本次内部的极端摆动等反常信号。</p>
+                </div>
+                <div class="term-rule__col">
+                    <span class="term-rule__num">C</span>
+                    <h3>为什么不是“随便判你作弊”</h3>
+                    <p>规则只在<strong>短时速答 + 多重异常证据</strong>同时成立时才终止；普通的速度、情绪变化或不同时间重测本身不会触发。管理员账号永久豁免。</p>
+                </div>
+            </div>
+            <div class="term-callout term-callout--amber">
+                <span class="term-callout__icon" aria-hidden="true">✉</span>
+                <p>
+                    如果你认为这是一次误判，请发送邮件至
+                    <a href="mailto:@Model.ContactEmail">@Model.ContactEmail</a>，注明你的用户名、终止时间与希望复核的说明。管理员会核对本次记录并决定是否撤回、返还次数。
+                    <a href="/Mbti/Disclaimer#integrity">查看完整规则说明 →</a>
+                </p>
+            </div>
+        </section>
+
+        <div class="term-actions">
+            @if (Model.IsAdminViewer)
+            {
+                <a class="term-btn term-btn--gold" href="/Admin/Mbti?session=@s.PublicId">前往管理端记录详情 <span aria-hidden="true">→</span></a>
+                <a class="term-btn" href="/Mbti">返回人格星图</a>
+            }
+            else
+            {
+                <a class="term-btn term-btn--gold" href="/Mbti">返回人格星图 <span aria-hidden="true">→</span></a>
+                <a class="term-btn" href="/Mbti/Me">查看我的星图</a>
+                <a class="term-btn term-btn--ghost" href="mailto:@Model.ContactEmail">联系管理员复核</a>
+            }
+        </div>
+        <p class="term-fineprint">EIDOLON · 心象人格星图 <span>·</span> AI 行为风控只处理本次作答行为，不改变你作为人的复杂性。</p>
+    </div>
+</div>
