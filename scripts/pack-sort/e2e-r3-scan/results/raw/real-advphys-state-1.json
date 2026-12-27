@@ -1,0 +1,1242 @@
+﻿{
+    "id":  "8c7cb2641ecc48f098891aa4c47b9fb9",
+    "roomCode":  "6UZ3KR",
+    "scanPath":  "/PackSort/Scan/6UZ3KR?k=70700ff8b667e9035cbd1ac8e9573140",
+    "username":  "admin",
+    "status":  "Playing",
+    "createdAtUtc":  "2026-12-27T06:37:20.2502257Z",
+    "connectedAtUtc":  "2026-12-27T06:37:32.0119327Z",
+    "finishedAtUtc":  null,
+    "serverNowUtc":  "2026-12-27T06:37:32.4684090Z",
+    "totalOrders":  8,
+    "completedOrders":  0,
+    "earned":  0,
+    "deducted":  0,
+    "eventBonus":  0,
+    "net":  0,
+    "eventCount":  0,
+    "penaltyCount":  0,
+    "wrongScans":  0,
+    "successActions":  0,
+    "durationSeconds":  0,
+    "elapsedSeconds":  0,
+    "accuracyPct":  100,
+    "grade":  "",
+    "scannerOnline":  true,
+    "revision":  1,
+    "activeOrderId":  "o1",
+    "difficulty":  "advanced",
+    "difficultyInfo":  {
+                           "code":  "advanced",
+                           "name":  "进阶班",
+                           "nameEn":  "ADVANCED",
+                           "tagline":  "自主判箱 · 更多物料",
+                           "description":  "推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；新增软包、文件封、冷链箱与巨无霸，10 类新标签、更多数字项，并触发 4 次 AI 突发事件。",
+                           "tone":  "amber",
+                           "orderOffset":  2,
+                           "orderCount":  8,
+                           "specCount":  12,
+                           "labelCount":  16,
+                           "itemCount":  19,
+                           "showRecommendation":  false,
+                           "penaltyMultiplier":  1.25,
+                           "confirmDigits":  2,
+                           "extraNumericFields":  1,
+                           "unlocked":  true,
+                           "completed":  false,
+                           "unlockHint":  ""
+                       },
+    "materialMode":  "physical",
+    "cleanStreak":  0,
+    "aiIntensity":  1.00,
+    "aiMode":  "稳健调度",
+    "plannedIncidentCount":  4,
+    "nextEventOrderSeq":  2,
+    "activeIncident":  null,
+    "incidents":  [
+
+                  ],
+    "settings":  {
+                     "id":  1,
+                     "pieceRateXS":  4.0,
+                     "pieceRateS":  5.0,
+                     "pieceRateM":  6.0,
+                     "pieceRateL":  7.5,
+                     "pieceRateXL":  9.0,
+                     "pieceRateXXL":  12.0,
+                     "pieceRateBAG":  4.5,
+                     "pieceRateDOC":  5.5,
+                     "pieceRateCRATE":  14.0,
+                     "pieceRateMEGA":  16.0,
+                     "pieceRatePADDED":  4.8,
+                     "pieceRateTUBE":  5.2,
+                     "pieceRateCOOL":  11.0,
+                     "pieceRateHAZ":  13.0,
+                     "pieceRateGIFT":  10.0,
+                     "pieceRateLUX":  15.0,
+                     "penaltyWrongCode":  1.0,
+                     "penaltyWrongSpec":  2.0,
+                     "penaltyWrongLabel":  1.5,
+                     "penaltyWrongOrder":  2.0,
+                     "penaltyWrongQty":  1.0,
+                     "ordersPerRound":  6,
+                     "updatedAtUtc":  "2026-12-27T05:58:21.6179902",
+                     "updatedBy":  "系统"
+                 },
+    "orders":  [
+                   {
+                       "id":  "o1",
+                       "seq":  1,
+                       "orderNo":  "PS-7DAM-01",
+                       "barcode":  "PSORD:PS-7DAM-01",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-7DAM-01\u0026mw=3\u0026h=160",
+                       "sku":  "ssd",
+                       "name":  "移动固态硬盘",
+                       "nameEn":  "Portable SSD",
+                       "image":  "/pack-sort/images/products/ssd.jpg",
+                       "dimsCm":  [
+                                      12,
+                                      8,
+                                      3
+                                  ],
+                       "dimText":  "12 × 8 × 3 cm",
+                       "weightKg":  0.12,
+                       "weightText":  "0.12 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "ELEC",
+                                      "FRAGILE",
+                                      "STATIC"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "qty_confirm",
+                       "numericKindLabel":  "数量 / 确认码",
+                       "numericFields":  [
+                                             {
+                                                 "key":  "qty",
+                                                 "label":  "包装数量",
+                                                 "hint":  "本单合计几件商品",
+                                                 "value":  "1",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "confirm",
+                                                 "label":  "订单确认码",
+                                                 "hint":  "订单确认码（两位数）",
+                                                 "value":  "42",
+                                                 "maxLength":  2
+                                             },
+                                             {
+                                                 "key":  "batch",
+                                                 "label":  "批次号",
+                                                 "hint":  "本单所属批次（1–9）",
+                                                 "value":  "8",
+                                                 "maxLength":  1
+                                             }
+                                         ],
+                       "pieceAmount":  4.8,
+                       "status":  "Active",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "ELEC",
+                                             "name":  "电子产品",
+                                             "nameEn":  "ELECTRONICS",
+                                             "icon":  "bi-cpu",
+                                             "tone":  "blue",
+                                             "hint":  "防潮防静电 · 请勿重压",
+                                             "rawCode":  "PSLABEL:ELEC",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AELEC\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "FRAGILE",
+                                             "name":  "轻拿轻放",
+                                             "nameEn":  "HANDLE WITH CARE",
+                                             "icon":  "bi-box-seam",
+                                             "tone":  "amber",
+                                             "hint":  "易碎物品 · 小心轻放",
+                                             "rawCode":  "PSLABEL:FRAGILE",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFRAGILE\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "STATIC",
+                                             "name":  "防静电",
+                                             "nameEn":  "ESD PROTECTED",
+                                             "icon":  "bi-lightning",
+                                             "tone":  "violet",
+                                             "hint":  "防静电 · 请勿裸手接触",
+                                             "rawCode":  "PSLABEL:STATIC",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ASTATIC\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  "2026-12-27T06:37:32.0334135Z",
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o2",
+                       "seq":  2,
+                       "orderNo":  "PS-WPUB-02",
+                       "barcode":  "PSORD:PS-WPUB-02",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-WPUB-02\u0026mw=3\u0026h=160",
+                       "sku":  "mattress",
+                       "name":  "卷装记忆棉床垫",
+                       "nameEn":  "Rolled Memory Foam Mattress",
+                       "image":  "/pack-sort/images/products/mattress.jpg",
+                       "dimsCm":  [
+                                      95,
+                                      38,
+                                      36
+                                  ],
+                       "dimText":  "95 × 38 × 36 cm",
+                       "weightKg":  23.8,
+                       "weightText":  "23.80 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "HEAVY",
+                                      "NOSTACK",
+                                      "ORIENT"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "none",
+                       "numericKindLabel":  "免数字确认",
+                       "numericFields":  [
+
+                                         ],
+                       "pieceAmount":  16.0,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "HEAVY",
+                                             "name":  "重物",
+                                             "nameEn":  "HEAVY — TEAM LIFT",
+                                             "icon":  "bi-box",
+                                             "tone":  "red",
+                                             "hint":  "重物搬运 · 小心承托",
+                                             "rawCode":  "PSLABEL:HEAVY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AHEAVY\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "NOSTACK",
+                                             "name":  "禁止堆叠",
+                                             "nameEn":  "DO NOT STACK",
+                                             "icon":  "bi-layers",
+                                             "tone":  "amber",
+                                             "hint":  "禁止叠压 · 单独平放",
+                                             "rawCode":  "PSLABEL:NOSTACK",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ANOSTACK\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "ORIENT",
+                                             "name":  "此面向上",
+                                             "nameEn":  "THIS SIDE UP",
+                                             "icon":  "bi-arrow-up-square",
+                                             "tone":  "green",
+                                             "hint":  "此面向上 · 请勿倒置",
+                                             "rawCode":  "PSLABEL:ORIENT",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AORIENT\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o3",
+                       "seq":  3,
+                       "orderNo":  "PS-WSSE-03",
+                       "barcode":  "PSORD:PS-WSSE-03",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-WSSE-03\u0026mw=3\u0026h=160",
+                       "sku":  "keyboard",
+                       "name":  "机械键盘",
+                       "nameEn":  "Mechanical Keyboard",
+                       "image":  "/pack-sort/images/products/keyboard.jpg",
+                       "dimsCm":  [
+                                      38,
+                                      16,
+                                      6
+                                  ],
+                       "dimText":  "38 × 16 × 6 cm",
+                       "weightKg":  1.2,
+                       "weightText":  "1.20 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "ELEC",
+                                      "FRAGILE"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "qty_confirm",
+                       "numericKindLabel":  "数量 / 确认码",
+                       "numericFields":  [
+                                             {
+                                                 "key":  "qty",
+                                                 "label":  "包装数量",
+                                                 "hint":  "本单合计几件商品",
+                                                 "value":  "1",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "confirm",
+                                                 "label":  "订单确认码",
+                                                 "hint":  "订单确认码（两位数）",
+                                                 "value":  "15",
+                                                 "maxLength":  2
+                                             },
+                                             {
+                                                 "key":  "batch",
+                                                 "label":  "批次号",
+                                                 "hint":  "本单所属批次（1–9）",
+                                                 "value":  "7",
+                                                 "maxLength":  1
+                                             }
+                                         ],
+                       "pieceAmount":  7.5,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "ELEC",
+                                             "name":  "电子产品",
+                                             "nameEn":  "ELECTRONICS",
+                                             "icon":  "bi-cpu",
+                                             "tone":  "blue",
+                                             "hint":  "防潮防静电 · 请勿重压",
+                                             "rawCode":  "PSLABEL:ELEC",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AELEC\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "FRAGILE",
+                                             "name":  "轻拿轻放",
+                                             "nameEn":  "HANDLE WITH CARE",
+                                             "icon":  "bi-box-seam",
+                                             "tone":  "amber",
+                                             "hint":  "易碎物品 · 小心轻放",
+                                             "rawCode":  "PSLABEL:FRAGILE",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFRAGILE\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o4",
+                       "seq":  4,
+                       "orderNo":  "PS-GNGE-04",
+                       "barcode":  "PSORD:PS-GNGE-04",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-GNGE-04\u0026mw=3\u0026h=160",
+                       "sku":  "smartwatch",
+                       "name":  "智能手表",
+                       "nameEn":  "Smart Watch",
+                       "image":  "/pack-sort/images/products/smartwatch.jpg",
+                       "dimsCm":  [
+                                      12,
+                                      12,
+                                      8
+                                  ],
+                       "dimText":  "12 × 12 × 8 cm",
+                       "weightKg":  0.28,
+                       "weightText":  "0.28 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "ELEC",
+                                      "BATTERY",
+                                      "VALUABLE"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "qty_confirm",
+                       "numericKindLabel":  "数量 / 确认码",
+                       "numericFields":  [
+                                             {
+                                                 "key":  "qty",
+                                                 "label":  "包装数量",
+                                                 "hint":  "本单合计几件商品",
+                                                 "value":  "1",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "confirm",
+                                                 "label":  "订单确认码",
+                                                 "hint":  "订单确认码（两位数）",
+                                                 "value":  "89",
+                                                 "maxLength":  2
+                                             },
+                                             {
+                                                 "key":  "batch",
+                                                 "label":  "批次号",
+                                                 "hint":  "本单所属批次（1–9）",
+                                                 "value":  "5",
+                                                 "maxLength":  1
+                                             }
+                                         ],
+                       "pieceAmount":  4.0,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "ELEC",
+                                             "name":  "电子产品",
+                                             "nameEn":  "ELECTRONICS",
+                                             "icon":  "bi-cpu",
+                                             "tone":  "blue",
+                                             "hint":  "防潮防静电 · 请勿重压",
+                                             "rawCode":  "PSLABEL:ELEC",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AELEC\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "BATTERY",
+                                             "name":  "内含电池",
+                                             "nameEn":  "CONTAINS BATTERY",
+                                             "icon":  "bi-battery-charging",
+                                             "tone":  "green",
+                                             "hint":  "锂电池 · 禁止刺穿",
+                                             "rawCode":  "PSLABEL:BATTERY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ABATTERY\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "VALUABLE",
+                                             "name":  "贵重物品",
+                                             "nameEn":  "VALUABLE — HIGH VALUE",
+                                             "icon":  "bi-gem",
+                                             "tone":  "violet",
+                                             "hint":  "高值货品 · 专人签收",
+                                             "rawCode":  "PSLABEL:VALUABLE",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AVALUABLE\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o5",
+                       "seq":  5,
+                       "orderNo":  "PS-R7T7-05",
+                       "barcode":  "PSORD:PS-R7T7-05",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-R7T7-05\u0026mw=3\u0026h=160",
+                       "sku":  "coffee",
+                       "name":  "精品咖啡豆礼盒",
+                       "nameEn":  "Specialty Coffee Beans",
+                       "image":  "/pack-sort/images/products/coffee.jpg",
+                       "dimsCm":  [
+                                      28,
+                                      20,
+                                      5
+                                  ],
+                       "dimText":  "28 × 20 × 5 cm",
+                       "weightKg":  0.8,
+                       "weightText":  "0.80 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "FOOD",
+                                      "DRY",
+                                      "SUN"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "qty_box",
+                       "numericKindLabel":  "数量 / 箱号",
+                       "numericFields":  [
+                                             {
+                                                 "key":  "qty",
+                                                 "label":  "包装数量",
+                                                 "hint":  "本单合计几件商品",
+                                                 "value":  "2",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "box",
+                                                 "label":  "箱号",
+                                                 "hint":  "所用纸箱的编号（1–9）",
+                                                 "value":  "1",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "batch",
+                                                 "label":  "批次号",
+                                                 "hint":  "本单所属批次（1–9）",
+                                                 "value":  "3",
+                                                 "maxLength":  1
+                                             }
+                                         ],
+                       "pieceAmount":  4.5,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "FOOD",
+                                             "name":  "食品级",
+                                             "nameEn":  "FOOD SAFE",
+                                             "icon":  "bi-egg-fried",
+                                             "tone":  "green",
+                                             "hint":  "食品接触 · 清洁防污",
+                                             "rawCode":  "PSLABEL:FOOD",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFOOD\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "DRY",
+                                             "name":  "防潮保存",
+                                             "nameEn":  "KEEP DRY",
+                                             "icon":  "bi-umbrella",
+                                             "tone":  "blue",
+                                             "hint":  "防潮防湿 · 干燥存放",
+                                             "rawCode":  "PSLABEL:DRY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ADRY\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "SUN",
+                                             "name":  "避光防晒",
+                                             "nameEn":  "SUN PROTECTION",
+                                             "icon":  "bi-brightness-high",
+                                             "tone":  "gold",
+                                             "hint":  "避光保存 · 防晒防褪色",
+                                             "rawCode":  "PSLABEL:SUN",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ASUN\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o6",
+                       "seq":  6,
+                       "orderNo":  "PS-EV9B-06",
+                       "barcode":  "PSORD:PS-EV9B-06",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-EV9B-06\u0026mw=3\u0026h=160",
+                       "sku":  "seafood",
+                       "name":  "冰鲜海产礼盒",
+                       "nameEn":  "Chilled Seafood Box",
+                       "image":  "/pack-sort/images/products/seafood.jpg",
+                       "dimsCm":  [
+                                      38,
+                                      30,
+                                      24
+                                  ],
+                       "dimText":  "38 × 30 × 24 cm",
+                       "weightKg":  3.4,
+                       "weightText":  "3.40 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "COLD",
+                                      "FRAGILE",
+                                      "PRIORITY",
+                                      "ORIENT"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "qty_confirm",
+                       "numericKindLabel":  "数量 / 确认码",
+                       "numericFields":  [
+                                             {
+                                                 "key":  "qty",
+                                                 "label":  "包装数量",
+                                                 "hint":  "本单合计几件商品",
+                                                 "value":  "1",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "confirm",
+                                                 "label":  "订单确认码",
+                                                 "hint":  "订单确认码（两位数）",
+                                                 "value":  "95",
+                                                 "maxLength":  2
+                                             },
+                                             {
+                                                 "key":  "batch",
+                                                 "label":  "批次号",
+                                                 "hint":  "本单所属批次（1–9）",
+                                                 "value":  "3",
+                                                 "maxLength":  1
+                                             }
+                                         ],
+                       "pieceAmount":  9.0,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "COLD",
+                                             "name":  "冷藏保鲜",
+                                             "nameEn":  "KEEP REFRIGERATED",
+                                             "icon":  "bi-snow",
+                                             "tone":  "cyan",
+                                             "hint":  "恒温冷链 · 及时入柜",
+                                             "rawCode":  "PSLABEL:COLD",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ACOLD\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "FRAGILE",
+                                             "name":  "轻拿轻放",
+                                             "nameEn":  "HANDLE WITH CARE",
+                                             "icon":  "bi-box-seam",
+                                             "tone":  "amber",
+                                             "hint":  "易碎物品 · 小心轻放",
+                                             "rawCode":  "PSLABEL:FRAGILE",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFRAGILE\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "PRIORITY",
+                                             "name":  "优先派送",
+                                             "nameEn":  "PRIORITY",
+                                             "icon":  "bi-lightning-charge",
+                                             "tone":  "violet",
+                                             "hint":  "时效优先 · 优先中转",
+                                             "rawCode":  "PSLABEL:PRIORITY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3APRIORITY\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "ORIENT",
+                                             "name":  "此面向上",
+                                             "nameEn":  "THIS SIDE UP",
+                                             "icon":  "bi-arrow-up-square",
+                                             "tone":  "green",
+                                             "hint":  "此面向上 · 请勿倒置",
+                                             "rawCode":  "PSLABEL:ORIENT",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AORIENT\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o7",
+                       "seq":  7,
+                       "orderNo":  "PS-L7KX-07",
+                       "barcode":  "PSORD:PS-L7KX-07",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-L7KX-07\u0026mw=3\u0026h=160",
+                       "sku":  "certificates",
+                       "name":  "资质证照文件",
+                       "nameEn":  "Certified Documents",
+                       "image":  "/pack-sort/images/products/certificates.jpg",
+                       "dimsCm":  [
+                                      34,
+                                      24,
+                                      3
+                                  ],
+                       "dimText":  "34 × 24 × 3 cm",
+                       "weightKg":  0.35,
+                       "weightText":  "0.35 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "VALUABLE",
+                                      "DRY",
+                                      "PRIORITY"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "qty_confirm",
+                       "numericKindLabel":  "数量 / 确认码",
+                       "numericFields":  [
+                                             {
+                                                 "key":  "qty",
+                                                 "label":  "包装数量",
+                                                 "hint":  "本单合计几件商品",
+                                                 "value":  "1",
+                                                 "maxLength":  1
+                                             },
+                                             {
+                                                 "key":  "confirm",
+                                                 "label":  "订单确认码",
+                                                 "hint":  "订单确认码（两位数）",
+                                                 "value":  "52",
+                                                 "maxLength":  2
+                                             },
+                                             {
+                                                 "key":  "batch",
+                                                 "label":  "批次号",
+                                                 "hint":  "本单所属批次（1–9）",
+                                                 "value":  "2",
+                                                 "maxLength":  1
+                                             }
+                                         ],
+                       "pieceAmount":  5.5,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "VALUABLE",
+                                             "name":  "贵重物品",
+                                             "nameEn":  "VALUABLE — HIGH VALUE",
+                                             "icon":  "bi-gem",
+                                             "tone":  "violet",
+                                             "hint":  "高值货品 · 专人签收",
+                                             "rawCode":  "PSLABEL:VALUABLE",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AVALUABLE\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "DRY",
+                                             "name":  "防潮保存",
+                                             "nameEn":  "KEEP DRY",
+                                             "icon":  "bi-umbrella",
+                                             "tone":  "blue",
+                                             "hint":  "防潮防湿 · 干燥存放",
+                                             "rawCode":  "PSLABEL:DRY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ADRY\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "PRIORITY",
+                                             "name":  "优先派送",
+                                             "nameEn":  "PRIORITY",
+                                             "icon":  "bi-lightning-charge",
+                                             "tone":  "violet",
+                                             "hint":  "时效优先 · 优先中转",
+                                             "rawCode":  "PSLABEL:PRIORITY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3APRIORITY\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   },
+                   {
+                       "id":  "o8",
+                       "seq":  8,
+                       "orderNo":  "PS-2MF9-08",
+                       "barcode":  "PSORD:PS-2MF9-08",
+                       "barcodeUrl":  "/PackSort/Barcode?text=PSORD%3APS-2MF9-08\u0026mw=3\u0026h=160",
+                       "sku":  "table",
+                       "name":  "露营折叠桌椅套装",
+                       "nameEn":  "Camping Table \u0026 Chairs Set",
+                       "image":  "/pack-sort/images/products/table.jpg",
+                       "dimsCm":  [
+                                      78,
+                                      58,
+                                      48
+                                  ],
+                       "dimText":  "78 × 58 × 48 cm",
+                       "weightKg":  18.5,
+                       "weightText":  "18.50 kg",
+                       "spec":  "",
+                       "specName":  "",
+                       "specEn":  "",
+                       "specDims":  "",
+                       "specMaxWeight":  "",
+                       "specReason":  "",
+                       "labels":  [
+                                      "FRAGILE",
+                                      "HEAVY"
+                                  ],
+                       "extraLabels":  [
+
+                                       ],
+                       "numericKind":  "none",
+                       "numericKindLabel":  "免数字确认",
+                       "numericFields":  [
+
+                                         ],
+                       "pieceAmount":  12.0,
+                       "status":  "Queued",
+                       "stage":  "awaiting_order",
+                       "acceptedLabels":  [
+
+                                          ],
+                       "penaltyCount":  0,
+                       "penaltyAmount":  0,
+                       "wrongScans":  0,
+                       "requiredSpecBarcode":  "",
+                       "requiredSpecBarcodeUrl":  null,
+                       "labelDefs":  [
+                                         {
+                                             "id":  "FRAGILE",
+                                             "name":  "轻拿轻放",
+                                             "nameEn":  "HANDLE WITH CARE",
+                                             "icon":  "bi-box-seam",
+                                             "tone":  "amber",
+                                             "hint":  "易碎物品 · 小心轻放",
+                                             "rawCode":  "PSLABEL:FRAGILE",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFRAGILE\u0026mw=2\u0026h=110"
+                                         },
+                                         {
+                                             "id":  "HEAVY",
+                                             "name":  "重物",
+                                             "nameEn":  "HEAVY — TEAM LIFT",
+                                             "icon":  "bi-box",
+                                             "tone":  "red",
+                                             "hint":  "重物搬运 · 小心承托",
+                                             "rawCode":  "PSLABEL:HEAVY",
+                                             "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AHEAVY\u0026mw=2\u0026h=110"
+                                         }
+                                     ],
+                       "startedAtUtc":  null,
+                       "completedAtUtc":  null
+                   }
+               ],
+    "events":  [
+                   {
+                       "seq":  1,
+                       "atUtc":  "2026-12-27T06:37:32.041525Z",
+                       "type":  "connected",
+                       "outcome":  "success",
+                       "kind":  "connected",
+                       "title":  "扫码端已连接",
+                       "message":  "6UZ3KR 实时通道已建立 · 已自动接取 8 张包装订单与快递单",
+                       "amount":  0,
+                       "orderId":  null
+                   }
+               ],
+    "specs":  [
+                  {
+                      "code":  "XS",
+                      "name":  "迷你号",
+                      "nameEn":  "MINI",
+                      "dimText":  "16 × 14 × 9 cm",
+                      "dimsCm":  [
+                                     16,
+                                     14,
+                                     9
+                                 ],
+                      "maxWeightKg":  0.8,
+                      "material":  "三层瓦楞",
+                      "tone":  "pink",
+                      "tagline":  "随身小件 · 轻巧防护",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "S",
+                      "name":  "小号",
+                      "nameEn":  "SMALL",
+                      "dimText":  "22 × 16 × 10 cm",
+                      "dimsCm":  [
+                                     22,
+                                     16,
+                                     10
+                                 ],
+                      "maxWeightKg":  1.5,
+                      "material":  "三层瓦楞",
+                      "tone":  "mint",
+                      "tagline":  "轻巧小件 · 标准防护",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "PADDED",
+                      "name":  "气泡信封",
+                      "nameEn":  "PADDED MAILER",
+                      "dimText":  "34 × 26 × 8 cm",
+                      "dimsCm":  [
+                                     34,
+                                     26,
+                                     8
+                                 ],
+                      "maxWeightKg":  1,
+                      "material":  "共挤气泡膜 + 防水层",
+                      "tone":  "mint",
+                      "tagline":  "随身小件 · 贴身缓冲",
+                      "handling":  "padded"
+                  },
+                  {
+                      "code":  "TUBE",
+                      "name":  "圆筒筒",
+                      "nameEn":  "POSTAL TUBE",
+                      "dimText":  "65 × 14 × 14 cm",
+                      "dimsCm":  [
+                                     65,
+                                     14,
+                                     14
+                                 ],
+                      "maxWeightKg":  1.2,
+                      "material":  "加厚牛皮纸筒 + 端盖",
+                      "tone":  "amber",
+                      "tagline":  "卷装筒装 · 防折防压",
+                      "handling":  "tube"
+                  },
+                  {
+                      "code":  "BAG",
+                      "name":  "软包",
+                      "nameEn":  "MAILER",
+                      "dimText":  "35 × 28 × 6 cm",
+                      "dimsCm":  [
+                                     35,
+                                     28,
+                                     6
+                                 ],
+                      "maxWeightKg":  1.2,
+                      "material":  "共挤气泡膜",
+                      "tone":  "cyan",
+                      "tagline":  "软包小件 · 轻便防潮",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "DOC",
+                      "name":  "文件封",
+                      "nameEn":  "DOCUMENT MAILER",
+                      "dimText":  "40 × 30 × 4 cm",
+                      "dimsCm":  [
+                                     40,
+                                     30,
+                                     4
+                                 ],
+                      "maxWeightKg":  1,
+                      "material":  "牛皮纸气泡信封",
+                      "tone":  "amber",
+                      "tagline":  "文件证照 · 防折防潮",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "M",
+                      "name":  "中号",
+                      "nameEn":  "MEDIUM",
+                      "dimText":  "30 × 20 × 15 cm",
+                      "dimsCm":  [
+                                     30,
+                                     20,
+                                     15
+                                 ],
+                      "maxWeightKg":  4,
+                      "material":  "三层瓦楞",
+                      "tone":  "amber",
+                      "tagline":  "日常主力 · 通用箱型",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "L",
+                      "name":  "大号",
+                      "nameEn":  "LARGE",
+                      "dimText":  "40 × 30 × 20 cm",
+                      "dimsCm":  [
+                                     40,
+                                     30,
+                                     20
+                                 ],
+                      "maxWeightKg":  8,
+                      "material":  "五层加强瓦楞",
+                      "tone":  "blue",
+                      "tagline":  "大件稳固 · 加强承重",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "XL",
+                      "name":  "加大号",
+                      "nameEn":  "EXTRA LARGE",
+                      "dimText":  "60 × 40 × 30 cm",
+                      "dimsCm":  [
+                                     60,
+                                     40,
+                                     30
+                                 ],
+                      "maxWeightKg":  15,
+                      "material":  "五层加强瓦楞 + 护角",
+                      "tone":  "violet",
+                      "tagline":  "超大重货 · 护角加固",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "XXL",
+                      "name":  "超大号",
+                      "nameEn":  "JUMBO",
+                      "dimText":  "80 × 60 × 50 cm",
+                      "dimsCm":  [
+                                     80,
+                                     60,
+                                     50
+                                 ],
+                      "maxWeightKg":  25,
+                      "material":  "五层加强瓦楞 + 护角 + 打包带",
+                      "tone":  "gold",
+                      "tagline":  "巨件重货 · 全面加固",
+                      "handling":  ""
+                  },
+                  {
+                      "code":  "COOL",
+                      "name":  "冷链保温箱",
+                      "nameEn":  "COOL CHAIN BOX",
+                      "dimText":  "50 × 40 × 40 cm",
+                      "dimsCm":  [
+                                     50,
+                                     40,
+                                     40
+                                 ],
+                      "maxWeightKg":  12,
+                      "material":  "EPS 保温层 + 冰袋 + 铝箔",
+                      "tone":  "cyan",
+                      "tagline":  "温控生鲜 · 全程冷链",
+                      "handling":  "cold"
+                  },
+                  {
+                      "code":  "MEGA",
+                      "name":  "巨无霸托盘箱",
+                      "nameEn":  "MEGA PALLET",
+                      "dimText":  "100 × 80 × 70 cm",
+                      "dimsCm":  [
+                                     100,
+                                     80,
+                                     70
+                                 ],
+                      "maxWeightKg":  40,
+                      "material":  "蜂窝板 + 托盘 + 缠绕膜",
+                      "tone":  "red",
+                      "tagline":  "巨件重货 · 托盘加固",
+                      "handling":  ""
+                  }
+              ],
+    "allLabels":  [
+                      {
+                          "id":  "ELEC",
+                          "name":  "电子产品",
+                          "nameEn":  "ELECTRONICS",
+                          "icon":  "bi-cpu",
+                          "tone":  "blue",
+                          "hint":  "防潮防静电 · 请勿重压",
+                          "rawCode":  "PSLABEL:ELEC",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AELEC\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "FRAGILE",
+                          "name":  "轻拿轻放",
+                          "nameEn":  "HANDLE WITH CARE",
+                          "icon":  "bi-box-seam",
+                          "tone":  "amber",
+                          "hint":  "易碎物品 · 小心轻放",
+                          "rawCode":  "PSLABEL:FRAGILE",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFRAGILE\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "FLAMMABLE",
+                          "name":  "易燃易爆",
+                          "nameEn":  "FLAMMABLE",
+                          "icon":  "bi-fire",
+                          "tone":  "red",
+                          "hint":  "远离火源 · 单独存放",
+                          "rawCode":  "PSLABEL:FLAMMABLE",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFLAMMABLE\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "BATTERY",
+                          "name":  "内含电池",
+                          "nameEn":  "CONTAINS BATTERY",
+                          "icon":  "bi-battery-charging",
+                          "tone":  "green",
+                          "hint":  "锂电池 · 禁止刺穿",
+                          "rawCode":  "PSLABEL:BATTERY",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ABATTERY\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "LIQUID",
+                          "name":  "液体物品",
+                          "nameEn":  "LIQUID — KEEP UPRIGHT",
+                          "icon":  "bi-droplet-half",
+                          "tone":  "cyan",
+                          "hint":  "防漏密封 · 请勿倒置",
+                          "rawCode":  "PSLABEL:LIQUID",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ALIQUID\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "VALUABLE",
+                          "name":  "贵重物品",
+                          "nameEn":  "VALUABLE — HIGH VALUE",
+                          "icon":  "bi-gem",
+                          "tone":  "violet",
+                          "hint":  "高值货品 · 专人签收",
+                          "rawCode":  "PSLABEL:VALUABLE",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AVALUABLE\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "HEAVY",
+                          "name":  "重物",
+                          "nameEn":  "HEAVY — TEAM LIFT",
+                          "icon":  "bi-box",
+                          "tone":  "red",
+                          "hint":  "重物搬运 · 小心承托",
+                          "rawCode":  "PSLABEL:HEAVY",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AHEAVY\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "ORIENT",
+                          "name":  "此面向上",
+                          "nameEn":  "THIS SIDE UP",
+                          "icon":  "bi-arrow-up-square",
+                          "tone":  "green",
+                          "hint":  "此面向上 · 请勿倒置",
+                          "rawCode":  "PSLABEL:ORIENT",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AORIENT\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "SUN",
+                          "name":  "避光防晒",
+                          "nameEn":  "SUN PROTECTION",
+                          "icon":  "bi-brightness-high",
+                          "tone":  "gold",
+                          "hint":  "避光保存 · 防晒防褪色",
+                          "rawCode":  "PSLABEL:SUN",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ASUN\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "GIFT",
+                          "name":  "礼品包装",
+                          "nameEn":  "GIFT WRAPPED",
+                          "icon":  "bi-gift",
+                          "tone":  "pink",
+                          "hint":  "礼品包装 · 小心轻放",
+                          "rawCode":  "PSLABEL:GIFT",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AGIFT\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "COLD",
+                          "name":  "冷藏保鲜",
+                          "nameEn":  "KEEP REFRIGERATED",
+                          "icon":  "bi-snow",
+                          "tone":  "cyan",
+                          "hint":  "恒温冷链 · 及时入柜",
+                          "rawCode":  "PSLABEL:COLD",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ACOLD\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "DRY",
+                          "name":  "防潮保存",
+                          "nameEn":  "KEEP DRY",
+                          "icon":  "bi-umbrella",
+                          "tone":  "blue",
+                          "hint":  "防潮防湿 · 干燥存放",
+                          "rawCode":  "PSLABEL:DRY",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ADRY\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "NOSTACK",
+                          "name":  "禁止堆叠",
+                          "nameEn":  "DO NOT STACK",
+                          "icon":  "bi-layers",
+                          "tone":  "amber",
+                          "hint":  "禁止叠压 · 单独平放",
+                          "rawCode":  "PSLABEL:NOSTACK",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ANOSTACK\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "PRIORITY",
+                          "name":  "优先派送",
+                          "nameEn":  "PRIORITY",
+                          "icon":  "bi-lightning-charge",
+                          "tone":  "violet",
+                          "hint":  "时效优先 · 优先中转",
+                          "rawCode":  "PSLABEL:PRIORITY",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3APRIORITY\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "STATIC",
+                          "name":  "防静电",
+                          "nameEn":  "ESD PROTECTED",
+                          "icon":  "bi-lightning",
+                          "tone":  "violet",
+                          "hint":  "防静电 · 请勿裸手接触",
+                          "rawCode":  "PSLABEL:STATIC",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3ASTATIC\u0026mw=2\u0026h=110"
+                      },
+                      {
+                          "id":  "FOOD",
+                          "name":  "食品级",
+                          "nameEn":  "FOOD SAFE",
+                          "icon":  "bi-egg-fried",
+                          "tone":  "green",
+                          "hint":  "食品接触 · 清洁防污",
+                          "rawCode":  "PSLABEL:FOOD",
+                          "barcodeUrl":  "/PackSort/Barcode?text=PSLABEL%3AFOOD\u0026mw=2\u0026h=110"
+                      }
+                  ],
+    "allDigits":  [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9"
+                  ]
+}

@@ -1,0 +1,53 @@
+{
+ "at": "2026-12-27T08:15:54.936Z",
+ "status": 200,
+ "activeSessionId": "19207dc40ed04f218c6d76e85b8a8595",
+ "activeSessionStatus": "Finished",
+ "activeSessionDifficulty": "master",
+ "activeSessionMaterialMode": "digital",
+ "totalRounds": 26,
+ "totalNet": 1811.22,
+ "totalEventBonus": 159.75,
+ "totalEventCount": 99,
+ "recentFirst": [
+  {
+   "difficulty": "master",
+   "materialMode": "digital",
+   "eventBonus": 7.65,
+   "eventCount": 5,
+   "net": 82.85
+  },
+  {
+   "difficulty": "advanced",
+   "materialMode": "digital",
+   "eventBonus": 6.15,
+   "eventCount": 4,
+   "net": 65.1
+  },
+  {
+   "difficulty": "master",
+   "materialMode": "physical",
+   "eventBonus": 7.95,
+   "eventCount": 5,
+   "net": 107.25
+  }
+ ],
+ "roundsCount": 10,
+ "ui": {
+  "view": "landing",
+  "resumeCardShown": false,
+  "selectedDiff": "basic",
+  "selectedMat": "digital",
+  "historyRows": 8,
+  "historyFirst": "A 大师班 数字物料 2026-12-27 16:15 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 02:17 · 事件奖励 +¥7.65（5 波） +¥82.85 含事件 +¥7.65",
+  "heroEventBonus": "+¥159.75",
+  "heroEventSub": "共 99 波 · 已计入净收入",
+  "startLabel": "开始游戏 · 基础班",
+  "vfCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL"
+ },
+ "docW": {
+  "doc": 1431,
+  "vw": 1440,
+  "overflowX": "clip"
+ }
+}

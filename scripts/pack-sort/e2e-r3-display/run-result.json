@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-27T08:15:21.953Z",
+  "run": [
+    "advanced-digital",
+    "master-digital"
+  ],
+  "results": [
+    {
+      "name": "advanced-digital",
+      "ok": true,
+      "summary": {
+        "total": 184,
+        "passed": 184,
+        "failed": 0,
+        "fails": []
+      },
+      "ms": 132195
+    },
+    {
+      "name": "master-digital",
+      "ok": true,
+      "summary": {
+        "total": 225,
+        "passed": 225,
+        "failed": 0,
+        "fails": []
+      },
+      "ms": 157521
+    }
+  ]
+}

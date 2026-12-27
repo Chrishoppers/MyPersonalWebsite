@@ -1,0 +1,8375 @@
+{
+  "tag": "r3-mobile-master-digital",
+  "diff": "master",
+  "mode": "digital",
+  "vp": "390x844",
+  "checks": [
+    {
+      "name": "default landing selection = basic + digital",
+      "ok": true,
+      "detail": {
+        "diff": "basic",
+        "mode": "digital",
+        "label": "开始游戏 · 基础班"
+      }
+    },
+    {
+      "name": "landing selection master+digital",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "master"
+        ],
+        "mode": [
+          "digital"
+        ],
+        "label": "开始游戏 · 大师班"
+      }
+    },
+    {
+      "name": "landing start label/note/vf reflect master",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "master"
+        ],
+        "mode": [
+          "digital"
+        ],
+        "label": "开始游戏 · 大师班",
+        "note": "当前难度：大师班 · 自主判箱，扫码确认 · 数字物料",
+        "summary": "当前选择 大师班 · MASTER 每局 10 单 · 箱型 16 档 · 自主判箱、不提供推荐 · 扣款 ×1.50 · 确认码 3 位 · 额外数字项 +2 · AI 事件 5 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+        "vf": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA / 16 种包装规格",
+        "hint": "显示端展示全部条码，扫码端直接扫屏。"
+      }
+    },
+    {
+      "name": "390 layout [landing]: no horizontal overflow & text wraps (doc=390/390; diffCards=3 w=362 wrap=true; matOpts=2 wrap=true; rateRows=16 maxR=363 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "diffCards=3 w=362 wrap=true",
+          "matOpts=2 wrap=true",
+          "rateRows=16 maxR=363 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "create uses selected difficulty+materialMode",
+      "ok": true,
+      "detail": {
+        "d": "master",
+        "m": "digital"
+      }
+    },
+    {
+      "name": "lobby state totalOrders = 10",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "name": "lobby difficulty badge",
+      "ok": true,
+      "detail": "大师班 · MASTER 数字物料 盲判多码 · 突发连环 AI 调度 · 稳健调度 ×1.00 每局 10 单 箱型 16 种 标签 24 类 自主判箱 · "
+    },
+    {
+      "name": "lobby orderCount2 = 10",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "lobby material-mode shown",
+      "ok": true,
+      "detail": "大师班 · MASTER 数字物料 盲判多码 · 突发连环 AI 调度 · 稳健调度 ×1.00 每局 10 单 箱型 16 种 标签 24 类 自主判箱 · 无推荐 扣款 ×1."
+    },
+    {
+      "name": "lobby AI dispatch note",
+      "ok": true,
+      "detail": "大师班 · MASTER 数字物料 盲判多码 · 突发连环 AI 调度 · 稳健调度 ×1.00 每局 10 单 箱型 16 种 标签 24 类 自主判箱 · 无推荐 扣款 ×1.50 确认码 3 位 AI 事件 5 波 额外数字项 +2 本班次不提供推荐箱型：请根据物品尺寸与重"
+    },
+    {
+      "name": "lobby digital: order-sheet button hidden",
+      "ok": true,
+      "detail": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d",
+        "text": "打印订单条码页"
+      }
+    },
+    {
+      "name": "390 layout [lobby]: no horizontal overflow & text wraps (doc=390/390)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390"
+        ]
+      }
+    },
+    {
+      "name": "scanner join ok",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "state Playing after join",
+      "ok": true,
+      "detail": {
+        "status": "Playing"
+      }
+    },
+    {
+      "name": "playing topbar: difficulty badge shows 大师班",
+      "ok": true,
+      "detail": "大师班 · MASTER"
+    },
+    {
+      "name": "playing topbar: material mode badge shows 数字物料",
+      "ok": true,
+      "detail": "数字物料"
+    },
+    {
+      "name": "playing topbar: AI dispatch badge = aiMode + ×aiIntensity",
+      "ok": true,
+      "detail": {
+        "ui": "AI 调度 稳健调度 ×1.00",
+        "aiMode": "稳健调度",
+        "aiIntensity": 1
+      }
+    },
+    {
+      "name": "playing stats: 6 stats incl 事件奖励 (+¥0.00)",
+      "ok": true,
+      "detail": [
+        "00:06",
+        "0/10",
+        "+¥0.00",
+        "−¥0.00",
+        "+¥0.00",
+        "¥0.00"
+      ]
+    },
+    {
+      "name": "AI panel standby copy: “AI 调度待命中” + planned waves, never claims 实体物料 has no AI events",
+      "ok": true,
+      "detail": "AI 调度待命中 本局计划 5 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。"
+    },
+    {
+      "name": "order#1 card: blind mode shows neutral 待判箱 tag (no recommended spec chip)",
+      "ok": true,
+      "detail": [
+        "#01 待扫码 ¥4.00 智能手表 PS-LNBY-01 待判箱",
+        "#02 排队中 ¥12.00 露营折叠桌椅套装 PS-E2UF-02 待判箱"
+      ]
+    },
+    {
+      "name": "390 layout [order1:awaiting_order]: no horizontal overflow & text wraps (doc=390/390)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390"
+        ]
+      }
+    },
+    {
+      "name": "order1 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 11
+      }
+    },
+    {
+      "name": "order1 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order1 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order1 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order1 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order1 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order1:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order1 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order1 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order1 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 13,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order1:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=3 minW=318 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=3 minW=318 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order1 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order1 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order1 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=688",
+          "batch=6",
+          "line=282"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=688",
+          "batch=6",
+          "line=282"
+        ]
+      }
+    },
+    {
+      "name": "order1 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order1 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order1 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order1 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order1:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "incident bulletin@order2: UI card shown",
+      "ok": true,
+      "detail": [
+        "bulletin"
+      ]
+    },
+    {
+      "name": "390 layout [order2:awaiting_order]: no horizontal overflow & text wraps (doc=390/390; incidentCards=1)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "incidentCards=1"
+        ]
+      }
+    },
+    {
+      "name": "order2 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 11
+      }
+    },
+    {
+      "name": "order2 bulletin: extra label marked 临时 on cards/ticket",
+      "ok": true,
+      "detail": {
+        "extras": [
+          "ELEC"
+        ],
+        "tags": [
+          "临时 +1",
+          "",
+          "临时新规 +1"
+        ]
+      }
+    },
+    {
+      "name": "order2 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order2 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order2 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order2 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order2 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order2:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order2 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order2 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order2 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 13,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "order2 extra label marked 临时 (label card + ticket)",
+      "ok": true,
+      "detail": {
+        "extra": [
+          "ELEC"
+        ],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "电子产品 临时新规 ELECTRONICS 防潮防静电 · 请勿重压",
+          "临时新规"
+        ]
+      }
+    },
+    {
+      "name": "390 layout [order2:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=3 minW=318 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=3 minW=318 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order3 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order3 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order3 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order3 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order3 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order3:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order3 labels: card count = state labelDefs (2)",
+      "ok": true,
+      "detail": {
+        "ui": 2,
+        "defs": 2
+      }
+    },
+    {
+      "name": "order3 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order3 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 12,
+        "n": 2,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order3:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=2 minW=318 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=2 minW=318 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order3 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order3 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order3 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=2",
+          "box=9",
+          "batch=7",
+          "line=991"
+        ],
+        "want": [
+          "qty=2",
+          "box=9",
+          "batch=7",
+          "line=991"
+        ]
+      }
+    },
+    {
+      "name": "order3 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order3 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order3 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order3 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order3:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "incident rush@order4: UI card shown",
+      "ok": true,
+      "detail": [
+        "rush"
+      ]
+    },
+    {
+      "name": "incident rush: countdown ticks (00:30 → 00:28)",
+      "ok": true,
+      "detail": [
+        "00:30",
+        "00:28"
+      ]
+    },
+    {
+      "name": "390 layout [order4:awaiting_order]: no horizontal overflow & text wraps (doc=390/390; incidentCards=1)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "incidentCards=1"
+        ]
+      }
+    },
+    {
+      "name": "order4 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 11
+      }
+    },
+    {
+      "name": "order4 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order4 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order4 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order4 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order4 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order4:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order4 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order4 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order4 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 13,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order4:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=3 minW=318 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=3 minW=318 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order4 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order4 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order4 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=2",
+          "box=2",
+          "batch=4",
+          "line=193"
+        ],
+        "want": [
+          "qty=2",
+          "box=2",
+          "batch=4",
+          "line=193"
+        ]
+      }
+    },
+    {
+      "name": "order4 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order4 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order4 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order4 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order4:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "order5 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order5 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order5 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order5 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order5 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order5:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order5 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order5 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order5 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 13,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order5:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=3 minW=318 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=3 minW=318 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order5 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order5 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order5 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=152",
+          "batch=6",
+          "line=478"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=152",
+          "batch=6",
+          "line=478"
+        ]
+      }
+    },
+    {
+      "name": "order5 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order5 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order5 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order5 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order5:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "incident audit@order6: UI card shown",
+      "ok": true,
+      "detail": [
+        "audit"
+      ]
+    },
+    {
+      "name": "390 layout [order6:awaiting_order]: no horizontal overflow & text wraps (doc=390/390; incidentCards=1)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "incidentCards=1"
+        ]
+      }
+    },
+    {
+      "name": "order6 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 11
+      }
+    },
+    {
+      "name": "order6 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order6 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order6 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order6 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order6 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order6:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order6 wrong spec: penaltyCount+1 & deducted increased",
+      "ok": true,
+      "detail": {
+        "before": {
+          "p": 0,
+          "d": 0
+        },
+        "after": {
+          "p": 1,
+          "d": 3
+        }
+      }
+    },
+    {
+      "name": "order6 wrong spec: stays awaiting_spec (no auto advance)",
+      "ok": true,
+      "detail": "awaiting_spec"
+    },
+    {
+      "name": "order6 wrong spec: deduction feedback toast visible",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "包装规格错误 · 扣款 −¥3.00 所选箱型与物品尺寸、重量不匹配，请重新判箱。",
+          "AI 事件未达成 · 奖励作废 VIP 巡检未通过：订单 #06「机架式服务器」出现违规操作，事件奖励 ¥3.75 作废。"
+        ],
+        "feed": [
+          "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。"
+        ]
+      }
+    },
+    {
+      "name": "order6 wrong spec: no raw code leak",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order6 labels: card count = state labelDefs (5)",
+      "ok": true,
+      "detail": {
+        "ui": 5,
+        "defs": 5
+      }
+    },
+    {
+      "name": "order6 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order6 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 15,
+        "n": 5,
+        "bad": []
+      }
+    },
+    {
+      "name": "order6 labels grid (5 cards) visible & laid out",
+      "ok": true,
+      "detail": {
+        "n": 5,
+        "cols": 1,
+        "ch": 520,
+        "sh": 701
+      }
+    },
+    {
+      "name": "390 layout [order6:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=5 minW=313 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=5 minW=313 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order6 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order6 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order6 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "serial=06",
+          "batch=8",
+          "line=666"
+        ],
+        "want": [
+          "qty=1",
+          "serial=06",
+          "batch=8",
+          "line=666"
+        ]
+      }
+    },
+    {
+      "name": "order6 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order6 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order6 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order6 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order6:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "incident bulletin@order7: UI card shown",
+      "ok": true,
+      "detail": [
+        "bulletin"
+      ]
+    },
+    {
+      "name": "order7 bulletin: extra label marked 临时 on cards/ticket",
+      "ok": true,
+      "detail": {
+        "extras": [
+          "PRIORITY"
+        ],
+        "tags": [
+          "临时 +1",
+          "",
+          "临时新规 +1"
+        ]
+      }
+    },
+    {
+      "name": "order7 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order7 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order7 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order7 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order7 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order7:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order7 labels: card count = state labelDefs (4)",
+      "ok": true,
+      "detail": {
+        "ui": 4,
+        "defs": 4
+      }
+    },
+    {
+      "name": "order7 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order7 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 14,
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "order7 extra label marked 临时 (label card + ticket)",
+      "ok": true,
+      "detail": {
+        "extra": [
+          "PRIORITY"
+        ],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "优先派送 临时新规 PRIORITY 时效优先 · 优先中转",
+          "临时新规"
+        ]
+      }
+    },
+    {
+      "name": "390 layout [order7:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=4 minW=313 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=4 minW=313 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order7 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order7 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order7 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=957",
+          "batch=3",
+          "line=433"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=957",
+          "batch=3",
+          "line=433"
+        ]
+      }
+    },
+    {
+      "name": "order7 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order7 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order7 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order7 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order7:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "order8 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order8 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order8 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order8 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order8 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order8:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order8 labels: card count = state labelDefs (4)",
+      "ok": true,
+      "detail": {
+        "ui": 4,
+        "defs": 4
+      }
+    },
+    {
+      "name": "order8 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order8 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 14,
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order8:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=4 minW=313 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=4 minW=313 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order8 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order8 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order8 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=2",
+          "confirm=183",
+          "batch=1",
+          "line=224"
+        ],
+        "want": [
+          "qty=2",
+          "confirm=183",
+          "batch=1",
+          "line=224"
+        ]
+      }
+    },
+    {
+      "name": "order8 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order8 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order8 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order8 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order8:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "order8 wrong numeric: penaltyCount+1 & deducted increased",
+      "ok": true,
+      "detail": {
+        "before": {
+          "p": 1,
+          "d": 3
+        },
+        "after": {
+          "p": 2,
+          "d": 4.5
+        }
+      }
+    },
+    {
+      "name": "order8 wrong numeric: stays awaiting_numeric; correct answer NOT revealed in UI/feed",
+      "ok": true,
+      "detail": {
+        "stage": "awaiting_numeric",
+        "ws": false,
+        "feed": false
+      }
+    },
+    {
+      "name": "order8 wrong numeric: safe deduction feedback shown",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "数字确认错误 · 扣款 −¥1.50 提交的数字与订单要求不一致，请核对后重试。"
+        ],
+        "feed": [
+          "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。"
+        ]
+      }
+    },
+    {
+      "name": "order8 wrong numeric: readonly panel still has zero inputs",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order8 wrong numeric: no raw code leak",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "incident rush@order9: UI card shown",
+      "ok": true,
+      "detail": [
+        "rush"
+      ]
+    },
+    {
+      "name": "incident rush: countdown ticks (00:30 → 00:29)",
+      "ok": true,
+      "detail": [
+        "00:30",
+        "00:29"
+      ]
+    },
+    {
+      "name": "390 layout [order9:awaiting_order]: no horizontal overflow & text wraps (doc=390/390; incidentCards=1)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "incidentCards=1"
+        ]
+      }
+    },
+    {
+      "name": "order9 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 11
+      }
+    },
+    {
+      "name": "order9 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order9 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order9 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order9 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order9 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order9:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order9 labels: card count = state labelDefs (4)",
+      "ok": true,
+      "detail": {
+        "ui": 4,
+        "defs": 4
+      }
+    },
+    {
+      "name": "order9 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order9 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 14,
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order9:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=4 minW=313 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=4 minW=313 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "order9 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order9 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order9 numeric: all 4 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=874",
+          "batch=2",
+          "line=488"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=874",
+          "batch=2",
+          "line=488"
+        ]
+      }
+    },
+    {
+      "name": "order9 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order9 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order9 numeric: master 4 fields + 3-digit confirm code",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "digits": 3
+      }
+    },
+    {
+      "name": "order9 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order9:awaiting_numeric]: no horizontal overflow & text wraps (doc=390/390; numItems=4 minW=146)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "numItems=4 minW=146"
+        ]
+      }
+    },
+    {
+      "name": "order10 auto-judge: 16 box options from state.specs",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "order10 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order10 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order10 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 10
+      }
+    },
+    {
+      "name": "order10 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "390 layout [order10:awaiting_spec]: no horizontal overflow & text wraps (doc=390/390; judgeOpts=16 minW=158)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "judgeOpts=16 minW=158"
+        ]
+      }
+    },
+    {
+      "name": "order10 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order10 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order10 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 13,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "390 layout [order10:awaiting_labels]: no horizontal overflow & text wraps (doc=390/390; labelCards=3 minW=318 wrap=true)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "labelCards=3 minW=318 wrap=true"
+        ]
+      }
+    },
+    {
+      "name": "all orders completed & state Finished",
+      "ok": true,
+      "detail": {
+        "status": "Finished",
+        "done": 10,
+        "total": 10
+      }
+    },
+    {
+      "name": "finished: difficulty badge shows 大师班 · MASTER",
+      "ok": true,
+      "detail": "大师班 · MASTER"
+    },
+    {
+      "name": "finished: material mode in summary/payslip/meta",
+      "ok": true,
+      "detail": {
+        "sub": "全部 10 单已完成包装与校验（大师班 · 扣款 ×1.50 · 数字物料），账目已结算。",
+        "meta": "本班难度：大师班 · 自主判箱，扫码确认 · 扣款 ×1.50 · 确认码 3 位 · 数字物料 · AI 调度 稳健调度 ×1.20"
+      }
+    },
+    {
+      "name": "finished: 事件奖励 row = state.eventBonus (4.20)",
+      "ok": true,
+      "detail": {
+        "ui": "+¥4.20",
+        "state": 4.2
+      }
+    },
+    {
+      "name": "finished: 事件奖励 wave count = 5",
+      "ok": true,
+      "detail": "5 波"
+    },
+    {
+      "name": "finished: 净收入 = state.net (91.50)",
+      "ok": true,
+      "detail": {
+        "ui": "¥91.50",
+        "state": 91.5
+      }
+    },
+    {
+      "name": "finished: 事件奖励 KPI = state.eventBonus",
+      "ok": true,
+      "detail": {
+        "ui": "+¥4.20",
+        "state": 4.2
+      }
+    },
+    {
+      "name": "finished: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "finished digital: print order-sheet button hidden",
+      "ok": true,
+      "detail": {
+        "id": "#btnFinishOrderSheet",
+        "hidden": true,
+        "text": "打印订单条码页",
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      }
+    },
+    {
+      "name": "finished record: order-level event bonus shown",
+      "ok": true,
+      "detail": [
+        "露营折叠桌椅套装 PS-E2UF-02 · table ¥12.00 事件 +¥2.20",
+        "移动固态硬盘 PS-SFHN-07 · ssd ¥4.80 事件 +¥2.00"
+      ]
+    },
+    {
+      "name": "state: event_bonus events sum = state.eventBonus",
+      "ok": true,
+      "detail": {
+        "sum": 4.2,
+        "eventBonus": 4.2
+      }
+    },
+    {
+      "name": "finished ledger: AI event bonus/fail entries present",
+      "ok": true,
+      "detail": [
+        "事件奖励到账 · 露营折叠桌椅套装 PS-E2UF-02 · 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20",
+        "AI 事件未达成 · 奖励作废 PS-CRJL-04 · 加急件超时：订单 #04「精品咖啡豆礼盒」未能在 45 秒内完成，事件奖励作废。 —",
+        "AI 事件未达成 · 奖励作废 PS-DRU9-06 · VIP 巡检未通过：订单 #06「机架式服务器」出现违规操作，事件奖励 ¥3.75 作废。 —",
+        "事件奖励到账 · 移动固态硬盘 PS-SFHN-07 · 临时新规已执行：订单 #07 已加贴「优先派送」标签并完成包装，事件奖励 ¥2.00 已发放。 +¥2.00",
+        "AI 事件未达成 · 奖励作废 PS-KT6H-09 · 加急件超时：订单 #09「限量典藏手办」未能在 45 秒内完成，事件奖励作废。 —"
+      ]
+    },
+    {
+      "name": "state: sum(incidents.awarded) = state.eventBonus (4.20)",
+      "ok": true,
+      "detail": {
+        "awardedSum": 4.2,
+        "eventBonus": 4.2
+      }
+    },
+    {
+      "name": "state: incident count = eventCount = plannedIncidentCount",
+      "ok": true,
+      "detail": {
+        "n": 5,
+        "ec": 5,
+        "planned": 5
+      }
+    },
+    {
+      "name": "state: incidents cover kinds: bulletin,rush,audit",
+      "ok": true,
+      "detail": [
+        "bulletin@2:success:+2.2",
+        "rush@4:failed:+0",
+        "audit@6:failed:+0",
+        "bulletin@7:success:+2",
+        "rush@9:failed:+0"
+      ]
+    },
+    {
+      "name": "incident bulletin@order2 → success",
+      "ok": true,
+      "detail": {
+        "kind": "bulletin",
+        "seq": 2,
+        "status": "success",
+        "awarded": 2.2,
+        "bonus": 2.2,
+        "result": "临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。"
+      }
+    },
+    {
+      "name": "incident rush@order4 → resolved by server timing (success|failed)",
+      "ok": true,
+      "detail": {
+        "kind": "rush",
+        "seq": 4,
+        "status": "failed",
+        "awarded": 0,
+        "bonus": 1.95,
+        "result": "加急件超时：订单 #04「精品咖啡豆礼盒」未能在 45 秒内完成，事件奖励作废。"
+      }
+    },
+    {
+      "name": "incident audit@order6 → failed",
+      "ok": true,
+      "detail": {
+        "kind": "audit",
+        "seq": 6,
+        "status": "failed",
+        "awarded": 0,
+        "bonus": 3.75,
+        "result": "VIP 巡检未通过：订单 #06「机架式服务器」出现违规操作，事件奖励 ¥3.75 作废。"
+      }
+    },
+    {
+      "name": "incident bulletin@order7 → success",
+      "ok": true,
+      "detail": {
+        "kind": "bulletin",
+        "seq": 7,
+        "status": "success",
+        "awarded": 2,
+        "bonus": 2,
+        "result": "临时新规已执行：订单 #07 已加贴「优先派送」标签并完成包装，事件奖励 ¥2.00 已发放。"
+      }
+    },
+    {
+      "name": "incident rush@order9 → resolved by server timing (success|failed)",
+      "ok": true,
+      "detail": {
+        "kind": "rush",
+        "seq": 9,
+        "status": "failed",
+        "awarded": 0,
+        "bonus": 1.5,
+        "result": "加急件超时：订单 #09「限量典藏手办」未能在 45 秒内完成，事件奖励作废。"
+      }
+    },
+    {
+      "name": "390 layout [finished]: no horizontal overflow & text wraps (doc=390/390)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390"
+        ]
+      }
+    },
+    {
+      "name": "after btnFinishHome: history first row shows 大师班",
+      "ok": true,
+      "detail": "A 大师班 数字物料 2026-12-27 16:06 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 07:29 · 事件奖励 +¥4.20（5 波） +¥91.50 含事件 +¥4"
+    },
+    {
+      "name": "after btnFinishHome: history first row shows 数字物料",
+      "ok": true,
+      "detail": "A 大师班 数字物料 2026-12-27 16:06 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 07:29 · 事件奖励 +¥4.20（5 波） +¥91.50 含事件 +¥4"
+    },
+    {
+      "name": "after btnFinishHome: history first row shows event bonus +¥4.20 & 事件",
+      "ok": true,
+      "detail": "A 大师班 数字物料 2026-12-27 16:06 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 07:29 · 事件奖励 +¥4.20（5 波） +¥91.50 含事件 +¥4.20"
+    },
+    {
+      "name": "after btnFinishHome: no resume card (session Finished)",
+      "ok": true,
+      "detail": {
+        "hasCard": false
+      }
+    },
+    {
+      "name": "after btnFinishHome: hero 累计事件奖励 includes +¥4.20",
+      "ok": true,
+      "detail": {
+        "hero": "+¥134.30",
+        "state": 4.2
+      }
+    },
+    {
+      "name": "390 layout [landing-history]: no horizontal overflow & text wraps (doc=390/390; diffCards=3 w=362 wrap=true; matOpts=2 wrap=true; rateRows=16 maxR=363 wrap=true; histRows=8 maxR=344)",
+      "ok": true,
+      "detail": {
+        "docW": 390,
+        "vw": 390,
+        "overflowCount": 0,
+        "overflow": [],
+        "notes": [
+          "doc=390/390",
+          "diffCards=3 w=362 wrap=true",
+          "matOpts=2 wrap=true",
+          "rateRows=16 maxR=363 wrap=true",
+          "histRows=8 maxR=344"
+        ]
+      }
+    },
+    {
+      "name": "NO raw code plaintext in innerText across all audited stages",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no broken images across all audited stages",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "audits": [
+    {
+      "at": "landing:digital",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 0,
+      "passBadgeImgs": 1,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 0,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 1
+    },
+    {
+      "at": "lobby",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 0,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 1,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 1
+    },
+    {
+      "at": "order1:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 12
+    },
+    {
+      "at": "order1:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 11
+    },
+    {
+      "at": "order1:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 13,
+      "barcodeUrlInHtml": 13,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 14
+    },
+    {
+      "at": "order1:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 11
+    },
+    {
+      "at": "incident:bulletin-2",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 12
+    },
+    {
+      "at": "order2:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 12
+    },
+    {
+      "at": "order2:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 11
+    },
+    {
+      "at": "order2:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 13,
+      "barcodeUrlInHtml": 13,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 8,
+      "imgCount": 14
+    },
+    {
+      "at": "order3:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 7,
+      "imgCount": 12
+    },
+    {
+      "at": "order3:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 7,
+      "imgCount": 11
+    },
+    {
+      "at": "order3:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 12,
+      "barcodeUrlInHtml": 12,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 7,
+      "imgCount": 13
+    },
+    {
+      "at": "order3:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 7,
+      "imgCount": 11
+    },
+    {
+      "at": "incident:rush-4",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 6,
+      "imgCount": 12
+    },
+    {
+      "at": "order4:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 6,
+      "imgCount": 12
+    },
+    {
+      "at": "order4:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 6,
+      "imgCount": 11
+    },
+    {
+      "at": "order4:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 13,
+      "barcodeUrlInHtml": 13,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 6,
+      "imgCount": 14
+    },
+    {
+      "at": "order4:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 6,
+      "imgCount": 11
+    },
+    {
+      "at": "order5:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 5,
+      "imgCount": 12
+    },
+    {
+      "at": "order5:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 5,
+      "imgCount": 11
+    },
+    {
+      "at": "order5:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 13,
+      "barcodeUrlInHtml": 13,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 5,
+      "imgCount": 14
+    },
+    {
+      "at": "order5:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 5,
+      "imgCount": 11
+    },
+    {
+      "at": "incident:audit-6",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 4,
+      "imgCount": 12
+    },
+    {
+      "at": "order6:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 4,
+      "imgCount": 12
+    },
+    {
+      "at": "order6:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 4,
+      "imgCount": 11
+    },
+    {
+      "at": "order6:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 15,
+      "barcodeUrlInHtml": 15,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 4,
+      "imgCount": 16
+    },
+    {
+      "at": "order6:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 4,
+      "imgCount": 11
+    },
+    {
+      "at": "incident:bulletin-7",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 3,
+      "imgCount": 12
+    },
+    {
+      "at": "order7:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 3,
+      "imgCount": 12
+    },
+    {
+      "at": "order7:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 3,
+      "imgCount": 11
+    },
+    {
+      "at": "order7:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 14,
+      "barcodeUrlInHtml": 14,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 3,
+      "imgCount": 15
+    },
+    {
+      "at": "order7:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 3,
+      "imgCount": 11
+    },
+    {
+      "at": "order8:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 2,
+      "imgCount": 12
+    },
+    {
+      "at": "order8:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 2,
+      "imgCount": 11
+    },
+    {
+      "at": "order8:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 14,
+      "barcodeUrlInHtml": 14,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 2,
+      "imgCount": 15
+    },
+    {
+      "at": "order8:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 2,
+      "imgCount": 11
+    },
+    {
+      "at": "incident:rush-9",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 1,
+      "imgCount": 12
+    },
+    {
+      "at": "order9:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 1,
+      "imgCount": 12
+    },
+    {
+      "at": "order9:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 1,
+      "imgCount": 11
+    },
+    {
+      "at": "order9:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 14,
+      "barcodeUrlInHtml": 14,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 1,
+      "imgCount": 15
+    },
+    {
+      "at": "order9:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 1,
+      "imgCount": 11
+    },
+    {
+      "at": "order10:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 12
+    },
+    {
+      "at": "order10:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 10,
+      "barcodeUrlInHtml": 10,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 11
+    },
+    {
+      "at": "order10:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 13,
+      "barcodeUrlInHtml": 13,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 14
+    },
+    {
+      "at": "finished",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 13,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 3,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    }
+  ],
+  "layouts": [
+    {
+      "at": "landing",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 427,
+      "scrollX": 0,
+      "scrollY": 0,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [
+        {
+          "x": 14,
+          "r": 376,
+          "w": 362,
+          "h": 299,
+          "sw": 360,
+          "cw": 360
+        },
+        {
+          "x": 14,
+          "r": 376,
+          "w": 362,
+          "h": 326,
+          "sw": 360,
+          "cw": 360
+        },
+        {
+          "x": 14,
+          "r": 376,
+          "w": 362,
+          "h": 326,
+          "sw": 360,
+          "cw": 360
+        }
+      ],
+      "matOpts": [
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 76,
+          "sw": 334,
+          "cw": 334
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 76,
+          "sw": 334,
+          "cw": 334
+        }
+      ],
+      "rateRows": [
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        }
+      ],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [],
+      "histRows": [
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        }
+      ]
+    },
+    {
+      "at": "lobby",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 0,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [],
+      "histRows": []
+    },
+    {
+      "at": "order1:awaiting_order",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 796,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 173,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order1:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1254,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 173,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order1:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 871,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        }
+      ],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 173,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order1:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 819,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 173,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order2:awaiting_order",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 998,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 224,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 324,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order2:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1456,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 224,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 324,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order2:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1073,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        }
+      ],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 224,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 324,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order3:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1363,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 282,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order3:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 838,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        }
+      ],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 282,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order3:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 928,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 282,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order4:awaiting_order",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1102,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 454,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order4:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1560,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 454,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order4:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1109,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        }
+      ],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 454,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order4:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1125,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 454,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order5:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1437,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 356,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order5:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1055,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        }
+      ],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 356,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order5:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1003,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 356,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order6:awaiting_order",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1114,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 208,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 491,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order6:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1572,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 208,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 491,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order6:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1191,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        }
+      ],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 431,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order6:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1104,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 431,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order7:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1739,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 224,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 582,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order7:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1459,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        }
+      ],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 224,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 582,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order7:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1304,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 224,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 582,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order8:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1661,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 505,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order8:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1381,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        }
+      ],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 505,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order8:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1226,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 505,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order9:awaiting_order",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1375,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 677,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order9:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1833,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 677,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order9:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1553,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        },
+        {
+          "x": 35,
+          "r": 348,
+          "w": 313,
+          "h": 133,
+          "sw": 311,
+          "cw": 311
+        }
+      ],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 677,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order9:awaiting_numeric",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1398,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 46,
+          "r": 192,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        },
+        {
+          "x": 198,
+          "r": 344,
+          "w": 146,
+          "h": 45,
+          "sw": 144,
+          "cw": 144
+        }
+      ],
+      "labelCards": [],
+      "incidentCards": [
+        {
+          "x": 20,
+          "r": 370,
+          "w": 350,
+          "h": 245,
+          "sw": 388,
+          "cw": 348
+        }
+      ],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 677,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order10:awaiting_spec",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1735,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 91,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 35,
+          "r": 193,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        },
+        {
+          "x": 198,
+          "r": 355,
+          "w": 158,
+          "h": 100,
+          "sw": 156,
+          "cw": 156
+        }
+      ],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 580,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "order10:awaiting_labels",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 1352,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        },
+        {
+          "x": 35,
+          "r": 353,
+          "w": 318,
+          "h": 133,
+          "sw": 316,
+          "cw": 316
+        }
+      ],
+      "incidentCards": [],
+      "aiPanel": [
+        {
+          "x": 10,
+          "r": 380,
+          "w": 370,
+          "h": 580,
+          "sw": 478,
+          "cw": 368
+        }
+      ],
+      "histRows": []
+    },
+    {
+      "at": "finished",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 390,
+      "scrollX": 0,
+      "scrollY": 0,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [],
+      "matOpts": [],
+      "rateRows": [],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [],
+      "histRows": []
+    },
+    {
+      "at": "landing-history",
+      "vw": 390,
+      "innerW": 390,
+      "docW": 390,
+      "bodyW": 415,
+      "scrollX": 0,
+      "scrollY": 4464,
+      "overflowCount": 0,
+      "overflow": [],
+      "diffCards": [
+        {
+          "x": 14,
+          "r": 376,
+          "w": 362,
+          "h": 299,
+          "sw": 360,
+          "cw": 360
+        },
+        {
+          "x": 14,
+          "r": 376,
+          "w": 362,
+          "h": 326,
+          "sw": 360,
+          "cw": 360
+        },
+        {
+          "x": 14,
+          "r": 376,
+          "w": 362,
+          "h": 326,
+          "sw": 360,
+          "cw": 360
+        }
+      ],
+      "matOpts": [
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 76,
+          "sw": 334,
+          "cw": 334
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 76,
+          "sw": 334,
+          "cw": 334
+        }
+      ],
+      "rateRows": [
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 51,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        },
+        {
+          "x": 27,
+          "r": 363,
+          "w": 336,
+          "h": 66,
+          "sw": 336,
+          "cw": 336
+        }
+      ],
+      "judgeOpts": [],
+      "specOpts": [],
+      "numItems": [],
+      "labelCards": [],
+      "incidentCards": [],
+      "aiPanel": [],
+      "histRows": [
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 98,
+          "sw": 307,
+          "cw": 307
+        },
+        {
+          "x": 37,
+          "r": 344,
+          "w": 307,
+          "h": 116,
+          "sw": 307,
+          "cw": 307
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "seq": 1,
+      "sku": "smartwatch",
+      "name": "智能手表",
+      "orderNo": "PS-LNBY-01",
+      "pieceAmount": 4,
+      "numericKind": "qty_confirm",
+      "numericFields": 4,
+      "labels": [
+        "ELEC",
+        "BATTERY",
+        "VALUABLE"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "00:06",
+        "0/10",
+        "+¥0.00",
+        "−¥0.00",
+        "+¥0.00",
+        "¥0.00"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 5 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "orderCard": [
+        "#01 待扫码 ¥4.00 智能手表 PS-LNBY-01 待判箱",
+        "#02 排队中 ¥12.00 露营折叠桌椅套装 PS-E2UF-02 待判箱"
+      ],
+      "orderCardsN": 10,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 5 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 WORKSTATION A-07 / 扫码接单 PS-LNBY-01 #01 1 扫码接单 2 自主判箱 3 贴标 4 扫码端确认 SMARTWATCH PS-LNBY-01 · 工",
+      "toasts": [],
+      "specStage": {
+        "seq": 1,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 5 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 WORKSTATION A-07 / 自主判箱 PS-LNBY-01 #01 扫码接单 2 自主判箱 3 贴标 4 扫码端确认 SMARTWATCH PS-LNBY-01 · 工位 A-07 智能手表Smart Watch 12 × 12 ×"
+      },
+      "expectedSpec": "XS",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 1,
+        "stateLabels": [
+          "ELEC",
+          "BATTERY",
+          "VALUABLE"
+        ],
+        "defs": [
+          "ELEC:blue:bi-cpu",
+          "BATTERY:green:bi-battery-charging",
+          "VALUABLE:violet:bi-gem"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "电子产品 ELECTRONICS 防潮防静电 · 请勿重压 [img]",
+          "内含电池 CONTAINS BATTERY 锂电池 · 禁止刺穿 [img]",
+          "贵重物品 VALUABLE — HIGH VALUE 高值货品 ·  [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 1,
+          "ch": 417,
+          "sh": 417
+        },
+        "barcodeImgs": 13,
+        "barcodeUrlInHtml": 13,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": []
+      },
+      "numericStage": {
+        "seq": 1,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "688"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "6"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "282"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=1",
+          "confirm=688",
+          "batch=6",
+          "line=282"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥4.00",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 2,
+      "sku": "table",
+      "name": "露营折叠桌椅套装",
+      "orderNo": "PS-E2UF-02",
+      "pieceAmount": 12,
+      "numericKind": "none",
+      "numericFields": 0,
+      "labels": [
+        "FRAGILE",
+        "HEAVY",
+        "ELEC"
+      ],
+      "extraLabels": [
+        "ELEC"
+      ],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.10",
+      "shiftMode": "数字物料",
+      "stats": [
+        "01:02",
+        "1/10",
+        "+¥4.00",
+        "−¥0.00",
+        "+¥0.00",
+        "¥4.00"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        "",
+        "临时新规 +1"
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 智能手表 PS-LNBY-01 XS · 迷你号",
+        "#02 待扫码 ¥12.00 露营折叠桌椅套装 PS-E2UF-02 待判箱 临时 +1"
+      ],
+      "orderCardsN": 10,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 5 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「露营折叠桌椅套装」须加贴「电子产品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 露营折叠桌椅套装 需加贴：电子产品 临时新规：本单须在原有标签之外加贴「电子产品」；该标签已并入本单标签要求，订单卡与工",
+      "toasts": [],
+      "specStage": {
+        "seq": 2,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 5 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「露营折叠桌椅套装」须加贴「电子产品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 露营折叠桌椅套装 需加贴：电子产品 临时新规：本单须在原有标签之外加贴「电子产品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 "
+      },
+      "expectedSpec": "XXL",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 2,
+        "stateLabels": [
+          "FRAGILE",
+          "HEAVY",
+          "ELEC"
+        ],
+        "defs": [
+          "FRAGILE:amber:bi-box-seam",
+          "HEAVY:red:bi-box",
+          "ELEC:blue:bi-cpu"
+        ],
+        "extraLabels": [
+          "ELEC"
+        ],
+        "uiLabels": [
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "重物 HEAVY — TEAM LIFT 重物搬运 · 小心承托 [img]",
+          "电子产品 临时新规 ELECTRONICS 防潮防静电 · 请勿重压 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 1,
+          "ch": 417,
+          "sh": 417
+        },
+        "barcodeImgs": 13,
+        "barcodeUrlInHtml": 13,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "电子产品 临时新规 ELECTRONICS 防潮防静电 · 请勿重压",
+          "临时新规"
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "sku": "earbuds",
+      "name": "无线降噪耳机",
+      "orderNo": "PS-LJMG-03",
+      "pieceAmount": 5,
+      "numericKind": "qty_box",
+      "numericFields": 4,
+      "labels": [
+        "ELEC",
+        "BATTERY"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.20",
+      "shiftMode": "数字物料",
+      "stats": [
+        "01:37",
+        "2/10",
+        "+¥16.00",
+        "−¥0.00",
+        "+¥2.20",
+        "¥18.20"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 5 波突发任务 · 预计第 4 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 3,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.20 计划 5 波 · 已结算 1 事件奖励 +¥2.20 AI 调度待命中 本局计划 5 波突发任务 · 预计第 4 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 1 · 失败 0 临时新规 · 加贴标签 订单 #02 · 露营折叠桌椅套装 已达成 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 WORKSTATION A-0"
+      },
+      "expectedSpec": "S",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 3,
+        "stateLabels": [
+          "ELEC",
+          "BATTERY"
+        ],
+        "defs": [
+          "ELEC:blue:bi-cpu",
+          "BATTERY:green:bi-battery-charging"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "电子产品 ELECTRONICS 防潮防静电 · 请勿重压 [img]",
+          "内含电池 CONTAINS BATTERY 锂电池 · 禁止刺穿 [img]"
+        ],
+        "grid": {
+          "n": 2,
+          "cols": 1,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 12,
+        "barcodeUrlInHtml": 12,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 3,
+        "kind": "qty_box",
+        "kindLabel": "数量 / 箱号",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "2"
+          },
+          {
+            "key": "box",
+            "label": "箱号",
+            "value": "9"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "7"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "991"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=2",
+          "box=9",
+          "batch=7",
+          "line=991"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥5.00",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 4,
+      "sku": "coffee",
+      "name": "精品咖啡豆礼盒",
+      "orderNo": "PS-CRJL-04",
+      "pieceAmount": 4.5,
+      "numericKind": "qty_box",
+      "numericFields": 4,
+      "labels": [
+        "FOOD",
+        "DRY",
+        "SUN"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 动态加压 ×1.30",
+      "shiftMode": "数字物料",
+      "stats": [
+        "02:26",
+        "3/10",
+        "+¥21.00",
+        "−¥0.00",
+        "+¥2.20",
+        "¥23.20"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 智能手表 PS-LNBY-01 XS · 迷你号",
+        "#02 已完成 完成 露营折叠桌椅套装 PS-E2UF-02 XXL · 超大号 临时 +1"
+      ],
+      "orderCardsN": 10,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.30 计划 5 波 · 已结算 1 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「精品咖啡豆礼盒」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 精品咖啡豆礼盒 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:24 超时后奖励作废；倒",
+      "toasts": [],
+      "specStage": {
+        "seq": 4,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.30 计划 5 波 · 已结算 1 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「精品咖啡豆礼盒」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 精品咖啡豆礼盒 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:14 超时后奖励作废；倒计时仅供参考，最终以服务端判定为准。 事件记录 成功 1 ·"
+      },
+      "expectedSpec": "BAG",
+      "forcedPack": "BAG",
+      "labelsStage": {
+        "seq": 4,
+        "stateLabels": [
+          "FOOD",
+          "DRY",
+          "SUN"
+        ],
+        "defs": [
+          "FOOD:green:bi-egg-fried",
+          "DRY:blue:bi-umbrella",
+          "SUN:gold:bi-brightness-high"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "食品级 FOOD SAFE 食品接触 · 清洁防污 [img]",
+          "防潮保存 KEEP DRY 防潮防湿 · 干燥存放 [img]",
+          "避光防晒 SUN PROTECTION 避光保存 · 防晒防褪色 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 1,
+          "ch": 417,
+          "sh": 417
+        },
+        "barcodeImgs": 13,
+        "barcodeUrlInHtml": 13,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 4,
+        "kind": "qty_box",
+        "kindLabel": "数量 / 箱号",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "2"
+          },
+          {
+            "key": "box",
+            "label": "箱号",
+            "value": "2"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "4"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "193"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=2",
+          "box=2",
+          "batch=4",
+          "line=193"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥4.50",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 5,
+      "sku": "certificates",
+      "name": "资质证照文件",
+      "orderNo": "PS-P448-05",
+      "pieceAmount": 5.5,
+      "numericKind": "qty_confirm",
+      "numericFields": 4,
+      "labels": [
+        "VALUABLE",
+        "DRY",
+        "PRIORITY"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 动态加压 ×1.40",
+      "shiftMode": "数字物料",
+      "stats": [
+        "03:17",
+        "4/10",
+        "+¥25.50",
+        "−¥0.00",
+        "+¥2.20",
+        "¥27.70"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 5 波突发任务 · 预计第 6 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 5,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.40 计划 5 波 · 已结算 2 事件奖励 +¥2.20 AI 调度待命中 本局计划 5 波突发任务 · 预计第 6 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 1 · 失败 1 临时新规 · 加贴标签 订单 #02 · 露营折叠桌椅套装 已达成 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 加急件 · 限时冲刺 订单 #"
+      },
+      "expectedSpec": "DOC",
+      "forcedPack": "DOC",
+      "labelsStage": {
+        "seq": 5,
+        "stateLabels": [
+          "VALUABLE",
+          "DRY",
+          "PRIORITY"
+        ],
+        "defs": [
+          "VALUABLE:violet:bi-gem",
+          "DRY:blue:bi-umbrella",
+          "PRIORITY:violet:bi-lightning-charge"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "贵重物品 VALUABLE — HIGH VALUE 高值货品 ·  [img]",
+          "防潮保存 KEEP DRY 防潮防湿 · 干燥存放 [img]",
+          "优先派送 PRIORITY 时效优先 · 优先中转 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 1,
+          "ch": 417,
+          "sh": 417
+        },
+        "barcodeImgs": 13,
+        "barcodeUrlInHtml": 13,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 5,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "152"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "6"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "478"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=1",
+          "confirm=152",
+          "batch=6",
+          "line=478"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥5.50",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 6,
+      "sku": "server",
+      "name": "机架式服务器",
+      "orderNo": "PS-DRU9-06",
+      "pieceAmount": 14,
+      "numericKind": "qty_serial",
+      "numericFields": 4,
+      "labels": [
+        "ELEC",
+        "SECURITY",
+        "SHOCK",
+        "HEAVY",
+        "NOSTACK"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "04:04",
+        "5/10",
+        "+¥31.00",
+        "−¥0.00",
+        "+¥2.20",
+        "¥33.20"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 智能手表 PS-LNBY-01 XS · 迷你号",
+        "#02 已完成 完成 露营折叠桌椅套装 PS-E2UF-02 XXL · 超大号 临时 +1"
+      ],
+      "orderCardsN": 10,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 2 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥3.75 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.75 事件奖励；期间任一违规将导致巡检失败。 订单 #06 · 机架式服务器 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。",
+      "toasts": [],
+      "specStage": {
+        "seq": 6,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 2 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥3.75 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.75 事件奖励；期间任一违规将导致巡检失败。 订单 #06 · 机架式服务器 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。 事件记录 成功 1 · 失败 1 临时新规 · 加贴标签 "
+      },
+      "expectedSpec": "CRATE",
+      "forcedPack": null,
+      "wrongSpec": {
+        "picked": "XS",
+        "res": {
+          "status": 200,
+          "ok": false,
+          "outcome": "error"
+        },
+        "penaltyCount": 1,
+        "deducted": 3,
+        "eventBonus": 2.2,
+        "eventCount": 3,
+        "stage": "awaiting_spec",
+        "toasts": [
+          "包装规格错误 · 扣款 −¥3.00 所选箱型与物品尺寸、重量不匹配，请重新判箱。",
+          "AI 事件未达成 · 奖励作废 VIP 巡检未通过：订单 #06「机架式服务器」出现违规操作，事件奖励 ¥3.75 作废。"
+        ],
+        "feed": [
+          "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+          "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+          "标签已确认15:59标签校验通过，继续完成剩余要求。",
+          "标签已确认15:59标签校验通过，继续完成剩余要求。"
+        ],
+        "incidents": [
+          {
+            "kind": "bulletin",
+            "status": "success"
+          },
+          {
+            "kind": "rush",
+            "status": "failed"
+          },
+          {
+            "kind": "audit",
+            "status": "failed"
+          }
+        ]
+      },
+      "labelsStage": {
+        "seq": 6,
+        "stateLabels": [
+          "ELEC",
+          "SECURITY",
+          "SHOCK",
+          "HEAVY",
+          "NOSTACK"
+        ],
+        "defs": [
+          "ELEC:blue:bi-cpu",
+          "SECURITY:red:bi-shield-lock",
+          "SHOCK:amber:bi-activity",
+          "HEAVY:red:bi-box",
+          "NOSTACK:amber:bi-layers"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "电子产品 ELECTRONICS 防潮防静电 · 请勿重压 [img]",
+          "防拆封 TAMPER EVIDENT 封条完整 · 防拆防调包 [img]",
+          "防震 SHOCK SENSITIVE 精密防震 · 避免抛掷 [img]",
+          "重物 HEAVY — TEAM LIFT 重物搬运 · 小心承托 [img]",
+          "禁止堆叠 DO NOT STACK 禁止叠压 · 单独平放 [img]"
+        ],
+        "grid": {
+          "n": 5,
+          "cols": 1,
+          "ch": 520,
+          "sh": 701
+        },
+        "barcodeImgs": 15,
+        "barcodeUrlInHtml": 15,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 6,
+        "kind": "qty_serial",
+        "kindLabel": "数量 / 序号",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "serial",
+            "label": "序号",
+            "value": "06"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "8"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "666"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=1",
+          "serial=06",
+          "batch=8",
+          "line=666"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥14.00",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 7,
+      "sku": "ssd",
+      "name": "移动固态硬盘",
+      "orderNo": "PS-SFHN-07",
+      "pieceAmount": 4.8,
+      "numericKind": "qty_confirm",
+      "numericFields": 4,
+      "labels": [
+        "ELEC",
+        "FRAGILE",
+        "STATIC",
+        "PRIORITY"
+      ],
+      "extraLabels": [
+        "PRIORITY"
+      ],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "05:11",
+        "6/10",
+        "+¥45.00",
+        "−¥3.00",
+        "+¥2.20",
+        "¥44.20"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        "",
+        "临时新规 +1"
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "specStage": {
+        "seq": 7,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 3 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥2.00 临时新规 · 加贴标签 AI 调度临时加规：订单 #07「移动固态硬盘」须加贴「优先派送」标签，完成本单可获 ¥2.00 事件奖励。 订单 #07 · 移动固态硬盘 需加贴：优先派送 临时新规：本单须在原有标签之外加贴「优先派送」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 事件记录 成功 1 · 失败 2 临时新规"
+      },
+      "expectedSpec": "PADDED",
+      "forcedPack": "PADDED",
+      "labelsStage": {
+        "seq": 7,
+        "stateLabels": [
+          "ELEC",
+          "FRAGILE",
+          "STATIC",
+          "PRIORITY"
+        ],
+        "defs": [
+          "ELEC:blue:bi-cpu",
+          "FRAGILE:amber:bi-box-seam",
+          "STATIC:violet:bi-lightning",
+          "PRIORITY:violet:bi-lightning-charge"
+        ],
+        "extraLabels": [
+          "PRIORITY"
+        ],
+        "uiLabels": [
+          "电子产品 ELECTRONICS 防潮防静电 · 请勿重压 [img]",
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "防静电 ESD PROTECTED 防静电 · 请勿裸手接触 [img]",
+          "优先派送 临时新规 PRIORITY 时效优先 · 优先中转 [img]"
+        ],
+        "grid": {
+          "n": 4,
+          "cols": 1,
+          "ch": 520,
+          "sh": 559
+        },
+        "barcodeImgs": 14,
+        "barcodeUrlInHtml": 14,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "优先派送 临时新规 PRIORITY 时效优先 · 优先中转",
+          "临时新规"
+        ]
+      },
+      "numericStage": {
+        "seq": 7,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "957"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "3"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "433"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=1",
+          "confirm=957",
+          "batch=3",
+          "line=433"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥4.80",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 8,
+      "sku": "icecream",
+      "name": "手工冰淇淋礼盒",
+      "orderNo": "PS-FFVJ-08",
+      "pieceAmount": 11,
+      "numericKind": "qty_confirm",
+      "numericFields": 4,
+      "labels": [
+        "COLD",
+        "PERISH",
+        "FOOD",
+        "ORIENT"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.10",
+      "shiftMode": "数字物料",
+      "stats": [
+        "05:49",
+        "7/10",
+        "+¥49.80",
+        "−¥3.00",
+        "+¥4.20",
+        "¥51.00"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 5 波突发任务 · 预计第 9 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 8,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 5 波 · 已结算 4 事件奖励 +¥4.20 AI 调度待命中 本局计划 5 波突发任务 · 预计第 9 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 2 · 失败 2 临时新规 · 加贴标签 订单 #02 · 露营折叠桌椅套装 已达成 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 加急件 · 限时冲刺 订单 #"
+      },
+      "expectedSpec": "COOL",
+      "forcedPack": "COOL",
+      "labelsStage": {
+        "seq": 8,
+        "stateLabels": [
+          "COLD",
+          "PERISH",
+          "FOOD",
+          "ORIENT"
+        ],
+        "defs": [
+          "COLD:cyan:bi-snow",
+          "PERISH:cyan:bi-thermometer-snow",
+          "FOOD:green:bi-egg-fried",
+          "ORIENT:green:bi-arrow-up-square"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "冷藏保鲜 KEEP REFRIGERATED 恒温冷链 · 及时入柜 [img]",
+          "生鲜易腐 PERISHABLE 生鲜易腐 · 限时配送 [img]",
+          "食品级 FOOD SAFE 食品接触 · 清洁防污 [img]",
+          "此面向上 THIS SIDE UP 此面向上 · 请勿倒置 [img]"
+        ],
+        "grid": {
+          "n": 4,
+          "cols": 1,
+          "ch": 520,
+          "sh": 559
+        },
+        "barcodeImgs": 14,
+        "barcodeUrlInHtml": 14,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 8,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "2"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "183"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "1"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "224"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=2",
+          "confirm=183",
+          "batch=1",
+          "line=224"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥11.00",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      },
+      "wrongNumeric": {
+        "seq": 8,
+        "pickedKey": "confirm",
+        "res": {
+          "status": 200,
+          "ok": false,
+          "outcome": "error"
+        },
+        "penaltyCount": 2,
+        "deducted": 4.5,
+        "eventBonus": 4.2,
+        "eventCount": 4,
+        "stage": "awaiting_numeric",
+        "toasts": [
+          "数字确认错误 · 扣款 −¥1.50 提交的数字与订单要求不一致，请核对后重试。"
+        ],
+        "feed": [
+          "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+          "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+          "标签已确认15:59标签校验通过，继续完成剩余要求。",
+          "标签已确认15:59标签校验通过，继续完成剩余要求。"
+        ],
+        "incidents": [
+          {
+            "kind": "bulletin",
+            "status": "success"
+          },
+          {
+            "kind": "rush",
+            "status": "failed"
+          },
+          {
+            "kind": "audit",
+            "status": "failed"
+          },
+          {
+            "kind": "bulletin",
+            "status": "success"
+          }
+        ],
+        "wsHasAnswerReveal": false,
+        "feedHasAnswerReveal": false,
+        "innerLeak": []
+      }
+    },
+    {
+      "seq": 9,
+      "sku": "figure",
+      "name": "限量典藏手办",
+      "orderNo": "PS-KT6H-09",
+      "pieceAmount": 15,
+      "numericKind": "qty_confirm",
+      "numericFields": 4,
+      "labels": [
+        "VALUABLE",
+        "IDCHECK",
+        "SHOCK",
+        "INSURE"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "06:42",
+        "8/10",
+        "+¥60.80",
+        "−¥4.50",
+        "+¥4.20",
+        "¥60.50"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 智能手表 PS-LNBY-01 XS · 迷你号",
+        "#02 已完成 完成 露营折叠桌椅套装 PS-E2UF-02 XXL · 超大号 临时 +1"
+      ],
+      "orderCardsN": 10,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 4 事件奖励 +¥4.20 AI 调度 · 进行中 达成奖励 +¥1.50 加急件 · 限时冲刺 AI 调度将订单 #09「限量典藏手办」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.50 事件奖励。 订单 #09 · 限量典藏手办 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:25 超时后奖励作废；倒计时",
+      "toasts": [],
+      "specStage": {
+        "seq": 9,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 4 事件奖励 +¥4.20 AI 调度 · 进行中 达成奖励 +¥1.50 加急件 · 限时冲刺 AI 调度将订单 #09「限量典藏手办」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.50 事件奖励。 订单 #09 · 限量典藏手办 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:14 超时后奖励作废；倒计时仅供参考，最终以服务端判定为准。 事件记录 成功 2 · 失"
+      },
+      "expectedSpec": "LUX",
+      "forcedPack": "LUX",
+      "labelsStage": {
+        "seq": 9,
+        "stateLabels": [
+          "VALUABLE",
+          "IDCHECK",
+          "SHOCK",
+          "INSURE"
+        ],
+        "defs": [
+          "VALUABLE:violet:bi-gem",
+          "IDCHECK:blue:bi-person-badge",
+          "SHOCK:amber:bi-activity",
+          "INSURE:green:bi-shield-check"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "贵重物品 VALUABLE — HIGH VALUE 高值货品 ·  [img]",
+          "身份核验 ID CHECK 高值交付 · 核验身份 [img]",
+          "防震 SHOCK SENSITIVE 精密防震 · 避免抛掷 [img]",
+          "保价件 INSURED 高额保价 · 专人交接 [img]"
+        ],
+        "grid": {
+          "n": 4,
+          "cols": 1,
+          "ch": 520,
+          "sh": 559
+        },
+        "barcodeImgs": 14,
+        "barcodeUrlInHtml": 14,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 9,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "874"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "2"
+          },
+          {
+            "key": "line",
+            "label": "流水号",
+            "value": "488"
+          }
+        ],
+        "digits": 3,
+        "uiItems": [
+          "qty=1",
+          "confirm=874",
+          "batch=2",
+          "line=488"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 4 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 3 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 3 位 共 4 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥15.00",
+          "扫码端提交错误会触发扣款 −¥1.50（基础 ¥1.00 × 1.50），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 10,
+      "sku": "mattress",
+      "name": "卷装记忆棉床垫",
+      "orderNo": "PS-NNW2-10",
+      "pieceAmount": 16,
+      "numericKind": "none",
+      "numericFields": 0,
+      "labels": [
+        "HEAVY",
+        "NOSTACK",
+        "ORIENT"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "大师班 · MASTER",
+      "shiftAi": "AI 调度 稳健调度 ×1.10",
+      "shiftMode": "数字物料",
+      "stats": [
+        "07:24",
+        "9/10",
+        "+¥75.80",
+        "−¥4.50",
+        "+¥4.20",
+        "¥75.50"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 5 波突发任务 · 全部突发任务已触发。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 10,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 16,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "CRATE",
+            "HAZ",
+            "GIFT",
+            "LUX",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 10,
+        "barcodeUrlInHtml": 10,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 5 波 · 已结算 5 事件奖励 +¥4.20 AI 调度待命中 本局计划 5 波突发任务 · 全部突发任务已触发。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 2 · 失败 3 临时新规 · 加贴标签 订单 #02 · 露营折叠桌椅套装 已达成 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 加急件 · 限时冲刺 订单 #04 "
+      },
+      "expectedSpec": "MEGA",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 10,
+        "stateLabels": [
+          "HEAVY",
+          "NOSTACK",
+          "ORIENT"
+        ],
+        "defs": [
+          "HEAVY:red:bi-box",
+          "NOSTACK:amber:bi-layers",
+          "ORIENT:green:bi-arrow-up-square"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "重物 HEAVY — TEAM LIFT 重物搬运 · 小心承托 [img]",
+          "禁止堆叠 DO NOT STACK 禁止叠压 · 单独平放 [img]",
+          "此面向上 THIS SIDE UP 此面向上 · 请勿倒置 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 1,
+          "ch": 417,
+          "sh": 417
+        },
+        "barcodeImgs": 13,
+        "barcodeUrlInHtml": 13,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "bulletin",
+      "orderSeq": 2,
+      "title": "临时新规 · 加贴标签",
+      "message": "AI 调度临时加规：订单 #02「露营折叠桌椅套装」须加贴「电子产品」标签，完成本单可获 ¥2.20 事件奖励。",
+      "bonus": 2.2,
+      "status": "active",
+      "extraLabelName": "电子产品",
+      "deadlineSeconds": null,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「露营折叠桌椅套装」须加贴「电子产品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 露营折叠桌椅套装 需加贴：电子产品 临时新规：本单须在原有标签之外加贴「电子产品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 5 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「露营折叠桌椅套装」须加贴「电子产品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 露营折叠桌椅套装 需加贴：电子产品 临时新规：本单须在原有标签之外加贴「电子产品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标",
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认15:59标签校验通过，继续完成剩余要求。"
+      ]
+    },
+    {
+      "kind": "rush",
+      "orderSeq": 4,
+      "title": "加急件 · 限时冲刺",
+      "message": "AI 调度将订单 #04「精品咖啡豆礼盒」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。",
+      "bonus": 1.95,
+      "status": "active",
+      "extraLabelName": null,
+      "deadlineSeconds": 45,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「精品咖啡豆礼盒」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 精品咖啡豆礼盒 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:34 超时后奖励作废；倒计时仅供参考，最终以服务端判定为准。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.30 计划 5 波 · 已结算 1 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「精品咖啡豆礼盒」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 精品咖啡豆礼盒 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:34 超时后奖励作废；倒计时仅供参考，最终以",
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认15:59标签校验通过，继续完成剩余要求。"
+      ],
+      "countdown": [
+        "00:30",
+        "00:28"
+      ]
+    },
+    {
+      "kind": "audit",
+      "orderSeq": 6,
+      "title": "VIP 巡检 · 零失误挑战",
+      "message": "VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.75 事件奖励；期间任一违规将导致巡检失败。",
+      "bonus": 3.75,
+      "status": "active",
+      "extraLabelName": null,
+      "deadlineSeconds": null,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥3.75 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.75 事件奖励；期间任一违规将导致巡检失败。 订单 #06 · 机架式服务器 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 2 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥3.75 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.75 事件奖励；期间任一违规将导致巡检失败。 订单 #06 · 机架式服务器 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。 事件记录 成功 1",
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认15:59标签校验通过，继续完成剩余要求。"
+      ]
+    },
+    {
+      "kind": "bulletin",
+      "orderSeq": 7,
+      "title": "临时新规 · 加贴标签",
+      "message": "AI 调度临时加规：订单 #07「移动固态硬盘」须加贴「优先派送」标签，完成本单可获 ¥2.00 事件奖励。",
+      "bonus": 2,
+      "status": "active",
+      "extraLabelName": "优先派送",
+      "deadlineSeconds": null,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥2.00 临时新规 · 加贴标签 AI 调度临时加规：订单 #07「移动固态硬盘」须加贴「优先派送」标签，完成本单可获 ¥2.00 事件奖励。 订单 #07 · 移动固态硬盘 需加贴：优先派送 临时新规：本单须在原有标签之外加贴「优先派送」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 3 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥2.00 临时新规 · 加贴标签 AI 调度临时加规：订单 #07「移动固态硬盘」须加贴「优先派送」标签，完成本单可获 ¥2.00 事件奖励。 订单 #07 · 移动固态硬盘 需加贴：优先派送 临时新规：本单须在原有标签之外加贴「优先派送」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 事",
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认15:59标签校验通过，继续完成剩余要求。"
+      ]
+    },
+    {
+      "kind": "rush",
+      "orderSeq": 9,
+      "title": "加急件 · 限时冲刺",
+      "message": "AI 调度将订单 #09「限量典藏手办」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.50 事件奖励。",
+      "bonus": 1.5,
+      "status": "active",
+      "extraLabelName": null,
+      "deadlineSeconds": 45,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥1.50 加急件 · 限时冲刺 AI 调度将订单 #09「限量典藏手办」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.50 事件奖励。 订单 #09 · 限量典藏手办 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:34 超时后奖励作废；倒计时仅供参考，最终以服务端判定为准。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 5 波 · 已结算 4 事件奖励 +¥4.20 AI 调度 · 进行中 达成奖励 +¥1.50 加急件 · 限时冲刺 AI 调度将订单 #09「限量典藏手办」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.50 事件奖励。 订单 #09 · 限量典藏手办 限时 45 秒 加急倒计时 · 在时限内完成本单并通过校验 00:34 超时后奖励作废；倒计时仅供参考，最终以服务",
+      "feed": [
+        "扫码端已连接15:58设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别15:59PS-LNBY-01 · 智能手表 已进入工位。",
+        "包装规格已确认15:59箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认15:59标签校验通过，继续完成剩余要求。"
+      ],
+      "countdown": [
+        "00:30",
+        "00:29"
+      ]
+    }
+  ],
+  "shots": [
+    "r3-mobile-master-digital-lobby-390.png",
+    "r3-mobile-master-digital-order1-awaiting-order-390.png",
+    "r3-mobile-master-digital-order1-ticket-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-incident-bulletin-390-390.png",
+    "r3-mobile-master-digital-order2-awaiting-order-390.png",
+    "r3-mobile-master-digital-order2-ticket-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-incident-rush-390-390.png",
+    "r3-mobile-master-digital-order4-awaiting-order-390.png",
+    "r3-mobile-master-digital-order4-ticket-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-labels-3-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-incident-audit-390-390.png",
+    "r3-mobile-master-digital-order6-awaiting-order-390.png",
+    "r3-mobile-master-digital-order6-ticket-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-wrong-spec-390-390.png",
+    "r3-mobile-master-digital-labels-5-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-incident-bulletin-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-wrong-numeric-390-390.png",
+    "r3-mobile-master-digital-incident-rush-390-390.png",
+    "r3-mobile-master-digital-order9-awaiting-order-390.png",
+    "r3-mobile-master-digital-order9-ticket-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-numeric-4fields-390-390.png",
+    "r3-mobile-master-digital-spec-auto-head-390-390.png",
+    "r3-mobile-master-digital-spec-auto-grid-390-390.png",
+    "r3-mobile-master-digital-finish-top-390.png",
+    "r3-mobile-master-digital-finish-390-full.png",
+    "r3-mobile-master-digital-landing-history-390-390.png",
+    "r3-mobile-master-digital-landing-after-390-390.png"
+  ],
+  "defaultSelection": {
+    "diff": "basic",
+    "mode": "digital",
+    "label": "开始游戏 · 基础班"
+  },
+  "landingSelection": {
+    "selected": [
+      "master"
+    ],
+    "mode": [
+      "digital"
+    ],
+    "label": "开始游戏 · 大师班",
+    "note": "当前难度：大师班 · 自主判箱，扫码确认 · 数字物料",
+    "summary": "当前选择 大师班 · MASTER 每局 10 单 · 箱型 16 档 · 自主判箱、不提供推荐 · 扣款 ×1.50 · 确认码 3 位 · 额外数字项 +2 · AI 事件 5 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+    "vf": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA / 16 种包装规格",
+    "hint": "显示端展示全部条码，扫码端直接扫屏。"
+  },
+  "session": {
+    "id": "bb20f4582d3445239ea4ba8206bc535d",
+    "room": "YQSD6Z",
+    "difficulty": "master",
+    "materialMode": "digital"
+  },
+  "lobby": {
+    "view": "lobby",
+    "banner": "大师班 · MASTER 数字物料 盲判多码 · 突发连环 AI 调度 · 稳健调度 ×1.00 每局 10 单 箱型 16 种 标签 24 类 自主判箱 · 无推荐 扣款 ×1.50 确认码 3 位 AI 事件 5 波 额外数字项 +2 本班次不提供推荐箱型：请根据物品尺寸与重量自主判箱，并扫描对应的包装规格条码。 AI 调度已就绪：本局计划 5 波突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。",
+    "flow": "接入后自动派单；本班次不提供推荐箱型，需按物品尺寸与重量自主判箱，并扫描对应包装规格条码。",
+    "orderCount": "10",
+    "orderCount2": "10",
+    "rateRange": "¥4.00 – ¥16.00",
+    "rateRangeSub": "按本局 16 档箱型计价 · 扣款倍率 ×1.50",
+    "materials": "67 张",
+    "materialSub": "规格 16 · 标签 24 · 商品 27 种",
+    "qr": false,
+    "imgs": [
+      {
+        "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAagAAAGoAQ",
+        "ok": true
+      }
+    ],
+    "orderSheet": {
+      "hidden": true,
+      "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d",
+      "text": "打印订单条码页"
+    },
+    "room": "YQSD6Z",
+    "title": "扫码端，准备好 与你并肩作业。"
+  },
+  "finish": {
+    "badge": "大师班 · MASTER",
+    "sub": "全部 10 单已完成包装与校验（大师班 · 扣款 ×1.50 · 数字物料），账目已结算。",
+    "meta": "本班难度：大师班 · 自主判箱，扫码确认 · 扣款 ×1.50 · 确认码 3 位 · 数字物料 · AI 调度 稳健调度 ×1.20",
+    "payslipDiff": "大师班 · MASTER",
+    "money": [
+      "计件收入 10 单 +¥91.80",
+      "事件奖励 5 波 +¥4.20",
+      "违规扣款 2 次 −¥4.50",
+      "",
+      "实得净收入 ¥91.50"
+    ],
+    "eventRow": "事件奖励 5 波 +¥4.20",
+    "eventBonus": "+¥4.20",
+    "eventCount": "5 波",
+    "earned": "+¥91.80",
+    "deduction": "−¥4.50",
+    "eventKpi": "+¥4.20",
+    "net": "¥91.50",
+    "kpis": [
+      "耗时 07:29",
+      "准确率 97%",
+      "计件订单 10 / 10",
+      "共计件 +¥91.80",
+      "事件奖励 +¥4.20"
+    ],
+    "orders": [
+      "物品 / 订单规格净计件",
+      "智能手表 PS-LNBY-01 · smartwatch ¥4.00",
+      "露营折叠桌椅套装 PS-E2UF-02 · table ¥12.00 事件 +¥2.20",
+      "无线降噪耳机 PS-LJMG-03 · earbuds ¥5.00",
+      "精品咖啡豆礼盒 PS-CRJL-04 · coffee ¥4.50",
+      "资质证照文件 PS-P448-05 · certificates ¥5.50",
+      "机架式服务器 PS-DRU9-06 · server ¥11.00 扣款 −¥3.00",
+      "移动固态硬盘 PS-SFHN-07 · ssd ¥4.80 事件 +¥2.00",
+      "手工冰淇淋礼盒 PS-FFVJ-08 · icecream ¥9.50 扣款 −¥1.50",
+      "限量典藏手办 PS-KT6H-09 · figure ¥15.00",
+      "卷装记忆棉床垫 PS-NNW2-10 · mattress ¥16.00"
+    ],
+    "ledger": [
+      "计件入账 · 智能手表 PS-LNBY-01 · XS 迷你号 +¥4.00",
+      "计件入账 · 露营折叠桌椅套装 PS-E2UF-02 · XXL 超大号 +¥12.00",
+      "事件奖励到账 · 露营折叠桌椅套装 PS-E2UF-02 · 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20",
+      "计件入账 · 无线降噪耳机 PS-LJMG-03 · S 小号 +¥5.00",
+      "计件入账 · 精品咖啡豆礼盒 PS-CRJL-04 · BAG 软包 +¥4.50",
+      "AI 事件未达成 · 奖励作废 PS-CRJL-04 · 加急件超时：订单 #04「精品咖啡豆礼盒」未能在 45 秒内完成，事件奖励作废。 —",
+      "计件入账 · 资质证照文件 PS-P448-05 · DOC 文件封 +¥5.50",
+      "包装规格错误 PS-DRU9-06 · 所选箱型与物品尺寸、重量不匹配，请重新判箱。 −¥3.00",
+      "AI 事件未达成 · 奖励作废 PS-DRU9-06 · VIP 巡检未通过：订单 #06「机架式服务器」出现违规操作，事件奖励 ¥3.75 作废。 —",
+      "计件入账 · 机架式服务器 PS-DRU9-06 · CRATE 加固木箱 +¥14.00",
+      "计件入账 · 移动固态硬盘 PS-SFHN-07 · PADDED 气泡信封 +¥4.80",
+      "事件奖励到账 · 移动固态硬盘 PS-SFHN-07 · 临时新规已执行：订单 #07 已加贴「优先派送」标签并完成包装，事件奖励 ¥2.00 已发放。 +¥2.00",
+      "数字确认错误 PS-FFVJ-08 · 提交的数字与订单要求不一致，请核对后重试。 −¥1.50",
+      "计件入账 · 手工冰淇淋礼盒 PS-FFVJ-08 · COOL 冷链保温箱 +¥11.00",
+      "计件入账 · 限量典藏手办 PS-KT6H-09 · LUX 贵重品保险箱 +¥15.00",
+      "AI 事件未达成 · 奖励作废 PS-KT6H-09 · 加急件超时：订单 #09「限量典藏手办」未能在 45 秒内完成，事件奖励作废。 —",
+      "计件入账 · 卷装记忆棉床垫 PS-NNW2-10 · MEGA 巨无霸托盘箱 +¥16.00",
+      "实得净收入 计件 ¥91.80 + 事件奖励 ¥4.20 − 违规扣款 ¥4.50 · 共 2 次扣款 · 5 波事件 ¥91.50"
+    ],
+    "buttons": [
+      {
+        "id": "#btnPlayAgain",
+        "hidden": false,
+        "text": "再来一班",
+        "href": null
+      },
+      {
+        "id": "#btnFinishHome",
+        "hidden": false,
+        "text": "返回大厅",
+        "href": null
+      },
+      {
+        "id": "#btnFinishOrderSheet",
+        "hidden": true,
+        "text": "打印订单条码页",
+        "href": "/PackSort/OrderSheet/bb20f4582d3445239ea4ba8206bc535d"
+      }
+    ],
+    "badImgs": []
+  },
+  "history": {
+    "rows": [
+      {
+        "text": "A 大师班 数字物料 2026-12-27 16:06 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 07:29 · 事件奖励 +¥4.20（5 波） +¥91.50 含事件 +¥4.20",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 基础班 实体物料 2026-12-27 15:57 完成 6/6 单 · 2 次违规 · 扣款 ¥3.00 · 01:07 · 事件奖励 +¥3.70（2 波） +¥36.20 含事件 +¥3.70",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 大师班 实体物料 2026-12-27 15:55 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 01:54 · 事件奖励 +¥7.65（5 波） +¥89.95 含事件 +¥7.65",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 大师班 数字物料 2026-12-27 15:53 完成 10/10 单 · 1 次违规 · 扣款 ¥3.00 · 07:21 · 事件奖励 +¥4.20（5 波） +¥101.20 含事件 +¥4.20",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 大师班 实体物料 2026-12-27 15:42 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 02:23 · 事件奖励 +¥7.65（5 波） +¥87.45 含事件 +¥7.65",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 进阶班 实体物料 2026-12-27 15:39 完成 8/8 单 · 2 次违规 · 扣款 ¥3.75 · 01:49 · 事件奖励 +¥6.15（4 波） +¥70.70 含事件 +¥6.15",
+        "cls": "hist-row"
+      }
+    ],
+    "count": "10 条",
+    "resumeHasCard": false,
+    "resumeHidden": false,
+    "resumeDisplay": "block",
+    "resumeText": "",
+    "heroEventBonus": "+¥134.30",
+    "heroEventSub": "共 83 波 · 已计入净收入",
+    "sheetLinks": 0
+  },
+  "htmlLeaks": [],
+  "summary": {
+    "total": 244,
+    "passed": 244,
+    "failed": 0,
+    "fails": []
+  }
+}

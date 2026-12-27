@@ -1,7 +1,8 @@
 /* ============================================================
-   AURORA PACKFLOW · 打印中心 / 三档实物物料包
-   print.js — 物料包切换、图集灯箱（缩放 / 翻页 / 键盘）、
-              当前计费规则读取（10 档计件 + 扣款系数 + 订单数）、
+   AURORA PACKFLOW · 打印中心 / 三档实物物料包（v5.0 · 第三轮）
+   print.js — 三档物料包切换（8 / 12 / 16 箱型 × 10 / 16 / 24 标签 × 10 数字）、
+              分页图集灯箱（缩放 / 翻页 / 键盘）、当前计费规则读取
+              （16 档计件 + 扣款系数 + 订单数）、实体物料订单条码页入口、
               页内导航高亮、滚动显现。无外部依赖。
    动态文本一律使用 textContent，不拼接 innerHTML。
    ============================================================ */
@@ -13,15 +14,17 @@
     var NOTICE_KEY = 'ps-print-notice-v4';
     var KIT_KEY = 'ps-print-kit-v1';
 
-    /* ---------- 计费规则：10 档计件 + 5 项扣款 + 订单数 ---------- */
+    /* ---------- 计费规则：16 档计件 + 5 项扣款 + 订单数 ---------- */
     var RATE_KEYS = [
-        'pieceRateXS', 'pieceRateS', 'pieceRateM', 'pieceRateL', 'pieceRateXL', 'pieceRateXXL',
-        'pieceRateBAG', 'pieceRateDOC', 'pieceRateCRATE', 'pieceRateMEGA'
+        'pieceRateXS', 'pieceRateS', 'pieceRatePADDED', 'pieceRateTUBE', 'pieceRateM', 'pieceRateL', 'pieceRateXL', 'pieceRateXXL',
+        'pieceRateBAG', 'pieceRateDOC', 'pieceRateCOOL', 'pieceRateMEGA',
+        'pieceRateCRATE', 'pieceRateHAZ', 'pieceRateGIFT', 'pieceRateLUX'
     ];
     var PENALTY_KEYS = ['penaltyWrongCode', 'penaltyWrongSpec', 'penaltyWrongLabel', 'penaltyWrongOrder', 'penaltyWrongQty'];
     var DEFAULTS = {
-        pieceRateXS: 4, pieceRateS: 5, pieceRateM: 6, pieceRateL: 7.5, pieceRateXL: 9, pieceRateXXL: 12,
-        pieceRateBAG: 4.5, pieceRateDOC: 5.5, pieceRateCRATE: 14, pieceRateMEGA: 16,
+        pieceRateXS: 4, pieceRateS: 5, pieceRatePADDED: 4.8, pieceRateTUBE: 5.2, pieceRateM: 6, pieceRateL: 7.5, pieceRateXL: 9, pieceRateXXL: 12,
+        pieceRateBAG: 4.5, pieceRateDOC: 5.5, pieceRateCOOL: 11, pieceRateMEGA: 16,
+        pieceRateCRATE: 14, pieceRateHAZ: 13, pieceRateGIFT: 10, pieceRateLUX: 15,
         penaltyWrongCode: 1, penaltyWrongSpec: 2, penaltyWrongLabel: 1.5, penaltyWrongOrder: 2, penaltyWrongQty: 1,
         ordersPerRound: 6
     };
@@ -42,12 +45,15 @@
         error: '读取失败 · 显示默认标准'
     };
 
-    /* ---------- 三档物料包（与 print-assets 产物一一对应） ---------- */
+    /* ---------- 三档物料包（与 print-assets 第三轮产物一一对应） ----------
+       pages：各分册页数；all 为合集总页数 = specs + labels + numeric。
+       分页预览图：preview-{kit}-{kind}-p{n}.png（每页 1320×1867）；
+       整包拼版图：preview-{kit}-{kind}.png（整包纵向拼版，仅页面展示用）。 */
     var KIT_ORDER = ['basic', 'advanced', 'master'];
     var KITS = {
         basic: {
-            code: 'basic', name: '基础班', level: 'L1', mode: '入门带教', tier: '基础包',
-            previews: ['preview-specs.png', 'preview-labels.png', 'preview-numeric.png'],
+            code: 'basic', name: '基础班', level: 'L1', mode: '推荐带教',
+            pages: { specs: 1, labels: 2, numeric: 1, all: 4 },
             pdfs: {
                 specs: 'packaging-specs.pdf',
                 labels: 'labels.pdf',
@@ -56,8 +62,8 @@
             }
         },
         advanced: {
-            code: 'advanced', name: '进阶班', level: 'L2', mode: '自主判箱', tier: '进阶包',
-            previews: ['preview-advanced-specs.png', 'preview-advanced-labels.png', 'preview-advanced-numeric.png'],
+            code: 'advanced', name: '进阶班', level: 'L2', mode: '自主判箱',
+            pages: { specs: 2, labels: 2, numeric: 1, all: 5 },
             pdfs: {
                 specs: 'advanced-packaging-specs.pdf',
                 labels: 'advanced-labels.pdf',
@@ -66,8 +72,8 @@
             }
         },
         master: {
-            code: 'master', name: '大师班', level: 'L3', mode: '盲判多码', tier: '大师包',
-            previews: ['preview-master-specs.png', 'preview-master-labels.png', 'preview-master-numeric.png'],
+            code: 'master', name: '大师班', level: 'L3', mode: '盲判多码',
+            pages: { specs: 2, labels: 3, numeric: 1, all: 6 },
             pdfs: {
                 specs: 'master-packaging-specs.pdf',
                 labels: 'master-labels.pdf',
@@ -77,12 +83,12 @@
         }
     };
     var KINDS = {
-        specs: { index: 0, eyebrow: 'PACKAGING SPECS', title: '包装规格卡' },
-        labels: { index: 1, eyebrow: 'SHIPPING LABELS', title: '运输标签贴纸' },
-        numeric: { index: 2, eyebrow: 'DIGIT CONFIRMATION', title: '数字确认卡' },
-        all: { index: -1, eyebrow: 'ALL-IN-ONE BUNDLE', title: '3 页合集 · 逐页预览' }
+        specs: { eyebrow: 'PACKAGING SPECS', title: '包装规格卡' },
+        labels: { eyebrow: 'SHIPPING LABELS', title: '运输标签贴纸' },
+        numeric: { eyebrow: 'DIGIT CONFIRMATION', title: '数字确认卡' },
+        all: { eyebrow: 'ALL-IN-ONE BUNDLE', title: '合集 · 逐页预览' }
     };
-    var ALL_PAGES = ['包装规格卡', '运输标签贴纸', '数字确认卡'];
+    var ALL_KIND_ORDER = ['specs', 'labels', 'numeric'];
 
     var state = {
         kit: 'basic',
@@ -244,12 +250,12 @@
             dl.setAttribute('download', cfg.pdfs.all);
         }
         var allLabel = document.querySelector('[data-kit-all-label]');
-        if (allLabel) allLabel.textContent = '下载' + cfg.name + '合集（3 页）';
+        if (allLabel) allLabel.textContent = '下载' + cfg.name + '合集（' + cfg.pages.all + ' 页）';
 
         if (changed || !opts.silent) {
             var live = el('kitLive');
             if (live && !opts.silent) {
-                live.textContent = '已切换到' + cfg.name + '物料包（' + cfg.level + ' · ' + cfg.mode + '）。';
+                live.textContent = '已切换到' + cfg.name + '物料包（' + cfg.level + ' · ' + cfg.mode + ' · 共 ' + cfg.pages.all + ' 页物料）。';
             }
             try {
                 window.sessionStorage.setItem(KIT_KEY, code);
@@ -379,7 +385,7 @@
         sections.forEach(function (section) { io.observe(section); });
     }
 
-    /* ---------- 灯箱：三档 × 四类物料 ---------- */
+    /* ---------- 灯箱：三档 × 四类物料 × 逐页分页 ---------- */
     function galleryKeys() {
         var keys = [];
         KIT_ORDER.forEach(function (kit) {
@@ -390,6 +396,7 @@
         return keys;
     }
 
+    /* 图集构建：非合集按该分册页数拆页；合集按 规格 → 标签 → 数字 顺序串联所有分页。 */
     function getGallery(key) {
         if (!key || typeof key !== 'string') return null;
         for (var i = 0; i < KIT_ORDER.length; i++) {
@@ -399,7 +406,16 @@
             if (!Object.prototype.hasOwnProperty.call(KINDS, kind)) return null;
             var cfg = KITS[kit];
             var info = KINDS[kind];
-            var images = kind === 'all' ? cfg.previews.slice() : [cfg.previews[info.index]];
+            var images = [];
+            var pageTitles = [];
+            var kinds = kind === 'all' ? ALL_KIND_ORDER : [kind];
+            kinds.forEach(function (part) {
+                var pages = cfg.pages[part] || 1;
+                for (var p = 1; p <= pages; p++) {
+                    images.push('preview-' + kit + '-' + part + '-p' + p + '.png');
+                    pageTitles.push(KINDS[part].title + ' · 第 ' + p + ' / ' + pages + ' 页');
+                }
+            });
             var pdfName = cfg.pdfs[kind];
             return {
                 key: key,
@@ -409,6 +425,8 @@
                 mode: cfg.mode,
                 kind: kind,
                 images: images,
+                pageTitles: pageTitles,
+                total: images.length,
                 pdf: PRINT_BASE + pdfName,
                 pdfName: pdfName,
                 label: cfg.name + ' · ' + info.title
@@ -419,9 +437,10 @@
 
     function altTextFor(gallery, index) {
         if (gallery.kind === 'all') {
-            return gallery.kitName + '合集预览 · 第 ' + (index + 1) + ' 页 · ' + (ALL_PAGES[index] || '物料');
+            return gallery.kitName + '合集预览 · 第 ' + (index + 1) + ' / ' + gallery.total + ' 页 · ' + gallery.pageTitles[index];
         }
-        return gallery.kitName + KINDS[gallery.kind].title + '预览大图';
+        var base = gallery.kitName + KINDS[gallery.kind].title + '预览大图';
+        return gallery.total > 1 ? base + ' · 第 ' + (index + 1) + ' / ' + gallery.total + ' 页' : base;
     }
 
     function setZoom(on) {
@@ -449,6 +468,7 @@
         var single = total <= 1;
         if (state.index < 0) state.index = 0;
         if (state.index >= total) state.index = total - 1;
+        var cfg = KITS[g.kit];
 
         var img = el('lbImage');
         if (img) {
@@ -463,7 +483,7 @@
         var eyebrow = el('lbEyebrow');
         if (eyebrow) {
             eyebrow.textContent = g.kind === 'all'
-                ? (g.level + ' · ALL-IN-ONE · ' + g.kitName + ' 3 页合集')
+                ? (g.level + ' · ALL-IN-ONE · ' + g.kitName + ' ' + cfg.pages.all + ' 页合集')
                 : (g.level + ' · ' + KINDS[g.kind].eyebrow);
         }
         var title = el('lbTitle');
@@ -484,8 +504,7 @@
                     var dot = document.createElement('button');
                     dot.type = 'button';
                     dot.className = 'lb-dot' + (index === state.index ? ' is-on' : '');
-                    var pageName = g.kind === 'all' ? ' · ' + ALL_PAGES[index] : '';
-                    dot.setAttribute('aria-label', '查看第 ' + (index + 1) + ' 页' + pageName);
+                    dot.setAttribute('aria-label', '查看第 ' + (index + 1) + ' 页 · ' + g.pageTitles[index]);
                     if (index === state.index) dot.setAttribute('aria-current', 'true');
                     dot.addEventListener('click', function () {
                         if (state.index === index) return;
@@ -504,11 +523,13 @@
 
         var count = el('lbCount');
         if (count) {
-            count.textContent = single
-                ? '单页 · A4 纵向'
-                : (g.kind === 'all'
-                    ? pad2(state.index + 1) + ' / ' + pad2(total) + ' 页 · ' + ALL_PAGES[state.index]
-                    : pad2(state.index + 1) + ' / ' + pad2(total) + ' 页');
+            if (single) {
+                count.textContent = '单页 · A4 纵向';
+            } else if (g.kind === 'all') {
+                count.textContent = pad2(state.index + 1) + ' / ' + pad2(total) + ' 页 · ' + g.pageTitles[state.index];
+            } else {
+                count.textContent = pad2(state.index + 1) + ' / ' + pad2(total) + ' 页 · ' + KINDS[g.kind].title;
+            }
         }
     }
 
@@ -641,13 +662,39 @@
         });
     }
 
+    /* ---------- 实体物料：订单条码页入口 ---------- */
+    function renderPhysicalSheet(data) {
+        var link = el('physicalSheetLink');
+        var plain = el('physicalSheetPlain');
+        var status = el('physicalSheetStatus');
+        if (!link || !plain) return;
+        var sid = data && data.activeSessionId ? String(data.activeSessionId) : '';
+        var physical = !!(data && data.activeSessionMaterialMode === 'physical');
+        var hasSession = !!sid;
+        if (hasSession && physical) {
+            link.hidden = false;
+            plain.hidden = true;
+            link.setAttribute('href', '/PackSort/OrderSheet/' + encodeURIComponent(sid));
+        } else {
+            link.hidden = true;
+            plain.hidden = false;
+            if (link.getAttribute('href') !== '/PackSort') link.setAttribute('href', '/PackSort');
+            if (status) {
+                status.textContent = hasSession
+                    ? '当前对局使用数字物料模式；若要让订单条码单独打印，请在显示端开局时开启「实体物料模式」，这里就会出现本局订单条码页入口。'
+                    : '当前没有进行中的对局；开局后开启实体物料模式，这里会显示本局订单条码页入口。';
+            }
+        }
+    }
+
     /* ---------- 计费规则 ---------- */
     function resolveDifficulties(data) {
         var resolved = {};
         DIFFICULTY_CODES.forEach(function (code) {
             resolved[code] = {
                 mult: DIFFICULTY_FALLBACK[code].mult,
-                offset: DIFFICULTY_FALLBACK[code].offset
+                offset: DIFFICULTY_FALLBACK[code].offset,
+                orderCount: null
             };
         });
         var list = data && Array.isArray(data.difficulties) ? data.difficulties : [];
@@ -657,6 +704,8 @@
             if (isFinite(mult) && mult > 0 && mult <= 10) resolved[item.code].mult = mult;
             var offset = Number(item.orderOffset);
             if (isFinite(offset) && offset >= 0 && offset <= 10) resolved[item.code].offset = Math.round(offset);
+            var orderCount = Number(item.orderCount);
+            if (isFinite(orderCount) && orderCount >= 1 && orderCount <= 30) resolved[item.code].orderCount = Math.round(orderCount);
         });
         return resolved;
     }
@@ -725,31 +774,28 @@
         state.rated = true;
 
         RATE_KEYS.forEach(function (key) {
-            var nodes = all('[data-rate="' + key + '"]');
-            nodes.forEach(function (node) {
+            all('[data-rate="' + key + '"]').forEach(function (node) {
                 node.textContent = formatMoney(values[key]);
                 flash(node);
             });
         });
         PENALTY_KEYS.forEach(function (key) {
-            var nodes = all('[data-rate="' + key + '"]');
-            nodes.forEach(function (node) {
+            all('[data-rate="' + key + '"]').forEach(function (node) {
                 node.textContent = formatMoney(values[key]);
                 flash(node);
             });
         });
-        var ordersNode = document.querySelector('[data-rate="ordersPerRound"]');
-        if (ordersNode) {
-            ordersNode.textContent = String(orders);
-            flash(ordersNode);
-        }
+        all('[data-rate="ordersPerRound"]').forEach(function (node) {
+            node.textContent = String(orders);
+            flash(node);
+        });
 
         var diffs = resolveDifficulties(data);
         DIFFICULTY_CODES.forEach(function (code) {
             all('[data-coef-mult="' + code + '"]').forEach(function (node) {
                 node.textContent = formatMult(diffs[code].mult);
             });
-            var tierOrders = orders + diffs[code].offset;
+            var tierOrders = diffs[code].orderCount != null ? diffs[code].orderCount : orders + diffs[code].offset;
             all('[data-orders-tier="' + code + '"]').forEach(function (node) {
                 node.textContent = String(tierOrders);
             });
@@ -788,6 +834,8 @@
         if (adminLink) adminLink.hidden = !isAdmin;
         var adminPlain = el('ratesAdminPlain');
         if (adminPlain) adminPlain.hidden = isAdmin;
+
+        renderPhysicalSheet(source === 'server' ? data : null);
 
         if (source === 'server') {
             setRatesStatus('ok');
@@ -866,7 +914,7 @@
     }
 
     window.PackSortPrint = {
-        version: '4.0',
+        version: '5.0',
         refreshRates: loadRates,
         setKit: activateKit,
         getKit: function () { return state.kit; },

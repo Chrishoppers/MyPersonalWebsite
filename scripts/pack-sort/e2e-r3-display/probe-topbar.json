@@ -1,0 +1,290 @@
+{
+  "at": "2026-12-27T07:42:44.706Z",
+  "create": {
+    "status": 200,
+    "sid": "7c2a8a80f2da40138bb0f4a4ee7c9bba",
+    "difficulty": "basic",
+    "mode": "digital"
+  },
+  "join": {
+    "status": 200,
+    "ok": true
+  },
+  "desktop": {
+    "scrollY": 0,
+    "innerW": 1440,
+    "docW": 1431,
+    "strip": {
+      "x": 34,
+      "y": 88,
+      "w": 1363,
+      "h": 68,
+      "display": "flex",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "15px",
+      "inViewport": true,
+      "text": "LIVE 基础班 · FOUNDATION AI 调度 稳健调度 ×1.00 数"
+    },
+    "shiftLeft": {
+      "x": 53,
+      "y": 102,
+      "w": 801,
+      "h": 40,
+      "display": "block",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "15px",
+      "inViewport": true,
+      "text": "LIVE 基础班 · FOUNDATION AI 调度 稳健调度 ×1.00 数"
+    },
+    "statsWrap": {
+      "x": 880,
+      "y": 101,
+      "w": 498,
+      "h": 42,
+      "display": "flex",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "15px",
+      "inViewport": true,
+      "text": "已用时 00:02 完成进度 0/6 计件 +¥0.00 事件奖励 +¥0.00"
+    },
+    "stats": [
+      {
+        "id": "",
+        "x": 880,
+        "y": 103,
+        "w": 56,
+        "h": 38,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "已用时 00:02"
+      },
+      {
+        "id": "",
+        "x": 964,
+        "y": 103,
+        "w": 56,
+        "h": 38,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "完成进度 0/6"
+      },
+      {
+        "id": "",
+        "x": 1048,
+        "y": 103,
+        "w": 56,
+        "h": 38,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "计件 +¥0.00"
+      },
+      {
+        "id": "",
+        "x": 1132,
+        "y": 103,
+        "w": 56,
+        "h": 38,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "事件奖励 +¥0.00"
+      },
+      {
+        "id": "",
+        "x": 1216,
+        "y": 103,
+        "w": 56,
+        "h": 38,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "扣款 −¥0.00"
+      },
+      {
+        "id": "",
+        "x": 1300,
+        "y": 101,
+        "w": 78,
+        "h": 42,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "净收入 ¥0.00"
+      }
+    ],
+    "statEventBonus": {
+      "x": 1132,
+      "y": 120,
+      "w": 56,
+      "h": 21,
+      "display": "block",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "16px",
+      "inViewport": true,
+      "text": "+¥0.00"
+    },
+    "statEventBonusHtml": "<b class=\"mono\" id=\"statEventBonus\">+¥0.00</b>",
+    "parentHtml": "<div class=\"sstat event\"><span>事件奖励</span><b class=\"mono\" id=\"statEventBonus\">+¥0.00</b></div>"
+  },
+  "mobile": {
+    "scrollY": 0,
+    "innerW": 390,
+    "docW": 390,
+    "strip": {
+      "x": 10,
+      "y": 72,
+      "w": 370,
+      "h": 173,
+      "display": "flex",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "15px",
+      "inViewport": true,
+      "text": "LIVE 基础班 · FOUNDATION 稳健调度 ×1.00 数字物料 扫码"
+    },
+    "shiftLeft": {
+      "x": 23,
+      "y": 83,
+      "w": 344,
+      "h": 63,
+      "display": "block",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "15px",
+      "inViewport": true,
+      "text": "LIVE 基础班 · FOUNDATION 稳健调度 ×1.00 数字物料 扫码"
+    },
+    "statsWrap": {
+      "x": 23,
+      "y": 156,
+      "w": 344,
+      "h": 78,
+      "display": "grid",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "15px",
+      "inViewport": true,
+      "text": "已用时 00:04 完成进度 0/6 计件 +¥0.00 事件奖励 +¥0.00"
+    },
+    "stats": [
+      {
+        "id": "",
+        "x": 23,
+        "y": 156,
+        "w": 108,
+        "h": 34,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "已用时 00:04"
+      },
+      {
+        "id": "",
+        "x": 141,
+        "y": 156,
+        "w": 108,
+        "h": 34,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "完成进度 0/6"
+      },
+      {
+        "id": "",
+        "x": 259,
+        "y": 156,
+        "w": 108,
+        "h": 34,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "计件 +¥0.00"
+      },
+      {
+        "id": "",
+        "x": 23,
+        "y": 199,
+        "w": 108,
+        "h": 34,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "事件奖励 +¥0.00"
+      },
+      {
+        "id": "",
+        "x": 141,
+        "y": 199,
+        "w": 108,
+        "h": 34,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "扣款 −¥0.00"
+      },
+      {
+        "id": "",
+        "x": 259,
+        "y": 198,
+        "w": 108,
+        "h": 36,
+        "display": "flex",
+        "vis": "visible",
+        "opacity": "1",
+        "fs": "15px",
+        "inViewport": true,
+        "text": "净收入 ¥0.00"
+      }
+    ],
+    "statEventBonus": {
+      "x": 23,
+      "y": 215,
+      "w": 108,
+      "h": 18,
+      "display": "block",
+      "vis": "visible",
+      "opacity": "1",
+      "fs": "14px",
+      "inViewport": true,
+      "text": "+¥0.00"
+    },
+    "statEventBonusHtml": "<b class=\"mono\" id=\"statEventBonus\">+¥0.00</b>",
+    "parentHtml": "<div class=\"sstat event\"><span>事件奖励</span><b class=\"mono\" id=\"statEventBonus\">+¥0.00</b></div>"
+  },
+  "abandon": {
+    "status": 200
+  },
+  "after": {
+    "activeSessionId": "1555c1d96b014de1b7738a89a6dc4bae",
+    "activeSessionStatus": "Finished"
+  }
+}

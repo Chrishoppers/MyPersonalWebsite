@@ -1,0 +1,208 @@
+{
+  "at": "2026-12-27T07:57:59.934Z",
+  "landing": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 415,
+    "overflowCount": 0,
+    "overflow": [],
+    "diffCards": [
+      {
+        "x": 14,
+        "r": 376,
+        "w": 362,
+        "h": 299,
+        "sw": 360,
+        "cw": 360
+      },
+      {
+        "x": 14,
+        "r": 376,
+        "w": 362,
+        "h": 326,
+        "sw": 360,
+        "cw": 360
+      },
+      {
+        "x": 14,
+        "r": 376,
+        "w": 362,
+        "h": 326,
+        "sw": 360,
+        "cw": 360
+      }
+    ],
+    "rateRows": 16
+  },
+  "create": {
+    "status": 200,
+    "sid": "572e38c957e340d79542058e9df5e286"
+  },
+  "join": {
+    "status": 200,
+    "ok": true
+  },
+  "playing_before": {
+    "innerW": 390,
+    "docW": 390,
+    "scrollW": 390,
+    "badgeText": "稳健调度 ×1.00",
+    "badgeTitle": "AI 调度：稳健调度 ×1.00 · 本局计划 2 波",
+    "badgeAria": null,
+    "badge": {
+      "x": 228,
+      "y": 83,
+      "w": 97,
+      "h": 22,
+      "r": 325,
+      "bottom": 105
+    },
+    "title": {
+      "x": 23,
+      "y": 83,
+      "w": 344,
+      "h": 49,
+      "r": 367,
+      "bottom": 132
+    },
+    "strip": {
+      "x": 10,
+      "y": 72,
+      "w": 370,
+      "h": 173,
+      "r": 380,
+      "bottom": 245
+    },
+    "stats": {
+      "x": 23,
+      "y": 156,
+      "w": 344,
+      "h": 78,
+      "r": 367,
+      "bottom": 234
+    },
+    "aiK": "none",
+    "kRects": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "r": 0,
+      "bottom": 0
+    }
+  },
+  "audit_before": {
+    "at": "playing",
+    "vw": 390,
+    "innerW": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "scrollX": 0,
+    "scrollY": 0,
+    "overflowCount": 0,
+    "overflow": [],
+    "diffCards": [],
+    "matOpts": [],
+    "rateRows": [],
+    "judgeOpts": [],
+    "specOpts": [],
+    "numItems": [],
+    "labelCards": [],
+    "incidentCards": [],
+    "aiPanel": [
+      {
+        "x": 10,
+        "r": 380,
+        "w": 370,
+        "h": 173,
+        "sw": 478,
+        "cw": 368
+      }
+    ],
+    "histRows": []
+  },
+  "playing_after": {
+    "innerW": 390,
+    "docW": 390,
+    "scrollW": 390,
+    "badgeText": "AI 调度 稳健调度 ×1.00",
+    "badgeTitle": "AI 调度：稳健调度 ×1.00 · 本局计划 2 波",
+    "badgeAria": null,
+    "badge": {
+      "x": 228,
+      "y": 83,
+      "w": 125,
+      "h": 22,
+      "r": 353,
+      "bottom": 105
+    },
+    "title": {
+      "x": 23,
+      "y": 83,
+      "w": 344,
+      "h": 49,
+      "r": 367,
+      "bottom": 132
+    },
+    "strip": {
+      "x": 10,
+      "y": 72,
+      "w": 370,
+      "h": 173,
+      "r": 380,
+      "bottom": 245
+    },
+    "stats": {
+      "x": 23,
+      "y": 156,
+      "w": 344,
+      "h": 78,
+      "r": 367,
+      "bottom": 234
+    },
+    "aiK": "block",
+    "kRects": {
+      "x": 247,
+      "y": 88,
+      "w": 26,
+      "h": 12,
+      "r": 273,
+      "bottom": 100
+    }
+  },
+  "audit_after": {
+    "at": "playing",
+    "vw": 390,
+    "innerW": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "scrollX": 0,
+    "scrollY": 0,
+    "overflowCount": 0,
+    "overflow": [],
+    "diffCards": [],
+    "matOpts": [],
+    "rateRows": [],
+    "judgeOpts": [],
+    "specOpts": [],
+    "numItems": [],
+    "labelCards": [],
+    "incidentCards": [],
+    "aiPanel": [
+      {
+        "x": 10,
+        "r": 380,
+        "w": 370,
+        "h": 173,
+        "sw": 478,
+        "cw": 368
+      }
+    ],
+    "histRows": []
+  },
+  "abandon": 200,
+  "after": {
+    "activeSessionId": "ff8b9d076f4d4b4ca24b47d92e0e800f",
+    "activeSessionStatus": "Finished"
+  }
+}

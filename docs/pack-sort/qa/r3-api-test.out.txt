@@ -1,0 +1,151 @@
+LOGIN ok user=admin rates16=16 active= status=
+DIFFS basic:基础班/6orders/8specs/10labels/unlocked=True | advanced:进阶班/8orders/12specs/16labels/unlocked=True | master:大师班/10orders/16specs/24labels/unlocked=True
+=== RUN basic / digital  session=2ae81b76accc43d1bb10b002941b1c16 room=E6EP39 orders=6 specs=8 labels=10 plannedEvents=2 material=digital ===
+  order specs: 1:S 2:PADDED 3:XL 4:M 5:XXL 6:TUBE
+  [order 1] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 2] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.20 / deadline=0s
+  [order 2] numeric done: event_bonus AI 事件奖励 · 已发放 amount=2.20
+  [order 4] numeric done: event_alert AI 事件 · 加急件 amount=0
+  [order 5] EVENT active: rush / 加急件 · 限时冲刺 / bonus=2.10 / deadline=55s
+  [order 5] after label HEAVY: event_bonus AI 事件奖励 · 已发放 amount=2.10
+  [order 6] numeric done: settled 全部订单完成 · 结算完成 amount=46.30
+  FINISHED: grade=S earned=42.0 eventBonus=4.30 deducted=0 net=46.30 eventCount=2 completed=6/6
+  incidents: 2:bulletin:success:2.20 5:rush:success:2.10
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #02「平板电脑」须额外加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #02 已加贴「贵重物品」标签并完成包装，事件奖励 ¥2.20 已发放。 | amount=2.20
+  EVENT event_alert/warning [raw=False] AI 事件 · 加急件 | AI 调度把订单 #05「露营折叠桌椅套装」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 加急件准时完成：订单 #05「露营折叠桌椅套装」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。 | amount=2.10
+=== RUN advanced / digital  session=521e23cbbbac4e31b82a514df8c871a7 room=3RPGMM orders=8 specs=12 labels=16 plannedEvents=4 material=digital ===
+  order specs: 1: 2: 3: 4: 5: 6: 7: 8:
+  [order 1] hidden-spec judged: S -> success
+  [order 1] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 2] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.20 / deadline=0s
+  [order 2] hidden-spec judged: XXL -> success
+  [order 2] after label BATTERY: event_bonus AI 事件奖励 · 已发放 amount=2.20
+  [order 3] hidden-spec judged: XL -> success
+  [order 3] numeric done: event_alert AI 事件 · 加急件 amount=0
+  [order 4] EVENT active: rush / 加急件 · 限时冲刺 / bonus=1.95 / deadline=50s
+  [order 4] hidden-spec judged: BAG -> success
+  [order 4] numeric done: event_bonus AI 事件奖励 · 已发放 amount=1.95
+  [order 4] numeric done: event_alert AI 事件 · VIP 巡检 amount=0
+  [order 5] EVENT active: audit / VIP 巡检 · 零失误挑战 / bonus=3.50 / deadline=0s
+  [order 5] hidden-spec judged: DOC -> success
+  [order 6] EVENT active: audit / VIP 巡检 · 零失误挑战 / bonus=3.50 / deadline=0s
+  [order 6] hidden-spec judged: XS -> success
+  [order 6] numeric done: event_bonus AI 事件奖励 · 已发放 amount=3.50
+  [order 6] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 7] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.40 / deadline=0s
+  [order 7] hidden-spec judged: MEGA -> success
+  [order 7] after label GIFT: event_bonus AI 事件奖励 · 已发放 amount=2.40
+  [order 8] hidden-spec judged: L -> success
+  [order 8] numeric done: settled 全部订单完成 · 结算完成 amount=73.55
+  FINISHED: grade=S earned=63.5 eventBonus=10.05 deducted=0 net=73.55 eventCount=4 completed=8/8
+  incidents: 2:bulletin:success:2.20 4:rush:success:1.95 5:audit:success:3.50 7:bulletin:success:2.40
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #02「露营折叠桌椅套装」须额外加贴「内含电池」标签，完成本单可获 ¥2.20 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #02 已加贴「内含电池」标签并完成包装，事件奖励 ¥2.20 已发放。 | amount=2.20
+  EVENT event_alert/warning [raw=False] AI 事件 · 加急件 | AI 调度把订单 #04「轻量冲锋衣」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 加急件准时完成：订单 #04「轻量冲锋衣」在 50 秒限时内完成，事件奖励 ¥1.95 已发放。 | amount=1.95
+  EVENT event_alert/warning [raw=False] AI 事件 · VIP 巡检 | AI 调度启动 VIP 巡检：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | VIP 巡检通过：连续 2 单零失误完成，事件奖励 ¥3.50 已发放。 | amount=3.50
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #07「卷装记忆棉床垫」须额外加贴「礼品包装」标签，完成本单可获 ¥2.40 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #07 已加贴「礼品包装」标签并完成包装，事件奖励 ¥2.40 已发放。 | amount=2.40
+=== RUN advanced / digital  session=2d75adb97e4c4f2e88cd371657b51976 room=XCJC5Z orders=8 specs=12 labels=16 plannedEvents=4 material=digital ===
+  order specs: 1: 2: 3: 4: 5: 6: 7: 8:
+  [order 1] hidden-spec judged: DOC -> success
+  [order 1] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 2] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.20 / deadline=0s
+  [order 2] hidden-spec judged: TUBE -> success
+  [order 2] numeric done: event_bonus AI 事件奖励 · 已发放 amount=2.20
+  [order 3] hidden-spec judged: XL -> success
+  [order 3] numeric done: event_alert AI 事件 · 加急件 amount=0
+  [order 4] EVENT active: rush / 加急件 · 限时冲刺 / bonus=1.95 / deadline=50s
+  [order 4] hidden-spec judged: XXL -> success
+  [order 4] after label HEAVY: event_bonus AI 事件奖励 · 已发放 amount=1.95
+  [order 4] after label HEAVY: event_alert AI 事件 · VIP 巡检 amount=0
+  [order 5] EVENT active: audit / VIP 巡检 · 零失误挑战 / bonus=3.50 / deadline=0s
+  [order 5] hidden-spec judged: XL -> success
+  [order 5] deliberate wrong scan: event_fail AI 事件未达成 · 奖励作废 / VIP 巡检未通过：订单 #05「冰鲜海产礼盒」出现违规操作，事件奖励 ¥3.50 作废。
+  [order 6] hidden-spec judged: M -> success
+  [order 6] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 7] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.20 / deadline=0s
+  [order 7] hidden-spec judged: S -> success
+  [order 7] numeric done: event_bonus AI 事件奖励 · 已发放 amount=2.20
+  [order 8] hidden-spec judged: L -> success
+  [order 8] numeric done: settled 全部订单完成 · 结算完成 amount=63.67
+  FINISHED: grade=A earned=59.2 eventBonus=6.35 deducted=1.88 net=63.67 eventCount=4 completed=8/8
+  incidents: 2:bulletin:success:2.20 4:rush:success:1.95 5:audit:failed:0 7:bulletin:success:2.20
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #02「限量艺术海报卷」须额外加贴「电子产品」标签，完成本单可获 ¥2.20 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #02 已加贴「电子产品」标签并完成包装，事件奖励 ¥2.20 已发放。 | amount=2.20
+  EVENT event_alert/warning [raw=False] AI 事件 · 加急件 | AI 调度把订单 #04「露营折叠桌椅套装」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 加急件准时完成：订单 #04「露营折叠桌椅套装」在 50 秒限时内完成，事件奖励 ¥1.95 已发放。 | amount=1.95
+  EVENT event_alert/warning [raw=False] AI 事件 · VIP 巡检 | AI 调度启动 VIP 巡检：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。 | amount=0
+  EVENT event_fail/error [raw=False] AI 事件未达成 · 奖励作废 | VIP 巡检未通过：订单 #05「冰鲜海产礼盒」出现违规操作，事件奖励 ¥3.50 作废。 | amount=0
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #07「无线降噪耳机」须额外加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #07 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。 | amount=2.20
+=== MATERIAL physical: session=1c9e7979935145138148b7d54804fee7 material=physical orders=6 ===
+  physical order scan -> success stage=awaiting_spec
+  physical spec scan -> success stage=awaiting_labels
+  abandoned: True status=Abandoned
+=== RUN master / digital  session=b0ccb6bcf82a43dd80508d0c2718543a room=U68WFR orders=10 specs=16 labels=24 plannedEvents=5 material=digital ===
+  order specs: 1: 2: 3: 4: 5: 6: 7: 8: 9: 10:
+  [order 1] hidden-spec judged: XL -> success
+  [order 1] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 2] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.20 / deadline=0s
+  [order 2] hidden-spec judged: GIFT -> success
+  [order 2] numeric done: event_bonus AI 事件奖励 · 已发放 amount=2.20
+  [order 3] hidden-spec judged: COOL -> success
+  [order 3] numeric done: event_alert AI 事件 · 加急件 amount=0
+  [order 4] EVENT active: rush / 加急件 · 限时冲刺 / bonus=1.95 / deadline=45s
+  [order 4] hidden-spec judged: BAG -> success
+  [order 4] numeric done: event_bonus AI 事件奖励 · 已发放 amount=1.95
+  [order 5] hidden-spec judged: TUBE -> success
+  [order 5] numeric done: event_alert AI 事件 · VIP 巡检 amount=0
+  [order 6] EVENT active: audit / VIP 巡检 · 零失误挑战 / bonus=3.75 / deadline=0s
+  [order 6] hidden-spec judged: S -> success
+  [order 6] numeric done: event_alert AI 事件 · 临时新规 amount=0
+  [order 7] EVENT active: bulletin / 临时新规 · 加贴标签 / bonus=2.20 / deadline=0s
+  [order 7] hidden-spec judged: L -> success
+  [order 7] numeric done: event_bonus AI 事件奖励 · 已发放 amount=3.75
+  [order 7] numeric done: event_bonus AI 事件奖励 · 已发放 amount=2.20
+  [order 8] hidden-spec judged: CRATE -> success
+  [order 8] numeric done: event_alert AI 事件 · 加急件 amount=0
+  [order 9] EVENT active: rush / 加急件 · 限时冲刺 / bonus=1.95 / deadline=45s
+  [order 9] hidden-spec judged: HAZ -> success
+  [order 9] numeric done: event_bonus AI 事件奖励 · 已发放 amount=1.95
+  [order 10] hidden-spec judged: PADDED -> success
+  [order 10] numeric done: settled 全部订单完成 · 结算完成 amount=96.05
+  FINISHED: grade=S earned=84.0 eventBonus=12.05 deducted=0 net=96.05 eventCount=5 completed=10/10
+  incidents: 2:bulletin:success:2.20 4:rush:success:1.95 6:audit:success:3.75 7:bulletin:success:2.20 9:rush:success:1.95
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #02「星芒钻戒」须额外加贴「防震」标签，完成本单可获 ¥2.20 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #02 已加贴「防震」标签并完成包装，事件奖励 ¥2.20 已发放。 | amount=2.20
+  EVENT event_alert/warning [raw=False] AI 事件 · 加急件 | AI 调度把订单 #04「精品咖啡豆礼盒」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 加急件准时完成：订单 #04「精品咖啡豆礼盒」在 45 秒限时内完成，事件奖励 ¥1.95 已发放。 | amount=1.95
+  EVENT event_alert/warning [raw=False] AI 事件 · VIP 巡检 | AI 调度启动 VIP 巡检：接下来连续 2 单零失误完成，可获 ¥3.75 事件奖励；期间任一违规将导致巡检失败。 | amount=0
+  EVENT event_alert/warning [raw=False] AI 事件 · 临时新规 | AI 调度临时加规：订单 #07「便携酒精炉套装」须额外加贴「食品级」标签，完成本单可获 ¥2.20 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | VIP 巡检通过：连续 2 单零失误完成，事件奖励 ¥3.75 已发放。 | amount=3.75
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 临时新规已执行：订单 #07 已加贴「食品级」标签并完成包装，事件奖励 ¥2.20 已发放。 | amount=2.20
+  EVENT event_alert/warning [raw=False] AI 事件 · 加急件 | AI 调度把订单 #09「户外储能电源」标记为加急件：须在 45 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 | amount=0
+  EVENT event_bonus/success [raw=False] AI 事件奖励 · 已发放 | 加急件准时完成：订单 #09「户外储能电源」在 45 秒限时内完成，事件奖励 ¥1.95 已发放。 | amount=1.95
+OVERVIEW after: rounds=4 totalEventBonus=32.75 totalEventCount=15 active='b0ccb6bcf82a43dd80508d0c2718543a'
+  hist master mat=digital grade=S net=96.05 ev=12.05/5
+  hist advanced mat=digital grade=A net=63.67 ev=6.35/4
+  hist advanced mat=digital grade=S net=73.55 ev=10.05/4
+  hist basic mat=digital grade=S net=46.3 ev=4.3/2
+PASS basic 6 orders
+PASS basic finished S
+PASS basic events success
+PASS basic eventBonus > 0
+PASS basic net formula
+PASS advanced 8 orders
+PASS advanced finished S
+PASS advanced events 4 success
+PASS advanced net formula
+PASS advanced audit-ok
+PASS advanced-fail has failed audit
+PASS advanced-fail event_fail fired
+PASS master 10 orders
+PASS master finished S
+PASS master 5 events success
+PASS master net formula
+PASS overview totalEventBonus matches
+RESULT ALL PASSED

@@ -1,0 +1,289 @@
+@model MyPersonalWebsite.PackSort.Models.PackSortStateDto
+@{
+    Layout = null;
+    ViewData["Title"] = "本局订单条码页";
+
+    var st = Model ?? new MyPersonalWebsite.PackSort.Models.PackSortStateDto();
+    var orders = st.Orders ?? new List<MyPersonalWebsite.PackSort.Models.PackSortOrderDto>();
+    var diff = st.DifficultyInfo ?? new MyPersonalWebsite.PackSort.Models.PackSortDifficultyDto();
+
+    var diffCode = !string.IsNullOrWhiteSpace(diff.Code) ? diff.Code : (!string.IsNullOrWhiteSpace(st.Difficulty) ? st.Difficulty : "basic");
+    var diffName = !string.IsNullOrWhiteSpace(diff.Name) ? diff.Name : (diffCode == "master" ? "大师班" : diffCode == "advanced" ? "进阶班" : "基础班");
+    var diffEn = !string.IsNullOrWhiteSpace(diff.NameEn) ? diff.NameEn : (diffCode == "master" ? "MASTER" : diffCode == "advanced" ? "ADVANCED" : "FOUNDATION");
+    var diffLevel = diffCode == "master" ? "L3" : diffCode == "advanced" ? "L2" : "L1";
+    var diffTagline = !string.IsNullOrWhiteSpace(diff.Tagline) ? diff.Tagline : (diffCode == "master" ? "盲判多码 · 长串确认" : diffCode == "advanced" ? "自主判箱 · 更多物料" : "入门带教 · 推荐箱型带教");
+
+    var isPhysical = string.Equals(st.MaterialMode, "physical", StringComparison.OrdinalIgnoreCase);
+    var materialLabel = isPhysical ? "实体物料" : "数字物料";
+    var modeLine = isPhysical ? "实体物料模式 · 显示端已隐藏订单条码" : "数字物料模式 · 显示端仍展示订单条码";
+
+    var isLobby = string.Equals(st.Status, "Lobby", StringComparison.OrdinalIgnoreCase);
+    var isAbandoned = string.Equals(st.Status, "Abandoned", StringComparison.OrdinalIgnoreCase);
+    var isFinished = string.Equals(st.Status, "Finished", StringComparison.OrdinalIgnoreCase);
+    var showCards = !isLobby && !isAbandoned && orders.Count > 0;
+    var totalOrders = st.TotalOrders > 0 ? st.TotalOrders : orders.Count;
+    var roomText = string.IsNullOrWhiteSpace(st.RoomCode) ? "——" : st.RoomCode;
+    var statusText = isLobby ? "候场中" : isFinished ? "已结束" : isAbandoned ? "已失效" : "进行中";
+    var backHref = "/PackSort?session=" + Uri.EscapeDataString(st.Id ?? "");
+    var completed = st.CompletedOrders;
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070a10" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="AURORA PACKFLOW 实体物料模式 · 本局订单条码页：A4 每单一张订单卡，条码放大加粗，逐单扫清。" />
+    <title>@(ViewData["Title"]) · AURORA PACKFLOW</title>
+    <link rel="stylesheet" href="/pack-sort/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/pack-sort/css/base.css" />
+    <link rel="stylesheet" href="/pack-sort/css/ordersheet.css" />
+    <script>document.documentElement.className += ' has-js';</script>
+</head>
+<body class="os-body" data-session-id="@st.Id" data-session-status="@st.Status" data-material-mode="@st.MaterialMode">
+
+    <div class="os-bg" aria-hidden="true">
+        <span class="os-orb os-orb-a"></span>
+        <span class="os-orb os-orb-b"></span>
+        <span class="os-orb os-orb-c"></span>
+        <span class="os-grain"></span>
+    </div>
+
+    <!-- ================= 工具栏（屏幕；打印隐藏） ================= -->
+    <header class="os-toolbar">
+        <a class="os-brand" href="/PackSort" aria-label="AURORA PACKFLOW 返回游戏">
+            <span class="os-brand-mark" aria-hidden="true">PF</span>
+            <span class="os-brand-text">
+                <b>AURORA PACKFLOW</b>
+                <small>ORDER SHEET · 本局订单条码页</small>
+            </span>
+        </a>
+
+        <div class="os-toolbar-meta" aria-label="本局信息">
+            <span class="os-chip"><i class="bi bi-door-open" aria-hidden="true"></i> 房间 <b>@roomText</b></span>
+            <span class="os-chip"><i class="bi bi-mortarboard" aria-hidden="true"></i> <b>@diffLevel · @diffName</b></span>
+            <span class="os-chip @(isPhysical ? "is-mint" : "is-amber")"><i class="bi @(isPhysical ? "bi-box-seam" : "bi-phone")" aria-hidden="true"></i> @materialLabel</span>
+            <span class="os-chip"><i class="bi bi-broadcast" aria-hidden="true"></i> @statusText</span>
+        </div>
+
+        <div class="os-toolbar-actions">
+            @if (showCards)
+            {
+                <button type="button" class="os-btn os-btn-primary" id="btnSheetPrint">
+                    <i class="bi bi-printer" aria-hidden="true"></i>
+                    <span class="os-btn-full">打印本页</span><span class="os-btn-compact">打印</span>
+                </button>
+            }
+            else
+            {
+                <button type="button" class="os-btn os-btn-primary" id="btnOsRefresh">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                    <span class="os-btn-full">刷新本页</span><span class="os-btn-compact">刷新</span>
+                </button>
+            }
+            <a class="os-btn os-btn-ghost" href="@backHref">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span class="os-btn-full">返回显示端</span><span class="os-btn-compact">返回</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="os-main">
+        <!-- ================= 开篇 ================= -->
+        <section class="os-intro" aria-labelledby="osTitle">
+            <div class="os-intro-main">
+                <span class="os-eyebrow"><i class="bi bi-upc-scan" aria-hidden="true"></i> ORDER SHEET · 实体物料模式</span>
+                <h1 class="os-title" id="osTitle">本局订单条码，<em>逐单扫清。</em></h1>
+                <p class="os-lead">
+                    这里是本局专属的<b>订单条码页</b>：一单一张卡，条码放大加粗，摆在工位逐单扫。
+                    扫完订单卡，再按扫码端提示从实体物料里核对<b>箱型、标签与数字</b>。
+                    本页只印订单条码与物品信息，<b>不含箱型、标签与数字答案，也不出现原始码值</b>。
+                </p>
+                <div class="os-intro-tags">
+                    <span class="os-tag"><i class="bi bi-printer" aria-hidden="true"></i> A4 彩色 · 实际大小 100%</span>
+                    <span class="os-tag"><i class="bi bi-grid-2x2" aria-hidden="true"></i> 每页 2 张 · 沿虚线裁开</span>
+                    <span class="os-tag"><i class="bi bi-shield-check" aria-hidden="true"></i> 反剧透：无 raw 明文</span>
+                </div>
+            </div>
+
+            <aside class="os-guide" aria-label="打印与使用说明">
+                <span class="os-guide-eyebrow"><i class="bi bi-lightning-charge" aria-hidden="true"></i> PRINT &amp; USE · 三步上手</span>
+                <h2 class="os-guide-title">打出来，摆上工位。</h2>
+                <ol class="os-guide-steps">
+                    <li>
+                        <span class="os-step-no">01</span>
+                        <div><b>A4 实际大小 100% 打印</b><small>缩放选「实际大小 / 100%」，关闭「适合页面」；保留条码四周留白。</small></div>
+                    </li>
+                    <li>
+                        <span class="os-step-no">02</span>
+                        <div><b>沿虚线裁成单卡</b><small>每页 2 张，一单一张；按取件序号 01 → N 排好，平放在工位右侧。</small></div>
+                    </li>
+                    <li>
+                        <span class="os-step-no">03</span>
+                        <div><b>逐单扫订单码</b><small>扫码端先扫订单卡，锁定当前订单；再按提示扫规格、标签与数字卡。</small></div>
+                    </li>
+                </ol>
+                <p class="os-guide-tip"><i class="bi bi-info-circle" aria-hidden="true"></i> 本页无箱型/标签/数字答案——扫完订单码，请到扫码端查看本单要求。</p>
+            </aside>
+        </section>
+
+        @if (isLobby)
+        {
+            <!-- ================= 候场提示 ================= -->
+            <section class="os-state" aria-labelledby="osStateTitle">
+                <span class="os-state-ic is-amber" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+                <span class="os-state-kicker">WAITING FOR START · 候场中</span>
+                <h2 class="os-state-title" id="osStateTitle">对局还没开始，订单卡还没发。</h2>
+                <p class="os-state-desc">当前对局（房间 <b>@roomText</b> · @diffName @diffLevel）还在候场。请回到显示端点击「开始对局」，本页会自动检测并刷新出本局的 @(diffName)订单卡；也可以手动点「刷新本页」。</p>
+                <div class="os-state-tags">
+                    <span class="os-chip"><i class="bi bi-door-open" aria-hidden="true"></i> 房间 <b>@roomText</b></span>
+                    <span class="os-chip"><i class="bi bi-mortarboard" aria-hidden="true"></i> <b>@diffLevel · @diffName</b> · @diffTagline</span>
+                    <span class="os-chip"><i class="bi bi-box2-heart" aria-hidden="true"></i> @modeLine</span>
+                </div>
+                <div class="os-state-actions">
+                    <button type="button" class="os-btn os-btn-primary" id="btnOsRefresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 刷新本页</button>
+                    <a class="os-btn os-btn-ghost" href="@backHref"><i class="bi bi-arrow-left" aria-hidden="true"></i> 返回显示端</a>
+                </div>
+                <p class="os-state-foot"><i class="bi bi-lightning-charge" aria-hidden="true"></i> 本页每 4 秒自动检测一次；显示端一开局，订单卡会自动出现（约 2–8 秒）。</p>
+            </section>
+        }
+        else if (!showCards)
+        {
+            <!-- ================= 暂无订单 ================= -->
+            <section class="os-state" aria-labelledby="osStateTitle">
+                <span class="os-state-ic is-amber" aria-hidden="true"><i class="bi bi-inbox"></i></span>
+                <span class="os-state-kicker">NO ORDER CARDS · 暂无可打印订单</span>
+                <h2 class="os-state-title" id="osStateTitle">@(isAbandoned ? "本局已失效，订单卡不可用。" : "这局还没有可打印的订单卡。")</h2>
+                <p class="os-state-desc">@(isAbandoned ? "当前对局已失效或已超时释放。请返回显示端重新开局，再打开新一局的订单条码页。" : "可能对局尚未生成订单，或本局已经过期。请返回显示端确认对局状态；重新开局后再打开本页即可。")</p>
+                <div class="os-state-tags">
+                    <span class="os-chip"><i class="bi bi-door-open" aria-hidden="true"></i> 房间 <b>@roomText</b></span>
+                    <span class="os-chip"><i class="bi bi-broadcast" aria-hidden="true"></i> 状态：@statusText</span>
+                </div>
+                <div class="os-state-actions">
+                    <button type="button" class="os-btn os-btn-primary" id="btnOsRefresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 刷新本页</button>
+                    <a class="os-btn os-btn-ghost" href="@backHref"><i class="bi bi-arrow-left" aria-hidden="true"></i> 返回显示端</a>
+                </div>
+            </section>
+        }
+        else
+        {
+            <!-- ================= 订单卡 ================= -->
+            <section class="os-sheet" aria-labelledby="osSheetTitle">
+                <div class="os-sheet-head">
+                    <div class="os-sheet-heading">
+                        <span class="os-sheet-kicker"><i class="bi bi-collection" aria-hidden="true"></i> @diffLevel · @diffEn · @statusText</span>
+                        <h2 class="os-sheet-title" id="osSheetTitle">@diffName · 本局订单卡 <small>@orders.Count 张 · 每页 2 张</small></h2>
+                    </div>
+                    <div class="os-sheet-tags">
+                        <span class="os-chip"><i class="bi bi-door-open" aria-hidden="true"></i> 房间 <b>@roomText</b></span>
+                        <span class="os-chip @(isPhysical ? "is-mint" : "is-amber")"><i class="bi @(isPhysical ? "bi-box-seam" : "bi-phone")" aria-hidden="true"></i> @materialLabel</span>
+                        <span class="os-chip"><i class="bi bi-check2-square" aria-hidden="true"></i> 已完成 <b>@completed</b> / @totalOrders</span>
+                    </div>
+                </div>
+
+                @if (isFinished)
+                {
+                    <p class="os-note is-archive"><i class="bi bi-archive" aria-hidden="true"></i><span><b>本局已结束：</b>以下是本局归档的订单条码卡，仍可打印留存或复盘；如需再开一局，请返回显示端重新开局。</span></p>
+                }
+                @if (!isPhysical)
+                {
+                    <p class="os-note"><i class="bi bi-info-circle" aria-hidden="true"></i><span><b>本局当前是「数字物料」模式</b>：显示端仍会展示订单条码，本页可作为离线备份打印。想体验「显示端隐藏条码、拿实体卡逐单扫」，请在显示端开局时选择「实体物料」模式。</span></p>
+                }
+
+                <!-- 打印页眉（仅打印可见） -->
+                <div class="os-print-head">
+                    <div class="os-print-brand">
+                        <b>AURORA PACKFLOW</b>
+                        <span>订单条码页 · ORDER SHEET</span>
+                    </div>
+                    <div class="os-print-meta">
+                        <span>房间 <b>@roomText</b></span>
+                        <span>@diffLevel · @diffName <b>@diffEn</b></span>
+                        <span>@modeLine</span>
+                        <span>共 <b>@orders.Count</b> 张 · 每页 2 张</span>
+                    </div>
+                </div>
+                <div class="os-print-tip">
+                    <span><i class="bi bi-printer" aria-hidden="true"></i> A4 彩色 · 实际大小 100% · 关闭「适合页面」· 沿虚线裁开</span>
+                    <span>订单条码页不含箱型 / 标签 / 数字答案 · 不印原始码值</span>
+                </div>
+
+                <ol class="os-grid" aria-label="本局订单卡列表">
+                    @foreach (var o in orders)
+                    {
+                        var seqNo = o.Seq > 0 ? o.Seq : 1;
+                        var seqText = seqNo.ToString("00");
+                        <li class="os-card" data-order-seq="@seqNo">
+                            <div class="os-card-top">
+                                <span class="os-card-index">ORDER <b>@seqText</b> <small>/ @orders.Count.ToString("00")</small></span>
+                                <span class="os-card-room">ROOM @roomText · @diffLevel @diffEn</span>
+                            </div>
+
+                            <div class="os-barcode-wrap">
+                                <img class="os-barcode" src="@o.BarcodeUrl" alt="第 @seqNo 单订单条码" width="900" height="240" loading="eager" decoding="sync" />
+                                <span class="os-scan-hint"><i class="bi bi-upc-scan" aria-hidden="true"></i> SCAN ORDER · 用扫码端扫描条码锁定本单</span>
+                            </div>
+
+                            <div class="os-order-row">
+                                <div class="os-order-no">
+                                    <span>订单号 · ORDER NO.</span>
+                                    <b>@o.OrderNo</b>
+                                </div>
+                                <div class="os-order-seq">
+                                    <span>取件序号 · SEQ.</span>
+                                    <b>@seqText</b>
+                                </div>
+                            </div>
+
+                            <div class="os-order-name">
+                                <b>@o.Name</b>
+                                <small>@o.NameEn</small>
+                            </div>
+
+                            <div class="os-meta">
+                                <span><i class="bi bi-rulers" aria-hidden="true"></i> @o.DimText</span>
+                                <span><i class="bi bi-speedometer2" aria-hidden="true"></i> 物品重量 @o.WeightText</span>
+                                <span><i class="bi bi-shield-lock" aria-hidden="true"></i> 答案见扫码端 · 本卡不印</span>
+                            </div>
+                        </li>
+                    }
+                </ol>
+
+                <p class="os-foot-note">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    扫完订单卡后，请按扫码端提示依次扫箱型规格卡、所需标签卡与数字确认卡；实体卡面不印原始码值，扫错或漏扫都按本班规则扣款。对局结束后本页自动变为归档，可继续打印留存。
+                </p>
+            </section>
+        }
+
+        <footer class="os-footer">
+            <div class="os-footer-brand">
+                <span class="os-brand-mark os-brand-mark-sm" aria-hidden="true">PF</span>
+                <div>
+                    <b>AURORA PACKFLOW <span>· 智能包装分拣模拟</span></b>
+                    <small>订单条码页 v1 · 实体物料模式 · A4 原尺打印 · 不印原始码值</small>
+                </div>
+            </div>
+            <nav class="os-footer-links" aria-label="页脚导航">
+                <a href="/PackSort"><i class="bi bi-arrow-left" aria-hidden="true"></i> 返回游戏</a>
+                <a href="/PackSort/Print"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> 打印中心</a>
+                <a href="@backHref"><i class="bi bi-display" aria-hidden="true"></i> 显示端</a>
+                <a href="/"><i class="bi bi-house" aria-hidden="true"></i> DSH 首页</a>
+            </nav>
+        </footer>
+    </main>
+
+    <!-- 提示条（屏幕；打印隐藏） -->
+    <div class="os-toast ps-toast" id="osToast" role="status" aria-live="polite" hidden>
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span id="osToastText"></span>
+    </div>
+
+    <noscript>
+        <div class="os-noscript">当前浏览器禁用了脚本：打印与自动刷新不可用，可用浏览器菜单「打印 / Ctrl+P」手动打印本页。</div>
+    </noscript>
+
+    <script src="/pack-sort/js/ordersheet.js"></script>
+</body>
+</html>

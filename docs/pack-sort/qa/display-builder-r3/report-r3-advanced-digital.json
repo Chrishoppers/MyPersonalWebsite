@@ -1,0 +1,3638 @@
+{
+  "tag": "r3-advanced-digital",
+  "diff": "advanced",
+  "mode": "digital",
+  "vp": "1440x900",
+  "checks": [
+    {
+      "name": "default landing selection = basic + digital",
+      "ok": true,
+      "detail": {
+        "diff": "basic",
+        "mode": "digital",
+        "label": "开始游戏 · 基础班"
+      }
+    },
+    {
+      "name": "landing selection advanced+digital",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "advanced"
+        ],
+        "mode": [
+          "digital"
+        ],
+        "label": "开始游戏 · 进阶班"
+      }
+    },
+    {
+      "name": "landing start label/note/vf reflect advanced",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "advanced"
+        ],
+        "mode": [
+          "digital"
+        ],
+        "label": "开始游戏 · 进阶班",
+        "note": "当前难度：进阶班 · 自主判箱，扫码确认 · 数字物料",
+        "summary": "当前选择 进阶班 · ADVANCED 每局 8 单 · 箱型 12 档 · 自主判箱、不提供推荐 · 扣款 ×1.25 · 确认码 2 位 · 额外数字项 +1 · AI 事件 4 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+        "vf": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA / 12 种包装规格",
+        "hint": "显示端展示全部条码，扫码端直接扫屏。"
+      }
+    },
+    {
+      "name": "create uses selected difficulty+materialMode",
+      "ok": true,
+      "detail": {
+        "d": "advanced",
+        "m": "digital"
+      }
+    },
+    {
+      "name": "lobby state totalOrders = 8",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "name": "lobby difficulty badge",
+      "ok": true,
+      "detail": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 ·"
+    },
+    {
+      "name": "lobby orderCount2 = 8",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "lobby material-mode shown",
+      "ok": true,
+      "detail": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1"
+    },
+    {
+      "name": "lobby AI dispatch note",
+      "ok": true,
+      "detail": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 本班次不提供推荐箱型：请根据物品尺寸与"
+    },
+    {
+      "name": "lobby digital: order-sheet button hidden",
+      "ok": true,
+      "detail": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b",
+        "text": "打印订单条码页"
+      }
+    },
+    {
+      "name": "scanner join ok",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "state Playing after join",
+      "ok": true,
+      "detail": {
+        "status": "Playing"
+      }
+    },
+    {
+      "name": "playing topbar: difficulty badge shows 进阶班",
+      "ok": true,
+      "detail": "进阶班 · ADVANCED"
+    },
+    {
+      "name": "playing topbar: material mode badge shows 数字物料",
+      "ok": true,
+      "detail": "数字物料"
+    },
+    {
+      "name": "playing topbar: AI dispatch badge = aiMode + ×aiIntensity",
+      "ok": true,
+      "detail": {
+        "ui": "AI 调度 稳健调度 ×1.00",
+        "aiMode": "稳健调度",
+        "aiIntensity": 1
+      }
+    },
+    {
+      "name": "playing stats: 6 stats incl 事件奖励 (+¥0.00)",
+      "ok": true,
+      "detail": [
+        "00:02",
+        "0/8",
+        "+¥0.00",
+        "−¥0.00",
+        "+¥0.00",
+        "¥0.00"
+      ]
+    },
+    {
+      "name": "AI panel standby copy: “AI 调度待命中” + planned waves, never claims 实体物料 has no AI events",
+      "ok": true,
+      "detail": "AI 调度待命中 本局计划 4 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。"
+    },
+    {
+      "name": "order#1 card: blind mode shows neutral 待判箱 tag (no recommended spec chip)",
+      "ok": true,
+      "detail": [
+        "#01 待扫码 ¥5.20 限量艺术海报卷 PS-5X4W-01 待判箱",
+        "#02 排队中 ¥6.00 复古蓝牙音箱 PS-2X86-02 待判箱"
+      ]
+    },
+    {
+      "name": "order1 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 9
+      }
+    },
+    {
+      "name": "order1 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order1 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order1 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order1 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order1 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order1 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order1 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order1 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 11,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "order1 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order1 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order1 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=56",
+          "batch=5"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=56",
+          "batch=5"
+        ]
+      }
+    },
+    {
+      "name": "order1 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order1 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order1 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order1 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "incident bulletin@order2: UI card shown",
+      "ok": true,
+      "detail": [
+        "bulletin"
+      ]
+    },
+    {
+      "name": "order2 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 9
+      }
+    },
+    {
+      "name": "order2 bulletin: extra label marked 临时 on cards/ticket",
+      "ok": true,
+      "detail": {
+        "extras": [
+          "COLD"
+        ],
+        "tags": [
+          "临时 +1",
+          "",
+          "临时新规 +1"
+        ]
+      }
+    },
+    {
+      "name": "order2 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order2 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order2 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order2 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order2 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order2 labels: card count = state labelDefs (4)",
+      "ok": true,
+      "detail": {
+        "ui": 4,
+        "defs": 4
+      }
+    },
+    {
+      "name": "order2 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order2 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 12,
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "order2 extra label marked 临时 (label card + ticket)",
+      "ok": true,
+      "detail": {
+        "extra": [
+          "COLD"
+        ],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "冷藏保鲜 临时新规 KEEP REFRIGERATED 恒温冷链 · 及时入柜",
+          "临时新规"
+        ]
+      }
+    },
+    {
+      "name": "order2 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order2 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order2 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=22",
+          "batch=3"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=22",
+          "batch=3"
+        ]
+      }
+    },
+    {
+      "name": "order2 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order2 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order2 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order2 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order3 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order3 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order3 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order3 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order3 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order3 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order3 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order3 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 11,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "order3 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order3 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order3 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=2",
+          "box=5",
+          "batch=5"
+        ],
+        "want": [
+          "qty=2",
+          "box=5",
+          "batch=5"
+        ]
+      }
+    },
+    {
+      "name": "order3 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order3 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order3 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order3 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "incident rush@order4: UI card shown",
+      "ok": true,
+      "detail": [
+        "rush"
+      ]
+    },
+    {
+      "name": "incident rush: countdown ticks (00:47 → 00:46)",
+      "ok": true,
+      "detail": [
+        "00:47",
+        "00:46"
+      ]
+    },
+    {
+      "name": "order4 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 9
+      }
+    },
+    {
+      "name": "order4 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order4 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order4 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order4 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order4 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order4 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order4 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order4 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 11,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "order4 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order4 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order4 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=99",
+          "batch=8"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=99",
+          "batch=8"
+        ]
+      }
+    },
+    {
+      "name": "order4 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order4 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order4 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order4 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "incident audit@order5: UI card shown",
+      "ok": true,
+      "detail": [
+        "audit"
+      ]
+    },
+    {
+      "name": "order5 digital awaiting_order: order barcode images present",
+      "ok": true,
+      "detail": {
+        "imgs": 9
+      }
+    },
+    {
+      "name": "order5 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order5 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order5 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order5 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order5 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order5 wrong spec: penaltyCount+1 & deducted increased",
+      "ok": true,
+      "detail": {
+        "before": {
+          "p": 0,
+          "d": 0
+        },
+        "after": {
+          "p": 1,
+          "d": 2.5
+        }
+      }
+    },
+    {
+      "name": "order5 wrong spec: stays awaiting_spec (no auto advance)",
+      "ok": true,
+      "detail": "awaiting_spec"
+    },
+    {
+      "name": "order5 wrong spec: deduction feedback toast visible",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "包装规格错误 · 扣款 −¥2.50 所选箱型与物品尺寸、重量不匹配，请重新判箱。",
+          "AI 事件未达成 · 奖励作废 VIP 巡检未通过：订单 #05「玻璃花瓶」出现违规操作，事件奖励 ¥3.50 作废。"
+        ],
+        "feed": [
+          "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。"
+        ]
+      }
+    },
+    {
+      "name": "order5 wrong spec: no raw code leak",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order5 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order5 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order5 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 11,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "order5 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order5 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order5 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=2",
+          "box=6",
+          "batch=9"
+        ],
+        "want": [
+          "qty=2",
+          "box=6",
+          "batch=9"
+        ]
+      }
+    },
+    {
+      "name": "order5 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order5 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order5 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order5 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order6 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order6 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order6 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order6 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order6 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order6 labels: card count = state labelDefs (4)",
+      "ok": true,
+      "detail": {
+        "ui": 4,
+        "defs": 4
+      }
+    },
+    {
+      "name": "order6 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order6 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 12,
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "order6 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order6 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order6 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "confirm=85",
+          "batch=3"
+        ],
+        "want": [
+          "qty=1",
+          "confirm=85",
+          "batch=3"
+        ]
+      }
+    },
+    {
+      "name": "order6 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order6 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order6 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order6 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order6 wrong numeric: penaltyCount+1 & deducted increased",
+      "ok": true,
+      "detail": {
+        "before": {
+          "p": 1,
+          "d": 2.5
+        },
+        "after": {
+          "p": 2,
+          "d": 3.75
+        }
+      }
+    },
+    {
+      "name": "order6 wrong numeric: stays awaiting_numeric; correct answer NOT revealed in UI/feed",
+      "ok": true,
+      "detail": {
+        "stage": "awaiting_numeric",
+        "ws": false,
+        "feed": false
+      }
+    },
+    {
+      "name": "order6 wrong numeric: safe deduction feedback shown",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "数字确认错误 · 扣款 −¥1.25 提交的数字与订单要求不一致，请核对后重试。"
+        ],
+        "feed": [
+          "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。"
+        ]
+      }
+    },
+    {
+      "name": "order6 wrong numeric: readonly panel still has zero inputs",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order6 wrong numeric: no raw code leak",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "incident bulletin@order7: UI card shown",
+      "ok": true,
+      "detail": [
+        "bulletin"
+      ]
+    },
+    {
+      "name": "order7 bulletin: extra label marked 临时 on cards/ticket",
+      "ok": true,
+      "detail": {
+        "extras": [
+          "VALUABLE"
+        ],
+        "tags": [
+          "临时 +1",
+          "",
+          "临时新规 +1"
+        ]
+      }
+    },
+    {
+      "name": "order7 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order7 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order7 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order7 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order7 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order7 labels: card count = state labelDefs (4)",
+      "ok": true,
+      "detail": {
+        "ui": 4,
+        "defs": 4
+      }
+    },
+    {
+      "name": "order7 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order7 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 12,
+        "n": 4,
+        "bad": []
+      }
+    },
+    {
+      "name": "order7 extra label marked 临时 (label card + ticket)",
+      "ok": true,
+      "detail": {
+        "extra": [
+          "VALUABLE"
+        ],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "贵重物品 临时新规 VALUABLE — HIGH VALUE 高值货品 · 专人签收",
+          "临时新规"
+        ]
+      }
+    },
+    {
+      "name": "order7 numeric: readonly panel only",
+      "ok": true,
+      "detail": {
+        "cls": "stage stage-numeric stage-numeric-ro",
+        "form": false,
+        "submit": false
+      }
+    },
+    {
+      "name": "order7 numeric: ZERO inputs / form / submit in playing view",
+      "ok": true,
+      "detail": {
+        "inputs": []
+      }
+    },
+    {
+      "name": "order7 numeric: all 3 requirement fields rendered with values",
+      "ok": true,
+      "detail": {
+        "ui": [
+          "qty=1",
+          "box=5",
+          "batch=4"
+        ],
+        "want": [
+          "qty=1",
+          "box=5",
+          "batch=4"
+        ]
+      }
+    },
+    {
+      "name": "order7 numeric: 扫码端完成数字确认 + 等待扫码端输入并确认",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order7 numeric: migration note + penalty hint",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "order7 numeric: advanced 3+ fields incl 2-digit confirm",
+      "ok": true,
+      "detail": {
+        "n": 3,
+        "digits": 2
+      }
+    },
+    {
+      "name": "order7 numeric: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order8 auto-judge: 12 box options from state.specs",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "order8 auto-judge: no 系统推荐/推荐箱型 wording (negated 不提供推荐箱型 excluded)",
+      "ok": true,
+      "detail": {
+        "recWordCount": 0
+      }
+    },
+    {
+      "name": "order8 auto-judge: 自主判箱 + 不提供推荐 + 等待扫描包装规格条码",
+      "ok": true,
+      "detail": {
+        "a": true,
+        "n": true,
+        "w": true
+      }
+    },
+    {
+      "name": "order8 auto-judge: workspace stage has NO spec barcode img/url (digital queue order barcodes excluded)",
+      "ok": true,
+      "detail": {
+        "ws": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "pageImgs": 8
+      }
+    },
+    {
+      "name": "order8 spec: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order8 labels: card count = state labelDefs (3)",
+      "ok": true,
+      "detail": {
+        "ui": 3,
+        "defs": 3
+      }
+    },
+    {
+      "name": "order8 labels: tones/icons from server, no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "order8 labels digital: every card has barcode img (no broken)",
+      "ok": true,
+      "detail": {
+        "imgs": 11,
+        "n": 3,
+        "bad": []
+      }
+    },
+    {
+      "name": "all orders completed & state Finished",
+      "ok": true,
+      "detail": {
+        "status": "Finished",
+        "done": 8,
+        "total": 8
+      }
+    },
+    {
+      "name": "finished: difficulty badge shows 进阶班 · ADVANCED",
+      "ok": true,
+      "detail": "进阶班 · ADVANCED"
+    },
+    {
+      "name": "finished: material mode in summary/payslip/meta",
+      "ok": true,
+      "detail": {
+        "sub": "全部 8 单已完成包装与校验（进阶班 · 扣款 ×1.25 · 数字物料），账目已结算。",
+        "meta": "本班难度：进阶班 · 自主判箱，扫码确认 · 扣款 ×1.25 · 确认码 2 位 · 数字物料 · AI 调度 稳健调度 ×1.20"
+      }
+    },
+    {
+      "name": "finished: 事件奖励 row = state.eventBonus (6.15)",
+      "ok": true,
+      "detail": {
+        "ui": "+¥6.15",
+        "state": 6.15
+      }
+    },
+    {
+      "name": "finished: 事件奖励 wave count = 4",
+      "ok": true,
+      "detail": "4 波"
+    },
+    {
+      "name": "finished: 净收入 = state.net (65.10)",
+      "ok": true,
+      "detail": {
+        "ui": "¥65.10",
+        "state": 65.1
+      }
+    },
+    {
+      "name": "finished: 事件奖励 KPI = state.eventBonus",
+      "ok": true,
+      "detail": {
+        "ui": "+¥6.15",
+        "state": 6.15
+      }
+    },
+    {
+      "name": "finished: no broken images",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "finished digital: print order-sheet button hidden",
+      "ok": true,
+      "detail": {
+        "id": "#btnFinishOrderSheet",
+        "hidden": true,
+        "text": "打印订单条码页",
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      }
+    },
+    {
+      "name": "finished record: order-level event bonus shown",
+      "ok": true,
+      "detail": [
+        "复古蓝牙音箱 PS-2X86-02 · speaker M · 中号 ¥6.00 事件 +¥2.20",
+        "资质证照文件 PS-MMCY-04 · certificates DOC · 文件封 ¥5.50 事件 +¥1.95",
+        "空气净化器 PS-UVSL-07 · purifier XL · 加大号 ¥9.00 事件 +¥2.00"
+      ]
+    },
+    {
+      "name": "state: event_bonus events sum = state.eventBonus",
+      "ok": true,
+      "detail": {
+        "sum": 6.15,
+        "eventBonus": 6.15
+      }
+    },
+    {
+      "name": "finished ledger: AI event bonus/fail entries present",
+      "ok": true,
+      "detail": [
+        "事件奖励到账 · 复古蓝牙音箱 PS-2X86-02 · 临时新规已执行：订单 #02 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20",
+        "事件奖励到账 · 资质证照文件 PS-MMCY-04 · 加急件准时完成：订单 #04「资质证照文件」在 50 秒限时内完成，事件奖励 ¥1.95 已发放。 +¥1.95",
+        "AI 事件未达成 · 奖励作废 PS-U6NA-05 · VIP 巡检未通过：订单 #05「玻璃花瓶」出现违规操作，事件奖励 ¥3.50 作废。 —",
+        "事件奖励到账 · 空气净化器 PS-UVSL-07 · 临时新规已执行：订单 #07 已加贴「贵重物品」标签并完成包装，事件奖励 ¥2.00 已发放。 +¥2.00",
+        "实得净收入 计件 ¥62.70 + 事件奖励 ¥6.15 − 违规扣款 ¥3.75 · 共 2 次扣款 · 4 波事件 ¥65.10"
+      ]
+    },
+    {
+      "name": "state: sum(incidents.awarded) = state.eventBonus (6.15)",
+      "ok": true,
+      "detail": {
+        "awardedSum": 6.15,
+        "eventBonus": 6.15
+      }
+    },
+    {
+      "name": "state: incident count = eventCount = plannedIncidentCount",
+      "ok": true,
+      "detail": {
+        "n": 4,
+        "ec": 4,
+        "planned": 4
+      }
+    },
+    {
+      "name": "state: incidents cover kinds: bulletin,rush,audit",
+      "ok": true,
+      "detail": [
+        "bulletin@2:success:+2.2",
+        "rush@4:success:+1.95",
+        "audit@5:failed:+0",
+        "bulletin@7:success:+2"
+      ]
+    },
+    {
+      "name": "incident bulletin@order2 → success",
+      "ok": true,
+      "detail": {
+        "kind": "bulletin",
+        "seq": 2,
+        "status": "success",
+        "awarded": 2.2,
+        "bonus": 2.2,
+        "result": "临时新规已执行：订单 #02 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。"
+      }
+    },
+    {
+      "name": "incident rush@order4 → success",
+      "ok": true,
+      "detail": {
+        "kind": "rush",
+        "seq": 4,
+        "status": "success",
+        "awarded": 1.95,
+        "bonus": 1.95,
+        "result": "加急件准时完成：订单 #04「资质证照文件」在 50 秒限时内完成，事件奖励 ¥1.95 已发放。"
+      }
+    },
+    {
+      "name": "incident audit@order5 → failed",
+      "ok": true,
+      "detail": {
+        "kind": "audit",
+        "seq": 5,
+        "status": "failed",
+        "awarded": 0,
+        "bonus": 3.5,
+        "result": "VIP 巡检未通过：订单 #05「玻璃花瓶」出现违规操作，事件奖励 ¥3.50 作废。"
+      }
+    },
+    {
+      "name": "incident bulletin@order7 → success",
+      "ok": true,
+      "detail": {
+        "kind": "bulletin",
+        "seq": 7,
+        "status": "success",
+        "awarded": 2,
+        "bonus": 2,
+        "result": "临时新规已执行：订单 #07 已加贴「贵重物品」标签并完成包装，事件奖励 ¥2.00 已发放。"
+      }
+    },
+    {
+      "name": "playAgain keeps difficulty + materialMode",
+      "ok": true,
+      "detail": {
+        "d": "advanced",
+        "m": "digital"
+      }
+    },
+    {
+      "name": "playAgain keeps totalOrders = 8",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "name": "playAgain lobby shows same diff + material mode",
+      "ok": true,
+      "detail": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 "
+    },
+    {
+      "name": "resume card visible with diff+mode",
+      "ok": true,
+      "detail": "你有一班等待扫码端接入的进阶班班次 · ADVANCED · 数字物料 继续连接扫码端，准备开工 进阶班 · ADVANCED 数字物料 对局已创建，扫码端接入后自动进入任务。 本班难度：进阶班（自主判箱，扫码确认 · 扣款 ×1.25） · 物料：数字物料。 继续连接"
+    },
+    {
+      "name": "resume restores same difficulty + materialMode + Lobby",
+      "ok": true,
+      "detail": {
+        "view": "lobby",
+        "banner": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 本班次不提供推荐箱型：请根据物品尺寸与重量自主判箱，并扫描对应的包装规格条码。",
+        "difficulty": "advanced",
+        "materialMode": "digital",
+        "totalOrders": 8,
+        "status": "Lobby"
+      }
+    },
+    {
+      "name": "after abandon→landing: history first row shows 进阶班",
+      "ok": true,
+      "detail": "A 进阶班 数字物料 2026-12-27 16:12 完成 8/8 单 · 2 次违规 · 扣款 ¥3.75 · 01:52 · 事件奖励 +¥6.15（4 波） +¥65.10 含事件 +¥6.1"
+    },
+    {
+      "name": "after abandon→landing: history first row shows 数字物料",
+      "ok": true,
+      "detail": "A 进阶班 数字物料 2026-12-27 16:12 完成 8/8 单 · 2 次违规 · 扣款 ¥3.75 · 01:52 · 事件奖励 +¥6.15（4 波） +¥65.10 含事件 +¥6.1"
+    },
+    {
+      "name": "after abandon→landing: history first row shows event bonus +¥6.15 & 事件",
+      "ok": true,
+      "detail": "A 进阶班 数字物料 2026-12-27 16:12 完成 8/8 单 · 2 次违规 · 扣款 ¥3.75 · 01:52 · 事件奖励 +¥6.15（4 波） +¥65.10 含事件 +¥6.15"
+    },
+    {
+      "name": "after abandon: no resume card",
+      "ok": true,
+      "detail": {
+        "hasCard": false
+      }
+    },
+    {
+      "name": "after abandon: hero 累计事件奖励 includes +¥6.15",
+      "ok": true,
+      "detail": {
+        "hero": "+¥152.10",
+        "state": 6.15
+      }
+    },
+    {
+      "name": "NO raw code plaintext in innerText across all audited stages",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no broken images across all audited stages",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "audits": [
+    {
+      "at": "landing:digital",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 0,
+      "passBadgeImgs": 1,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 0,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 1
+    },
+    {
+      "at": "lobby",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 0,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 1,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 1
+    },
+    {
+      "at": "order1:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order1:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order1:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 12
+    },
+    {
+      "at": "order1:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "incident:bulletin-2",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order2:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order2:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order2:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 12,
+      "barcodeUrlInHtml": 12,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 13
+    },
+    {
+      "at": "order2:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order3:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order3:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order3:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 12
+    },
+    {
+      "at": "order3:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "incident:rush-4",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order4:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order4:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order4:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 12
+    },
+    {
+      "at": "order4:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "incident:audit-5",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order5:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order5:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order5:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 12
+    },
+    {
+      "at": "order5:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order6:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order6:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order6:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 12,
+      "barcodeUrlInHtml": 12,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 13
+    },
+    {
+      "at": "order6:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "incident:bulletin-7",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order7:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order7:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order7:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 12,
+      "barcodeUrlInHtml": 12,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 13
+    },
+    {
+      "at": "order7:awaiting_numeric",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order8:awaiting_order",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 9,
+      "barcodeUrlInHtml": 9,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 10
+    },
+    {
+      "at": "order8:awaiting_spec",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 8,
+      "barcodeUrlInHtml": 8,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 9
+    },
+    {
+      "at": "order8:awaiting_labels",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 11,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 2,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 12
+    },
+    {
+      "at": "finished",
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 11,
+      "passBadgeImgs": 0,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 3,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 8
+    }
+  ],
+  "layouts": [],
+  "orders": [
+    {
+      "seq": 1,
+      "sku": "poster_roll",
+      "name": "限量艺术海报卷",
+      "orderNo": "PS-5X4W-01",
+      "pieceAmount": 5.2,
+      "numericKind": "qty_confirm",
+      "numericFields": 3,
+      "labels": [
+        "FRAGILE",
+        "VALUABLE",
+        "SUN"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "00:02",
+        "0/8",
+        "+¥0.00",
+        "−¥0.00",
+        "+¥0.00",
+        "¥0.00"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 4 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "orderCard": [
+        "#01 待扫码 ¥5.20 限量艺术海报卷 PS-5X4W-01 待判箱",
+        "#02 排队中 ¥6.00 复古蓝牙音箱 PS-2X86-02 待判箱"
+      ],
+      "orderCardsN": 8,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 4 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 WORKSTATION A-07 / 扫码接单 PS-5X4W-01 #01 1 扫码接单 2 自主判箱 3 贴标 4 扫码端确认 POSTER_ROLL PS-5X4W-01 · ",
+      "toasts": [
+        "扫码端已连接 设备握手成功，订单已自动接入。"
+      ],
+      "specStage": {
+        "seq": 1,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 4 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 WORKSTATION A-07 / 自主判箱 PS-5X4W-01 #01 扫码接单 2 自主判箱 3 贴标 4 扫码端确认 POSTER_ROLL PS-5X4W-01 · 工位 A-07 限量艺术海报卷Rolled Art Print "
+      },
+      "expectedSpec": "TUBE",
+      "forcedPack": "TUBE",
+      "labelsStage": {
+        "seq": 1,
+        "stateLabels": [
+          "FRAGILE",
+          "VALUABLE",
+          "SUN"
+        ],
+        "defs": [
+          "FRAGILE:amber:bi-box-seam",
+          "VALUABLE:violet:bi-gem",
+          "SUN:gold:bi-brightness-high"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "贵重物品 VALUABLE — HIGH VALUE 高值货品 ·  [img]",
+          "避光防晒 SUN PROTECTION 避光保存 · 防晒防褪色 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 11,
+        "barcodeUrlInHtml": 11,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": []
+      },
+      "numericStage": {
+        "seq": 1,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "56"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "5"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=1",
+          "confirm=56",
+          "batch=5"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥5.20",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 2,
+      "sku": "speaker",
+      "name": "复古蓝牙音箱",
+      "orderNo": "PS-2X86-02",
+      "pieceAmount": 6,
+      "numericKind": "qty_confirm",
+      "numericFields": 3,
+      "labels": [
+        "ELEC",
+        "BATTERY",
+        "FRAGILE",
+        "COLD"
+      ],
+      "extraLabels": [
+        "COLD"
+      ],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.10",
+      "shiftMode": "数字物料",
+      "stats": [
+        "00:17",
+        "1/8",
+        "+¥5.20",
+        "−¥0.00",
+        "+¥0.00",
+        "¥5.20"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        "",
+        "临时新规 +1"
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 限量艺术海报卷 PS-5X4W-01 TUBE · 圆筒筒",
+        "#02 待扫码 ¥6.00 复古蓝牙音箱 PS-2X86-02 待判箱 临时 +1"
+      ],
+      "orderCardsN": 8,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 4 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「复古蓝牙音箱」须加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 复古蓝牙音箱 需加贴：冷藏保鲜 临时新规：本单须在原有标签之外加贴「冷藏保鲜」；该标签已并入本单标签要求，订单卡与工位标签会",
+      "toasts": [
+        "AI 事件 · 临时新规 AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。"
+      ],
+      "specStage": {
+        "seq": 2,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 4 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「复古蓝牙音箱」须加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 复古蓝牙音箱 需加贴：冷藏保鲜 临时新规：本单须在原有标签之外加贴「冷藏保鲜」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 自主"
+      },
+      "expectedSpec": "M",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 2,
+        "stateLabels": [
+          "ELEC",
+          "BATTERY",
+          "FRAGILE",
+          "COLD"
+        ],
+        "defs": [
+          "ELEC:blue:bi-cpu",
+          "BATTERY:green:bi-battery-charging",
+          "FRAGILE:amber:bi-box-seam",
+          "COLD:cyan:bi-snow"
+        ],
+        "extraLabels": [
+          "COLD"
+        ],
+        "uiLabels": [
+          "电子产品 ELECTRONICS 防潮防静电 · 请勿重压 [img]",
+          "内含电池 CONTAINS BATTERY 锂电池 · 禁止刺穿 [img]",
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "冷藏保鲜 临时新规 KEEP REFRIGERATED 恒温冷链 · [img]"
+        ],
+        "grid": {
+          "n": 4,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 12,
+        "barcodeUrlInHtml": 12,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "冷藏保鲜 临时新规 KEEP REFRIGERATED 恒温冷链 · 及时入柜",
+          "临时新规"
+        ]
+      },
+      "numericStage": {
+        "seq": 2,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "22"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "3"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=1",
+          "confirm=22",
+          "batch=3"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥6.00",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 3,
+      "sku": "coffee",
+      "name": "精品咖啡豆礼盒",
+      "orderNo": "PS-UY6V-03",
+      "pieceAmount": 4.5,
+      "numericKind": "qty_box",
+      "numericFields": 3,
+      "labels": [
+        "FOOD",
+        "DRY",
+        "SUN"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.20",
+      "shiftMode": "数字物料",
+      "stats": [
+        "00:32",
+        "2/8",
+        "+¥11.20",
+        "−¥0.00",
+        "+¥2.20",
+        "¥13.40"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 4 波突发任务 · 预计第 4 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 3,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.20 计划 4 波 · 已结算 1 事件奖励 +¥2.20 AI 调度待命中 本局计划 4 波突发任务 · 预计第 4 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 1 · 失败 0 临时新规 · 加贴标签 订单 #02 · 复古蓝牙音箱 已达成 临时新规已执行：订单 #02 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 WORKSTATION A-07 "
+      },
+      "expectedSpec": "BAG",
+      "forcedPack": "BAG",
+      "labelsStage": {
+        "seq": 3,
+        "stateLabels": [
+          "FOOD",
+          "DRY",
+          "SUN"
+        ],
+        "defs": [
+          "FOOD:green:bi-egg-fried",
+          "DRY:blue:bi-umbrella",
+          "SUN:gold:bi-brightness-high"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "食品级 FOOD SAFE 食品接触 · 清洁防污 [img]",
+          "防潮保存 KEEP DRY 防潮防湿 · 干燥存放 [img]",
+          "避光防晒 SUN PROTECTION 避光保存 · 防晒防褪色 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 11,
+        "barcodeUrlInHtml": 11,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 3,
+        "kind": "qty_box",
+        "kindLabel": "数量 / 箱号",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "2"
+          },
+          {
+            "key": "box",
+            "label": "箱号",
+            "value": "5"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "5"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=2",
+          "box=5",
+          "batch=5"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥4.50",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 4,
+      "sku": "certificates",
+      "name": "资质证照文件",
+      "orderNo": "PS-MMCY-04",
+      "pieceAmount": 5.5,
+      "numericKind": "qty_confirm",
+      "numericFields": 3,
+      "labels": [
+        "VALUABLE",
+        "DRY",
+        "PRIORITY"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 动态加压 ×1.30",
+      "shiftMode": "数字物料",
+      "stats": [
+        "00:45",
+        "3/8",
+        "+¥15.70",
+        "−¥0.00",
+        "+¥2.20",
+        "¥17.90"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 限量艺术海报卷 PS-5X4W-01 TUBE · 圆筒筒",
+        "#02 已完成 完成 复古蓝牙音箱 PS-2X86-02 M · 中号 临时 +1"
+      ],
+      "orderCardsN": 8,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.30 计划 4 波 · 已结算 1 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「资质证照文件」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 资质证照文件 限时 50 秒 加急倒计时 · 在时限内完成本单并通过校验 00:45 超时后奖励作废；倒计时",
+      "toasts": [],
+      "specStage": {
+        "seq": 4,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.30 计划 4 波 · 已结算 1 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「资质证照文件」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 资质证照文件 限时 50 秒 加急倒计时 · 在时限内完成本单并通过校验 00:44 超时后奖励作废；倒计时仅供参考，最终以服务端判定为准。 事件记录 成功 1 · 失"
+      },
+      "expectedSpec": "DOC",
+      "forcedPack": "DOC",
+      "labelsStage": {
+        "seq": 4,
+        "stateLabels": [
+          "VALUABLE",
+          "DRY",
+          "PRIORITY"
+        ],
+        "defs": [
+          "VALUABLE:violet:bi-gem",
+          "DRY:blue:bi-umbrella",
+          "PRIORITY:violet:bi-lightning-charge"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "贵重物品 VALUABLE — HIGH VALUE 高值货品 ·  [img]",
+          "防潮保存 KEEP DRY 防潮防湿 · 干燥存放 [img]",
+          "优先派送 PRIORITY 时效优先 · 优先中转 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 11,
+        "barcodeUrlInHtml": 11,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 4,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "99"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "8"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=1",
+          "confirm=99",
+          "batch=8"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥5.50",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 5,
+      "sku": "vase",
+      "name": "玻璃花瓶",
+      "orderNo": "PS-U6NA-05",
+      "pieceAmount": 7.5,
+      "numericKind": "qty_box",
+      "numericFields": 3,
+      "labels": [
+        "FRAGILE",
+        "VALUABLE",
+        "ORIENT"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "00:59",
+        "4/8",
+        "+¥21.20",
+        "−¥0.00",
+        "+¥4.15",
+        "¥25.35"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "orderCard": [
+        "#01 已完成 完成 限量艺术海报卷 PS-5X4W-01 TUBE · 圆筒筒",
+        "#02 已完成 完成 复古蓝牙音箱 PS-2X86-02 M · 中号 临时 +1"
+      ],
+      "orderCardsN": 8,
+      "ticket": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 2 事件奖励 +¥4.15 AI 调度 · 进行中 达成奖励 +¥3.50 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。 订单 #05 · 玻璃花瓶 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。 事",
+      "toasts": [
+        "包装完成 · 计件入账 +¥5.50 PS-MMCY-04 · 资质证照文件 已通过校验，下一单已就绪。",
+        "AI 事件奖励 · 已发放 +¥1.95 加急件准时完成：订单 #04「资质证照文件」在 50 秒限时内完成，事件奖励 ¥1.95 已发放。",
+        "AI 事件 · VIP 巡检 AI 调度启动 VIP 巡检：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。"
+      ],
+      "specStage": {
+        "seq": 5,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 2 事件奖励 +¥4.15 AI 调度 · 进行中 达成奖励 +¥3.50 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。 订单 #05 · 玻璃花瓶 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。 事件记录 成功 2 · 失败 0 临时新规 · 加贴标签 订单"
+      },
+      "expectedSpec": "L",
+      "forcedPack": null,
+      "wrongSpec": {
+        "picked": "XS",
+        "res": {
+          "status": 200,
+          "ok": false,
+          "outcome": "error"
+        },
+        "penaltyCount": 1,
+        "deducted": 2.5,
+        "eventBonus": 4.15,
+        "eventCount": 3,
+        "stage": "awaiting_spec",
+        "toasts": [
+          "包装规格错误 · 扣款 −¥2.50 所选箱型与物品尺寸、重量不匹配，请重新判箱。",
+          "AI 事件未达成 · 奖励作废 VIP 巡检未通过：订单 #05「玻璃花瓶」出现违规操作，事件奖励 ¥3.50 作废。"
+        ],
+        "feed": [
+          "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+          "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。",
+          "标签已确认 16:10 标签校验通过，继续完成剩余要求。",
+          "标签已确认 16:10 标签校验通过，继续完成剩余要求。"
+        ],
+        "incidents": [
+          {
+            "kind": "bulletin",
+            "status": "success"
+          },
+          {
+            "kind": "rush",
+            "status": "success"
+          },
+          {
+            "kind": "audit",
+            "status": "failed"
+          }
+        ]
+      },
+      "labelsStage": {
+        "seq": 5,
+        "stateLabels": [
+          "FRAGILE",
+          "VALUABLE",
+          "ORIENT"
+        ],
+        "defs": [
+          "FRAGILE:amber:bi-box-seam",
+          "VALUABLE:violet:bi-gem",
+          "ORIENT:green:bi-arrow-up-square"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "贵重物品 VALUABLE — HIGH VALUE 高值货品 ·  [img]",
+          "此面向上 THIS SIDE UP 此面向上 · 请勿倒置 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 11,
+        "barcodeUrlInHtml": 11,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 5,
+        "kind": "qty_box",
+        "kindLabel": "数量 / 箱号",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "2"
+          },
+          {
+            "key": "box",
+            "label": "箱号",
+            "value": "6"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "9"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=2",
+          "box=6",
+          "batch=9"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥7.50",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 6,
+      "sku": "seafood",
+      "name": "冰鲜海产礼盒",
+      "orderNo": "PS-JZ7E-06",
+      "pieceAmount": 9,
+      "numericKind": "qty_confirm",
+      "numericFields": 3,
+      "labels": [
+        "COLD",
+        "FRAGILE",
+        "PRIORITY",
+        "ORIENT"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "01:16",
+        "5/8",
+        "+¥28.70",
+        "−¥2.50",
+        "+¥4.15",
+        "¥30.35"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 4 波突发任务 · 预计第 7 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 6,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 3 事件奖励 +¥4.15 AI 调度待命中 本局计划 4 波突发任务 · 预计第 7 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 2 · 失败 1 临时新规 · 加贴标签 订单 #02 · 复古蓝牙音箱 已达成 临时新规已执行：订单 #02 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 加急件 · 限时冲刺 订单 #04"
+      },
+      "expectedSpec": "XL",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 6,
+        "stateLabels": [
+          "COLD",
+          "FRAGILE",
+          "PRIORITY",
+          "ORIENT"
+        ],
+        "defs": [
+          "COLD:cyan:bi-snow",
+          "FRAGILE:amber:bi-box-seam",
+          "PRIORITY:violet:bi-lightning-charge",
+          "ORIENT:green:bi-arrow-up-square"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "冷藏保鲜 KEEP REFRIGERATED 恒温冷链 · 及时入柜 [img]",
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "优先派送 PRIORITY 时效优先 · 优先中转 [img]",
+          "此面向上 THIS SIDE UP 此面向上 · 请勿倒置 [img]"
+        ],
+        "grid": {
+          "n": 4,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 12,
+        "barcodeUrlInHtml": 12,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      },
+      "numericStage": {
+        "seq": 6,
+        "kind": "qty_confirm",
+        "kindLabel": "数量 / 确认码",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "confirm",
+            "label": "订单确认码",
+            "value": "85"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "3"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=1",
+          "confirm=85",
+          "batch=3"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥9.00",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      },
+      "wrongNumeric": {
+        "seq": 6,
+        "pickedKey": "confirm",
+        "res": {
+          "status": 200,
+          "ok": false,
+          "outcome": "error"
+        },
+        "penaltyCount": 2,
+        "deducted": 3.75,
+        "eventBonus": 4.15,
+        "eventCount": 3,
+        "stage": "awaiting_numeric",
+        "toasts": [
+          "数字确认错误 · 扣款 −¥1.25 提交的数字与订单要求不一致，请核对后重试。"
+        ],
+        "feed": [
+          "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+          "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+          "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。",
+          "标签已确认 16:10 标签校验通过，继续完成剩余要求。",
+          "标签已确认 16:10 标签校验通过，继续完成剩余要求。"
+        ],
+        "incidents": [
+          {
+            "kind": "bulletin",
+            "status": "success"
+          },
+          {
+            "kind": "rush",
+            "status": "success"
+          },
+          {
+            "kind": "audit",
+            "status": "failed"
+          }
+        ],
+        "wsHasAnswerReveal": false,
+        "feedHasAnswerReveal": false,
+        "innerLeak": []
+      }
+    },
+    {
+      "seq": 7,
+      "sku": "purifier",
+      "name": "空气净化器",
+      "orderNo": "PS-UVSL-07",
+      "pieceAmount": 9,
+      "numericKind": "qty_box",
+      "numericFields": 3,
+      "labels": [
+        "ELEC",
+        "FRAGILE",
+        "HEAVY",
+        "VALUABLE"
+      ],
+      "extraLabels": [
+        "VALUABLE"
+      ],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.00",
+      "shiftMode": "数字物料",
+      "stats": [
+        "01:33",
+        "6/8",
+        "+¥37.70",
+        "−¥3.75",
+        "+¥4.15",
+        "¥38.10"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        "",
+        "临时新规 +1"
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "",
+      "specStage": {
+        "seq": 7,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 3 事件奖励 +¥4.15 AI 调度 · 进行中 达成奖励 +¥2.00 临时新规 · 加贴标签 AI 调度临时加规：订单 #07「空气净化器」须加贴「贵重物品」标签，完成本单可获 ¥2.00 事件奖励。 订单 #07 · 空气净化器 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 事件记录 成功 2 · 失败 1 临时新规 ·"
+      },
+      "expectedSpec": "XL",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 7,
+        "stateLabels": [
+          "ELEC",
+          "FRAGILE",
+          "HEAVY",
+          "VALUABLE"
+        ],
+        "defs": [
+          "ELEC:blue:bi-cpu",
+          "FRAGILE:amber:bi-box-seam",
+          "HEAVY:red:bi-box",
+          "VALUABLE:violet:bi-gem"
+        ],
+        "extraLabels": [
+          "VALUABLE"
+        ],
+        "uiLabels": [
+          "电子产品 ELECTRONICS 防潮防静电 · 请勿重压 [img]",
+          "轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 [img]",
+          "重物 HEAVY — TEAM LIFT 重物搬运 · 小心承托 [img]",
+          "贵重物品 临时新规 VALUABLE — HIGH VALUE 高值 [img]"
+        ],
+        "grid": {
+          "n": 4,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 12,
+        "barcodeUrlInHtml": 12,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          "",
+          "临时新规 +1",
+          "贵重物品 临时新规 VALUABLE — HIGH VALUE 高值货品 · 专人签收",
+          "临时新规"
+        ]
+      },
+      "numericStage": {
+        "seq": 7,
+        "kind": "qty_box",
+        "kindLabel": "数量 / 箱号",
+        "fields": [
+          {
+            "key": "qty",
+            "label": "包装数量",
+            "value": "1"
+          },
+          {
+            "key": "box",
+            "label": "箱号",
+            "value": "5"
+          },
+          {
+            "key": "batch",
+            "label": "批次号",
+            "value": "4"
+          }
+        ],
+        "digits": 2,
+        "uiItems": [
+          "qty=1",
+          "box=5",
+          "batch=4"
+        ],
+        "uiKicker": "ORDER REQUIREMENTS · 订单要求值",
+        "uiCount": "共 3 项",
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "numHead": "STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码",
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 3 项要求值",
+        "numTips": [
+          "扫码端提交正确：自动完成本单并计件入账 +¥9.00",
+          "扫码端提交错误会触发扣款 −¥1.25（基础 ¥1.00 × 1.25），请核对要求值后再输入。"
+        ],
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": []
+      }
+    },
+    {
+      "seq": 8,
+      "sku": "mattress",
+      "name": "卷装记忆棉床垫",
+      "orderNo": "PS-SJSH-08",
+      "pieceAmount": 16,
+      "numericKind": "none",
+      "numericFields": 0,
+      "labels": [
+        "HEAVY",
+        "NOSTACK",
+        "ORIENT"
+      ],
+      "extraLabels": [],
+      "spec": "(hidden)",
+      "shiftDiff": "进阶班 · ADVANCED",
+      "shiftAi": "AI 调度 稳健调度 ×1.10",
+      "shiftMode": "数字物料",
+      "stats": [
+        "01:47",
+        "7/8",
+        "+¥46.70",
+        "−¥3.75",
+        "+¥6.15",
+        "¥49.10"
+      ],
+      "sheet": {
+        "hidden": true,
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      },
+      "physNotes": [],
+      "extraTags": [
+        "临时 +1",
+        ""
+      ],
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。"
+      ],
+      "aiStandby": "AI 调度待命中 本局计划 4 波突发任务 · 全部突发任务已触发。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。",
+      "specStage": {
+        "seq": 8,
+        "auto": true,
+        "recText": "自主判箱 · 无推荐",
+        "stageTitle": null,
+        "stageEyebrow": null,
+        "specOptions": null,
+        "judge": {
+          "n": 12,
+          "codes": [
+            "XS",
+            "S",
+            "PADDED",
+            "TUBE",
+            "BAG",
+            "DOC",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "COOL",
+            "MEGA"
+          ]
+        },
+        "recWordCount": 0,
+        "hasAutoWord": true,
+        "hasWaitBarcode": true,
+        "hasNoRecCopy": true,
+        "wsBarcodes": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 8,
+        "barcodeUrlInHtml": 8,
+        "badImgs": [],
+        "physNotes": [],
+        "barcodeCards": [],
+        "wsSnippet": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 4 波 · 已结算 4 事件奖励 +¥6.15 AI 调度待命中 本局计划 4 波突发任务 · 全部突发任务已触发。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。 事件记录 成功 3 · 失败 1 临时新规 · 加贴标签 订单 #02 · 复古蓝牙音箱 已达成 临时新规已执行：订单 #02 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20 加急件 · 限时冲刺 订单 #04 · "
+      },
+      "expectedSpec": "MEGA",
+      "forcedPack": null,
+      "labelsStage": {
+        "seq": 8,
+        "stateLabels": [
+          "HEAVY",
+          "NOSTACK",
+          "ORIENT"
+        ],
+        "defs": [
+          "HEAVY:red:bi-box",
+          "NOSTACK:amber:bi-layers",
+          "ORIENT:green:bi-arrow-up-square"
+        ],
+        "extraLabels": [],
+        "uiLabels": [
+          "重物 HEAVY — TEAM LIFT 重物搬运 · 小心承托 [img]",
+          "禁止堆叠 DO NOT STACK 禁止叠压 · 单独平放 [img]",
+          "此面向上 THIS SIDE UP 此面向上 · 请勿倒置 [img]"
+        ],
+        "grid": {
+          "n": 3,
+          "cols": 2,
+          "ch": 275,
+          "sh": 275
+        },
+        "barcodeImgs": 11,
+        "barcodeUrlInHtml": 11,
+        "badImgs": [],
+        "physNotes": [],
+        "extraTags": [
+          "临时 +1",
+          ""
+        ]
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "bulletin",
+      "orderSeq": 2,
+      "title": "临时新规 · 加贴标签",
+      "message": "AI 调度临时加规：订单 #02「复古蓝牙音箱」须加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。",
+      "bonus": 2.2,
+      "status": "active",
+      "extraLabelName": "冷藏保鲜",
+      "deadlineSeconds": null,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「复古蓝牙音箱」须加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 复古蓝牙音箱 需加贴：冷藏保鲜 临时新规：本单须在原有标签之外加贴「冷藏保鲜」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.10 计划 4 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「复古蓝牙音箱」须加贴「冷藏保鲜」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 复古蓝牙音箱 需加贴：冷藏保鲜 临时新规：本单须在原有标签之外加贴「冷藏保鲜」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。",
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认 16:10 标签校验通过，继续完成剩余要求。"
+      ]
+    },
+    {
+      "kind": "rush",
+      "orderSeq": 4,
+      "title": "加急件 · 限时冲刺",
+      "message": "AI 调度将订单 #04「资质证照文件」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。",
+      "bonus": 1.95,
+      "status": "active",
+      "extraLabelName": null,
+      "deadlineSeconds": 50,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「资质证照文件」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 资质证照文件 限时 50 秒 加急倒计时 · 在时限内完成本单并通过校验 00:49 超时后奖励作废；倒计时仅供参考，最终以服务端判定为准。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 动态加压 ×1.30 计划 4 波 · 已结算 1 事件奖励 +¥2.20 AI 调度 · 进行中 达成奖励 +¥1.95 加急件 · 限时冲刺 AI 调度将订单 #04「资质证照文件」标记为加急件：须在 50 秒内完成，超时奖励作废；准时完成可获 ¥1.95 事件奖励。 订单 #04 · 资质证照文件 限时 50 秒 加急倒计时 · 在时限内完成本单并通过校验 00:49 超时后奖励作废；倒计时仅供参考，最终以服务",
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认 16:10 标签校验通过，继续完成剩余要求。"
+      ],
+      "countdown": [
+        "00:47",
+        "00:46"
+      ]
+    },
+    {
+      "kind": "audit",
+      "orderSeq": 5,
+      "title": "VIP 巡检 · 零失误挑战",
+      "message": "VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。",
+      "bonus": 3.5,
+      "status": "active",
+      "extraLabelName": null,
+      "deadlineSeconds": null,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥3.50 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。 订单 #05 · 玻璃花瓶 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 2 事件奖励 +¥4.15 AI 调度 · 进行中 达成奖励 +¥3.50 VIP 巡检 · 零失误挑战 VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥3.50 事件奖励；期间任一违规将导致巡检失败。 订单 #05 · 玻璃花瓶 零失误要求 从本单起保持 0 次违规，并至少连续零失误完成 2 单；期间任一违规（扣款）都会导致巡检失败。 事件记录 成功 2 ·",
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认 16:10 标签校验通过，继续完成剩余要求。"
+      ]
+    },
+    {
+      "kind": "bulletin",
+      "orderSeq": 7,
+      "title": "临时新规 · 加贴标签",
+      "message": "AI 调度临时加规：订单 #07「空气净化器」须加贴「贵重物品」标签，完成本单可获 ¥2.00 事件奖励。",
+      "bonus": 2,
+      "status": "active",
+      "extraLabelName": "贵重物品",
+      "deadlineSeconds": null,
+      "uiCards": [
+        "AI 调度 · 进行中 达成奖励 +¥2.00 临时新规 · 加贴标签 AI 调度临时加规：订单 #07「空气净化器」须加贴「贵重物品」标签，完成本单可获 ¥2.00 事件奖励。 订单 #07 · 空气净化器 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。"
+      ],
+      "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 稳健调度 ×1.00 计划 4 波 · 已结算 3 事件奖励 +¥4.15 AI 调度 · 进行中 达成奖励 +¥2.00 临时新规 · 加贴标签 AI 调度临时加规：订单 #07「空气净化器」须加贴「贵重物品」标签，完成本单可获 ¥2.00 事件奖励。 订单 #07 · 空气净化器 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 事件记",
+      "feed": [
+        "扫码端已连接 16:10 设备握手成功，自动接单已开启，准备进入包装工位。",
+        "订单条码已识别 16:10 PS-5X4W-01 · 限量艺术海报卷 已进入工位。",
+        "包装规格已确认 16:10 箱型与物品匹配，继续完成标签与数字确认。",
+        "标签已确认 16:10 标签校验通过，继续完成剩余要求。"
+      ]
+    }
+  ],
+  "shots": [
+    "r3-advanced-digital-landing-select-1440.png",
+    "r3-advanced-digital-lobby-1440.png",
+    "r3-advanced-digital-order1-awaiting-order-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-incident-bulletin-2-1440-1440.png",
+    "r3-advanced-digital-order2-awaiting-order-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-labels-4-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-incident-rush-4-1440-1440.png",
+    "r3-advanced-digital-order4-awaiting-order-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-incident-audit-5-1440-1440.png",
+    "r3-advanced-digital-order5-awaiting-order-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-wrong-spec-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-wrong-numeric-1440-1440.png",
+    "r3-advanced-digital-incident-bulletin-7-1440-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-head-1440-1440.png",
+    "r3-advanced-digital-numeric-3fields-1440-1440.png",
+    "r3-advanced-digital-spec-auto-1440-1440.png",
+    "r3-advanced-digital-finish-top-1440.png",
+    "r3-advanced-digital-finish-1440-full.png",
+    "r3-advanced-digital-playagain-lobby-1440.png",
+    "r3-advanced-digital-resumed-lobby-1440.png",
+    "r3-advanced-digital-landing-history-1440-1440.png",
+    "r3-advanced-digital-landing-after-1440-1440.png"
+  ],
+  "defaultSelection": {
+    "diff": "basic",
+    "mode": "digital",
+    "label": "开始游戏 · 基础班"
+  },
+  "landingSelection": {
+    "selected": [
+      "advanced"
+    ],
+    "mode": [
+      "digital"
+    ],
+    "label": "开始游戏 · 进阶班",
+    "note": "当前难度：进阶班 · 自主判箱，扫码确认 · 数字物料",
+    "summary": "当前选择 进阶班 · ADVANCED 每局 8 单 · 箱型 12 档 · 自主判箱、不提供推荐 · 扣款 ×1.25 · 确认码 2 位 · 额外数字项 +1 · AI 事件 4 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+    "vf": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA / 12 种包装规格",
+    "hint": "显示端展示全部条码，扫码端直接扫屏。"
+  },
+  "session": {
+    "id": "abc8c650b5f044108e91c944b8fbd96b",
+    "room": "NUGW4W",
+    "difficulty": "advanced",
+    "materialMode": "digital"
+  },
+  "lobby": {
+    "view": "lobby",
+    "banner": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 本班次不提供推荐箱型：请根据物品尺寸与重量自主判箱，并扫描对应的包装规格条码。 AI 调度已就绪：本局计划 4 波突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。",
+    "flow": "接入后自动派单；本班次不提供推荐箱型，需按物品尺寸与重量自主判箱，并扫描对应包装规格条码。",
+    "orderCount": "8",
+    "orderCount2": "8",
+    "rateRange": "¥4.00 – ¥16.00",
+    "rateRangeSub": "按本局 12 档箱型计价 · 扣款倍率 ×1.25",
+    "materials": "47 张",
+    "materialSub": "规格 12 · 标签 16 · 商品 19 种",
+    "qr": true,
+    "imgs": [
+      {
+        "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAagAAAGoAQ",
+        "ok": true
+      }
+    ],
+    "orderSheet": {
+      "hidden": true,
+      "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b",
+      "text": "打印订单条码页"
+    },
+    "room": "NUGW4W",
+    "title": "扫码端，准备好 与你并肩作业。"
+  },
+  "finish": {
+    "badge": "进阶班 · ADVANCED",
+    "sub": "全部 8 单已完成包装与校验（进阶班 · 扣款 ×1.25 · 数字物料），账目已结算。",
+    "meta": "本班难度：进阶班 · 自主判箱，扫码确认 · 扣款 ×1.25 · 确认码 2 位 · 数字物料 · AI 调度 稳健调度 ×1.20",
+    "payslipDiff": "进阶班 · ADVANCED",
+    "money": [
+      "计件收入 8 单 +¥62.70",
+      "事件奖励 4 波 +¥6.15",
+      "违规扣款 2 次 −¥3.75",
+      "",
+      "实得净收入 ¥65.10"
+    ],
+    "eventRow": "事件奖励 4 波 +¥6.15",
+    "eventBonus": "+¥6.15",
+    "eventCount": "4 波",
+    "earned": "+¥62.70",
+    "deduction": "−¥3.75",
+    "eventKpi": "+¥6.15",
+    "net": "¥65.10",
+    "kpis": [
+      "耗时 01:52",
+      "准确率 96%",
+      "计件订单 8 / 8",
+      "共计件 +¥62.70",
+      "事件奖励 +¥6.15"
+    ],
+    "orders": [
+      "物品 / 订单 规格 净计件",
+      "限量艺术海报卷 PS-5X4W-01 · poster_roll TUBE · 圆筒筒 ¥5.20",
+      "复古蓝牙音箱 PS-2X86-02 · speaker M · 中号 ¥6.00 事件 +¥2.20",
+      "精品咖啡豆礼盒 PS-UY6V-03 · coffee BAG · 软包 ¥4.50",
+      "资质证照文件 PS-MMCY-04 · certificates DOC · 文件封 ¥5.50 事件 +¥1.95",
+      "玻璃花瓶 PS-U6NA-05 · vase L · 大号 ¥5.00 扣款 −¥2.50",
+      "冰鲜海产礼盒 PS-JZ7E-06 · seafood XL · 加大号 ¥7.75 扣款 −¥1.25",
+      "空气净化器 PS-UVSL-07 · purifier XL · 加大号 ¥9.00 事件 +¥2.00",
+      "卷装记忆棉床垫 PS-SJSH-08 · mattress MEGA · 巨无霸托盘箱 ¥16.00"
+    ],
+    "ledger": [
+      "计件入账 · 限量艺术海报卷 PS-5X4W-01 · TUBE 圆筒筒 +¥5.20",
+      "计件入账 · 复古蓝牙音箱 PS-2X86-02 · M 中号 +¥6.00",
+      "事件奖励到账 · 复古蓝牙音箱 PS-2X86-02 · 临时新规已执行：订单 #02 已加贴「冷藏保鲜」标签并完成包装，事件奖励 ¥2.20 已发放。 +¥2.20",
+      "计件入账 · 精品咖啡豆礼盒 PS-UY6V-03 · BAG 软包 +¥4.50",
+      "计件入账 · 资质证照文件 PS-MMCY-04 · DOC 文件封 +¥5.50",
+      "事件奖励到账 · 资质证照文件 PS-MMCY-04 · 加急件准时完成：订单 #04「资质证照文件」在 50 秒限时内完成，事件奖励 ¥1.95 已发放。 +¥1.95",
+      "包装规格错误 PS-U6NA-05 · 所选箱型与物品尺寸、重量不匹配，请重新判箱。 −¥2.50",
+      "AI 事件未达成 · 奖励作废 PS-U6NA-05 · VIP 巡检未通过：订单 #05「玻璃花瓶」出现违规操作，事件奖励 ¥3.50 作废。 —",
+      "计件入账 · 玻璃花瓶 PS-U6NA-05 · L 大号 +¥7.50",
+      "数字确认错误 PS-JZ7E-06 · 提交的数字与订单要求不一致，请核对后重试。 −¥1.25",
+      "计件入账 · 冰鲜海产礼盒 PS-JZ7E-06 · XL 加大号 +¥9.00",
+      "计件入账 · 空气净化器 PS-UVSL-07 · XL 加大号 +¥9.00",
+      "事件奖励到账 · 空气净化器 PS-UVSL-07 · 临时新规已执行：订单 #07 已加贴「贵重物品」标签并完成包装，事件奖励 ¥2.00 已发放。 +¥2.00",
+      "计件入账 · 卷装记忆棉床垫 PS-SJSH-08 · MEGA 巨无霸托盘箱 +¥16.00",
+      "实得净收入 计件 ¥62.70 + 事件奖励 ¥6.15 − 违规扣款 ¥3.75 · 共 2 次扣款 · 4 波事件 ¥65.10"
+    ],
+    "buttons": [
+      {
+        "id": "#btnPlayAgain",
+        "hidden": false,
+        "text": "再来一班",
+        "href": null
+      },
+      {
+        "id": "#btnFinishHome",
+        "hidden": false,
+        "text": "返回大厅",
+        "href": null
+      },
+      {
+        "id": "#btnFinishOrderSheet",
+        "hidden": true,
+        "text": "打印订单条码页",
+        "href": "/PackSort/OrderSheet/abc8c650b5f044108e91c944b8fbd96b"
+      }
+    ],
+    "badImgs": []
+  },
+  "playAgain": {
+    "sid": "13cef7ad78ec4a89942f4c9d125e75b3",
+    "difficulty": "advanced",
+    "materialMode": "digital",
+    "totalOrders": 8,
+    "status": "Lobby",
+    "banner": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 本班次不提供推荐箱型：请根据物品尺寸与重量自主判箱，并扫描对应的包装规格条码。",
+    "orderCount2": "8"
+  },
+  "resumeCard": {
+    "hidden": false,
+    "display": "block",
+    "text": "你有一班等待扫码端接入的进阶班班次 · ADVANCED · 数字物料 继续连接扫码端，准备开工 进阶班 · ADVANCED 数字物料 对局已创建，扫码端接入后自动进入任务。 本班难度：进阶班（自主判箱，扫码确认 · 扣款 ×1.25） · 物料：数字物料。 继续连接"
+  },
+  "resumed": {
+    "view": "lobby",
+    "banner": "进阶班 · ADVANCED 数字物料 自主判箱 · 更多物料 AI 调度 · 稳健调度 ×1.00 每局 8 单 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 本班次不提供推荐箱型：请根据物品尺寸与重量自主判箱，并扫描对应的包装规格条码。",
+    "difficulty": "advanced",
+    "materialMode": "digital",
+    "totalOrders": 8,
+    "status": "Lobby"
+  },
+  "history": {
+    "rows": [
+      {
+        "text": "A 进阶班 数字物料 2026-12-27 16:12 完成 8/8 单 · 2 次违规 · 扣款 ¥3.75 · 01:52 · 事件奖励 +¥6.15（4 波） +¥65.10 含事件 +¥6.15",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 大师班 实体物料 2026-12-27 16:09 完成 10/10 单 · 1 次违规 · 扣款 ¥3.00 · 02:03 · 事件奖励 +¥7.95（5 波） +¥107.25 含事件 +¥7.95",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 基础班 实体物料 2026-12-27 16:07 完成 6/6 单 · 2 次违规 · 扣款 ¥3.00 · 01:10 · 事件奖励 +¥3.70（2 波） +¥38.20 含事件 +¥3.70",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 大师班 数字物料 2026-12-27 16:06 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 07:29 · 事件奖励 +¥4.20（5 波） +¥91.50 含事件 +¥4.20",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 基础班 实体物料 2026-12-27 15:57 完成 6/6 单 · 2 次违规 · 扣款 ¥3.00 · 01:07 · 事件奖励 +¥3.70（2 波） +¥36.20 含事件 +¥3.70",
+        "cls": "hist-row"
+      },
+      {
+        "text": "A 大师班 实体物料 2026-12-27 15:55 完成 10/10 单 · 2 次违规 · 扣款 ¥4.50 · 01:54 · 事件奖励 +¥7.65（5 波） +¥89.95 含事件 +¥7.65",
+        "cls": "hist-row"
+      }
+    ],
+    "count": "10 条",
+    "resumeHasCard": false,
+    "resumeHidden": false,
+    "resumeDisplay": "block",
+    "resumeText": "",
+    "heroEventBonus": "+¥152.10",
+    "heroEventSub": "共 94 波 · 已计入净收入",
+    "sheetLinks": 0
+  },
+  "htmlLeaks": [],
+  "summary": {
+    "total": 184,
+    "passed": 184,
+    "failed": 0,
+    "fails": []
+  }
+}

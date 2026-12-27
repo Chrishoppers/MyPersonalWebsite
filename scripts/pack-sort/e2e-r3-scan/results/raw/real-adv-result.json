@@ -1,0 +1,264 @@
+{
+  "run": "adv",
+  "pass": 47,
+  "fail": 4,
+  "total": 51,
+  "error": null,
+  "results": [
+    {
+      "name": "R1 自动加入并进入作业视图",
+      "ok": true,
+      "detail": "view=job"
+    },
+    {
+      "name": "R2 真实 WebSocket hub 已连接",
+      "ok": true,
+      "detail": "{\"wsUrls\":[\"ws://127.0.0.1:5088/packSortHub?id=Y5jbfTJiwRHtUa2_0M7qXA\"],\"frames\":2}"
+    },
+    {
+      "name": "R3 难度徽标与当前难度一致",
+      "ok": true,
+      "detail": "进阶班"
+    },
+    {
+      "name": "R4 真实 AI 调度条数据与 state 一致",
+      "ok": true,
+      "detail": "{\"open\":true,\"mode\":\"稳健调度\",\"clean\":\"连胜 0\",\"events\":\"事件 0 / 4\",\"intensity\":\"×1.00\",\"next\":\"下一事件 · 第 02 单\",\"fill\":\"0%\"}"
+    },
+    {
+      "name": "R5 图例动态：规格/标签数量取自 state，含新箱型/新标签",
+      "ok": true,
+      "detail": "{\"sc\":\"12 种规格\",\"lc\":\"16 类标签\",\"wantSc\":12,\"wantLc\":16}"
+    },
+    {
+      "name": "R6 隐藏推荐：订单卡显示「自主判箱」且无推荐规格/答案",
+      "ok": true,
+      "detail": "自主判箱JUDGE根据物品尺寸与重量，扫描正确的规格条码本单不提供推荐规格。请结合物品的实际大小与重量，自主判断合适的包装箱型后再扫码。"
+    },
+    {
+      "name": "R7 physical：手动兜底为实物模式（占位/提示/徽标/阶段）",
+      "ok": true,
+      "detail": "{\"ph\":\"输入条码 / 订单号\",\"title\":\"扫描纸质订单条码页\",\"badge\":\"纸质订单页\"}"
+    },
+    {
+      "name": "R8 无 raw / 无横向溢出 / 无 JS 异常（初始）",
+      "ok": true,
+      "detail": "{\"raw\":{\"text\":false,\"html\":false},\"ox\":0,\"ex\":0,\"ce\":[]}"
+    },
+    {
+      "name": "R9 physical 手动兜底：输入订单号（PS-XXXX-01）即通过订单确认",
+      "ok": true,
+      "detail": "{\"stage\":\"awaiting_spec\",\"title\":\"订单条码已识别\",\"msg\":\"PS-4Y66-01 · 限量艺术海报卷 已进入包装工位，请核对系统推荐的包装规格与标签要求。\"}"
+    },
+    {
+      "name": "R10 自主判箱阶段：无推荐答案，提示按尺寸重量选择",
+      "ok": true,
+      "detail": "{\"title\":\"自主判箱：选择正确的包装规格\",\"desc\":\"本单不提供推荐规格。请根据「限量艺术海报卷」的尺寸与重量，自主判断合适的包装箱型，并扫描对应的规格条码。\"}"
+    },
+    {
+      "name": "R11 新箱型扫码通过（规格码由尺寸/重量/PackCode 推算，服务端接受）",
+      "ok": true,
+      "detail": "{\"stage\":\"awaiting_labels\",\"expect\":\"TUBE\"}"
+    },
+    {
+      "name": "R12 新标签 + 加贴/普通标签进度显示正常",
+      "ok": true,
+      "detail": "[\"轻拿轻放\",\"贵重物品\",\"避光防晒\"]"
+    },
+    {
+      "name": "R13 数字阶段自动弹出九宫格（真实 advanced 3 字段）",
+      "ok": true,
+      "detail": "{\"stage\":\"awaiting_numeric\",\"keys\":[\"qty/1\",\"confirm/2\",\"batch/1\"]}"
+    },
+    {
+      "name": "R14 弹层内容：3 个字段按数组顺序、maxLength 取自数据、只读+无系统键盘",
+      "ok": true,
+      "detail": "{\"fields\":[{\"key\":\"qty\",\"value\":\"\",\"maxLength\":1,\"active\":true,\"readonly\":true,\"inputmode\":\"none\",\"focused\":false},{\"key\":\"confirm\",\"value\":\"\",\"maxLength\":2,\"active\":false,\"readonly\":true,\"inputmode\":\"none\",\"focused\":false},{\"key\":\"batch\",\"value\":\"\",\"maxLength\":1,\"active\":false,\"readonly\":true,\"inputmode\":\"none\",\"focused\":false}],\"nf\":[\"qty/1\",\"confirm/2\",\"batch/1\"]}"
+    },
+    {
+      "name": "R15 弹层显示订单号+物品名+全部字段标签且不泄露答案",
+      "ok": true,
+      "detail": "{\"no\":\"PS-4Y66-01\",\"name\":\"限量艺术海报卷\",\"labels\":[\"包装数量\",\"订单确认码\",\"批次号\"],\"missing\":[]}"
+    },
+    {
+      "name": "R16 未填完不可确认（aria-disabled=true）",
+      "ok": true,
+      "detail": "{\"aria\":\"true\",\"status\":\"还有 3 项未填写：包装数量 等\"}"
+    },
+    {
+      "name": "R17 无横向溢出（弹层打开，390 宽）",
+      "ok": true,
+      "detail": "{\"ox\":0,\"scrollable\":true}"
+    },
+    {
+      "name": "R18 关闭弹层：弹层隐藏、重开入口出现、阶段仍为数字确认",
+      "ok": true,
+      "detail": "{\"open\":false,\"reopen\":true}"
+    },
+    {
+      "name": "R19 PSNUM 数字卡本地填写：不发请求、不扣款、自动重开弹层并填入当前格",
+      "ok": true,
+      "detail": "{\"rev\":7,\"v0\":\"1\",\"expectedFirst\":\"1\"}"
+    },
+    {
+      "name": "R20 九宫格自动跳格：3 字段依次填满（错误值仅第一格）",
+      "ok": true,
+      "detail": "[\"9\",\"78\",\"6\"]"
+    },
+    {
+      "name": "R21 数字确认错误：真实扣款（基础 1.00 × 进阶 1.25 = ¥1.25）且 outcome=error",
+      "ok": true,
+      "detail": "{\"deducted\":1.25,\"actualDeduct\":1.25,\"events\":[\"deducted:-1.25\"]}"
+    },
+    {
+      "name": "R22 错误反馈：弹层保持打开、标红、内联脱敏消息、保留已填内容、扣款条 −¥1.25",
+      "ok": false,
+      "detail": "{\"status\":\"全部填完，可点击「确认数字」提交核对。\",\"fbTitle\":\"数字确认错误 · 扣款\",\"fbMsg\":\"提交的数字与订单要求不一致：包装数量填成了 9。请重新核对后再次确认。\",\"penalty\":\"\",\"fbAmount\":\"−¥1.25\"}"
+    },
+    {
+      "name": "R23 错误扣款音效/反馈正常，未误播成功音",
+      "ok": true,
+      "detail": "[\"label_ok.wav\",\"label_ok.wav\",\"label_ok.wav\",\"click.wav\",\"click.wav\",\"deduction.wav\"]"
+    },
+    {
+      "name": "R24 清空后可重填；全部填满才可确认（错误已清除）",
+      "ok": true,
+      "detail": "{\"vals\":[\"1\",\"78\",\"6\"],\"aria\":\"false\",\"err\":false}"
+    },
+    {
+      "name": "R25 订单 1 完成：+¥ 计件、进入订单 2、结算事件提示（bulletin）已下发",
+      "ok": false,
+      "detail": "{\"types\":[\"order_completed\",\"event_alert\"],\"earned\":5.2,\"sumDone1\":5.2,\"piece\":5.2,\"inc\":{\"type\":\"bulletin\",\"extra\":\"易燃易爆\",\"bonus\":2}}"
+    },
+    {
+      "name": "R26 事件提示 toast（warn）+ 活动事件卡（bulletin，加贴要求）出现",
+      "ok": true,
+      "detail": "{\"toast\":{\"open\":true,\"tone\":\"warn\",\"kicker\":\"AI 事件提示 · 新事件触发\",\"title\":\"AI 事件 · 临时新规\",\"msg\":\"AI 调度临时加规：订单 #02「空气净化器」须额外加贴「易燃易爆」标签，完成本单可获 ¥2.00 事件奖励。\",\"amount\":\"\"},\"inc\":{\"type\":\"bulletin\",\"title\":\"临时新规 · 加贴标签\",\"extra\":\"易燃易爆\",\"bonus\":\"+¥2.00\"}}"
+    },
+    {
+      "name": "R27 event_alert 音效（event_alert.wav）已播放且不与成功音冲突",
+      "ok": true,
+      "detail": "{\"sounds\":[\"label_ok\",\"click\",\"click\",\"deduction\",\"order_complete\",\"event_alert\"],\"played\":[\"label_ok.wav\",\"click.wav\",\"click.wav\",\"deduction.wav\",\"order_complete.wav\",\"event_alert.wav\"]}"
+    },
+    {
+      "name": "R28 加贴单：订单卡标明「临时新规加贴」+ 加贴标签 chip 样式 + 标签清单含加贴标签",
+      "ok": true,
+      "detail": "{\"extra\":[\"FLAMMABLE\"],\"extraChips\":[\"易燃易爆加贴\"],\"note\":\"临时新规加贴：易燃易爆 也需扫描并张贴。\"}"
+    },
+    {
+      "name": "R32 订单 2 完成（空气净化器）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Playing\",\"completed\":2,\"earned\":14.2,\"eventBonus\":2,\"deducted\":1.25,\"net\":14.95}"
+    },
+    {
+      "name": "R33 订单 2 完成触发事件奖励：event_bonus 入账、toast bonus + 轻礼花、event_bonus.wav",
+      "ok": true,
+      "detail": "{\"bonus\":2,\"toasts\":[\"warn:AI 事件 · 临时新规\",\"bonus:AI 事件奖励 · 已发放\"],\"sounds\":[\"label_ok\",\"label_ok\",\"label_ok\",\"order_complete\",\"event_bonus\"],\"mini\":16}"
+    },
+    {
+      "name": "R32 订单 3 完成（轻量冲锋衣）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Playing\",\"completed\":3,\"earned\":18.7,\"eventBonus\":2,\"deducted\":1.25,\"net\":19.45}"
+    },
+    {
+      "name": "R29 加急件事件卡：rush 类型 + 倒计时可见（bonus 随强度）",
+      "ok": true,
+      "detail": "{\"inc\":{\"type\":\"rush\",\"bonus\":1.8,\"sec\":50},\"timer\":\"00:49\",\"bonus\":\"+¥1.80\"}"
+    },
+    {
+      "name": "R30 倒计时随真实时间递减（每秒刷新）且进度条宽度更新",
+      "ok": true,
+      "detail": "{\"t1\":\"00:49\",\"t2\":\"00:47\",\"fill1\":\"98%\",\"fill2\":\"93.9%\"}"
+    },
+    {
+      "name": "R32 订单 4 完成（露营折叠桌椅套装）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Playing\",\"completed\":4,\"earned\":30.7,\"eventBonus\":3.8,\"deducted\":1.25,\"net\":33.25}"
+    },
+    {
+      "name": "R33 订单 4 完成触发事件奖励：event_bonus 入账、toast bonus + 轻礼花、event_bonus.wav",
+      "ok": true,
+      "detail": "{\"bonus\":3.8,\"toasts\":[\"warn:AI 事件 · 临时新规\",\"bonus:AI 事件奖励 · 已发放\",\"warn:AI 事件 · 加急件\",\"bonus:AI 事件奖励 · 已发放\"],\"sounds\":[\"label_ok\",\"label_ok\",\"order_complete\",\"event_bonus\",\"event_alert\"],\"mini\":0}"
+    },
+    {
+      "name": "R31 VIP 巡检事件卡：audit 类型 + 零失误挑战说明 + 奖励展示",
+      "ok": true,
+      "detail": "{\"inc\":{\"type\":\"audit\",\"bonus\":3.25},\"card\":{\"title\":\"VIP 巡检 · 零失误挑战\",\"bonus\":\"+¥3.25\"}}"
+    },
+    {
+      "name": "R-AUDIT1 巡检期间错扫规格：deducted + event_fail 同时产生，实扣 ¥2.50",
+      "ok": true,
+      "detail": "[\"deducted:error:-2.5\",\"event_fail:error:0\"]"
+    },
+    {
+      "name": "R-AUDIT2 错扫时：红扣款反馈 + 柔和事件失败 toast 并存且不重叠；不误播 scan_error；事件卡隐藏",
+      "ok": true,
+      "detail": "{\"fb\":\"包装规格错误 · 扣款 / 本单物品「卷装记忆棉床垫」应使用 巨无霸托盘箱 MEGA（100 × 80 × 70 cm），误扫为 迷你号 XS（16 × 14 × 9 cm）。\",\"toast\":\"fail / AI 事件未达成 · 奖励作废 / VIP 巡检未通过：订单 #05「卷装记忆棉床垫」出现违规操作，事件奖励 ¥3.\",\"sounds\":[\"label_ok\",\"label_ok\",\"order_complete\",\"event_bonus\",\"event_alert\",\"scan_ok\",\"deduction\",\"event_fail\"]}"
+    },
+    {
+      "name": "R32 订单 5 完成（卷装记忆棉床垫）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Playing\",\"completed\":5,\"earned\":46.7,\"eventBonus\":3.8,\"deducted\":3.75,\"net\":46.75}"
+    },
+    {
+      "name": "R34 VIP 巡检失败已记录：incidents 中 audit=failed，历史列表包含未达成项",
+      "ok": true,
+      "detail": "[\"临时新规 · 加贴标签临时新规已执行：订单 #02 已加贴「易燃易爆」标\",\"加急件 · 限时冲刺加急件准时完成：订单 #04「露营折叠桌椅套装」在 \",\"VIP 巡检 · 零失误挑战VIP 巡检未通过：订单 #05「卷装记忆棉\"]"
+    },
+    {
+      "name": "R32 订单 6 完成（复古蓝牙音箱）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Playing\",\"completed\":6,\"earned\":52.7,\"eventBonus\":3.8,\"deducted\":3.75,\"net\":52.75}"
+    },
+    {
+      "name": "R32 订单 7 完成（无线降噪耳机）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Playing\",\"completed\":7,\"earned\":57.7,\"eventBonus\":6,\"deducted\":3.75,\"net\":59.95}"
+    },
+    {
+      "name": "R33 订单 7 完成触发事件奖励：event_bonus 入账、toast bonus + 轻礼花、event_bonus.wav",
+      "ok": true,
+      "detail": "{\"bonus\":6,\"toasts\":[\"warn:AI 事件 · VIP 巡检\",\"fail:AI 事件未达成 · 奖励作废\",\"warn:AI 事件 · 临时新规\",\"bonus:AI 事件奖励 · 已发放\"],\"sounds\":[\"label_ok\",\"label_ok\",\"label_ok\",\"order_complete\",\"event_bonus\"],\"mini\":16}"
+    },
+    {
+      "name": "R32 订单 8 完成（资质证照文件）→ 状态/计件一致",
+      "ok": true,
+      "detail": "{\"status\":\"Finished\",\"completed\":8,\"earned\":63.2,\"eventBonus\":6,\"deducted\":3.75,\"net\":65.45}"
+    },
+    {
+      "name": "R40 结算页显示：评级 / 徽标 / 净收入 / 计件 / 事件奖励 / 扣款",
+      "ok": false,
+      "detail": "{\"grade\":\"A\",\"net\":\"¥65.45\",\"earned\":\"+¥63.20\",\"bonus\":\"+¥6.00\",\"deducted\":\"−¥3.75\",\"st\":{\"net\":65.45,\"earned\":63.2,\"eventBonus\":6,\"deducted\":3.75,\"grade\":\"A\"}}"
+    },
+    {
+      "name": "R41 结算统计：完成单数 / 准确率 / 扣款次数 / 用时 / 星级与礼花",
+      "ok": true,
+      "detail": "{\"orders\":\"8 / 8\",\"acc\":\"96%\",\"stAcc\":96,\"pen\":\"2\",\"stars\":\"4 星评级，共 5 星\",\"confetti\":40}"
+    },
+    {
+      "name": "R42 结算「事件奖励」区：事件奖励行 + 达成/未达成统计 + 明细列表（与 state.incidents 一致）",
+      "ok": true,
+      "detail": "{\"summary\":\"达成 3 · 未达成 1（共 4 个事件）\",\"items\":[\"success|临时新规 · 加贴标签临时新规已执行：订单 #02 已加贴「易燃易爆\",\"success|加急件 · 限时冲刺加急件准时完成：订单 #04「露营折叠桌椅套装」\",\"failed|VIP 巡检 · 零失误挑战VIP 巡检未通过：订单 #05「卷装记\",\"success|临时新规 · 加贴标签临时新规已执行：订单 #07 已加贴「避光防晒\"],\"state\":{\"okN\":3,\"failN\":1,\"n\":4,\"bonus\":6}}"
+    },
+    {
+      "name": "R43 结算页事件明细列出来源事件类型（加急件/临时新规/巡检）",
+      "ok": true,
+      "detail": "[\"临时新规 · 加贴标签临时新规已执行：订单 #02 \",\"加急件 · 限时冲刺加急件准时完成：订单 #04「露\",\"VIP 巡检 · 零失误挑战VIP 巡检未通过：订单\",\"临时新规 · 加贴标签临时新规已执行：订单 #07 \"]"
+    },
+    {
+      "name": "R44 结算页无 raw / 无横向溢出 / 无 JS 异常",
+      "ok": true,
+      "detail": "{\"raw\":{\"text\":false,\"html\":false},\"ox\":0,\"ex\":0}"
+    },
+    {
+      "name": "R45 最终状态：Finished、8/8 或 10/10、事件奖励与净收入公式成立",
+      "ok": false,
+      "detail": "{\"status\":\"Finished\",\"completed\":\"8/8\",\"earned\":63.2,\"eventBonus\":6,\"deducted\":3.75,\"net\":65.45,\"grade\":\"A\",\"wrongScans\":2,\"acc\":96}"
+    },
+    {
+      "name": "R46 结算后摄像头已释放（viewfinder 非 on、无媒体流）",
+      "ok": true,
+      "detail": "{\"jobVf\":\"off\"}"
+    }
+  ]
+}
