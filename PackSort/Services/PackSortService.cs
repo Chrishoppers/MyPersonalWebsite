@@ -66,6 +66,7 @@ public sealed class PackSortService
         public string Username = "";
         public string Status = "Lobby";
         public string Difficulty = "basic";
+        public string MaterialMode = "digital";
         public DateTime CreatedAtUtc;
         public DateTime? ConnectedAtUtc;
         public DateTime? FinishedAtUtc;
@@ -75,9 +76,14 @@ public sealed class PackSortService
         public int NextSeq;
         public int Revision;
         public DateTime? ScannerSeenAtUtc;
-        public decimal Earned, Deducted, Net;
+        public decimal Earned, Deducted, EventBonus, Net;
         public int CompletedOrders, PenaltyCount, WrongScans, SuccessActions, DurationSeconds;
         public string Grade = "";
+        // —— AI 调度 · 突发事件 ——
+        public int CleanStreak;
+        public int EventCount;
+        public List<PackSortIncidentPlanItem> IncidentPlan = new();
+        public List<PackSortIncident> Incidents = new();
         public Dictionary<string, CachedAction> ActionCache = new();
     }
 
@@ -153,7 +159,10 @@ public sealed class PackSortService
             {
                 ("PieceRateXS", "4.0"), ("PieceRateXXL", "12.0"),
                 ("PieceRateBAG", "4.5"), ("PieceRateDOC", "5.5"),
-                ("PieceRateCRATE", "14.0"), ("PieceRateMEGA", "16.0")
+                ("PieceRateCRATE", "14.0"), ("PieceRateMEGA", "16.0"),
+                ("PieceRatePADDED", "4.8"), ("PieceRateTUBE", "5.2"),
+                ("PieceRateCOOL", "11.0"), ("PieceRateHAZ", "13.0"),
+                ("PieceRateGIFT", "10.0"), ("PieceRateLUX", "15.0")
             })
             {
                 if (cols.Contains(name)) continue;
@@ -168,7 +177,7 @@ public sealed class PackSortService
         }
     }
 
-    /// <summary>轻量 SQLite 迁移：为旧库补上难度列（旧对局按基础班处理）。</summary>
+    /// <summary>轻量 SQLite 迁移：为旧库补上难度、物料模式与事件奖励列。</summary>
     private static void EnsureSessionColumns(PackSortDbContext db)
     {
         var conn = db.Database.GetDbConnection();
@@ -183,10 +192,17 @@ public sealed class PackSortService
                 using var reader = cmd.ExecuteReader();
                 while (reader.Read()) cols.Add(reader.GetString(1));
             }
-            if (!cols.Contains("Difficulty"))
+            foreach (var (name, ddl) in new[]
             {
+                ("Difficulty", "TEXT NOT NULL DEFAULT 'basic'"),
+                ("MaterialMode", "TEXT NOT NULL DEFAULT 'digital'"),
+                ("EventBonus", "TEXT NOT NULL DEFAULT '0'"),
+                ("EventCount", "INTEGER NOT NULL DEFAULT 0")
+            })
+            {
+                if (cols.Contains(name)) continue;
                 using var alter = conn.CreateCommand();
-                alter.CommandText = "ALTER TABLE \"PackSortSessions\" ADD COLUMN \"Difficulty\" TEXT NOT NULL DEFAULT 'basic'";
+                alter.CommandText = $"ALTER TABLE \"PackSortSessions\" ADD COLUMN \"{name}\" {ddl}";
                 alter.ExecuteNonQuery();
             }
         }
@@ -234,6 +250,12 @@ public sealed class PackSortService
         var rDOC = RequireMoney(input.PieceRateDOC, "DOC 文件封计件价格", 0m, 999m);
         var rCRATE = RequireMoney(input.PieceRateCRATE, "CRATE 加固木箱计件价格", 0m, 999m);
         var rMEGA = RequireMoney(input.PieceRateMEGA, "MEGA 巨无霸托盘箱计件价格", 0m, 999m);
+        var rPADDED = RequireMoney(input.PieceRatePADDED, "PADDED 气泡信封计件价格", 0m, 999m);
+        var rTUBE = RequireMoney(input.PieceRateTUBE, "TUBE 圆筒计件价格", 0m, 999m);
+        var rCOOL = RequireMoney(input.PieceRateCOOL, "COOL 冷链保温箱计件价格", 0m, 999m);
+        var rHAZ = RequireMoney(input.PieceRateHAZ, "HAZ 危品专用箱计件价格", 0m, 999m);
+        var rGIFT = RequireMoney(input.PieceRateGIFT, "GIFT 礼品礼盒计件价格", 0m, 999m);
+        var rLUX = RequireMoney(input.PieceRateLUX, "LUX 贵重品保险箱计件价格", 0m, 999m);
         var rPCode = RequireMoney(input.PenaltyWrongCode, "扫错码扣款", 0m, 999m);
         var rPSpec = RequireMoney(input.PenaltyWrongSpec, "错规格扣款", 0m, 999m);
         var rPLabel = RequireMoney(input.PenaltyWrongLabel, "错标签扣款", 0m, 999m);
@@ -265,6 +287,12 @@ public sealed class PackSortService
             s.PieceRateDOC = rDOC;
             s.PieceRateCRATE = rCRATE;
             s.PieceRateMEGA = rMEGA;
+            s.PieceRatePADDED = rPADDED;
+            s.PieceRateTUBE = rTUBE;
+            s.PieceRateCOOL = rCOOL;
+            s.PieceRateHAZ = rHAZ;
+            s.PieceRateGIFT = rGIFT;
+            s.PieceRateLUX = rLUX;
             s.PenaltyWrongCode = rPCode;
             s.PenaltyWrongSpec = rPSpec;
             s.PenaltyWrongLabel = rPLabel;
@@ -301,6 +329,12 @@ public sealed class PackSortService
             s.PieceRateDOC = defaults.PieceRateDOC;
             s.PieceRateCRATE = defaults.PieceRateCRATE;
             s.PieceRateMEGA = defaults.PieceRateMEGA;
+            s.PieceRatePADDED = defaults.PieceRatePADDED;
+            s.PieceRateTUBE = defaults.PieceRateTUBE;
+            s.PieceRateCOOL = defaults.PieceRateCOOL;
+            s.PieceRateHAZ = defaults.PieceRateHAZ;
+            s.PieceRateGIFT = defaults.PieceRateGIFT;
+            s.PieceRateLUX = defaults.PieceRateLUX;
             s.PenaltyWrongCode = defaults.PenaltyWrongCode;
             s.PenaltyWrongSpec = defaults.PenaltyWrongSpec;
             s.PenaltyWrongLabel = defaults.PenaltyWrongLabel;
@@ -326,10 +360,12 @@ public sealed class PackSortService
     // ============================================================
     //  对局创建 / 查询 / 放弃
     // ============================================================
-    public PackSortStateDto CreateSession(int userId, string username, bool isAdmin = false, string? difficulty = null)
+    public PackSortStateDto CreateSession(int userId, string username, bool isAdmin = false, string? difficulty = null, string? materialMode = null)
     {
         if (!PackSortCatalog.IsKnownDifficulty(difficulty))
             throw new ArgumentException("未知的班次难度。");
+        if (!PackSortCatalog.IsKnownMaterialMode(materialMode))
+            throw new ArgumentException("未知的物料模式。");
         var def = PackSortCatalog.Difficulty(difficulty);
         if (!IsDifficultyUnlocked(userId, isAdmin, def.Code))
             throw new UnauthorizedAccessException(def.Code == "advanced"
@@ -348,6 +384,7 @@ public sealed class PackSortService
             Username = username,
             Status = "Lobby",
             Difficulty = def.Code,
+            MaterialMode = PackSortCatalog.NormalizeMaterialMode(materialMode),
             CreatedAtUtc = now,
             Settings = settings.Clone()
         };
@@ -435,10 +472,18 @@ public sealed class PackSortService
         s.ConnectedAtUtc = now;
         s.Status = "Playing";
         s.Orders = GenerateOrders(s.Settings, s.Difficulty);
+        s.IncidentPlan = BuildIncidentPlan(s.Orders.Count, s.Difficulty);
+        s.Incidents = new List<PackSortIncident>();
+        s.EventBonus = 0m;
+        s.EventCount = 0;
+        s.CleanStreak = 0;
         s.Revision++;
         AppendEventLocked(s, "connected", "success", "扫码端已连接",
             $"{s.RoomCode} 实时通道已建立 · 已自动接取 {s.Orders.Count} 张包装订单与快递单",
             null, "connected", null);
+        // 第 1 单在开场即激活；若事件计划落在第 1 单则立即触发（当前排期从第 2 单起）。
+        var first = ActiveOrderLocked(s);
+        if (first != null) TriggerEventsForOrderLocked(s, first, now);
     }
 
     private static List<PackSortOrder> GenerateOrders(PackSortSettings settings, string difficulty = "basic")
@@ -469,7 +514,7 @@ public sealed class PackSortService
         for (var i = 0; i < chosen.Count; i++)
         {
             var item = PackSortCatalog.Item(chosen[i])!;
-            var spec = PackSortCatalog.Recommend(item.DimsCm, item.WeightKg, tierSpecs);
+            var spec = PackSortCatalog.Recommend(item.DimsCm, item.WeightKg, tierSpecs, item.PackCode);
             var seq = i + 1;
             var orderNo = $"PS-{RandomToken(4)}-{seq:00}";
             var fields = new List<PackSortNumericField>();
@@ -560,10 +605,19 @@ public sealed class PackSortService
                 PieceAmount = Math.Round(settings.PieceRateFor(spec.Code), 2),
                 Status = seq == 1 ? "Active" : "Queued",
                 Stage = "awaiting_order",
+                SpecReason = BuildSpecReason(item, spec),
                 StartedAtUtc = seq == 1 ? DateTime.UtcNow : null
             });
         }
         return orders;
+    }
+
+    private static string BuildSpecReason(PackSortItemDef item, PackSortSpecDef spec)
+    {
+        if (!string.IsNullOrEmpty(item.PackCode))
+            return $"物品「{item.Name}」需使用专用包装「{spec.Name}」（{spec.Code} · {spec.DimText} · 限重 {spec.MaxWeightKg:0.#} kg），请直接扫描该包装规格条码。";
+        var dims = string.Join(" × ", item.DimsCm);
+        return $"物品三边 {dims} cm 各留 1 cm 缓冲，{spec.Name}（{spec.Code} · {spec.DimText}）是能装下它的最小标准箱型；重量 {item.WeightKg:0.00} kg ≤ 限重 {spec.MaxWeightKg:0.#} kg。";
     }
 
     private static void Shuffle<T>(IList<T> list)
@@ -572,6 +626,199 @@ public sealed class PackSortService
         {
             var j = Random.Shared.Next(i + 1);
             (list[i], list[j]) = (list[j], list[i]);
+        }
+    }
+
+    // ============================================================
+    //  AI 调度 · 突发事件（rush 加急件 / bulletin 临时新规 / audit VIP 巡检）
+    // ============================================================
+    private static readonly string[] IncidentPattern = { "bulletin", "rush", "audit", "bulletin", "rush" };
+
+    private static int IncidentCountFor(string difficultyCode) => difficultyCode switch
+    {
+        "advanced" => 4,
+        "master" => 5,
+        _ => 2
+    };
+
+    /// <summary>把突发事件均匀铺在整局订单上（不落在第 1 单），类型按 临时新规→加急件→VIP巡检 轮换。</summary>
+    private static List<PackSortIncidentPlanItem> BuildIncidentPlan(int orderCount, string difficultyCode)
+    {
+        var k = Math.Min(IncidentCountFor(difficultyCode), Math.Max(0, orderCount - 1));
+        var plan = new List<PackSortIncidentPlanItem>();
+        var used = new HashSet<int>();
+        for (var i = 0; i < k; i++)
+        {
+            var seq = (int)Math.Round((i + 1) * (orderCount + 1.0) / (k + 1));
+            seq = Math.Clamp(seq, 2, orderCount);
+            while (!used.Add(seq))
+            {
+                seq = seq < orderCount ? seq + 1 : 2;
+            }
+            plan.Add(new PackSortIncidentPlanItem { Seq = seq, Type = IncidentPattern[i % IncidentPattern.Length], Triggered = false });
+        }
+        return plan.OrderBy(p => p.Seq).ToList();
+    }
+
+    private static decimal AiIntensityFor(Session s) => Math.Round(1.0m + 0.10m * Math.Max(0, s.CleanStreak), 2);
+
+    private static string AiModeFor(decimal intensity) => intensity >= 1.55m ? "极限调度" : intensity >= 1.25m ? "动态加压" : "稳健调度";
+
+    private static decimal IncidentBaseBonus(string type) => type switch
+    {
+        "rush" => 1.5m,
+        "audit" => 2.5m,
+        _ => 2.0m
+    };
+
+    private static string IncidentTitle(string type) => type switch
+    {
+        "rush" => "AI 事件 · 加急件",
+        "audit" => "AI 事件 · VIP 巡检",
+        _ => "AI 事件 · 临时新规"
+    };
+
+    private static string IncidentTone(string type) => type switch
+    {
+        "rush" => "red",
+        "audit" => "violet",
+        _ => "amber"
+    };
+
+    private static string IncidentIcon(string type) => type switch
+    {
+        "rush" => "bi-stopwatch",
+        "audit" => "bi-shield-check",
+        _ => "bi-megaphone"
+    };
+
+    private static PackSortIncident? ActiveIncidentLocked(Session s)
+        => s.Incidents.FirstOrDefault(i => i.Status == "active");
+
+    private static string IncidentAlertMessage(Session s, PackSortIncident inc)
+    {
+        return inc.Type switch
+        {
+            "rush" => $"AI 调度把订单 #{inc.Seq:00}「{inc.OrderName}」标记为加急件：须在 {inc.DeadlineSeconds} 秒内完成，超时奖励作废；准时完成可获 ¥{inc.Bonus:0.00} 事件奖励。",
+            "audit" => $"AI 调度启动 VIP 巡检：接下来连续 2 单零失误完成，可获 ¥{inc.Bonus:0.00} 事件奖励；期间任一违规将导致巡检失败。",
+            _ => $"AI 调度临时加规：订单 #{inc.Seq:00}「{inc.OrderName}」须额外加贴「{inc.ExtraLabelName}」标签，完成本单可获 ¥{inc.Bonus:0.00} 事件奖励。"
+        };
+    }
+
+    private static string IncidentResultMessage(PackSortIncident inc)
+    {
+        if (inc.ResultMessage != null) return inc.ResultMessage;
+        return inc.Type switch
+        {
+            "rush" => $"加急件 · 订单 #{inc.Seq:00}「{inc.OrderName}」限时 {inc.DeadlineSeconds} 秒，准时完成可获 ¥{inc.Bonus:0.00} 事件奖励。",
+            "audit" => $"VIP 巡检进行中：接下来连续 2 单零失误完成可获 ¥{inc.Bonus:0.00} 事件奖励；任一违规将导致失败。",
+            _ => $"临时新规：订单 #{inc.Seq:00}「{inc.OrderName}」须加贴「{inc.ExtraLabelName}」标签，完成可获 ¥{inc.Bonus:0.00} 事件奖励。"
+        };
+    }
+
+    private void TriggerEventsForOrderLocked(Session s, PackSortOrder order, DateTime now)
+    {
+        if (s.Incidents == null) s.Incidents = new List<PackSortIncident>();
+        if (s.IncidentPlan == null) s.IncidentPlan = new List<PackSortIncidentPlanItem>();
+        foreach (var p in s.IncidentPlan.Where(p => !p.Triggered && p.Seq == order.Seq).ToList())
+        {
+            p.Triggered = true;
+            var intensity = AiIntensityFor(s);
+            var mode = AiModeFor(intensity);
+            if (p.Type == "audit") s.CleanStreak = 0; // 巡检开始，从当前单重新计数
+            var def = PackSortCatalog.Difficulty(s.Difficulty);
+            var inc = new PackSortIncident
+            {
+                Id = $"ev-{order.Seq:00}-{p.Type}",
+                Seq = order.Seq,
+                Type = p.Type,
+                Status = "active",
+                OrderId = order.Id,
+                OrderNo = order.OrderNo,
+                OrderName = order.Name,
+                Bonus = Math.Round(IncidentBaseBonus(p.Type) * intensity, 2),
+                Intensity = intensity,
+                AiMode = mode,
+                CreatedAtUtc = now
+            };
+            if (p.Type == "bulletin")
+            {
+                var pool = def.LabelIds.Where(id => !order.Labels.Contains(id)).ToList();
+                if (pool.Count == 0) pool = new List<string> { "FRAGILE" };
+                var extraId = pool[Random.Shared.Next(pool.Count)];
+                var extraDef = PackSortCatalog.Label(extraId);
+                inc.ExtraLabelId = extraId;
+                inc.ExtraLabelName = extraDef?.Name ?? extraId;
+                if (!order.Labels.Contains(extraId)) order.Labels.Add(extraId);
+                if (!order.ExtraLabels.Contains(extraId)) order.ExtraLabels.Add(extraId);
+            }
+            else if (p.Type == "rush")
+            {
+                inc.DeadlineSeconds = s.Difficulty switch { "master" => 45, "advanced" => 50, _ => 55 };
+                inc.DeadlineUtc = now.AddSeconds(inc.DeadlineSeconds);
+            }
+            s.Incidents.Add(inc);
+            var ev = AppendEventLocked(s, "event_alert", "warning", IncidentTitle(inc.Type),
+                IncidentAlertMessage(s, inc), order.Seq, inc.Type, order.Id, null, 0);
+            ev.Amount = 0m;
+        }
+    }
+
+    private void AwardIncidentLocked(Session s, PackSortIncident inc, PackSortOrder order, DateTime now, string message)
+    {
+        inc.Status = "success";
+        inc.ResolvedAtUtc = now;
+        inc.Awarded = inc.Bonus;
+        inc.ResultMessage = message;
+        s.EventBonus = Math.Round(s.EventBonus + inc.Bonus, 2);
+        s.EventCount++;
+        s.Net = Math.Round(s.Earned + s.EventBonus - s.Deducted, 2);
+        AppendEventLocked(s, "event_bonus", "success", "AI 事件奖励 · 已发放", message,
+            order.Seq, inc.Type, order.Id, null, inc.Bonus);
+    }
+
+    private void FailIncidentLocked(Session s, PackSortIncident inc, PackSortOrder order, DateTime now, string message)
+    {
+        inc.Status = "failed";
+        inc.ResolvedAtUtc = now;
+        inc.Awarded = 0m;
+        inc.ResultMessage = message;
+        s.EventCount++;
+        AppendEventLocked(s, "event_fail", "error", "AI 事件未达成 · 奖励作废", message,
+            order.Seq, inc.Type, order.Id, null, 0);
+    }
+
+    /// <summary>订单完成时结算与其相关的事件（bulletin 加贴成功 / rush 是否准时 / audit 连续零失误进度）。</summary>
+    private void ResolveIncidentsForCompletedOrderLocked(Session s, PackSortOrder order, DateTime now)
+    {
+        foreach (var inc in s.Incidents.Where(i => i.Status == "active").ToList())
+        {
+            if (inc.Type == "bulletin" && inc.OrderId == order.Id)
+            {
+                AwardIncidentLocked(s, inc, order, now,
+                    $"临时新规已执行：订单 #{inc.Seq:00} 已加贴「{inc.ExtraLabelName}」标签并完成包装，事件奖励 ¥{inc.Bonus:0.00} 已发放。");
+            }
+            else if (inc.Type == "rush" && inc.OrderId == order.Id)
+            {
+                if (inc.DeadlineUtc.HasValue && now <= inc.DeadlineUtc.Value)
+                {
+                    AwardIncidentLocked(s, inc, order, now,
+                        $"加急件准时完成：订单 #{inc.Seq:00}「{inc.OrderName}」在 {inc.DeadlineSeconds} 秒限时内完成，事件奖励 ¥{inc.Bonus:0.00} 已发放。");
+                }
+                else
+                {
+                    FailIncidentLocked(s, inc, order, now,
+                        $"加急件超时：订单 #{inc.Seq:00}「{inc.OrderName}」未能在 {inc.DeadlineSeconds} 秒内完成，事件奖励作废。");
+                }
+            }
+            else if (inc.Type == "audit")
+            {
+                if (s.CleanStreak >= 2)
+                {
+                    AwardIncidentLocked(s, inc, order, now,
+                        $"VIP 巡检通过：连续 2 单零失误完成，事件奖励 ¥{inc.Bonus:0.00} 已发放。");
+                }
+            }
         }
     }
 
@@ -891,10 +1138,13 @@ public sealed class PackSortService
         s.SuccessActions++;
         CompleteOrderLocked(s, active, now);
         var last = s.Events[^1];
-        var successEvent = s.Events.Count >= 2 && s.Events[^2].Type == "order_completed" ? s.Events[^2] : last;
+        // 返回从 order_completed 开始到末尾的全部事件（可能含 event_bonus / event_fail / event_alert / settled）。
+        var fromIdx = s.Events.FindLastIndex(e => e.Type == "order_completed");
+        if (fromIdx < 0) fromIdx = Math.Max(0, s.Events.Count - 1);
+        var tail = s.Events.Skip(fromIdx).ToList();
         return Success(last.Type == "settled"
             ? $"数字确认通过，本单完成，全部订单已结束。{last.Message}"
-            : "数字确认通过，本单包装完成，计件已入账。", successEvent, last);
+            : "数字确认通过，本单包装完成，计件已入账。", tail.ToArray());
     }
 
     private static bool NumbersEqual(string a, string b)
@@ -912,7 +1162,8 @@ public sealed class PackSortService
         order.CompletedAtUtc = now;
         s.CompletedOrders++;
         s.Earned = Math.Round(s.Earned + order.PieceAmount, 2);
-        s.Net = Math.Round(s.Earned - s.Deducted, 2);
+        s.CleanStreak = order.PenaltyCount == 0 ? s.CleanStreak + 1 : 0;
+        s.Net = Math.Round(s.Earned + s.EventBonus - s.Deducted, 2);
 
         var spec = PackSortCatalog.Spec(order.Spec);
         var labelNames = order.Labels.Select(id => PackSortCatalog.Label(id)?.Name ?? id).ToList();
@@ -925,12 +1176,16 @@ public sealed class PackSortService
             order.Seq, "complete", order.Id);
         ev.Amount = order.PieceAmount;
 
+        // 结算与本单相关的 AI 突发事件奖励（bulletin 加贴 / rush 加急 / audit 连续零失误）。
+        ResolveIncidentsForCompletedOrderLocked(s, order, now);
+
         var next = s.Orders.FirstOrDefault(o => o.Status == "Queued");
         if (next != null)
         {
             next.Status = "Active";
             next.Stage = "awaiting_order";
             next.StartedAtUtc = now;
+            TriggerEventsForOrderLocked(s, next, now);
             return;
         }
 
@@ -940,9 +1195,9 @@ public sealed class PackSortService
         var begin = s.ConnectedAtUtc ?? now;
         s.DurationSeconds = Math.Max(1, (int)Math.Floor((now - begin).TotalSeconds));
         s.Grade = ComputeGrade(s);
-        s.Net = Math.Round(s.Earned - s.Deducted, 2);
+        s.Net = Math.Round(s.Earned + s.EventBonus - s.Deducted, 2);
         AppendEventLocked(s, "settled", "success", "全部订单完成 · 结算完成",
-            $"{s.CompletedOrders}/{s.Orders.Count} 单全部合规完成，本局净收入 ¥{s.Net:0.00}，评级 {s.Grade}。",
+            $"{s.CompletedOrders}/{s.Orders.Count} 单全部合规完成，计件 ¥{s.Earned:0.00} + 事件奖励 ¥{s.EventBonus:0.00} − 扣款 ¥{s.Deducted:0.00}，本局净收入 ¥{s.Net:0.00}，评级 {s.Grade}。",
             null, "settled", null, null, s.Net);
     }
 
@@ -961,19 +1216,28 @@ public sealed class PackSortService
         var multiplier = PackSortCatalog.Difficulty(s.Difficulty).PenaltyMultiplier;
         amount = Math.Round(Math.Max(0m, amount) * multiplier, 2);
         s.Deducted = Math.Round(s.Deducted + amount, 2);
-        s.Net = Math.Round(s.Earned - s.Deducted, 2);
+        s.CleanStreak = 0;
+        s.Net = Math.Round(s.Earned + s.EventBonus - s.Deducted, 2);
         s.PenaltyCount++;
         s.WrongScans++;
         order.PenaltyCount++;
         order.WrongScans++;
         order.PenaltyAmount = Math.Round(order.PenaltyAmount + amount, 2);
         var ev = AppendEventLocked(s, "deducted", "error", title, message, order.Seq, kind, order.Id, null, -amount);
+        var events = new List<PackSortEvent> { ev };
+        // VIP 巡检期间出现任何违规，巡检立即失败（奖励作废）。
+        foreach (var audit in s.Incidents.Where(i => i.Status == "active" && i.Type == "audit").ToList())
+        {
+            FailIncidentLocked(s, audit, order, DateTime.UtcNow,
+                $"VIP 巡检未通过：订单 #{order.Seq:00}「{order.Name}」出现违规操作，事件奖励 ¥{audit.Bonus:0.00} 作废。");
+            events.Add(s.Events[^1]);
+        }
         return new ActOutcome
         {
             Ok = false,
             Outcome = "error",
             Message = message,
-            Events = new List<PackSortEvent> { ev }
+            Events = events
         };
     }
 
@@ -1108,6 +1372,13 @@ public sealed class PackSortService
             "Finished" => s.DurationSeconds,
             _ => 0
         };
+        var intensity = AiIntensityFor(s);
+        var activeIncident = s.Incidents
+            .Where(i => i.Status == "active")
+            .OrderByDescending(i => i.OrderId == active?.Id)
+            .ThenByDescending(i => i.CreatedAtUtc)
+            .FirstOrDefault();
+        var nextIncidentSeq = s.IncidentPlan.Where(p => !p.Triggered).OrderBy(p => p.Seq).Select(p => (int?)p.Seq).FirstOrDefault();
 
         return new PackSortStateDto
         {
@@ -1118,6 +1389,14 @@ public sealed class PackSortService
             Status = s.Status,
             Difficulty = def.Code,
             DifficultyInfo = ToDifficultyDto(def, true, finishedSet, s.Settings.OrdersPerRound),
+            MaterialMode = s.MaterialMode,
+            CleanStreak = s.CleanStreak,
+            AiIntensity = intensity,
+            AiMode = AiModeFor(intensity),
+            PlannedIncidentCount = s.IncidentPlan.Count > 0 ? s.IncidentPlan.Count : IncidentCountFor(def.Code),
+            NextEventOrderSeq = nextIncidentSeq,
+            ActiveIncident = activeIncident != null ? ToIncidentDto(activeIncident) : null,
+            Incidents = s.Incidents.Select(ToIncidentDto).ToList(),
             CreatedAtUtc = Iso(s.CreatedAtUtc),
             ConnectedAtUtc = s.ConnectedAtUtc.HasValue ? Iso(s.ConnectedAtUtc.Value) : null,
             FinishedAtUtc = s.FinishedAtUtc.HasValue ? Iso(s.FinishedAtUtc.Value) : null,
@@ -1126,6 +1405,8 @@ public sealed class PackSortService
             CompletedOrders = s.CompletedOrders,
             Earned = Math.Round(s.Earned, 2),
             Deducted = Math.Round(s.Deducted, 2),
+            EventBonus = Math.Round(s.EventBonus, 2),
+            EventCount = s.EventCount,
             Net = Math.Round(s.Net, 2),
             PenaltyCount = s.PenaltyCount,
             WrongScans = s.WrongScans,
@@ -1173,8 +1454,11 @@ public sealed class PackSortService
             SpecMaxWeight = hideRecommendation ? "" : spec.MaxWeightKg.ToString("0.#") + " kg",
             SpecReason = hideRecommendation
                 ? ""
-                : $"物品三边 {dims} cm 各留 1 cm 缓冲，{spec.Name}（{spec.Code} · {spec.DimText}）是能装下它的最小箱型；重量 {o.WeightKg:0.00} kg ≤ 限重 {spec.MaxWeightKg:0.#} kg。",
+                : (string.IsNullOrEmpty(o.SpecReason)
+                    ? $"物品三边 {dims} cm 各留 1 cm 缓冲，{spec.Name}（{spec.Code} · {spec.DimText}）是能装下它的最小标准箱型；重量 {o.WeightKg:0.00} kg ≤ 限重 {spec.MaxWeightKg:0.#} kg。"
+                    : o.SpecReason),
             Labels = o.Labels.ToList(),
+            ExtraLabels = o.ExtraLabels.ToList(),
             NumericKind = o.NumericKind,
             NumericKindLabel = PackSortNumericCatalog.ShortKind(o.NumericKind),
             NumericFields = o.NumericFields.Select(f => new PackSortNumericFieldDto
@@ -1214,6 +1498,50 @@ public sealed class PackSortService
 
     public static string BarcodeUrl(string raw, int mw = 2, int h = 140)
         => $"/PackSort/Barcode?text={Uri.EscapeDataString(raw)}&mw={mw}&h={h}";
+
+    public static PackSortIncidentDto ToIncidentDto(PackSortIncident i)
+    {
+        var active = i.Status == "active";
+        var title = i.Type switch
+        {
+            "rush" => "加急件 · 限时冲刺",
+            "audit" => "VIP 巡检 · 零失误挑战",
+            _ => "临时新规 · 加贴标签"
+        };
+        var message = active
+            ? i.Type switch
+            {
+                "rush" => $"AI 调度将订单 #{i.Seq:00}「{i.OrderName}」标记为加急件：须在 {i.DeadlineSeconds} 秒内完成，超时奖励作废；准时完成可获 ¥{i.Bonus:0.00} 事件奖励。",
+                "audit" => $"VIP 巡检进行中：接下来连续 2 单零失误完成，可获 ¥{i.Bonus:0.00} 事件奖励；期间任一违规将导致巡检失败。",
+                _ => $"AI 调度临时加规：订单 #{i.Seq:00}「{i.OrderName}」须加贴「{i.ExtraLabelName}」标签，完成本单可获 ¥{i.Bonus:0.00} 事件奖励。"
+            }
+            : (i.ResultMessage ?? "");
+        return new PackSortIncidentDto
+        {
+            Id = i.Id,
+            Seq = i.Seq,
+            Type = i.Type,
+            Status = i.Status,
+            Title = title,
+            Message = message,
+            Icon = IncidentIcon(i.Type),
+            Tone = IncidentTone(i.Type),
+            OrderId = i.OrderId,
+            OrderNo = i.OrderNo,
+            OrderName = i.OrderName,
+            DeadlineUtc = i.DeadlineUtc.HasValue ? Iso(i.DeadlineUtc.Value) : null,
+            DeadlineSeconds = i.DeadlineSeconds,
+            ExtraLabelId = i.ExtraLabelId,
+            ExtraLabelName = i.ExtraLabelName,
+            Bonus = i.Bonus,
+            Awarded = i.Awarded,
+            Intensity = i.Intensity,
+            AiMode = i.AiMode,
+            ResultMessage = i.ResultMessage,
+            CreatedAtUtc = Iso(i.CreatedAtUtc),
+            ResolvedAtUtc = i.ResolvedAtUtc.HasValue ? Iso(i.ResolvedAtUtc.Value) : null
+        };
+    }
 
     public static PackSortEventDto ToEventDto(PackSortEvent e) => new()
     {
@@ -1329,6 +1657,7 @@ public sealed class PackSortService
         string? activeId = null;
         string? activeStatus = null;
         string? activeDifficulty = null;
+        string? activeMaterialMode = null;
         foreach (var s in _sessions.Values)
         {
             if (s.UserId != userId || s.Status == "Abandoned") continue;
@@ -1337,6 +1666,7 @@ public sealed class PackSortService
                 activeId = s.Id;
                 activeStatus = s.Status;
                 activeDifficulty = s.Difficulty;
+                activeMaterialMode = s.MaterialMode;
             }
         }
 
@@ -1350,6 +1680,8 @@ public sealed class PackSortService
             TotalPieces = rounds.Sum(r => r.CompletedOrders),
             TotalEarned = rounds.Sum(r => r.Earned),
             TotalDeducted = rounds.Sum(r => r.Deducted),
+            TotalEventBonus = rounds.Sum(r => r.EventBonus),
+            TotalEventCount = rounds.Sum(r => r.EventCount),
             TotalNet = rounds.Sum(r => r.Net),
             BestNet = rounds.Count > 0 ? rounds.Max(r => r.Net) : 0m,
             AvgNet = rounds.Count > 0 ? (decimal)Math.Round(rounds.Average(r => (double)r.Net), 2) : 0m,
@@ -1359,6 +1691,7 @@ public sealed class PackSortService
             ActiveSessionId = activeId,
             ActiveSessionStatus = activeStatus,
             ActiveSessionDifficulty = activeDifficulty,
+            ActiveSessionMaterialMode = activeMaterialMode,
             Difficulties = PackSortCatalog.Difficulties.Select(d => ToDifficultyDto(d, isAdmin, finishedCodes, settings.OrdersPerRound)).ToList(),
             RecentRounds = rounds.Take(10).Select(r => new PackSortHistoryRoundDto
             {
@@ -1371,6 +1704,9 @@ public sealed class PackSortService
                 Net = r.Net,
                 Earned = r.Earned,
                 Deducted = r.Deducted,
+                EventBonus = r.EventBonus,
+                EventCount = r.EventCount,
+                MaterialMode = string.IsNullOrEmpty(r.MaterialMode) ? "digital" : r.MaterialMode,
                 PenaltyCount = r.PenaltyCount,
                 DurationSeconds = r.DurationSeconds,
                 Grade = r.Grade
@@ -1415,6 +1751,7 @@ public sealed class PackSortService
                 e.ScannerKey = s.ScannerKey;
                 e.Status = s.Status;
                 e.Difficulty = PackSortCatalog.NormalizeDifficulty(s.Difficulty);
+                e.MaterialMode = PackSortCatalog.NormalizeMaterialMode(s.MaterialMode);
                 e.CreatedAtUtc = s.CreatedAtUtc;
                 e.ConnectedAtUtc = s.ConnectedAtUtc;
                 e.FinishedAtUtc = s.FinishedAtUtc;
@@ -1422,6 +1759,8 @@ public sealed class PackSortService
                 e.CompletedOrders = s.CompletedOrders;
                 e.Earned = s.Earned;
                 e.Deducted = s.Deducted;
+                e.EventBonus = s.EventBonus;
+                e.EventCount = s.EventCount;
                 e.Net = s.Net;
                 e.PenaltyCount = s.PenaltyCount;
                 e.WrongScans = s.WrongScans;

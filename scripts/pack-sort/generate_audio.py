@@ -3,8 +3,10 @@
 """
 PACKFLOW · Aurora Warehouse — procedural sound design for 智能包装分拣模拟
 =========================================================================
-Synthesises the 8 UI / game sound effects for the pack-sort feature entirely
+Synthesises the 11 UI / game sound effects for the pack-sort feature entirely
 from math (numpy + stdlib wave, no samples, no network, no scipy needed).
+The 8 core cues (rounds 1-2) are unchanged; the last 3 are the AI dispatch
+"突发事件" (sudden event) cues added in round 3.
 
 Outputs (44.1 kHz, 16-bit PCM WAV, deterministic):
     wwwroot/pack-sort/audio/connect.wav         device linked / channel online
@@ -15,6 +17,9 @@ Outputs (44.1 kHz, 16-bit PCM WAV, deterministic):
     wwwroot/pack-sort/audio/deduction.wav       money lost — sub drop + clank
     wwwroot/pack-sort/audio/settlement.wav      end-of-round fanfare
     wwwroot/pack-sort/audio/click.wav           soft UI tap
+    wwwroot/pack-sort/audio/event_alert.wav     AI dispatch event triggered — tense alert cue
+    wwwroot/pack-sort/audio/event_bonus.wav     AI dispatch event bonus credited — coin/chime rise
+    wwwroot/pack-sort/audio/event_fail.wav      AI dispatch event expired / failed — soft let-down
 
 Quality controls (enforced by `verify_all`):
     * every file is valid RIFF/WAVE, 44100 Hz, 16-bit, mono or stereo as designed
@@ -71,6 +76,9 @@ FILES = [
     "deduction.wav",
     "settlement.wav",
     "click.wav",
+    "event_alert.wav",
+    "event_bonus.wav",
+    "event_fail.wav",
 ]
 
 #: Verification contract per sound.  `dur` is inclusive in seconds; `peak` is
@@ -84,6 +92,9 @@ SPECS = {
     "deduction.wav":      {"dur": (0.55, 0.75), "ch": 2, "peak": (-4.0, -2.4), "rms": (-18.0, -13.0), "desc": "money lost · 154→69 Hz sub drop + muted clank"},
     "settlement.wav":     {"dur": (2.80, 3.60), "ch": 2, "peak": (-3.6, -2.0), "rms": (-18.5, -13.5), "desc": "settlement fanfare · Cmaj7-Fmaj7-Gadd9-Cmaj9"},
     "click.wav":          {"dur": (0.06, 0.10), "ch": 1, "peak": (-6.0, -3.4), "rms": (-24.0, -18.0), "desc": "soft UI tap / tick", "head_1ms_max": -6.0},
+    "event_alert.wav":    {"dur": (0.80, 1.40), "ch": 2, "peak": (-4.0, -2.4), "rms": (-19.5, -14.5), "desc": "AI dispatch event alert · tense A-minor di-di-DAA pulse + throb pad"},
+    "event_bonus.wav":    {"dur": (0.80, 1.60), "ch": 2, "peak": (-3.8, -2.2), "rms": (-19.5, -14.5), "desc": "AI dispatch event bonus · F-major crystal rise + coin-rain tinkles"},
+    "event_fail.wav":     {"dur": (0.50, 1.00), "ch": 2, "peak": (-4.5, -2.8), "rms": (-21.0, -15.8), "desc": "AI dispatch event expired · soft E5-C5-A4 let-down chime + falling breath"},
 }
 
 #: Master chain shared by every cue (see `finalize`): DC removal -> 22 Hz
@@ -146,6 +157,39 @@ DESIGN = {
         "Soft UI tap: 1.7-5.2 kHz noise tick (~2.8 ms), 1550 Hz + 775 Hz damped tonal blip and a "
         "tiny 180 Hz body thump, 7.5 kHz low-pass + 4 kHz high shelf -3 dB so it reads as a soft "
         "tactile 'tock', not a hard click; 1.2 ms fade-in / 30 ms fade-out, peak -4.0 dBFS. Mono."
+    ),
+    "event_alert.wav": (
+        "Round-3 AI dispatch 'event triggered' cue, tense but never harsh: throbbing A-minor pad "
+        "(A2 E3 A3 C4, 7.2 Hz throb, 1.04 s, gain 0.36) + five soft descending heartbeat sub pulses "
+        "(84→60 Hz on 0.21 s beats, fading out) + urgent 'di-di-DAA' motif — two staccato A5 "
+        "dispatch-synth pings (0.030 / 0.128 s, panned left/right) landing on a held C6 with soft "
+        "E6 and A4 body (0.232 s), reedy ALERT_PARTIALS, stereo-detuned pairs + 520→4600 Hz uplink "
+        "whoosh swelling under the hit + 3.2-9 kHz tremolo 'radar' shimmer tail (0.22-0.88 s) + "
+        "quiet band-limited countdown ticks (0.455-0.875 s); 1.05 s hall IR (rt60 0.95, wet 0.205), "
+        "7 kHz shelf -2.2 dB, 300 Hz +1 dB body lift, look-ahead limiter (ceiling 0.80, 70 ms "
+        "release, +1.3 dB glue), peak -2.8 dBFS, 3.5 ms fade-in / 220 ms fade-out."
+    ),
+    "event_bonus.wav": (
+        "Round-3 AI dispatch 'event reward credited' cue, deliberately different from "
+        "order_complete (no register clack, no 108→56 Hz thump, F major not C, faster and lighter): "
+        "light Fmaj9 pad (F3 A3 C4 E4 G4) + soft F2 bass root + two tiny inharmonic coin-tray "
+        "'tinks' (3.26 kHz series) + fast rising crystal arpeggio F5→A5→C6→F6→A6→C7 (glassy SPARK_BELL "
+        "partials, 0.040-0.366 s) + high F6/A6/C7 'confirmed' answer (0.47-0.58 s) + eight-ping "
+        "coin-rain tinkle cascade (3.7-6.4 kHz inharmonic metal with tiny noise ticks, "
+        "0.485-0.985 s) + C8/A7/D8/C8 crystal sparkle pings + 6-13.5 kHz tremolo shimmer bed + "
+        "700→6500 Hz rising air lift; 1.12 s hall IR (rt60 1.00, wet 0.235), 8 kHz shelf -1.4 dB, "
+        "300 Hz +0.8 dB, gentle look-ahead limiter (ceiling 0.90, 70 ms release), peak -2.6 dBFS, "
+        "2.5 ms fade-in / 290 ms fade-out."
+    ),
+    "event_fail.wav": (
+        "Round-3 AI dispatch 'event expired / not completed' cue — a soft let-down, NOT a deduction "
+        "thud: dark warm A-minor pad (A2 E3 A3 C4, bright 0.72) + gentle descending mellow chime "
+        "E5→C5→A4 with a soft A3 root (9 ms attacks, SOFT_PARTIALS, 4.6 kHz air roll-off) + a last "
+        "quiet dimming C6/E6 chime at 0.47 s (soft 6.4 kHz air) + 2.6-7 kHz 'light dimming' air "
+        "band + breathy air sigh sliding down 2400→380 Hz + soft slow-attack 110→98 Hz warm "
+        "'exhale' (no click, no clank, nothing heavier than 110 Hz); 0.88 s room IR (rt60 0.86, "
+        "wet 0.215, bright 0.85), 5.2 kHz shelf -2.2 dB, 9.5 kHz low-pass, 230 Hz +0.9 dB, "
+        "peak -4.2 dBFS, 4.5 ms fade-in / 230 ms fade-out."
     ),
 }
 
@@ -658,6 +702,27 @@ COIN_PARTIALS = (
     (4.000, 0.075, 0.32),
     (5.404, 0.040, 0.22),
     (6.800, 0.018, 0.15),
+)
+
+#: Round-3 event_alert "dispatch synth": reedy, hollow odd+even harmonics with
+#: a quick bite — urgent and control-room-like, clearly not a mellow bell.
+ALERT_PARTIALS = (
+    (1.000, 1.000, 1.00),
+    (2.000, 0.320, 0.66),
+    (3.000, 0.200, 0.50),
+    (4.000, 0.095, 0.36),
+    (5.000, 0.050, 0.26),
+    (6.000, 0.024, 0.18),
+)
+
+#: Round-3 event_fail "felt chime": round fundamental, only a breath of upper
+#: harmonics — soft, dark, apologetic rather than bright.
+SOFT_PARTIALS = (
+    (1.000, 1.000, 1.00),
+    (2.000, 0.170, 0.62),
+    (3.000, 0.060, 0.42),
+    (4.000, 0.020, 0.28),
+    (5.000, 0.006, 0.18),
 )
 
 #: Pad harmonic series (1st..5th), already low-pass tilted in pad_chord.
@@ -1213,6 +1278,273 @@ def build_click() -> np.ndarray:
     return finalize(sig[None, :], peak_db=-4.0, fade_in_ms=1.2, fade_out_ms=30.0)
 
 
+# ============================================================================
+#  9) event_alert.wav — AI dispatch event triggered: tense "di-di-DAA" alert (stereo)
+# ============================================================================
+def build_event_alert() -> np.ndarray:
+    """Round-3 突发事件 cue: urgent, amber-alert tension that never turns harsh.
+
+    A minor colour (A2/E3/A3/C4 bed, A5→A5→C6 motif) = "attention / something is
+    running".  Three ingredients carry the tension: a 7.2 Hz throbbing low pad,
+    soft heartbeat sub pulses on a 0.21 s beat, and the staccato "di-di-DAA"
+    dispatch motif landing on a held C6 (+E6/A4).  An uplink whoosh, radar
+    shimmer and fading countdown ticks hand over to the event timer.
+    """
+    dur = 1.08
+    m = Mix(dur, channels=2)
+
+    # (a) Throbbing A-minor tension bed: pad ducked rhythmically at 7.2 Hz so it
+    #     reads as a running engine / amber warning lamp, not as a calm chord.
+    pad = pad_chord([hz("A2"), hz("E3"), hz("A3"), hz("C4")],
+                    dur=1.04, attack=0.035, release=0.42, seed=2101,
+                    detune_cents=5.2, bright=0.88, air=0.045, lfo=0.08)
+    tp = tvec(pad.shape[-1])
+    throb = 0.66 + 0.34 * (0.5 + 0.5 * np.cos(TWO_PI * 7.2 * tp - 0.6))
+    m.add(pad * throb[None, :], t0=0.0, gain=0.360, send=0.80)
+
+    # (b) Soft heartbeat pulse (84→60 Hz) on every ~0.21 s beat, fading out:
+    #     urgency and weight without a heavy "deduction"-style thump.
+    for t0, gain in [(0.035, 0.290), (0.245, 0.215), (0.455, 0.160),
+                     (0.665, 0.115), (0.855, 0.072)]:
+        n = int(round(0.17 * SR))
+        tt = tvec(n)
+        ph = glide_phase(exp_glide(84.0, 60.0, n))
+        hb = np.sin(ph) + 0.30 * np.sin(2.0 * ph + 0.3) * np.exp(-tt / 0.045)
+        hb *= smoothstep(tt / 0.006) * np.exp(-tt / 0.050) * smoothstep((0.17 - tt) / 0.06)
+        hb /= float(np.max(np.abs(hb)))
+        m.add(hb, t0=t0, gain=gain, send=0.06)
+
+    # (c) Urgent dispatch motif "di-di-DAA": staccato A5, A5, then a held
+    #     C6 (+ soft E6 and A4) — a minor-third lift that says "attention".
+    for note, t0, ring, gain, tau, pan in [
+        ("A5", 0.030, 0.34, 0.57, 0.080, -0.26),
+        ("A5", 0.128, 0.34, 0.60, 0.080, +0.26),
+        ("C6", 0.232, 0.82, 0.42, 0.300, 0.00),
+        ("E6", 0.236, 0.80, 0.135, 0.260, +0.24),
+        ("A4", 0.232, 0.82, 0.165, 0.300, -0.20),
+    ]:
+        sig = stereo_bell(hz(note), ring, tau, attack=0.0028, partials=ALERT_PARTIALS,
+                          detune_cents=2.0, width=0.36, air=7200.0)
+        m.add(sig, t0=t0, gain=gain, pan=pan, send=0.72)
+
+    # (d) Quick airy "uplink" sweep swelling into the held chord.
+    w = swept_noise(0.60, 520.0, 4600.0, seed=2111, width_oct=0.56, curve=0.82, tilt=0.08)
+    p = np.linspace(0.0, 1.0, w.shape[-1])
+    m.add(w * beta_env(p, 1.5, 2.1)[None, :], t0=0.0, gain=0.095, send=0.55)
+
+    # (e) Digital "radar" shimmer tail: 3.2–9 kHz band with gentle 9 Hz tremolo,
+    #     opening under the held C6 and decaying as the alert hands over.
+    n = int(round(0.66 * SR))
+    tt = tvec(n)
+    r = rng_for(2121)
+    sh = fft_bandpass(r.standard_normal((2, n)), 3200.0, 9000.0, order=2)
+    env = smoothstep(tt / 0.10) * np.exp(-tt / 0.22) * smoothstep((0.66 - tt) / 0.22)
+    trem = 1.0 + 0.32 * np.sin(TWO_PI * 9.0 * tt + 0.5)
+    sh *= (env * trem)[None, :]
+    sh /= math.sqrt(float(np.mean(sh ** 2))) + 1e-12
+    m.add(sh, t0=0.22, gain=0.054, send=0.60)
+
+    # (f) Quiet countdown "ticker" ticks after the hit — the event timer running.
+    for i, t0 in enumerate([0.455, 0.560, 0.665, 0.770, 0.875]):
+        tick = noise_burst(2131 + i, 1500.0, 5200.0, 0.0008, 0.0045, dur=0.05, shape=0.015)
+        m.add(tick, t0=t0, gain=0.088 - 0.011 * i,
+              pan=(-0.20 if i % 2 == 0 else 0.20), send=0.35)
+
+    ir = make_ir(seed=2201, dur=1.05, rt60=0.95, predelay=0.018, early=0.42)
+    y = m.render(ir=ir, wet=0.205)
+    y = fft_shelf(y, 7000.0, -2.2, "high", width=0.7)      # tense, never piercing
+    y = fft_peak(y, 300.0, 1.0, 0.9)
+    return finalize(y, peak_db=-2.8, fade_in_ms=3.5, fade_out_ms=220.0,
+                    limiter=0.80, limiter_release_ms=70.0)
+
+
+# ============================================================================
+#  10) event_bonus.wav — AI dispatch event reward credited: coin/chime rise (stereo)
+# ============================================================================
+def build_event_bonus() -> np.ndarray:
+    """Round-3 突发事件 reward cue: credits rolling in, brighter and lighter than
+    order_complete.
+
+    F major (F–A–C) instead of order_complete's C major "ka-ching": no register
+    clack and no heavy sub thump, just a light Fmaj9 pad, two coin-tray tinks, a
+    fast glassy F5→A5→C6→F6→A6→C7 run, a high "confirmed" bloom, an eight-ping
+    coin-rain cascade and a shimmer/air lift.  Distinct, positive, not cheesy.
+    """
+    dur = 1.22
+    m = Mix(dur, channels=2)
+
+    # (a) Light Fmaj9 pad for warmth; much lighter than order_complete's bed.
+    pad = pad_chord([hz("F3"), hz("A3"), hz("C4"), hz("E4"), hz("G4")],
+                    dur=1.18, attack=0.07, release=0.62, seed=3101,
+                    detune_cents=4.2, bright=0.95, air=0.05, lfo=0.09)
+    m.add(pad, t0=0.0, gain=0.205, send=0.85)
+
+    # (b) Soft F2 root — a warm floor, not a thump.
+    m.add(bass_tone(hz("F2"), 0.90, attack=0.025, release=0.50), t0=0.005, gain=0.175, send=0.04)
+
+    # (c) Two tiny coin "tinks" (credits hitting the tray) before the run.
+    for i, (t0, base, pan) in enumerate([(0.012, 1.00, -0.30), (0.052, 1.24, +0.28)]):
+        n = int(round(0.12 * SR))
+        tt = tvec(n)
+        tink = np.zeros(n)
+        for ratio, amp, tau in [(1.0, 1.0, 0.030), (1.52, 0.55, 0.022), (2.31, 0.32, 0.016)]:
+            tink += amp * np.sin(TWO_PI * 3260.0 * base * ratio * tt + 0.4 * ratio) * np.exp(-tt / tau)
+        tink *= smoothstep(tt / 0.0012) * smoothstep((0.12 - tt) / 0.03)
+        tink /= float(np.max(np.abs(tink)))
+        m.add(tink, t0=t0, gain=0.150, pan=pan, send=0.60)
+        tick = noise_burst(3111 + i, 2400.0, 7500.0, 0.0006, 0.0040, dur=0.05, shape=0.012)
+        m.add(tick, t0=t0, gain=0.078, pan=pan, send=0.35)
+
+    # (d) Fast rising crystal arpeggio: F5 → A5 → C6 → F6 → A6 → C7.  Glassy
+    #     SPARK_BELL partials, brighter and quicker than order_complete's coin bells.
+    for note, t0, gain, tau, pan in [
+        ("F5", 0.040, 0.300, 0.200, -0.32),
+        ("A5", 0.098, 0.335, 0.220, +0.20),
+        ("C6", 0.158, 0.365, 0.250, -0.14),
+        ("F6", 0.222, 0.320, 0.310, +0.28),
+        ("A6", 0.292, 0.285, 0.330, -0.22),
+        ("C7", 0.366, 0.320, 0.440, +0.08),
+    ]:
+        ring = min(0.78, dur - t0 - 0.02)
+        sig = stereo_bell(hz(note), ring, tau, attack=0.0022, partials=SPARK_BELL,
+                          detune_cents=2.2, width=0.44, air=9500.0)
+        m.add(sig, t0=t0, gain=gain, pan=pan, send=0.90)
+
+    # (e) High "bonus confirmed" bloom: staggered F6 / A6 / C7.
+    for note, t0, gain, tau, pan in [
+        ("F6", 0.470, 0.165, 0.36, -0.34),
+        ("A6", 0.520, 0.180, 0.40, +0.32),
+        ("C7", 0.575, 0.170, 0.46, 0.00),
+    ]:
+        ring = min(0.62, dur - t0 - 0.02)
+        sig = stereo_bell(hz(note), ring, tau, attack=0.0030, partials=SPARK_BELL,
+                          detune_cents=2.0, width=0.46, air=9800.0)
+        m.add(sig, t0=t0, gain=gain, pan=pan, send=1.0)
+
+    # (f) Coin-rain tinkle cascade: short inharmonic metal pings (3.7–6.4 kHz)
+    #     landing across the stereo field from 0.485 s to 0.985 s (no register clack).
+    rain = [
+        (0.485, 3720.0, 0.030, -0.36), (0.545, 5180.0, 0.022, 0.30),
+        (0.612, 4210.0, 0.026, -0.18), (0.690, 6440.0, 0.018, 0.42),
+        (0.760, 4550.0, 0.024, -0.40), (0.838, 5890.0, 0.020, 0.16),
+        (0.915, 3920.0, 0.028, 0.34), (0.985, 5480.0, 0.018, -0.26),
+    ]
+    for i, (t0, base, tau, pan) in enumerate(rain):
+        n = int(round(0.085 * SR))
+        tt = tvec(n)
+        c = (0.74 * np.sin(TWO_PI * base * tt) + 0.44 * np.sin(TWO_PI * base * 1.47 * tt + 0.7)
+             + 0.24 * np.sin(TWO_PI * base * 2.09 * tt + 1.9)) * np.exp(-tt / tau)
+        c *= smoothstep(tt / 0.0008) * smoothstep((0.085 - tt) / 0.02)
+        c /= float(np.max(np.abs(c)))
+        m.add(c, t0=t0, gain=0.105 * (0.94 ** i), pan=pan, send=0.85)
+        if i < 6:
+            tick = noise_burst(3141 + i, 2600.0, 8000.0, 0.0006, 0.0035, dur=0.04, shape=0.010)
+            m.add(tick, t0=t0, gain=0.070 * (0.92 ** i), pan=-pan, send=0.40)
+
+    # (g) Crystal sparkle pings dancing above the bloom and the coin rain.
+    for note, t0, gain, tau, pan in [("C8", 0.405, 0.100, 0.110, 0.38),
+                                     ("A7", 0.500, 0.088, 0.120, -0.34),
+                                     ("D8", 0.615, 0.082, 0.120, 0.28),
+                                     ("C8", 0.745, 0.068, 0.130, -0.26)]:
+        ping = bell_tone(hz(note), 0.42, tau, attack=0.002,
+                         partials=((1.0, 1.0, 1.0), (2.0, 0.10, 0.55)), air=11000.0)
+        m.add(ping, t0=t0, gain=gain, pan=pan, send=1.0)
+
+    # (h) Shimmer bed (6–13.5 kHz, 8.5 Hz tremolo) + rising 700→6500 Hz air lift.
+    n = int(round(0.90 * SR))
+    tt = tvec(n)
+    rr = rng_for(3151)
+    sh = fft_bandpass(rr.standard_normal((2, n)), 6000.0, 13500.0, order=2)
+    env = smoothstep(tt / 0.14) * np.exp(-tt / 0.38) * smoothstep((0.90 - tt) / 0.30)
+    trem = 1.0 + 0.35 * np.sin(TWO_PI * 8.5 * tt + 0.3)
+    sh *= (env * trem)[None, :]
+    sh /= math.sqrt(float(np.mean(sh ** 2))) + 1e-12
+    m.add(sh, t0=0.20, gain=0.082, send=0.70)
+
+    w = swept_noise(0.62, 700.0, 6500.0, seed=3161, width_oct=0.58, curve=0.82, tilt=0.10)
+    p = np.linspace(0.0, 1.0, w.shape[-1])
+    m.add(w * beta_env(p, 1.65, 1.55)[None, :], t0=0.0, gain=0.070, send=0.60)
+
+    ir = make_ir(seed=3201, dur=1.12, rt60=1.00, predelay=0.020, early=0.42)
+    y = m.render(ir=ir, wet=0.235)
+    y = fft_shelf(y, 8000.0, -1.4, "high", width=0.7)
+    y = fft_peak(y, 300.0, 0.8, 0.9)
+    return finalize(y, peak_db=-2.6, fade_in_ms=2.5, fade_out_ms=290.0,
+                    limiter=0.90, limiter_release_ms=70.0)
+
+
+# ============================================================================
+#  11) event_fail.wav — AI dispatch event expired / not completed (stereo)
+# ============================================================================
+def build_event_fail() -> np.ndarray:
+    """Round-3 突发事件 "not completed / expired" cue: a soft let-down.
+
+    Deliberately NOT deduction.wav: no sub drop, no metallic clank, no hard
+    transient.  A dark A-minor pad catches a gentle descending mellow chime
+    (E5 → C5 → A4 with a soft A3 root), a breathy air sigh slides down 2.4 kHz→
+    380 Hz, and a last quiet C6/E6 "light dimming" chime fades out.  Wistful and
+    polite — it says "the window closed", not "you were charged".
+    """
+    dur = 0.86
+    m = Mix(dur, channels=2)
+
+    # (a) Warm dark A-minor pad — an immediate soft landing (bright 0.72 = mellow).
+    pad = pad_chord([hz("A2"), hz("E3"), hz("A3"), hz("C4")],
+                    dur=0.82, attack=0.085, release=0.46, seed=4101,
+                    detune_cents=4.6, bright=0.72, air=0.035, lfo=0.08)
+    m.add(pad, t0=0.0, gain=0.150, send=0.80)
+
+    # (b) Gentle descending "let-down" chime: E5 → C5 → A4 (+ soft A3 root).
+    #     9 ms attacks and SOFT_PARTIALS keep it round and dark, not sparkly.
+    for note, t0, gain, tau, pan in [
+        ("E5", 0.028, 0.245, 0.165, -0.20),
+        ("C5", 0.150, 0.230, 0.185, +0.18),
+        ("A4", 0.290, 0.190, 0.240, 0.00),
+        ("A3", 0.290, 0.105, 0.260, -0.06),
+    ]:
+        ring = min(0.56, dur - t0 - 0.02)
+        sig = stereo_bell(hz(note), ring, tau, attack=0.009, partials=SOFT_PARTIALS,
+                          detune_cents=2.0, width=0.38, air=4600.0)
+        m.add(sig, t0=t0, gain=gain, pan=pan, send=0.78)
+
+    # (c) Last quiet "dimming" chime: C6 / E6 fade in softly and evaporate.
+    for note, t0, gain, tau, pan in [("C6", 0.470, 0.175, 0.210, 0.26),
+                                     ("E6", 0.470, 0.112, 0.190, -0.24)]:
+        ping = bell_tone(hz(note), 0.36, tau, attack=0.012, partials=SOFT_PARTIALS, air=6400.0)
+        m.add(ping, t0=t0, gain=gain, pan=pan, send=1.0)
+
+    # (d) Breath "sigh": band-passed air sliding down from 2.4 kHz to 380 Hz.
+    w = swept_noise(0.66, 2400.0, 380.0, seed=4111, width_oct=0.66, curve=0.9, tilt=0.12)
+    p = np.linspace(0.0, 1.0, w.shape[-1])
+    m.add(w * beta_env(p, 1.2, 2.2)[None, :], t0=0.02, gain=0.090, send=0.55)
+
+    # (d2) Soft "light dimming" air band (2.6–7 kHz): a quiet breathy shimmer
+    #      that opens under the last chimes and fades with the tail.
+    n = int(round(0.56 * SR))
+    tt = tvec(n)
+    rr = rng_for(4121)
+    air = fft_bandpass(rr.standard_normal((2, n)), 2600.0, 7000.0, order=2)
+    air *= (smoothstep(tt / 0.11) * np.exp(-tt / 0.20) * smoothstep((0.56 - tt) / 0.24))[None, :]
+    air /= math.sqrt(float(np.mean(air ** 2))) + 1e-12
+    m.add(air, t0=0.20, gain=0.028, send=0.60)
+
+    # (e) Soft slow-attack 110→98 Hz "exhale" (60 ms attack: warmth, never a thud).
+    n = int(round(0.55 * SR))
+    tt = tvec(n)
+    ph = glide_phase(exp_glide(110.0, 98.0, n))
+    low = (np.sin(ph) + 0.35 * np.sin(2.0 * ph + 0.3))
+    low *= smoothstep(tt / 0.060) * np.exp(-tt / 0.200) * smoothstep((0.55 - tt) / 0.20)
+    low /= float(np.max(np.abs(low)))
+    m.add(low, t0=0.015, gain=0.080, send=0.05)
+
+    ir = make_ir(seed=4201, dur=0.88, rt60=0.86, predelay=0.016, early=0.40, bright=0.85)
+    y = m.render(ir=ir, wet=0.215)
+    y = fft_shelf(y, 5200.0, -2.2, "high", width=0.7)      # soft, dim, no sizzle
+    y = fft_lowpass(y, 9500.0, order=2)
+    y = fft_peak(y, 230.0, 0.9, 0.9)
+    return finalize(y, peak_db=-4.2, fade_in_ms=4.5, fade_out_ms=230.0)
+
+
 BUILDERS = {
     "connect.wav": build_connect,
     "scan_ok.wav": build_scan_ok,
@@ -1222,6 +1554,9 @@ BUILDERS = {
     "deduction.wav": build_deduction,
     "settlement.wav": build_settlement,
     "click.wav": build_click,
+    "event_alert.wav": build_event_alert,
+    "event_bonus.wav": build_event_bonus,
+    "event_fail.wav": build_event_fail,
 }
 
 
@@ -1418,7 +1753,7 @@ def verify_all(verbose: bool = True) -> tuple[list[dict], list[str]]:
                   f"{m['tail_2ms_peak_dbfs']:>8.1f} {m['onset_ms']:>6.1f} {m['centroid_hz']:>7.0f} {bands:>15}")
         total = sum(m["size_bytes"] for m in rows)
         print("-" * len(hdr))
-        print(f"total: {len(rows)}/8 files, {total/1024.0:.1f} KiB ({total/1048576.0:.3f} MiB)")
+        print(f"total: {len(rows)}/{len(FILES)} files, {total/1024.0:.1f} KiB ({total/1048576.0:.3f} MiB)")
         print()
         print("file                clip  finite  dc_offset   stereo_corr  frames")
         for m in rows:
@@ -1430,7 +1765,7 @@ def verify_all(verbose: bool = True) -> tuple[list[dict], list[str]]:
             for f in failures:
                 print("  [FAIL] " + f)
         else:
-            print("ALL CHECKS PASSED: 8/8 WAVs valid, clean edges, no clipping, durations & levels in range.")
+            print(f"ALL CHECKS PASSED: {len(rows)}/{len(FILES)} WAVs valid, clean edges, no clipping, durations & levels in range.")
         print()
     return rows, failures
 

@@ -247,6 +247,48 @@
                         <div class="hud-progress" role="progressbar" aria-label="订单完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hudProgress">
                             <span id="hudBar"></span>
                         </div>
+                        <div class="ai-strip" id="aiStrip" hidden aria-label="AI 动态调度">
+                            <div class="ai-strip-head">
+                                <span class="ai-badge"><i class="bi bi-stars" aria-hidden="true"></i> AI 调度</span>
+                                <span class="ai-mode" id="aiMode">稳健调度</span>
+                                <span class="ai-clean" id="aiClean" title="连续零失误订单"><i class="bi bi-fire" aria-hidden="true"></i><span id="aiCleanText">连胜 0</span></span>
+                                <span class="ai-events" id="aiEvents" title="已结算事件 / 计划事件"><i class="bi bi-broadcast" aria-hidden="true"></i><span id="aiEventsText">事件 0</span></span>
+                            </div>
+                            <div class="ai-meter-row">
+                                <span class="ai-meter-label">AI 强度</span>
+                                <span class="ai-meter" id="aiMeter" role="meter" aria-label="AI 强度" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><i id="aiMeterFill"></i></span>
+                                <b class="ai-intensity mono" id="aiIntensity">×1.00</b>
+                                <span class="ai-next" id="aiNext"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="incident-card" id="incidentCard" data-tone="amber" data-type="" hidden aria-live="polite" aria-label="当前 AI 突发事件">
+                        <div class="incident-glow" aria-hidden="true"></div>
+                        <div class="incident-head">
+                            <div class="incident-type">
+                                <span class="incident-icon" aria-hidden="true"><i class="bi bi-megaphone" id="incidentIcon"></i></span>
+                                <div class="incident-type-copy">
+                                    <span class="incident-kicker"><i class="bi bi-stars" aria-hidden="true"></i> AI 突发事件 <em id="incidentKind">临时新规</em></span>
+                                    <b class="incident-title" id="incidentTitle">临时新规 · 加贴标签</b>
+                                </div>
+                            </div>
+                            <div class="incident-reward"><span>事件奖励</span><b class="mono" id="incidentBonus">+¥0.00</b></div>
+                        </div>
+                        <p class="incident-msg" id="incidentMsg"></p>
+                        <div class="incident-meta">
+                            <span class="incident-chip incident-order" id="incidentOrder"><i class="bi bi-receipt" aria-hidden="true"></i><span id="incidentOrderText"></span></span>
+                            <span class="incident-chip incident-extra" id="incidentExtra" hidden><i class="bi bi-tags-fill" aria-hidden="true"></i>加贴：<b id="incidentExtraName"></b></span>
+                            <span class="incident-chip incident-audit" id="incidentAudit" hidden><i class="bi bi-shield-check" aria-hidden="true"></i>零失误挑战：连续 2 单无扣款</span>
+                            <span class="incident-chip incident-intense" id="incidentIntense" hidden><i class="bi bi-cpu" aria-hidden="true"></i>强度 <b id="incidentIntenseText"></b></span>
+                        </div>
+                        <div class="incident-timer" id="incidentTimerRow" hidden>
+                            <div class="incident-timer-head">
+                                <span class="incident-timer-label"><i class="bi bi-stopwatch" aria-hidden="true"></i><span id="incidentTimerHint">限时冲刺 · 剩余</span></span>
+                                <b class="incident-timer-value mono" id="incidentTimer" aria-live="off">00:00</b>
+                            </div>
+                            <div class="incident-timer-bar" aria-hidden="true"><i id="incidentTimerFill"></i></div>
+                        </div>
                     </section>
 
                     <article class="order-card" id="orderCard" aria-label="当前订单任务卡" aria-live="polite"></article>
@@ -322,6 +364,7 @@
                                 <span>手动输入条码</span>
                                 <small>HID 扫码枪 · 备用通道</small>
                             </div>
+                            <span class="manual-mode" id="manualModeChip" hidden><i class="bi bi-printer" aria-hidden="true"></i> 实物物料 · 纸质订单</span>
                             <span class="manual-tip"><span class="kbd">Enter</span> 发送</span>
                         </div>
                         <form class="manual-form" id="manualForm" autocomplete="off" novalidate>
@@ -336,7 +379,7 @@
                                 <span class="send-busy"><span class="spinner" aria-hidden="true"></span></span>
                             </button>
                         </form>
-                        <p class="manual-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span>摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。</span></p>
+                        <p class="manual-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span id="manualHintText">摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。</span></p>
                     </section>
 
                     <details class="panel legend-card" id="legendCard">
@@ -354,6 +397,14 @@
                                 <div class="legend-grid" id="legendLabels"></div>
                             </div>
                         </div>
+                    </details>
+
+                    <details class="panel incident-history" id="incidentHistory" hidden>
+                        <summary>
+                            <span class="legend-sum-title"><i class="bi bi-clock-history" aria-hidden="true"></i><span>AI 事件记录</span><small>EVENT LOG</small></span>
+                            <span class="legend-sum-meta"><span id="incidentHistoryCount">0 条</span><i class="bi bi-chevron-down legend-caret" aria-hidden="true"></i></span>
+                        </summary>
+                        <div class="incident-history-body" id="incidentHistoryList"></div>
                     </details>
 
                     <div class="job-foot"><i class="bi bi-shield-check" aria-hidden="true"></i> 所有操作实时同步至显示端；网络异常时可安全重试，不会重复扣款</div>
@@ -390,6 +441,7 @@
                             </div>
                             <div class="finish-net-sub">
                                 <span>计件收入 <b class="mono fn-earned" id="finishEarned">+¥0.00</b></span>
+                                <span class="fn-bonus-row">事件奖励 <b class="mono fn-bonus" id="finishEventBonus">+¥0.00</b></span>
                                 <span>违规扣款 <b class="mono fn-deducted" id="finishDeducted">−¥0.00</b></span>
                             </div>
                         </div>
@@ -398,6 +450,13 @@
                             <div class="fstat"><span>操作准确率</span><b class="mono" id="finishAccuracy">0%</b></div>
                             <div class="fstat"><span>扣款次数</span><b class="mono" id="finishPenalties">0</b></div>
                             <div class="fstat"><span>作业用时</span><b class="mono" id="finishTime">00:00</b></div>
+                        </div>
+                        <div class="finish-events" id="finishEvents" hidden>
+                            <div class="finish-events-head">
+                                <span class="finish-events-title"><i class="bi bi-stars" aria-hidden="true"></i> AI 突发事件</span>
+                                <span class="finish-events-sum" id="finishEventSummary"></span>
+                            </div>
+                            <div class="finish-incidents" id="finishIncidents"></div>
                         </div>
                         <div class="finish-next">
                             <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
@@ -482,6 +541,22 @@
         <i class="bi bi-info-circle" id="hintIcon" aria-hidden="true"></i>
         <span id="hintText"></span>
     </div>
+
+    <!-- ============================== AI 事件提示（独立于操作反馈条，可排队） ============================== -->
+    <div class="event-toast" id="eventToast" data-tone="warn" role="status" aria-live="polite" hidden>
+        <span class="event-toast-ic" aria-hidden="true"><i class="bi bi-broadcast" id="eventToastIcon"></i></span>
+        <div class="event-toast-body">
+            <div class="event-toast-head">
+                <span class="event-toast-kicker" id="eventToastKicker">AI 突发事件</span>
+                <span class="event-toast-amount mono" id="eventToastAmount" hidden></span>
+            </div>
+            <b class="event-toast-title" id="eventToastTitle"></b>
+            <p class="event-toast-msg" id="eventToastMsg"></p>
+        </div>
+        <button type="button" class="event-toast-close" id="eventToastClose" aria-label="关闭事件提示"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        <span class="event-toast-timer" id="eventToastTimer" aria-hidden="true"></span>
+    </div>
+    <div class="mini-confetti" id="miniConfetti" aria-hidden="true"></div>
 
     <div class="join-overlay" id="joinOverlay" role="alertdialog" aria-modal="true" aria-labelledby="joinOverlayTitle" aria-describedby="joinOverlaySub" data-state="connecting" hidden>
         <div class="join-card">

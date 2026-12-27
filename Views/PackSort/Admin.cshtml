@@ -12,7 +12,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#070a10" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="AURORA PACKFLOW 运营控制台 · 规则配置：10 档箱型计件单价、违规扣款基础值与难度系数、基础班每局订单数。仅管理员可访问。" />
+    <meta name="description" content="AURORA PACKFLOW 运营控制台 · 规则配置：16 档箱型计件单价、违规扣款基础值与难度系数、基础班每局订单数。仅管理员可访问。" />
     <title>规则配置 · 运营控制台 | AURORA PACKFLOW</title>
     <link rel="stylesheet" href="/pack-sort/vendor/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="/pack-sort/css/base.css" />
@@ -54,7 +54,7 @@
                 <div class="admin-hero-copy">
                     <span class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>OPERATIONS CONSOLE · 规则配置</span>
                     <h1 id="adminTitle">规则配置，<em>一锤定音。</em></h1>
-                    <p class="admin-hero-lead">在这里设定 <strong>10 档箱型</strong>的计件单价、<strong>5 项违规扣款</strong>的基础金额，以及<strong>基础班每局订单数</strong>。保存后，新规则从下一局开始生效，不追溯正在进行或已经结算的对局；进阶班 / 大师班自动 +2 / +4 单，违规扣款按 ×1.25 / ×1.5 的难度系数放大。玩家侧可在<a href="/PackSort/Print#rates" target="_blank" rel="noopener">打印中心 · 费率速查</a>查看当前标准。</p>
+                    <p class="admin-hero-lead">在这里设定 <strong>16 档箱型</strong>的计件单价（基础班 8 档 + 进阶 / 大师班各新增 4 档）、<strong>5 项违规扣款</strong>的基础金额，以及<strong>基础班每局订单数</strong>。保存后，新规则从下一局开始生效，不追溯正在进行或已经结算的对局；进阶班 / 大师班自动 +2 / +4 单，违规扣款按 ×1.25 / ×1.5 的难度系数放大。玩家侧可在<a href="/PackSort/Print#rates" target="_blank" rel="noopener">打印中心 · 费率速查</a>查看当前标准。</p>
                     <div class="admin-hero-tags">
                         <span class="hero-tag hero-tag-lock"><i class="bi bi-shield-lock" aria-hidden="true"></i>仅管理员可访问</span>
                         <span class="hero-tag hero-tag-amber"><i class="bi bi-lightning-charge" aria-hidden="true"></i>保存即写入 · 下一局生效</span>
@@ -110,7 +110,7 @@
                     <div class="skeleton-card">
                         <span class="spinner-ring" aria-hidden="true"></span>
                         <strong>正在读取当前计费规则…</strong>
-                        <span>同步 10 档计件单价、违规扣款与基础班每局订单数</span>
+                        <span>同步 16 档计件单价、违规扣款与基础班每局订单数</span>
                     </div>
                 </div>
 
@@ -138,7 +138,7 @@
                                     <span class="group-ic" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
                                     <div>
                                         <h2 class="group-title" id="grpPieceTitle">计件单价</h2>
-                                        <p class="group-sub">按完成订单所选箱型入账 · 十种箱型各自定价（基础六档 + 进阶 / 大师新增四档）</p>
+                                        <p class="group-sub">按完成订单所选箱型入账 · 十六种箱型各自定价（基础班 8 档 + 进阶班新增 4 档 + 大师班新增 4 档）</p>
                                     </div>
                                 </div>
                                 <div class="group-meta">
@@ -147,10 +147,14 @@
                                 </div>
                             </header>
                             <div class="edit-rows">
+                                <div class="edit-divider edit-divider-basic" role="presentation">
+                                    <span class="edit-divider-label"><i class="bi bi-flag" aria-hidden="true"></i>基础班 · 8 档箱型</span>
+                                    <span class="edit-divider-note">推荐箱型带教 · 三档通用计件单价</span>
+                                </div>
                                 <div class="edit-row" data-row="pieceRateXS">
                                     <span class="edit-spec tone-pink" aria-hidden="true"><b>XS</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateXS">迷你号 <span class="latin">MINI</span></label>
+                                        <label for="pieceRateXS">迷你号 <span class="latin">MINI</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
                                         <p>16 × 14 × 9 cm · 限重 0.8 kg · 三层瓦楞</p>
                                     </div>
                                     <div class="edit-field">
@@ -165,7 +169,7 @@
                                 <div class="edit-row" data-row="pieceRateS">
                                     <span class="edit-spec tone-mint" aria-hidden="true"><b>S</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateS">小号 <span class="latin">SMALL</span></label>
+                                        <label for="pieceRateS">小号 <span class="latin">SMALL</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
                                         <p>22 × 16 × 10 cm · 限重 1.5 kg · 三层瓦楞</p>
                                     </div>
                                     <div class="edit-field">
@@ -177,10 +181,40 @@
                                     </div>
                                     <p class="field-error" id="err-pieceRateS" role="alert" hidden></p>
                                 </div>
+                                <div class="edit-row" data-row="pieceRatePADDED">
+                                    <span class="edit-spec code-long tone-mint" aria-hidden="true"><b>PADDED</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRatePADDED">气泡信封 <span class="latin">PADDED MAILER</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
+                                        <p>34 × 26 × 8 cm · 限重 1.0 kg · 共挤气泡膜 + 防水层</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRatePADDED" name="pieceRatePADDED" inputmode="decimal" step="0.01" min="0" max="999" value="4.80" data-default="4.80" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRatePADDED" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRatePADDED" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateTUBE">
+                                    <span class="edit-spec tone-amber" aria-hidden="true"><b>TUBE</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateTUBE">圆筒 <span class="latin">POSTAL TUBE</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
+                                        <p>65 × 14 × 14 cm · 限重 1.2 kg · 加厚牛皮纸筒 + 端盖</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateTUBE" name="pieceRateTUBE" inputmode="decimal" step="0.01" min="0" max="999" value="5.20" data-default="5.20" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateTUBE" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateTUBE" role="alert" hidden></p>
+                                </div>
                                 <div class="edit-row" data-row="pieceRateM">
                                     <span class="edit-spec tone-amber" aria-hidden="true"><b>M</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateM">中号 <span class="latin">MEDIUM</span></label>
+                                        <label for="pieceRateM">中号 <span class="latin">MEDIUM</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
                                         <p>30 × 20 × 15 cm · 限重 4 kg · 三层瓦楞</p>
                                     </div>
                                     <div class="edit-field">
@@ -195,7 +229,7 @@
                                 <div class="edit-row" data-row="pieceRateL">
                                     <span class="edit-spec tone-blue" aria-hidden="true"><b>L</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateL">大号 <span class="latin">LARGE</span></label>
+                                        <label for="pieceRateL">大号 <span class="latin">LARGE</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
                                         <p>40 × 30 × 20 cm · 限重 8 kg · 五层加强瓦楞</p>
                                     </div>
                                     <div class="edit-field">
@@ -210,7 +244,7 @@
                                 <div class="edit-row" data-row="pieceRateXL">
                                     <span class="edit-spec tone-violet" aria-hidden="true"><b>XL</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateXL">加大号 <span class="latin">EXTRA LARGE</span></label>
+                                        <label for="pieceRateXL">加大号 <span class="latin">EXTRA LARGE</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span></label>
                                         <p>60 × 40 × 30 cm · 限重 15 kg · 五层加强瓦楞 + 护角</p>
                                     </div>
                                     <div class="edit-field">
@@ -225,7 +259,7 @@
                                 <div class="edit-row edit-row-xxl" data-row="pieceRateXXL">
                                     <span class="edit-spec tone-gold" aria-hidden="true"><b>XXL</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateXXL">超大号 <span class="latin">JUMBO</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
+                                        <label for="pieceRateXXL">超大号 <span class="latin">JUMBO</span> <span class="row-hint row-hint-basic"><i class="bi bi-flag" aria-hidden="true"></i>基础班</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
                                         <p>80 × 60 × 50 cm · 限重 25 kg · 五层加强瓦楞 + 护角 + 打包带</p>
                                     </div>
                                     <div class="edit-field">
@@ -237,9 +271,9 @@
                                     </div>
                                     <p class="field-error" id="err-pieceRateXXL" role="alert" hidden></p>
                                 </div>
-                                <div class="edit-divider" role="presentation">
-                                    <span class="edit-divider-label"><i class="bi bi-layers" aria-hidden="true"></i>进阶 / 大师新增箱型</span>
-                                    <span class="edit-divider-note">计件单价三档通用 · 对应难度对局中才会出现</span>
+                                <div class="edit-divider edit-divider-adv" role="presentation">
+                                    <span class="edit-divider-label"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班新增 · 4 档箱型</span>
+                                    <span class="edit-divider-note">自主判箱：BAG 软包 / DOC 文件封 / COOL 冷链保温箱 / MEGA 巨无霸托盘箱</span>
                                 </div>
                                 <div class="edit-row" data-row="pieceRateBAG">
                                     <span class="edit-spec tone-cyan" aria-hidden="true"><b>BAG</b></span>
@@ -259,7 +293,7 @@
                                 <div class="edit-row" data-row="pieceRateDOC">
                                     <span class="edit-spec tone-amber" aria-hidden="true"><b>DOC</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateDOC">文件封 <span class="latin">DOCUMENT MAILER</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span></label>
+                                        <label for="pieceRateDOC">文件封 <span class="latin">DOCUMENT MAILER</span> <span class="row-hint row-hint-adv"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班</span></label>
                                         <p>40 × 30 × 4 cm · 限重 1.0 kg · 牛皮纸气泡信封</p>
                                     </div>
                                     <div class="edit-field">
@@ -271,20 +305,20 @@
                                     </div>
                                     <p class="field-error" id="err-pieceRateDOC" role="alert" hidden></p>
                                 </div>
-                                <div class="edit-row" data-row="pieceRateCRATE">
-                                    <span class="edit-spec code-long tone-gold" aria-hidden="true"><b>CRATE</b></span>
+                                <div class="edit-row" data-row="pieceRateCOOL">
+                                    <span class="edit-spec tone-cyan" aria-hidden="true"><b>COOL</b></span>
                                     <div class="edit-label">
-                                        <label for="pieceRateCRATE">加固木箱 <span class="latin">WOODEN CRATE</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
-                                        <p>70 × 50 × 40 cm · 限重 32 kg · 实木框架 + 防震内衬 + 钢带</p>
+                                        <label for="pieceRateCOOL">冷链保温箱 <span class="latin">COOL CHAIN BOX</span> <span class="row-hint row-hint-adv"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班</span></label>
+                                        <p>50 × 40 × 40 cm · 限重 12 kg · EPS 保温层 + 冰袋 + 铝箔</p>
                                     </div>
                                     <div class="edit-field">
                                         <div class="input-wrap">
                                             <span class="input-prefix" aria-hidden="true">¥</span>
-                                            <input class="money-input" type="number" id="pieceRateCRATE" name="pieceRateCRATE" inputmode="decimal" step="0.01" min="0" max="999" value="14.00" data-default="14.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateCRATE" />
+                                            <input class="money-input" type="number" id="pieceRateCOOL" name="pieceRateCOOL" inputmode="decimal" step="0.01" min="0" max="999" value="11.00" data-default="11.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateCOOL" />
                                             <span class="input-suffix" aria-hidden="true">/ 件</span>
                                         </div>
                                     </div>
-                                    <p class="field-error" id="err-pieceRateCRATE" role="alert" hidden></p>
+                                    <p class="field-error" id="err-pieceRateCOOL" role="alert" hidden></p>
                                 </div>
                                 <div class="edit-row" data-row="pieceRateMEGA">
                                     <span class="edit-spec code-mid tone-red" aria-hidden="true"><b>MEGA</b></span>
@@ -301,9 +335,73 @@
                                     </div>
                                     <p class="field-error" id="err-pieceRateMEGA" role="alert" hidden></p>
                                 </div>
+                                <div class="edit-divider edit-divider-master" role="presentation">
+                                    <span class="edit-divider-label"><i class="bi bi-gem" aria-hidden="true"></i>大师班新增 · 4 档箱型</span>
+                                    <span class="edit-divider-note">盲判多码：CRATE 加固木箱 / HAZ 危品专用箱 / GIFT 礼品礼盒 / LUX 贵重品保险箱</span>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateCRATE">
+                                    <span class="edit-spec code-long tone-gold" aria-hidden="true"><b>CRATE</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateCRATE">加固木箱 <span class="latin">WOODEN CRATE</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span> <span class="row-hint"><i class="bi bi-stars" aria-hidden="true"></i>大件单</span></label>
+                                        <p>70 × 50 × 40 cm · 限重 32 kg · 实木框架 + 防震内衬 + 钢带</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateCRATE" name="pieceRateCRATE" inputmode="decimal" step="0.01" min="0" max="999" value="14.00" data-default="14.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateCRATE" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateCRATE" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateHAZ">
+                                    <span class="edit-spec tone-red" aria-hidden="true"><b>HAZ</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateHAZ">危品专用箱 <span class="latin">HAZMAT BOX</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span></label>
+                                        <p>45 × 35 × 30 cm · 限重 10 kg · 阻燃隔层 + 防漏吸附 + 危标</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateHAZ" name="pieceRateHAZ" inputmode="decimal" step="0.01" min="0" max="999" value="13.00" data-default="13.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateHAZ" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateHAZ" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateGIFT">
+                                    <span class="edit-spec tone-pink" aria-hidden="true"><b>GIFT</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateGIFT">礼品礼盒 <span class="latin">GIFT BOX</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span></label>
+                                        <p>38 × 28 × 18 cm · 限重 5 kg · 硬质礼盒 + 缎带 + 缓冲内衬</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateGIFT" name="pieceRateGIFT" inputmode="decimal" step="0.01" min="0" max="999" value="10.00" data-default="10.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateGIFT" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateGIFT" role="alert" hidden></p>
+                                </div>
+                                <div class="edit-row" data-row="pieceRateLUX">
+                                    <span class="edit-spec tone-violet" aria-hidden="true"><b>LUX</b></span>
+                                    <div class="edit-label">
+                                        <label for="pieceRateLUX">贵重品保险箱 <span class="latin">LUXURY VAULT</span> <span class="row-hint row-hint-master"><i class="bi bi-gem" aria-hidden="true"></i>大师班</span></label>
+                                        <p>45 × 35 × 25 cm · 限重 8 kg · 防篡改箱体 + 锁扣 + 防震内衬</p>
+                                    </div>
+                                    <div class="edit-field">
+                                        <div class="input-wrap">
+                                            <span class="input-prefix" aria-hidden="true">¥</span>
+                                            <input class="money-input" type="number" id="pieceRateLUX" name="pieceRateLUX" inputmode="decimal" step="0.01" min="0" max="999" value="15.00" data-default="15.00" placeholder="0.00" autocomplete="off" spellcheck="false" aria-describedby="err-pieceRateLUX" />
+                                            <span class="input-suffix" aria-hidden="true">/ 件</span>
+                                        </div>
+                                    </div>
+                                    <p class="field-error" id="err-pieceRateLUX" role="alert" hidden></p>
+                                </div>
                             </div>
                             <footer class="group-foot">
-                                <p><i class="bi bi-stars" aria-hidden="true"></i><span><b>XXL 超大号</b>默认 <b class="mono">12.00</b> 元 / 件；<b>BAG 软包</b>、<b>MEGA 巨无霸托盘箱</b>自进阶班启用，<b>DOC 文件封</b>、<b>CRATE 加固木箱</b>自大师班启用，默认 <b class="mono">4.50 / 5.50 / 14.00 / 16.00</b> 元 / 件。箱型越大、搬运与防护成本越高，建议结合工时合理定价。</span></p>
+                                <p><i class="bi bi-stars" aria-hidden="true"></i><span><b>16 档箱型 · 三档通用计件</b>：基础班默认 <b class="mono">4.00 / 5.00 / 4.80 / 5.20 / 6.00 / 7.50 / 9.00 / 12.00</b>；进阶班新增 <b class="mono">4.50 / 5.50 / 11.00 / 16.00</b>（BAG 软包 / DOC 文件封 / COOL 冷链保温箱 / MEGA 巨无霸托盘箱）；大师班新增 <b class="mono">14.00 / 13.00 / 10.00 / 15.00</b>（CRATE 加固木箱 / HAZ 危品专用箱 / GIFT 礼品礼盒 / LUX 贵重品保险箱）。<b>XXL</b>、<b>CRATE</b>、<b>MEGA</b>为大件单——箱型越大、搬运与防护成本越高，建议结合工时合理定价。</span></p>
                                 <a class="group-link" href="/PackSort/Print#rates" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>玩家侧费率展示</a>
                             </footer>
                         </section>
@@ -501,24 +599,31 @@
                                 <ul class="summary-list" aria-label="各箱型计件单价与一局满额收入">
                                     <li class="summary-row"><span class="summary-code tone-pink">XS</span><span class="summary-name">迷你号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateXS">4.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateXS">24.00</b></span></li>
                                     <li class="summary-row"><span class="summary-code tone-mint">S</span><span class="summary-name">小号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateS">5.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateS">30.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-mint">PADDED</span><span class="summary-name">气泡信封</span><span class="summary-rate">¥<b data-sum-rate="pieceRatePADDED">4.80</b></span><span class="summary-full">¥<b data-sum-full="pieceRatePADDED">28.80</b></span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-amber">TUBE</span><span class="summary-name">圆筒</span><span class="summary-rate">¥<b data-sum-rate="pieceRateTUBE">5.20</b></span><span class="summary-full">¥<b data-sum-full="pieceRateTUBE">31.20</b></span></li>
                                     <li class="summary-row"><span class="summary-code tone-amber">M</span><span class="summary-name">中号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateM">6.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateM">36.00</b></span></li>
                                     <li class="summary-row"><span class="summary-code tone-blue">L</span><span class="summary-name">大号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateL">7.50</b></span><span class="summary-full">¥<b data-sum-full="pieceRateL">45.00</b></span></li>
                                     <li class="summary-row"><span class="summary-code tone-violet">XL</span><span class="summary-name">加大号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateXL">9.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateXL">54.00</b></span></li>
                                     <li class="summary-row"><span class="summary-code tone-gold">XXL</span><span class="summary-name">超大号</span><span class="summary-rate">¥<b data-sum-rate="pieceRateXXL">12.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateXXL">72.00</b></span></li>
-                                    <li class="summary-sep" aria-hidden="true"><span>进阶 / 大师新增箱型</span></li>
+                                    <li class="summary-sep" aria-hidden="true"><span>进阶班新增箱型 · 4 档</span></li>
                                     <li class="summary-row"><span class="summary-code tone-cyan">BAG</span><span class="summary-name">软包</span><span class="summary-rate">¥<b data-sum-rate="pieceRateBAG">4.50</b></span><span class="summary-full">¥<b data-sum-full="pieceRateBAG">27.00</b></span></li>
                                     <li class="summary-row"><span class="summary-code tone-amber">DOC</span><span class="summary-name">文件封</span><span class="summary-rate">¥<b data-sum-rate="pieceRateDOC">5.50</b></span><span class="summary-full">¥<b data-sum-full="pieceRateDOC">33.00</b></span></li>
-                                    <li class="summary-row"><span class="summary-code is-code-long tone-gold">CRATE</span><span class="summary-name">加固木箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateCRATE">14.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateCRATE">84.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-cyan">COOL</span><span class="summary-name">冷链保温箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateCOOL">11.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateCOOL">66.00</b></span></li>
                                     <li class="summary-row"><span class="summary-code is-code-long tone-red">MEGA</span><span class="summary-name">巨无霸托盘箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateMEGA">16.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateMEGA">96.00</b></span></li>
+                                    <li class="summary-sep" aria-hidden="true"><span>大师班新增箱型 · 4 档</span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-gold">CRATE</span><span class="summary-name">加固木箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateCRATE">14.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateCRATE">84.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-red">HAZ</span><span class="summary-name">危品专用箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateHAZ">13.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateHAZ">78.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code is-code-long tone-pink">GIFT</span><span class="summary-name">礼品礼盒</span><span class="summary-rate">¥<b data-sum-rate="pieceRateGIFT">10.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateGIFT">60.00</b></span></li>
+                                    <li class="summary-row"><span class="summary-code tone-violet">LUX</span><span class="summary-name">贵重品保险箱</span><span class="summary-rate">¥<b data-sum-rate="pieceRateLUX">15.00</b></span><span class="summary-full">¥<b data-sum-full="pieceRateLUX">90.00</b></span></li>
                                 </ul>
                                 <p class="summary-legend"><i class="bi bi-calculator" aria-hidden="true"></i> 满额 = 单价 × 基础班每局订单数，未计违规扣款；进阶班 / 大师班每局分别 +2 / +4 单，扣款按 ×1.25 / ×1.5 放大；实际按完成订单的箱型逐单计件。</p>
                             </div>
                             <div class="summary-avg">
                                 <div class="summary-avg-copy">
-                                    <span class="summary-avg-label">十种箱型平均计件</span>
-                                    <span class="summary-avg-sub">等权平均 · 10 档每单平均计件参考</span>
+                                    <span class="summary-avg-label">十六种箱型平均计件</span>
+                                    <span class="summary-avg-sub">等权平均 · 16 档每单平均计件参考</span>
                                 </div>
-                                <span class="summary-avg-num">¥<b id="summaryAvg">8.35</b><small>/ 件</small></span>
+                                <span class="summary-avg-num">¥<b id="summaryAvg">8.91</b><small>/ 件</small></span>
                             </div>
                             <div class="summary-mini-grid">
                                 <div class="summary-mini"><span>每局订单数（三档）</span><b><span data-diff-orders="basic">6</span> / <span data-diff-orders="advanced">8</span> / <span data-diff-orders="master">10</span> 单</b></div>
@@ -537,18 +642,39 @@
                                 </div>
                                 <span class="side-tag side-tag-amber" id="calcSourceTag"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span id="calcSourceText">实时试算</span></span>
                             </header>
-                            <div class="calc-tiers" role="group" aria-label="选择试算箱型">
-                                <button type="button" class="calc-tier" data-calc-tier="XS" aria-pressed="false">XS</button>
-                                <button type="button" class="calc-tier" data-calc-tier="S" aria-pressed="false">S</button>
-                                <button type="button" class="calc-tier is-active" data-calc-tier="M" aria-pressed="true">M</button>
-                                <button type="button" class="calc-tier" data-calc-tier="L" aria-pressed="false">L</button>
-                <button type="button" class="calc-tier" data-calc-tier="XL" aria-pressed="false">XL</button>
-                <button type="button" class="calc-tier" data-calc-tier="XXL" aria-pressed="false">XXL</button>
-                <button type="button" class="calc-tier" data-calc-tier="BAG" aria-pressed="false" title="软包 MAILER · 进阶班">BAG</button>
-                <button type="button" class="calc-tier" data-calc-tier="DOC" aria-pressed="false" title="文件封 DOCUMENT MAILER · 大师班">DOC</button>
-                <button type="button" class="calc-tier" data-calc-tier="CRATE" aria-pressed="false" title="加固木箱 WOODEN CRATE · 大师班">CRATE</button>
-                <button type="button" class="calc-tier" data-calc-tier="MEGA" aria-pressed="false" title="巨无霸托盘箱 MEGA PALLET · 进阶班">MEGA</button>
-              </div>
+                                                        <div class="calc-tier-groups" role="group" aria-label="选择试算箱型">
+                                    <div class="calc-tier-group">
+                                        <span class="calc-tier-cap"><i class="bi bi-flag" aria-hidden="true"></i>基础班 <small>8 档</small></span>
+                                        <div class="calc-tiers">
+                                        <button type="button" class="calc-tier" data-calc-tier="XS" aria-pressed="false" title="迷你号 MINI · 基础班">XS</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="S" aria-pressed="false" title="小号 SMALL · 基础班">S</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="PADDED" aria-pressed="false" title="气泡信封 PADDED MAILER · 基础班">PADDED</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="TUBE" aria-pressed="false" title="圆筒 POSTAL TUBE · 基础班">TUBE</button>
+                                        <button type="button" class="calc-tier is-active" data-calc-tier="M" aria-pressed="true" title="中号 MEDIUM · 基础班">M</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="L" aria-pressed="false" title="大号 LARGE · 基础班">L</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="XL" aria-pressed="false" title="加大号 EXTRA LARGE · 基础班">XL</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="XXL" aria-pressed="false" title="超大号 JUMBO · 基础班">XXL</button>
+                                        </div>
+                                    </div>
+                                    <div class="calc-tier-group">
+                                        <span class="calc-tier-cap"><i class="bi bi-unlock" aria-hidden="true"></i>进阶班新增 <small>4 档</small></span>
+                                        <div class="calc-tiers">
+                                        <button type="button" class="calc-tier" data-calc-tier="BAG" aria-pressed="false" title="软包 MAILER · 进阶班">BAG</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="DOC" aria-pressed="false" title="文件封 DOCUMENT MAILER · 进阶班">DOC</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="COOL" aria-pressed="false" title="冷链保温箱 COOL CHAIN BOX · 进阶班">COOL</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="MEGA" aria-pressed="false" title="巨无霸托盘箱 MEGA PALLET · 进阶班">MEGA</button>
+                                        </div>
+                                    </div>
+                                    <div class="calc-tier-group">
+                                        <span class="calc-tier-cap"><i class="bi bi-gem" aria-hidden="true"></i>大师班新增 <small>4 档</small></span>
+                                        <div class="calc-tiers">
+                                        <button type="button" class="calc-tier" data-calc-tier="CRATE" aria-pressed="false" title="加固木箱 WOODEN CRATE · 大师班">CRATE</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="HAZ" aria-pressed="false" title="危品专用箱 HAZMAT BOX · 大师班">HAZ</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="GIFT" aria-pressed="false" title="礼品礼盒 GIFT BOX · 大师班">GIFT</button>
+                                        <button type="button" class="calc-tier" data-calc-tier="LUX" aria-pressed="false" title="贵重品保险箱 LUXURY VAULT · 大师班">LUX</button>
+                                        </div>
+                                    </div>
+                            </div>
                             <div class="calc-diffs" role="group" aria-label="选择试算难度">
                                 <button type="button" class="calc-diff is-active" data-calc-diff="basic" aria-pressed="true"><i class="bi bi-flag" aria-hidden="true"></i><span>基础班</span><small>×1.0</small></button>
                                 <button type="button" class="calc-diff" data-calc-diff="advanced" aria-pressed="false"><i class="bi bi-unlock" aria-hidden="true"></i><span>进阶班</span><small>×1.25</small></button>
@@ -594,12 +720,12 @@
                             <div class="diff-card-title"><b id="diffBasicTitle">基础班</b><span>FOUNDATION · 入门带教</span></div>
                             <span class="diff-coef">×1.0</span>
                         </header>
-                        <p class="diff-tagline">推荐箱型带教，先把接单、判箱、贴标、数字确认的完整链路走顺。</p>
+                        <p class="diff-tagline">推荐箱型带教，新增气泡信封与圆筒；先把接单、判箱、贴标、数字确认的完整链路走顺。</p>
                         <dl class="diff-facts">
                             <div><dt>每局订单</dt><dd><b><span data-diff-orders="basic">6</span> 单</b><small>基础设置 +0</small></dd></div>
                             <div><dt>数字字段</dt><dd><b>最多 2 项</b><small>系统标出推荐箱型</small></dd></div>
                             <div><dt>扣款系数</dt><dd><b>×1.0</b><small>按基础值</small></dd></div>
-                            <div><dt>物料规模</dt><dd><b>6 箱型 · 8 标签 · 10 数字</b><small>共 24 码</small></dd></div>
+                            <div><dt>物料规模</dt><dd><b>8 箱型 · 10 标签 · 10 数字</b><small>共 28 码</small></dd></div>
                         </dl>
                         <p class="diff-example"><span>示例 · 扫错规格</span><b data-diff-example="basic">¥2.00 × 1.0 = ¥2.00</b></p>
                     </article>
@@ -609,12 +735,12 @@
                             <div class="diff-card-title"><b id="diffAdvTitle">进阶班</b><span>ADVANCED · 自主判箱</span></div>
                             <span class="diff-coef">×1.25</span>
                         </header>
-                        <p class="diff-tagline">推荐箱型下线，按尺寸与限重自主判箱；新增 BAG 软包、MEGA 巨无霸托盘箱与 4 类标签。</p>
+                        <p class="diff-tagline">推荐箱型下线，按尺寸、限重与包装处理类型自主判箱；新增 BAG 软包、DOC 文件封、COOL 冷链保温箱、MEGA 巨无霸托盘箱，以及 6 类新标签。</p>
                         <dl class="diff-facts">
                             <div><dt>每局订单</dt><dd><b><span data-diff-orders="advanced">8</span> 单</b><small>基础 +2 单</small></dd></div>
                             <div><dt>数字字段</dt><dd><b>最多 3 项</b><small>自主判箱 · 更多物料</small></dd></div>
                             <div><dt>扣款系数</dt><dd><b>×1.25</b><small>基础扣款 ×1.25</small></dd></div>
-                            <div><dt>物料规模</dt><dd><b>8 箱型 · 12 标签 · 10 数字</b><small>共 30 码</small></dd></div>
+                            <div><dt>物料规模</dt><dd><b>12 箱型 · 16 标签 · 10 数字</b><small>共 38 码</small></dd></div>
                         </dl>
                         <p class="diff-example"><span>示例 · 扫错规格</span><b data-diff-example="advanced">¥2.00 × 1.25 = ¥2.50</b></p>
                     </article>
@@ -624,12 +750,12 @@
                             <div class="diff-card-title"><b id="diffMasterTitle">大师班</b><span>MASTER · 盲判多码</span></div>
                             <span class="diff-coef">×1.5</span>
                         </header>
-                        <p class="diff-tagline">再加 DOC 文件封、CRATE 加固木箱，最多 4 项数字与更长确认码，一局十单、每一步都要稳。</p>
+                        <p class="diff-tagline">在自主判箱之上再加 CRATE 加固木箱、HAZ 危品专用箱、GIFT 礼品礼盒与 LUX 贵重品保险箱；最多 4 项数字与三位确认码，一局十单、每一步都要稳。</p>
                         <dl class="diff-facts">
                             <div><dt>每局订单</dt><dd><b><span data-diff-orders="master">10</span> 单</b><small>基础 +4 单</small></dd></div>
                             <div><dt>数字字段</dt><dd><b>最多 4 项</b><small>盲判多码 · 长串确认</small></dd></div>
                             <div><dt>扣款系数</dt><dd><b>×1.5</b><small>基础扣款 ×1.5</small></dd></div>
-                            <div><dt>物料规模</dt><dd><b>10 箱型 · 16 标签 · 10 数字</b><small>共 36 码</small></dd></div>
+                            <div><dt>物料规模</dt><dd><b>16 箱型 · 24 标签 · 10 数字</b><small>共 50 码</small></dd></div>
                         </dl>
                         <p class="diff-example"><span>示例 · 扫错规格</span><b data-diff-example="master">¥2.00 × 1.5 = ¥3.00</b></p>
                     </article>
@@ -648,7 +774,7 @@
                     </div>
                 </div>
                 <ol class="effect-steps">
-                    <li><span class="effect-step-no">01</span><div><b>保存配置</b><span>前端校验通过后整体提交 16 项字段</span></div></li>
+                    <li><span class="effect-step-no">01</span><div><b>保存配置</b><span>前端校验通过后整体提交 22 项字段</span></div></li>
                     <li><span class="effect-step-no">02</span><div><b>下一局开局</b><span>读取最新计件、扣款系数与三档订单数</span></div></li>
                     <li><span class="effect-step-no">03</span><div><b>按新标准结算</b><span>玩家侧费率页同步展示最新标准</span></div></li>
                 </ol>
@@ -665,7 +791,7 @@
                 <span class="brand-mark footer-mark" aria-hidden="true">PF</span>
                 <div class="footer-brand-text">
                     <strong>AURORA PACKFLOW <small>· OPS CONSOLE</small></strong>
-                    <span>规则配置 v3 · 仅管理员可访问 · 金额单位为人民币元（¥）</span>
+                    <span>规则配置 v4 · 16 档箱型 · 仅管理员可访问 · 金额单位为人民币元（¥）</span>
                 </div>
             </div>
             <nav class="footer-links" aria-label="页脚导航">
@@ -684,9 +810,9 @@
             <span class="modal-ic" aria-hidden="true"><i class="bi bi-arrow-counterclockwise"></i></span>
             <span class="modal-eyebrow">RESET TO DEFAULTS</span>
             <h2 class="modal-title" id="resetTitle">恢复默认计费规则？</h2>
-            <p class="modal-text" id="resetDesc">这会把 10 项计件单价、5 项违规扣款基础金额与基础班每局订单数全部恢复为系统默认标准，并<strong>立即保存、对下一局生效</strong>。</p>
+            <p class="modal-text" id="resetDesc">这会把 16 项计件单价、5 项违规扣款基础金额与基础班每局订单数全部恢复为系统默认标准，并<strong>立即保存、对下一局生效</strong>。</p>
             <dl class="modal-detail">
-                <div><dt>计件单价（元 / 件）</dt><dd>基础六档 ¥4.00 / 5.00 / 6.00 / 7.50 / 9.00 / 12.00；新增四档 BAG ¥4.50 · DOC ¥5.50 · CRATE ¥14.00 · MEGA ¥16.00</dd></div>
+                <div><dt>计件单价（元 / 件）</dt><dd>基础班 8 档：XS ¥4.00 · S ¥5.00 · PADDED ¥4.80 · TUBE ¥5.20 · M ¥6.00 · L ¥7.50 · XL ¥9.00 · XXL ¥12.00；进阶班新增：BAG ¥4.50 · DOC ¥5.50 · COOL ¥11.00 · MEGA ¥16.00；大师班新增：CRATE ¥14.00 · HAZ ¥13.00 · GIFT ¥10.00 · LUX ¥15.00</dd></div>
                 <div><dt>违规扣款（元 / 次）</dt><dd>基础值 ¥1.00 / 2.00 / 1.50 / 2.00 / 1.00</dd></div>
                 <div><dt>基础班每局订单数</dt><dd>6 单（进阶班 8 单 / 大师班 10 单）</dd></div>
                 <div><dt>难度系数</dt><dd>基础 ×1.0 · 进阶 ×1.25 · 大师 ×1.5（固定规则，不在重置范围）</dd></div>

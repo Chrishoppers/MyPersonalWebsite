@@ -75,6 +75,7 @@
                             <span class="pulse-dot"></span>
                             开局后生成扫码端连接二维码 · 自动接取 <b id="heroOrderCount">6</b> 张订单 · 全部完成后结算
                             <span class="hero-diff-note" id="heroDiffNote">当前难度：基础班 · 系统推荐箱型</span>
+                            <span class="hero-ai-badge" id="heroAiBadge"><i class="bi bi-cpu"></i> AI 调度 · 实时事件</span>
                         </div>
                         <div id="resumeSlot"></div>
                         <div class="hero-metrics reveal" style="--i:5">
@@ -87,6 +88,11 @@
                                 <span class="metric-label">累计净收入</span>
                                 <span class="metric-value" id="heroTotalNet">¥0.00</span>
                                 <span class="metric-sub" id="heroRoundsSub">还没有完成的对局</span>
+                            </div>
+                            <div class="hm hm-event">
+                                <span class="metric-label">累计事件奖励</span>
+                                <span class="metric-value" id="heroEventBonus">+¥0.00</span>
+                                <span class="metric-sub" id="heroEventSub">尚未触发 AI 突发任务</span>
                             </div>
                             <div class="hm">
                                 <span class="metric-label">最佳评级</span>
@@ -150,9 +156,16 @@
                             <div class="eyebrow">CHOOSE YOUR SHIFT · 选择难度</div>
                             <h2 class="section-title">三种班次，<em>由浅入深。</em></h2>
                         </div>
-                        <p class="section-desc">基础班有系统推荐箱型；进阶班与大师班要自己看尺寸、称重量判箱，<br />箱型、标签、数字项与扣款倍率也随难度升级。</p>
+                        <p class="section-desc">基础班有系统推荐箱型；进阶班与大师班要自己看尺寸、称重量判箱，<br />箱型、标签、数字项与扣款倍率随难度升级；AI 调度还会在班次中下发突发任务。</p>
                     </div>
                     <div class="difficulty-grid" id="difficultyCards" role="group" aria-label="选择班次难度"></div>
+                    <div class="material-mode" id="materialModeSection">
+                        <div class="mm-head">
+                            <span class="mm-eyebrow"><i class="bi bi-boxes"></i> MATERIAL MODE · 物料模式</span>
+                            <span class="mm-hint" id="materialModeHint">数字物料：显示端展示全部条码，扫码端直接扫屏。</span>
+                        </div>
+                        <div class="mm-options" id="materialModeOptions" role="group" aria-label="选择物料模式"></div>
+                    </div>
                     <div class="diff-summary" id="difficultySummary" aria-live="polite"></div>
                 </section>
 
@@ -177,15 +190,15 @@
                             <span class="flow-no">02</span>
                             <div class="flow-icon amber"><i class="bi bi-receipt-cutoff"></i></div>
                             <h3>自动接单</h3>
-                            <p>系统自动接取包装订单与快递单，列表逐项展示；每条订单右侧横向对应唯一条形码，扫码即可接单。</p>
+                            <p>系统自动接取包装订单与快递单；每条订单右侧横向对应唯一条形码，扫码即可接单。实体物料模式下不显示条码，改用打印的订单条码页。</p>
                             <span class="flow-tag">订单滑入 · 条码高亮</span>
                         </article>
                         <article class="flow-card reveal" style="--i:2">
                             <span class="flow-no">03</span>
                             <div class="flow-icon mint"><i class="bi bi-box-seam"></i></div>
                             <h3>判规格 · 贴标签</h3>
-                            <p>基础班按系统推荐扫描箱型条码；进阶班、大师班要自主判箱。再依次扫描所需标签，错规格、错标签、错订单都会触发扣款。</p>
-                            <span class="flow-tag">包装展开 · 标签飞入</span>
+                            <p>基础班按系统推荐扫描箱型条码；进阶班、大师班要自主判箱。再依次扫描标签（含临时新规加贴），错规格、错标签、错订单都会触发扣款。</p>
+                            <span class="flow-tag">AI 调度 · 加急件 / 临时新规 / VIP 巡检</span>
                         </article>
                         <article class="flow-card reveal" style="--i:3">
                             <span class="flow-no">04</span>
@@ -362,6 +375,7 @@
                             <a class="panel mini-rule link" href="/PackSort/Print" target="_blank" rel="noopener"><span>物料</span><b id="lobbyMaterialCount">24 张</b><small id="lobbyMaterialSub">规格 6 · 标签 8 · 数字 10 <i class="bi bi-arrow-right"></i></small></a>
                         </div>
                         <div class="lobby-footer-actions">
+                            <a class="btn btn-ghost btn-sm" id="btnLobbyOrderSheet" target="_blank" rel="noopener" hidden><i class="bi bi-printer"></i> 打印订单条码页</a>
                             <button class="link-btn" id="btnLobbyBack" type="button"><i class="bi bi-arrow-left"></i> 返回大厅</button>
                             <button class="link-btn danger" id="btnLobbyAbandon" type="button"><i class="bi bi-x-circle"></i> 放弃本局并返回</button>
                         </div>
@@ -376,6 +390,8 @@
                         <div class="shift-title">
                             <span class="live-tag"><span class="live-dot"></span> LIVE</span>
                             <span class="diff-badge" id="shiftDiffBadge" data-diff="basic"><i class="bi bi-stars"></i> 基础班 · FOUNDATION</span>
+                            <span class="ai-badge" id="shiftAiBadge"><i class="bi bi-cpu"></i><span class="ai-badge-k">AI 调度</span><b id="shiftAiMode">稳健调度 ×1.00</b></span>
+                            <span class="mode-badge" id="shiftModeBadge"><i class="bi bi-phone"></i><span id="shiftModeText">数字物料</span></span>
                             <span class="shift-station">工位 A-07</span>
                             <span class="dot-sep">·</span>
                             <span id="onlineText" class="shift-online">扫码端在线</span>
@@ -386,6 +402,7 @@
                         <div class="sstat"><span>已用时</span><b class="mono" id="statTimer">00:00</b></div>
                         <div class="sstat"><span>完成进度</span><b class="mono" id="statProgress">0 / 6</b></div>
                         <div class="sstat earn"><span>计件</span><b class="mono" id="statEarned">+¥0.00</b></div>
+                        <div class="sstat event"><span>事件奖励</span><b class="mono" id="statEventBonus">+¥0.00</b></div>
                         <div class="sstat deduct"><span>扣款</span><b class="mono" id="statDeducted">−¥0.00</b></div>
                         <div class="sstat net"><span>净收入</span><b class="mono" id="statNet">¥0.00</b></div>
                     </div>
@@ -416,6 +433,7 @@
                         </div>
                         <div class="panel guide-panel" id="guidePanel"></div>
                         <div class="rail-actions">
+                            <a class="rail-link sheet-link" id="railOrderSheet" target="_blank" rel="noopener" hidden><i class="bi bi-printer"></i> 打印订单条码页</a>
                             <a class="rail-link" href="/PackSort/Print" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 物料打印中心</a>
                             <button class="rail-link" id="btnPlayDemo" type="button"><i class="bi bi-phone"></i> 本机双端演练</button>
                             <button class="rail-link danger" id="btnPlayAbandon" type="button"><i class="bi bi-door-closed"></i> 结束本局</button>
@@ -462,6 +480,10 @@
                                     <span>计件收入 <small id="finishOrderCount">0 单</small></span>
                                     <b class="mono mint" id="finishEarned">+¥0.00</b>
                                 </div>
+                                <div class="fm-item fm-event" id="finishEventRow">
+                                    <span>事件奖励 <small id="finishEventCount">0 波</small></span>
+                                    <b class="mono gold" id="finishEventBonus">+¥0.00</b>
+                                </div>
                                 <div class="fm-item">
                                     <span>违规扣款 <small id="finishDeductCount">0 次</small></span>
                                     <b class="mono red" id="finishDeduction">−¥0.00</b>
@@ -477,6 +499,7 @@
                                 <div><span>准确率</span><b class="mono" id="finishAccuracy">100%</b></div>
                                 <div><span>计件订单</span><b class="mono" id="finishOrderKpi">0 / 0</b></div>
                                 <div><span>共计件</span><b class="mono" id="finishPieceKpi">¥0.00</b></div>
+                                <div><span>事件奖励</span><b class="mono" id="finishEventKpi">+¥0.00</b></div>
                             </div>
                         </div>
                     </div>
@@ -494,7 +517,7 @@
                         <div class="panel finish-ledger reveal" style="--i:5">
                             <div class="panel-head">
                                 <div>
-                                    <span class="panel-eyebrow">LEDGER · 扣款与计件流水</span>
+                                    <span class="panel-eyebrow">LEDGER · 扣款、事件与计件流水</span>
                                     <h3>账目明细</h3>
                                 </div>
                             </div>
@@ -503,6 +526,7 @@
                     </div>
                     <div class="finish-actions reveal" style="--i:6">
                         <button class="btn btn-primary btn-lg" id="btnPlayAgain" type="button"><i class="bi bi-arrow-repeat"></i> 再来一班</button>
+                        <a class="btn btn-ghost btn-lg" id="btnFinishOrderSheet" target="_blank" rel="noopener" hidden><i class="bi bi-printer"></i> 打印订单条码页</a>
                         <a class="btn btn-ghost btn-lg" href="/PackSort/Print" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 打印物料</a>
                         <button class="btn btn-ghost btn-lg" id="btnFinishHome" type="button"><i class="bi bi-house"></i> 返回大厅</button>
                     </div>

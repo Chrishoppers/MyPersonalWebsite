@@ -14,10 +14,11 @@
     reset: '/PackSort/api/settings/reset'
   };
 
-  /* 与后端 PackSortSettingsUpdateRequest 字段保持一致（10 档计件 + 5 扣款 + 基础班订单数 = 16 项） */
+  /* 与后端 PackSortSettingsUpdateRequest 字段保持一致（16 档计件 + 5 扣款 + 基础班订单数 = 22 项，缺一不可） */
   var RATE_KEYS = [
-    'pieceRateXS', 'pieceRateS', 'pieceRateM', 'pieceRateL', 'pieceRateXL', 'pieceRateXXL',
-    'pieceRateBAG', 'pieceRateDOC', 'pieceRateCRATE', 'pieceRateMEGA'
+    'pieceRateXS', 'pieceRateS', 'pieceRatePADDED', 'pieceRateTUBE', 'pieceRateM', 'pieceRateL', 'pieceRateXL', 'pieceRateXXL',
+    'pieceRateBAG', 'pieceRateDOC', 'pieceRateCOOL', 'pieceRateMEGA',
+    'pieceRateCRATE', 'pieceRateHAZ', 'pieceRateGIFT', 'pieceRateLUX'
   ];
   var PENALTY_KEYS = ['penaltyWrongCode', 'penaltyWrongSpec', 'penaltyWrongLabel', 'penaltyWrongOrder', 'penaltyWrongQty'];
   var ALL_KEYS = RATE_KEYS.concat(PENALTY_KEYS);
@@ -25,14 +26,20 @@
   var RATE_META = {
     pieceRateXS: { code: 'XS', name: '迷你号' },
     pieceRateS: { code: 'S', name: '小号' },
+    pieceRatePADDED: { code: 'PADDED', name: '气泡信封' },
+    pieceRateTUBE: { code: 'TUBE', name: '圆筒' },
     pieceRateM: { code: 'M', name: '中号' },
     pieceRateL: { code: 'L', name: '大号' },
     pieceRateXL: { code: 'XL', name: '加大号' },
     pieceRateXXL: { code: 'XXL', name: '超大号' },
     pieceRateBAG: { code: 'BAG', name: '软包' },
     pieceRateDOC: { code: 'DOC', name: '文件封' },
+    pieceRateCOOL: { code: 'COOL', name: '冷链保温箱' },
+    pieceRateMEGA: { code: 'MEGA', name: '巨无霸托盘箱' },
     pieceRateCRATE: { code: 'CRATE', name: '加固木箱' },
-    pieceRateMEGA: { code: 'MEGA', name: '巨无霸托盘箱' }
+    pieceRateHAZ: { code: 'HAZ', name: '危品专用箱' },
+    pieceRateGIFT: { code: 'GIFT', name: '礼品礼盒' },
+    pieceRateLUX: { code: 'LUX', name: '贵重品保险箱' }
   };
 
   /* 三档难度规则（与后端 PackSortCatalog.Difficulties 对应；仅用于说明与速算，不提交） */
@@ -54,14 +61,20 @@
   var DEFAULTS = {
     pieceRateXS: 4,
     pieceRateS: 5,
+    pieceRatePADDED: 4.8,
+    pieceRateTUBE: 5.2,
     pieceRateM: 6,
     pieceRateL: 7.5,
     pieceRateXL: 9,
     pieceRateXXL: 12,
     pieceRateBAG: 4.5,
     pieceRateDOC: 5.5,
-    pieceRateCRATE: 14,
+    pieceRateCOOL: 11,
     pieceRateMEGA: 16,
+    pieceRateCRATE: 14,
+    pieceRateHAZ: 13,
+    pieceRateGIFT: 10,
+    pieceRateLUX: 15,
     penaltyWrongCode: 1,
     penaltyWrongSpec: 2,
     penaltyWrongLabel: 1.5,
@@ -472,13 +485,15 @@
     var penalty = round2HalfEven(wrongSpec * calcDiff.coef);
     var net = round2(gross - penalty);
 
+    var coefText = calcDiff.coef === 1 ? '1.0' : String(calcDiff.coef);
+
     setText('calcOrders', String(calcOrders));
     setText('calcTierName', meta.name + ' ' + meta.code);
-    setText('calcDiffTag', calcDiff.name + ' ×' + calcDiff.coef);
+    setText('calcDiffTag', calcDiff.name + ' ×' + coefText);
     setText('calcGross', fmt(gross));
     setText('calcFormula', '¥' + fmt(rate) + ' / 件 × ' + calcOrders + ' 单 = ¥' + fmt(gross) + '（' + calcDiff.name + '每局 ' + calcOrders + ' 单）');
     setText('calcPenalty', fmt(penalty));
-    setText('calcPenaltyFormula', '基础扣款 ¥' + fmt(wrongSpec) + ' × ' + calcDiff.coef + ' = ¥' + fmt(penalty));
+    setText('calcPenaltyFormula', '基础扣款 ¥' + fmt(wrongSpec) + ' × ' + coefText + ' = ¥' + fmt(penalty));
     setText('calcNet', fmt(net));
 
     var netEl = $('calcNet');

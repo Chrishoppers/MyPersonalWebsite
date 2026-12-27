@@ -28,10 +28,14 @@
     label_ok: AUDIO_BASE + 'label_ok.wav',
     order_complete: AUDIO_BASE + 'order_complete.wav',
     settlement: AUDIO_BASE + 'settlement.wav',
+    event_alert: AUDIO_BASE + 'event_alert.wav',
+    event_bonus: AUDIO_BASE + 'event_bonus.wav',
+    event_fail: AUDIO_BASE + 'event_fail.wav',
   };
   const SOUND_VOLUME = {
     click: 0.42, connect: 0.8, scan_ok: 0.78, scan_error: 0.8,
     deduction: 0.88, label_ok: 0.74, order_complete: 0.9, settlement: 0.9,
+    event_alert: 0.62, event_bonus: 0.82, event_fail: 0.52,
   };
 
   const VIEW_IDS = {
@@ -42,7 +46,7 @@
     abandoned: 'viewAbandoned',
   };
 
-  const TONES = new Set(['amber', 'blue', 'mint', 'green', 'red', 'violet', 'cyan', 'pink', 'gold']);
+  const TONES = new Set(['amber', 'blue', 'mint', 'green', 'red', 'violet', 'cyan', 'pink', 'gold', 'orange', 'purple', 'teal']);
   const FB_ICONS = {
     success: 'bi-check-lg',
     error: 'bi-exclamation-triangle-fill',
@@ -86,7 +90,35 @@
     deducted: '扣款提示',
     settled: '本班次结算完成',
     abandoned: '本局已结束',
+    event_alert: 'AI 突发事件已触发',
+    event_bonus: 'AI 事件奖励已发放',
+    event_fail: 'AI 事件未达成',
   };
+
+  /* AI 突发事件类型（显示兜底；tone/icon/title 均优先取服务端下发值）。 */
+  const INCIDENT_KINDS = {
+    rush: { label: '加急件', icon: 'bi-stopwatch', tone: 'red' },
+    audit: { label: 'VIP 巡检', icon: 'bi-shield-check', tone: 'violet' },
+    bulletin: { label: '临时新规', icon: 'bi-megaphone', tone: 'amber' },
+  };
+  function incidentKind(type) {
+    return INCIDENT_KINDS[String(type || '').toLowerCase()] || { label: '突发事件', icon: 'bi-broadcast', tone: 'amber' };
+  }
+  function pad2(n) {
+    const v = Math.max(0, Math.round(Number(n) || 0));
+    return String(v).padStart(2, '0');
+  }
+  // 真实后端的 incident DTO 不一定带 orderSeq：优先取字段，其次按 orderId 回查 state.orders，最后退化为 0。
+  function incidentOrderSeq(inc, state) {
+    if (!inc) return 0;
+    if (inc.orderSeq != null && !isNaN(Number(inc.orderSeq))) return Number(inc.orderSeq);
+    const orders = (state && Array.isArray(state.orders)) ? state.orders : [];
+    const hit = orders.find((o) => o && ((inc.orderId && o.id === inc.orderId) || (inc.orderNo && o.orderNo === inc.orderNo) || (inc.orderName && o.name === inc.orderName)));
+    if (hit && hit.seq != null && !isNaN(Number(hit.seq))) return Number(hit.seq);
+    if (inc.seq != null && !isNaN(Number(inc.seq))) return Number(inc.seq);
+    const m = /(\d+)\s*$/.exec(String(inc.orderNo || ''));
+    return m ? Number(m[1]) : 0;
+  }
 
   /* ------------------------------ DOM 缓存 ------------------------------ */
   const D = {};
@@ -100,6 +132,12 @@
     'waitTitle', 'waitRoom',
     'jobShell', 'hudLive', 'hudStationTitle', 'hudRoom', 'hudCompleted', 'hudTotal',
     'hudNet', 'hudDeduct', 'hudTime', 'hudProgress', 'hudBar', 'hudDiff', 'hudDiffText',
+    'aiStrip', 'aiMode', 'aiClean', 'aiCleanText', 'aiEvents', 'aiEventsText', 'aiMeter',
+    'aiMeterFill', 'aiIntensity', 'aiNext',
+    'incidentCard', 'incidentIcon', 'incidentKind', 'incidentTitle', 'incidentBonus',
+    'incidentMsg', 'incidentOrder', 'incidentOrderText', 'incidentExtra', 'incidentExtraName',
+    'incidentAudit', 'incidentIntense', 'incidentIntenseText', 'incidentTimerRow',
+    'incidentTimerHint', 'incidentTimer', 'incidentTimerFill',
     'orderCard', 'stagePanel', 'stageSteps', 'stageCount', 'stageIcon', 'stageKicker',
     'stageTag', 'stageTitle', 'stageDesc',
     'numericCard', 'numericTitle', 'numericKind', 'numericLead', 'numericFields',
@@ -109,16 +147,21 @@
     'jobCamLive', 'jobCamState', 'jobViewfinder', 'jobVideo', 'jobCamOverlay',
     'jobCamSwitch', 'jobCamStop',
     'manualForm', 'manualInput', 'manualClear', 'manualSend',
+    'manualModeChip', 'manualHintText',
     'legendCard', 'legendSpecCount', 'legendLabelCount', 'legendSpecCol', 'legendLabelCol',
     'legendSpecs', 'legendLabels',
+    'incidentHistory', 'incidentHistoryCount', 'incidentHistoryList',
     'feedbackWrap', 'feedbackBar', 'fbIcon', 'fbTitle', 'fbAmount', 'fbClose', 'fbMsg',
     'fbExtra', 'fbRetry', 'fbReconnect', 'fbTimer',
     'finishConfetti', 'finishCard', 'finishGrade', 'finishBadgeText', 'finishTitle',
     'finishSub', 'finishStars', 'finishNet', 'finishEarned', 'finishDeducted',
+    'finishEventBonus', 'finishEvents', 'finishEventSummary', 'finishIncidents',
     'finishOrders', 'finishAccuracy', 'finishPenalties', 'finishTime', 'btnFinishReconnect',
     'abandonedTitle', 'abandonedText', 'btnAbandonedReconnect',
     'completeOverlay', 'completeAmount', 'completeName', 'completeNext',
     'hintToast', 'hintIcon', 'hintText',
+    'eventToast', 'eventToastIcon', 'eventToastKicker', 'eventToastTitle', 'eventToastMsg',
+    'eventToastAmount', 'eventToastClose', 'eventToastTimer', 'miniConfetti',
     'joinOverlay', 'joinSpinner', 'joinCheck', 'joinOverlayTitle', 'joinOverlaySub', 'joinBarFill',
   ];
 
@@ -156,6 +199,13 @@
     orderSig: '',
     stageSig: '',
     legendSig: '',
+    incidentSig: '',
+    incident: null,
+    incidentTickTimer: null,
+    eventToastQueue: [],
+    eventToastActive: null,
+    eventToastTimer: null,
+    miniConfettiTimer: null,
     activeOrderId: null,
     completingOrderId: null,
     recentRawAt: new Map(),
@@ -370,6 +420,12 @@
   function playSoundNow(name) {
     if (S.muted || !SOUND_URLS[name]) return;
     try {
+      const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+      if (!Array.isArray(b.sounds)) b.sounds = [];
+      b.sounds.push({ name, at: Date.now() });
+      if (b.sounds.length > 80) b.sounds.splice(0, b.sounds.length - 80);
+    } catch (e) { /* diagnostic hook only */ }
+    try {
       const a = new Audio(SOUND_URLS[name]);
       a.volume = SOUND_VOLUME[name] != null ? SOUND_VOLUME[name] : 0.75;
       const pr = a.play();
@@ -466,6 +522,12 @@
     D.fbRetry.disabled = false;
     D.fbRetry.innerHTML = '<i class="bi bi-arrow-clockwise" aria-hidden="true"></i> 重试';
     S.fbVisible = true;
+    try {
+      const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+      if (!Array.isArray(b.fbs)) b.fbs = [];
+      b.fbs.push({ tone, title: D.fbTitle.textContent, amount: D.fbAmount.hidden ? '' : D.fbAmount.textContent, message: D.fbMsg.textContent, at: Date.now() });
+      if (b.fbs.length > 60) b.fbs.splice(0, b.fbs.length - 60);
+    } catch (e) { /* diagnostic hook only */ }
     D.fbTimer.classList.remove('is-running');
     const dur = Number(opt.duration) || 0;
     if (dur > 0) {
@@ -495,6 +557,12 @@
     D.completeName.textContent = sanitizeText(opt && opt.name ? opt.name : '包装完成，计件收入已入账');
     D.completeNext.textContent = sanitizeText(opt && opt.next ? opt.next : '正在进入下一单…');
     D.completeOverlay.hidden = false;
+    try {
+      const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+      if (!Array.isArray(b.completes)) b.completes = [];
+      b.completes.push({ amount, name: D.completeName.textContent, next: D.completeNext.textContent, at: Date.now() });
+      if (b.completes.length > 30) b.completes.splice(0, b.completes.length - 30);
+    } catch (e) { /* diagnostic hook only */ }
     const card = D.completeOverlay.querySelector('.complete-card');
     if (card) {
       card.style.animation = 'none';
@@ -508,6 +576,108 @@
     clearTimeout(S.completeTimer);
     S.completeTimer = null;
     if (D.completeOverlay) D.completeOverlay.hidden = true;
+  }
+
+  /* ------------------------------ AI 事件提示（独立 toast 队列，不与操作反馈条互相覆盖） ------------------------------ */
+  function hideEventToast() {
+    clearTimeout(S.eventToastTimer);
+    S.eventToastTimer = null;
+    if (D.eventToast) D.eventToast.hidden = true;
+    if (D.eventToastTimer) D.eventToastTimer.classList.remove('is-running');
+    S.eventToastActive = null;
+    if (S.eventToastQueue.length) {
+      S.eventToastTimer = setTimeout(pumpEventToast, 260);
+    }
+  }
+
+  function pumpEventToast() {
+    if (S.eventToastActive || !D.eventToast) return;
+    const next = S.eventToastQueue.shift();
+    if (!next) return;
+    clearTimeout(S.eventToastTimer);
+    S.eventToastActive = next;
+    const tone = ['warn', 'bonus', 'fail'].indexOf(next.tone) >= 0 ? next.tone : 'warn';
+    D.eventToast.dataset.tone = tone;
+    if (D.eventToastIcon) D.eventToastIcon.className = 'bi ' + iconClass(next.icon, 'bi-broadcast');
+    if (D.eventToastKicker) D.eventToastKicker.textContent = sanitizeText(next.kicker || 'AI 突发事件');
+    if (D.eventToastTitle) D.eventToastTitle.textContent = sanitizeText(next.title || '');
+    if (D.eventToastMsg) D.eventToastMsg.textContent = sanitizeText(next.message || '');
+    const amt = next.amountText || '';
+    if (D.eventToastAmount) {
+      D.eventToastAmount.textContent = amt;
+      D.eventToastAmount.hidden = !amt;
+    }
+    /* 若操作反馈条正在显示，事件提示贴在它下方，避免互相遮挡；否则回到顶部默认位置。 */
+    let topPx = '';
+    try {
+      if (S.view === 'job' && S.fbVisible && D.feedbackBar && !D.feedbackBar.hidden) {
+        const rect = D.feedbackBar.getBoundingClientRect();
+        if (rect.height > 0 && rect.bottom > 0) topPx = Math.round(rect.bottom + 8) + 'px';
+      }
+    } catch (e) { topPx = ''; }
+    if (topPx) D.eventToast.style.top = topPx;
+    else D.eventToast.style.removeProperty('top');
+    D.eventToast.hidden = false;
+    D.eventToast.style.animation = 'none';
+    void D.eventToast.offsetWidth;
+    D.eventToast.style.animation = '';
+    try {
+      const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+      if (!Array.isArray(b.toasts)) b.toasts = [];
+      b.toasts.push({ tone, kicker: D.eventToastKicker ? D.eventToastKicker.textContent : '', title: D.eventToastTitle ? D.eventToastTitle.textContent : '', message: D.eventToastMsg ? D.eventToastMsg.textContent : '', amountText: amt, at: Date.now() });
+      if (b.toasts.length > 40) b.toasts.splice(0, b.toasts.length - 40);
+    } catch (e) { /* diagnostic hook only */ }
+    const dur = Math.max(1800, Number(next.duration) || 3600);
+    D.eventToast.style.setProperty('--et-dur', dur + 'ms');
+    if (D.eventToastTimer) {
+      D.eventToastTimer.classList.remove('is-running');
+      void D.eventToastTimer.offsetWidth;
+      D.eventToastTimer.classList.add('is-running');
+    }
+    S.eventToastTimer = setTimeout(hideEventToast, dur);
+  }
+
+  function showEventToast(opt) {
+    if (!D.eventToast) return;
+    S.eventToastQueue.push(opt || {});
+    pumpEventToast();
+  }
+
+  function clearEventToasts() {
+    clearTimeout(S.eventToastTimer);
+    S.eventToastTimer = null;
+    S.eventToastQueue.length = 0;
+    S.eventToastActive = null;
+    if (D.eventToast) D.eventToast.hidden = true;
+    if (D.eventToastTimer) D.eventToastTimer.classList.remove('is-running');
+  }
+
+  /* 轻量礼花：仅用于 AI 事件奖励；不影响主结算礼花。 */
+  function launchMiniConfetti() {
+    const host = D.miniConfetti;
+    if (!host) return;
+    clearTimeout(S.miniConfettiTimer);
+    host.innerHTML = '';
+    if (prefersReducedMotion()) return;
+    const colors = ['#ffd166', '#ffe6a6', '#f0b35e', '#62e3b3', '#b79bff', '#7ab6ff', '#ff9fc4', '#5fd8e8'];
+    const count = 16;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i += 1) {
+      const p = document.createElement('span');
+      p.className = 'confetti-piece';
+      p.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+      p.style.setProperty('--w', (4 + Math.random() * 5).toFixed(1) + 'px');
+      p.style.setProperty('--h', (7 + Math.random() * 8).toFixed(1) + 'px');
+      p.style.setProperty('--br', Math.random() > 0.55 ? '50%' : '2px');
+      p.style.setProperty('--c', colors[i % colors.length]);
+      p.style.setProperty('--dur', (1.8 + Math.random() * 0.9).toFixed(2) + 's');
+      p.style.setProperty('--delay', (Math.random() * 0.22).toFixed(2) + 's');
+      p.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 150) + 'px');
+      p.style.setProperty('--rot', Math.round(300 + Math.random() * 560) + 'deg');
+      frag.appendChild(p);
+    }
+    host.appendChild(frag);
+    S.miniConfettiTimer = setTimeout(() => { host.innerHTML = ''; }, 2900);
   }
 
   /* ------------------------------ 视图 / 连接状态 ------------------------------ */
@@ -525,6 +695,8 @@
       hideHint();
       S.numeric.dismissed = true;
       setNumericModalOpen(false);
+      S.incident = null;
+      S.incidentSig = '';
     }
     if (prev === 'connect' && name !== 'connect') stopCamera(connectCam);
     if (prev === 'finish' && name !== 'finish' && D.finishConfetti) D.finishConfetti.innerHTML = '';
@@ -972,6 +1144,22 @@
     if (D.hudBar) D.hudBar.style.width = '0%';
     if (D.hudRoom) D.hudRoom.textContent = '——';
     if (D.hudProgress) D.hudProgress.setAttribute('aria-valuenow', '0');
+    clearEventToasts();
+    S.incident = null;
+    S.incidentSig = '';
+    S.incidentHistorySig = '';
+    if (D.incidentCard) D.incidentCard.hidden = true;
+    if (D.incidentHistory) D.incidentHistory.hidden = true;
+    if (D.incidentHistoryList) D.incidentHistoryList.innerHTML = '';
+    if (D.aiStrip) D.aiStrip.hidden = true;
+    if (D.manualModeChip) D.manualModeChip.hidden = true;
+    if (D.manualInput) D.manualInput.placeholder = '输入条码 / 备用';
+    if (D.manualHintText) D.manualHintText.textContent = '摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。';
+    document.body.classList.remove('is-physical');
+    if (D.finishEvents) D.finishEvents.hidden = true;
+    if (D.finishIncidents) D.finishIncidents.innerHTML = '';
+    if (D.finishEventSummary) D.finishEventSummary.textContent = '';
+    if (D.miniConfetti) D.miniConfetti.innerHTML = '';
     jobCam.attempted = false;
     jobCam.notifiedOn = false;
     jobCam.failed = false;
@@ -1482,6 +1670,45 @@
     const msg = sanitizeText(ev.message || '');
     const amount = Number(ev.amount) || 0;
 
+    try {
+      const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+      if (!Array.isArray(b.events)) b.events = [];
+      b.events.push({ seq: Number(ev.seq) || 0, type, outcome, amount, kind: ev.kind || '', at: Date.now() });
+      if (b.events.length > 120) b.events.splice(0, b.events.length - 120);
+    } catch (e) { /* diagnostic hook only */ }
+
+    /* AI 突发事件：独立事件 toast + 专用音效；必须在通用 error 分支之前拦截，
+       event_fail 的 outcome 是 error，但它是“奖励作废”的柔和提示，不能按扣款/错扫样式处理。 */
+    if (type === 'event_alert') {
+      playSound('event_alert');
+      showEventToast({
+        tone: 'warn', icon: iconClass(ev.icon, 'bi-broadcast'), kicker: 'AI 事件提示 · 新事件触发',
+        title, message: msg || '新的 AI 突发事件已下发，请留意事件卡要求。', duration: 3800,
+      });
+      return;
+    }
+    if (type === 'event_bonus') {
+      playSound('event_bonus');
+      flash('success');
+      vibrate([12, 36, 16]);
+      launchMiniConfetti();
+      showEventToast({
+        tone: 'bonus', icon: iconClass(ev.icon, 'bi-coin'), kicker: 'AI 事件奖励 · 已发放',
+        title, amountText: amount > 0.004 ? '+¥' + money(amount) : '',
+        message: msg || '突发事件奖励已计入本局收入。', duration: 4200,
+      });
+      return;
+    }
+    if (type === 'event_fail') {
+      playSound('event_fail');
+      vibrate(14);
+      showEventToast({
+        tone: 'fail', icon: iconClass(ev.icon, 'bi-hourglass-bottom'), kicker: 'AI 事件结果 · 未达成',
+        title, message: msg || '本次突发事件未达成，不额外扣款，继续专注当前订单。', duration: 4200,
+      });
+      return;
+    }
+
     if (type === 'connected') {
       playSound('connect');
       return;
@@ -1697,6 +1924,8 @@
     renderStage(state, order);
     renderNumeric(state, order);
     renderLegend(state);
+    renderIncidents(state);
+    renderIncidentHistory(state);
     if (!changedToJob && prevOrderId && order && order.id !== prevOrderId && !D.completeOverlay.hidden === false) {
       // 新订单已到：收起旧完成浮层（若仍显示则更新提示并更快收起）
     }
@@ -1750,7 +1979,198 @@
     D.hudBar.style.width = pct + '%';
     D.hudProgress.setAttribute('aria-valuenow', String(pct));
     D.hudProgress.setAttribute('aria-valuemax', '100');
+    const bonus = Number(state.eventBonus) || 0;
+    D.hudNet.title = bonus > 0.004 ? ('含事件奖励 +¥' + money(bonus)) : '';
+    renderAiStrip(state);
+    renderMaterialMode(state);
     updateClock();
+  }
+
+  /* ---------- AI 调度条 / 物料模式 / 活动事件卡 / 事件记录 ---------- */
+  function renderMaterialMode(state) {
+    const physical = String((state && state.materialMode) || '').toLowerCase() === 'physical';
+    if (D.manualInput) D.manualInput.placeholder = physical ? '输入条码 / 订单号' : '输入条码 / 备用';
+    if (D.manualHintText) {
+      D.manualHintText.textContent = physical
+        ? '实物物料模式：显示端已隐藏条码，请扫描纸质订单条码页 / 可输入订单号；规格、标签与数字卡照常扫描。'
+        : '摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。';
+    }
+    if (D.manualModeChip) D.manualModeChip.hidden = !physical;
+    document.body.classList.toggle('is-physical', physical);
+  }
+
+  function renderAiStrip(state) {
+    if (!D.aiStrip) return;
+    const st = state || {};
+    const incidents = Array.isArray(st.incidents) ? st.incidents.filter(Boolean) : [];
+    const hasAny = st.aiMode != null || st.aiIntensity != null || st.cleanStreak != null || st.plannedIncidentCount != null
+      || st.nextEventOrderSeq != null || st.eventCount != null || st.eventBonus != null || incidents.length > 0
+      || (st.difficultyInfo && typeof st.difficultyInfo === 'object');
+    if (!hasAny) {
+      D.aiStrip.hidden = true;
+      return;
+    }
+    D.aiStrip.hidden = false;
+    const intensity = Number(st.aiIntensity) > 0 ? Number(st.aiIntensity) : 1;
+    const mode = String(st.aiMode || '').trim() || (intensity >= 1.55 ? '极限调度' : intensity >= 1.25 ? '动态加压' : '稳健调度');
+    const planned = intv(st.plannedIncidentCount);
+    const resolved = incidents.length ? incidents.filter((i) => i && (i.status === 'success' || i.status === 'failed')).length : intv(st.eventCount);
+    const nextSeq = intv(st.nextEventOrderSeq);
+    if (D.aiMode) D.aiMode.textContent = mode;
+    if (D.aiCleanText) D.aiCleanText.textContent = '连胜 ' + intv(st.cleanStreak);
+    if (D.aiEventsText) D.aiEventsText.textContent = '事件 ' + resolved + ' / ' + planned;
+    if (D.aiIntensity) D.aiIntensity.textContent = '×' + intensity.toFixed(2);
+    const meterPct = Math.round(Math.min(1, Math.max(0, intensity - 1)) * 100);
+    if (D.aiMeterFill) D.aiMeterFill.style.width = meterPct + '%';
+    if (D.aiMeter) D.aiMeter.setAttribute('aria-valuenow', intensity.toFixed(2));
+    if (D.aiNext) {
+      D.aiNext.textContent = nextSeq > 0
+        ? ('下一事件 · 第 ' + pad2(nextSeq) + ' 单')
+        : (planned > 0 && resolved >= planned ? '事件已全部触发' : '');
+    }
+    D.aiStrip.dataset.mode = mode;
+    D.aiStrip.dataset.intensity = intensity.toFixed(2);
+  }
+
+  function labelNameById(state, id) {
+    if (!id) return '';
+    const st = state || {};
+    const pools = [Array.isArray(st.allLabels) ? st.allLabels : []];
+    if (Array.isArray(st.orders)) {
+      for (const o of st.orders) { if (o && Array.isArray(o.labelDefs)) pools.push(o.labelDefs); }
+    }
+    for (const pool of pools) {
+      const d = pool.find((x) => x && (x.id === id || x.name === id));
+      if (d && d.name) return String(d.name);
+    }
+    return String(id);
+  }
+
+  function renderIncidents(state) {
+    const st = state || {};
+    const incidents = Array.isArray(st.incidents) ? st.incidents.filter(Boolean) : [];
+    const active = (st.activeIncident && typeof st.activeIncident === 'object')
+      ? st.activeIncident
+      : (incidents.find((i) => i && i.status === 'active') || null);
+    if (!D.incidentCard) return;
+    if (!active) {
+      D.incidentCard.hidden = true;
+      S.incident = null;
+      S.incidentSig = '';
+      return;
+    }
+    const type = String(active.type || '').toLowerCase();
+    const kind = incidentKind(type);
+    const tone = toneClass(active.tone || kind.tone);
+    const icon = iconClass(active.icon, kind.icon);
+    const title = sanitizeText(active.title || (kind.label + ' · 事件'));
+    const msg = sanitizeText(active.message || '');
+    const bonus = Number(active.bonus) || 0;
+    const intensity = Number(active.intensity) || 0;
+    const extraName = sanitizeText(active.extraLabelName || (type === 'bulletin' ? labelNameById(state, active.extraLabelId) : ''));
+    const sig = JSON.stringify({
+      id: active.id, type, tone, icon, title, msg, bonus, intensity, extraName,
+      orderSeq: active.orderSeq, orderNo: active.orderNo, orderName: active.orderName,
+      deadlineUtc: active.deadlineUtc, deadlineSeconds: active.deadlineSeconds, createdAtUtc: active.createdAtUtc,
+    });
+    if (S.incidentSig !== sig) {
+      S.incidentSig = sig;
+      D.incidentCard.hidden = false;
+      D.incidentCard.dataset.tone = tone;
+      D.incidentCard.dataset.type = type;
+      D.incidentCard.classList.remove('is-urgent', 'is-over');
+      if (D.incidentIcon) D.incidentIcon.className = 'bi ' + icon;
+      if (D.incidentKind) D.incidentKind.textContent = kind.label;
+      if (D.incidentTitle) D.incidentTitle.textContent = title;
+      if (D.incidentMsg) D.incidentMsg.textContent = msg;
+      if (D.incidentBonus) D.incidentBonus.textContent = '+¥' + money(bonus);
+      if (D.incidentOrder) D.incidentOrder.hidden = !(active.orderSeq != null || active.orderNo || active.orderName);
+      if (D.incidentOrderText) {
+        const bits = [];
+        if (active.orderSeq != null) bits.push('#' + pad2(active.orderSeq));
+        if (active.orderNo) bits.push(String(active.orderNo));
+        if (active.orderName) bits.push(String(active.orderName));
+        D.incidentOrderText.textContent = bits.join(' · ');
+      }
+      if (D.incidentExtra) D.incidentExtra.hidden = !(type === 'bulletin' && extraName);
+      if (D.incidentExtraName) D.incidentExtraName.textContent = extraName;
+      if (D.incidentAudit) D.incidentAudit.hidden = type !== 'audit';
+      if (D.incidentIntense) D.incidentIntense.hidden = !(intensity > 0.004);
+      if (D.incidentIntenseText) D.incidentIntenseText.textContent = '×' + intensity.toFixed(2);
+      if (D.incidentTimerRow) D.incidentTimerRow.hidden = type !== 'rush';
+      let deadlineMs = 0;
+      let totalMs = 0;
+      if (type === 'rush') {
+        const dl = Date.parse(active.deadlineUtc || '');
+        const created = Date.parse(active.createdAtUtc || '');
+        deadlineMs = Number.isFinite(dl) ? dl : ((Number.isFinite(created) ? created : Date.now()) + (Number(active.deadlineSeconds) || 0) * 1000);
+        totalMs = (Number(active.deadlineSeconds) || 0) * 1000 || Math.max(1000, deadlineMs - (Number.isFinite(created) ? created : deadlineMs - 1000));
+      }
+      S.incident = { type, tone, deadlineMs: type === 'rush' ? deadlineMs : 0, totalMs: totalMs || 1 };
+    } else if (S.incident && S.incident.type !== 'rush' && type === 'rush') {
+      S.incident.type = 'rush';
+    }
+    tickIncidentTimer();
+  }
+
+  function tickIncidentTimer() {
+    const inc = S.incident;
+    if (!inc || inc.type !== 'rush' || !inc.deadlineMs || !D.incidentCard || D.incidentCard.hidden) return;
+    const now = Date.now();
+    const remainMs = inc.deadlineMs - now;
+    const remainSec = Math.max(0, Math.ceil(remainMs / 1000));
+    if (remainMs > 0) {
+      D.incidentCard.classList.remove('is-over');
+      if (D.incidentTimerHint) D.incidentTimerHint.textContent = '限时冲刺 · 剩余';
+      if (D.incidentTimer) {
+        D.incidentTimer.textContent = pad2(Math.floor(remainSec / 60)) + ':' + pad2(remainSec % 60);
+        D.incidentTimer.setAttribute('aria-label', '加急件剩余 ' + remainSec + ' 秒');
+      }
+      const pct = Math.max(0, Math.min(100, remainMs / inc.totalMs * 100));
+      if (D.incidentTimerFill) D.incidentTimerFill.style.width = pct.toFixed(1) + '%';
+      if (remainSec <= 10) D.incidentCard.classList.add('is-urgent');
+      else D.incidentCard.classList.remove('is-urgent');
+      return;
+    }
+    D.incidentCard.classList.remove('is-urgent');
+    D.incidentCard.classList.add('is-over');
+    if (D.incidentTimer) {
+      D.incidentTimer.textContent = '已超时 · 等待调度结算';
+      D.incidentTimer.removeAttribute('aria-label');
+    }
+    if (D.incidentTimerHint) D.incidentTimerHint.textContent = '时限已到';
+    if (D.incidentTimerFill) D.incidentTimerFill.style.width = '0%';
+  }
+
+  function renderIncidentHistory(state) {
+    if (!D.incidentHistory || !D.incidentHistoryList) return;
+    const incidents = Array.isArray(state.incidents) ? state.incidents.filter(Boolean) : [];
+    const resolved = incidents
+      .filter((i) => i && (i.status === 'success' || i.status === 'failed'))
+      .slice()
+      .sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+    const sig = JSON.stringify(resolved.map((i) => [i.id, i.type, i.status, i.title, i.resultMessage, i.awarded, i.bonus, i.orderSeq, i.orderNo, i.orderName, i.tone, i.icon]));
+    if (S.incidentHistorySig === sig) return;
+    S.incidentHistorySig = sig;
+    D.incidentHistory.hidden = resolved.length === 0;
+    if (D.incidentHistoryCount) D.incidentHistoryCount.textContent = resolved.length + ' 条';
+    D.incidentHistoryList.innerHTML = resolved.map((inc) => {
+      const kind = incidentKind(inc.type);
+      const tone = toneClass(inc.tone || kind.tone);
+      const ok = inc.status === 'success';
+      const awarded = Number(inc.awarded) || 0;
+      const bonus = Number(inc.bonus) || 0;
+      const side = ok ? ('+¥' + money(awarded)) : ('奖励 +¥' + money(bonus) + ' 未达成');
+      return '<div class="incident-log-item tone-' + tone + (ok ? ' is-ok' : ' is-fail') + '" data-status="' + esc(inc.status || '') + '" data-type="' + esc(inc.type || '') + '">' +
+        '<span class="incident-log-ic" aria-hidden="true"><i class="bi ' + iconClass(inc.icon, kind.icon) + '"></i></span>' +
+        '<div class="incident-log-copy">' +
+          '<b>' + esc(sanitizeText(inc.title || kind.label)) + '</b>' +
+          '<p>' + esc(sanitizeText(inc.resultMessage || inc.message || '')) + '</p>' +
+          '<small>订单 #' + esc(pad2(incidentOrderSeq(inc, state))) + (inc.orderName ? ' · ' + esc(String(inc.orderName)) : '') + '</small>' +
+        '</div>' +
+        '<div class="incident-log-side"><em>' + (ok ? '已达成' : '未达成') + '</em><b class="mono">' + esc(side) + '</b></div>' +
+      '</div>';
+    }).join('');
   }
 
   function renderOrder(state, order) {
@@ -1772,6 +2192,9 @@
     const labels = Array.isArray(order.labels) ? order.labels : [];
     const accepted = Array.isArray(order.acceptedLabels) ? order.acceptedLabels : [];
     const numericFields = Array.isArray(order.numericFields) ? order.numericFields : [];
+    const extraLabels = Array.isArray(order.extraLabels) ? order.extraLabels : [];
+    const extraSet = new Set(extraLabels.map((x) => String(x)));
+    const physical = String(state.materialMode || '').toLowerCase() === 'physical';
     const defFor = (id) => labelDefs.find((d) => d && (d.id === id || d.name === id)) || allLabels.find((d) => d && (d.id === id || d.name === id)) || null;
     const isDone = (id) => {
       if (accepted.indexOf(id) >= 0) return true;
@@ -1784,6 +2207,7 @@
       image: order.image, spec: order.spec, specName: order.specName, specDims: order.specDims,
       specReason: order.specReason, specTone, showRec, labels, accepted, numericNames, pieceAmount: order.pieceAmount,
       penaltyAmount: order.penaltyAmount, weightText: order.weightText, total: state.totalOrders,
+      extraLabels, materialMode: state.materialMode || '',
       hasDefs: labels.map((id) => { const d = defFor(id); return d ? [d.name, d.icon, d.tone] : null; }),
     });
     if (S.orderSig === sig) return;
@@ -1803,17 +2227,24 @@
     const seqTxt = String(intv(order.seq)).padStart(2, '0');
     const totalTxt = String(intv(state.totalOrders)).padStart(2, '0');
     const doneCount = labels.filter(isDone).length;
+    const extraNames = [];
     const chips = labels.map((id) => {
       const def = defFor(id);
       const nm = def && def.name ? def.name : String(id);
       const icon = def ? iconClass(def.icon) : 'bi-tag';
       const tone = def ? toneClass(def.tone) : 'amber';
       const done = isDone(id);
-      return '<span class="lchip tone-' + tone + (done ? ' is-done' : '') + '">' +
+      const extra = extraSet.has(String(id)) || !!(def && (extraSet.has(String(def.id)) || extraSet.has(String(def.name))));
+      if (extra) extraNames.push(nm);
+      return '<span class="lchip tone-' + tone + (done ? ' is-done' : '') + (extra ? ' is-extra' : '') + '"' + (extra ? ' title="临时新规加贴标签"' : '') + '>' +
         '<i class="bi ' + icon + '" aria-hidden="true"></i><span>' + esc(nm) + '</span>' +
+        (extra ? '<span class="lchip-extra">加贴</span>' : '') +
         (done ? '<i class="bi bi-check-lg lchip-tick" aria-hidden="true"></i>' : '') +
         '</span>';
     }).join('');
+    const extraNote = extraNames.length
+      ? '<div class="label-extra-note"><i class="bi bi-megaphone-fill" aria-hidden="true"></i><span>临时新规加贴：<b>' + esc(extraNames.join('、')) + '</b> 也需扫描并张贴。</span></div>'
+      : '';
     const numericText = numericFields.length ? ('需确认数字：' + numericNames.join('、')) : '本单无需数字确认';
     const penaltyChip = penaltyAmount > 0.004
       ? '<span class="order-penalty"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> 本单已扣 −¥' + money(penaltyAmount) + '</span>'
@@ -1825,7 +2256,10 @@
           '<span class="order-seq">#' + esc(seqTxt) + ' <small>/ ' + esc(totalTxt) + '</small></span>' +
           penaltyChip +
         '</div>' +
-        '<span class="order-ribbon-right"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> 包装工位 A-07</span>' +
+        '<span class="order-ribbon-right">' +
+          (physical ? '<span class="order-physical"><i class="bi bi-printer" aria-hidden="true"></i> 纸质订单页</span>' : '') +
+          '<span class="order-station"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> 包装工位 A-07</span>' +
+        '</span>' +
       '</div>' +
       '<div class="order-top">' +
         '<div class="order-thumb">' +
@@ -1862,6 +2296,7 @@
             '</div>') +
         '<div class="order-block labels-block">' +
           '<div class="block-label"><i class="bi bi-tags" aria-hidden="true"></i><span>所需标签</span><span class="block-extra">' + doneCount + ' / ' + labels.length + ' 已确认</span></div>' +
+          extraNote +
           '<div class="label-chips">' + (chips || '<span class="labels-empty">本单无需张贴标签</span>') + '</div>' +
         '</div>' +
       '</div>' +
@@ -1898,6 +2333,8 @@
     const labels = order && Array.isArray(order.labels) ? order.labels : [];
     const accepted = order && Array.isArray(order.acceptedLabels) ? order.acceptedLabels : [];
     const numericFields = order && Array.isArray(order.numericFields) ? order.numericFields : [];
+    const physical = String(state.materialMode || '').toLowerCase() === 'physical';
+    const extraSet = new Set((order && Array.isArray(order.extraLabels) ? order.extraLabels : []).map((x) => String(x)));
     const nameOf = (id) => {
       const d = labelDefs.find((x) => x && (x.id === id || x.name === id)) || allLabels.find((x) => x && (x.id === id || x.name === id));
       return d && d.name ? d.name : String(id);
@@ -1916,7 +2353,11 @@
     if (!order) {
       info = { icon: 'bi-hourglass-split', tag: '等待订单', title: '等待订单下发', desc: '显示端正在同步订单数据，请稍候…' };
     } else if (stage === 'awaiting_order') {
-      info = { icon: 'bi-upc-scan', tag: '订单条码', title: '扫描当前订单条码', desc: '先扫描「' + (order.name || '本单物品') + '」的订单条码，确认开始包装这一单。' };
+      if (physical) {
+        info = { icon: 'bi-printer', tag: '纸质订单', title: '扫描纸质订单条码页', desc: '本局为实物物料模式：请扫描纸质订单条码页 / 可输入订单号。' };
+      } else {
+        info = { icon: 'bi-upc-scan', tag: '订单条码', title: '扫描当前订单条码', desc: '先扫描「' + (order.name || '本单物品') + '」的订单条码，确认开始包装这一单。' };
+      }
     } else if (stage === 'awaiting_spec') {
       if (showRec) {
         info = {
@@ -1937,11 +2378,19 @@
         return true;
       });
       const names = pending.map(nameOf);
+      const pendingExtraNames = pending.filter((id) => {
+        if (extraSet.has(String(id))) return true;
+        const d = labelDefs.find((x) => x && (x.id === id || x.name === id)) || allLabels.find((x) => x && (x.id === id || x.name === id));
+        return !!(d && (extraSet.has(String(d.id)) || extraSet.has(String(d.name))));
+      }).map(nameOf);
+      const extraHint = pendingExtraNames.length
+        ? ('其中 ' + pendingExtraNames.join('、') + ' 为临时新规加贴标签，同样需要扫描并张贴。')
+        : '';
       info = pending.length
         ? {
           icon: 'bi-tags', tag: '物料标签',
           title: pending.length === 1 ? ('补贴标签：' + names[0]) : ('补贴剩余 ' + pending.length + ' 个标签'),
-          desc: '请依次扫描所需标签：' + names.join('、') + '。每扫对一个，上方清单会亮起一个勾。',
+          desc: '请依次扫描所需标签：' + names.join('、') + '。每扫对一个，上方清单会亮起一个勾。' + extraHint,
         }
         : { icon: 'bi-tags', tag: '物料标签', title: '请扫描所需标签', desc: '请核对上方「所需标签」，逐一扫描并张贴。' };
     } else if (stage === 'awaiting_numeric') {
@@ -2045,6 +2494,48 @@
     D.finishOrders.textContent = intv(state.completedOrders) + ' / ' + intv(state.totalOrders);
     D.finishAccuracy.textContent = intv(state.accuracyPct) + '%';
     D.finishPenalties.textContent = String(intv(state.penaltyCount));
+    /* AI 事件奖励与事件结果（成功/失败次数从 incidents 统计；无事件时安静隐藏明细）。 */
+    const eventBonus = Number(state.eventBonus) || 0;
+    if (D.finishEventBonus) {
+      D.finishEventBonus.textContent = '+¥' + money(eventBonus);
+      D.finishEventBonus.classList.toggle('is-zero', eventBonus <= 0.004);
+    }
+    const incidents = Array.isArray(state.incidents) ? state.incidents.filter(Boolean) : [];
+    const resolved = incidents
+      .filter((i) => i && (i.status === 'success' || i.status === 'failed'))
+      .slice()
+      .sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+    const okCount = resolved.filter((i) => i.status === 'success').length;
+    const failCount = resolved.filter((i) => i.status === 'failed').length;
+    if (D.finishEvents) {
+      D.finishEvents.hidden = !(resolved.length > 0 || eventBonus > 0.004);
+      if (D.finishEventSummary) {
+        D.finishEventSummary.textContent = resolved.length
+          ? ('达成 ' + okCount + ' · 未达成 ' + failCount + '（共 ' + resolved.length + ' 个事件）')
+          : '';
+        D.finishEventSummary.dataset.ok = String(okCount);
+        D.finishEventSummary.dataset.fail = String(failCount);
+      }
+      if (D.finishIncidents) {
+        D.finishIncidents.innerHTML = resolved.map((inc) => {
+          const kind = incidentKind(inc.type);
+          const tone = toneClass(inc.tone || kind.tone);
+          const ok = inc.status === 'success';
+          const award = Number(inc.awarded) || 0;
+          const bonus = Number(inc.bonus) || 0;
+          const sideAmount = ok ? ('+¥' + money(award)) : ('奖励 +¥' + money(bonus) + ' 未达成');
+          return '<div class="finish-incident tone-' + tone + (ok ? ' is-ok' : ' is-fail') + '" data-status="' + esc(inc.status || '') + '" data-type="' + esc(inc.type || '') + '">' +
+            '<span class="finish-incident-ic" aria-hidden="true"><i class="bi ' + iconClass(inc.icon, kind.icon) + '"></i></span>' +
+            '<div class="finish-incident-copy">' +
+              '<b>' + esc(sanitizeText(inc.title || kind.label)) + '</b>' +
+              '<p>' + esc(sanitizeText(inc.resultMessage || inc.message || '')) + '</p>' +
+              '<small>订单 #' + esc(pad2(incidentOrderSeq(inc, state))) + (inc.orderName ? ' · ' + esc(String(inc.orderName)) : '') + '</small>' +
+            '</div>' +
+            '<div class="finish-incident-side"><em class="finish-incident-status">' + (ok ? '已达成' : '未达成') + '</em><b class="mono">' + esc(sideAmount) + '</b></div>' +
+          '</div>';
+        }).join('');
+      }
+    }
     updateClock();
   }
 
@@ -3067,6 +3558,7 @@
     if (D.numericClose) D.numericClose.addEventListener('click', closeNumericModal);
     if (D.numericReopen) D.numericReopen.addEventListener('click', reopenNumericModal);
     if (D.numericBackdrop) D.numericBackdrop.addEventListener('click', closeNumericModal);
+    if (D.eventToastClose) D.eventToastClose.addEventListener('click', hideEventToast);
     if (D.keypad) {
       D.keypad.addEventListener('click', (e) => {
         const btn = e.target && e.target.closest ? e.target.closest('.key') : null;
@@ -3282,6 +3774,7 @@
 
     S.clockTimer = setInterval(updateClock, 500);
     S.uiTimer = setInterval(refreshConnUI, 500);
+    S.incidentTickTimer = setInterval(tickIncidentTimer, 250);
 
     initFromUrl();
   }

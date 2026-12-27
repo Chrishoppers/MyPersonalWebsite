@@ -24,6 +24,12 @@ public class PackSortSettings
     public decimal PieceRateDOC { get; set; } = 5.50m;
     public decimal PieceRateCRATE { get; set; } = 14.00m;
     public decimal PieceRateMEGA { get; set; } = 16.00m;
+    public decimal PieceRatePADDED { get; set; } = 4.80m;
+    public decimal PieceRateTUBE { get; set; } = 5.20m;
+    public decimal PieceRateCOOL { get; set; } = 11.00m;
+    public decimal PieceRateHAZ { get; set; } = 13.00m;
+    public decimal PieceRateGIFT { get; set; } = 10.00m;
+    public decimal PieceRateLUX { get; set; } = 15.00m;
 
     /// <summary>各类违规扣款（元）</summary>
     public decimal PenaltyWrongCode { get; set; } = 1.00m;
@@ -50,6 +56,12 @@ public class PackSortSettings
         "DOC" => PieceRateDOC,
         "CRATE" => PieceRateCRATE,
         "MEGA" => PieceRateMEGA,
+        "PADDED" => PieceRatePADDED,
+        "TUBE" => PieceRateTUBE,
+        "COOL" => PieceRateCOOL,
+        "HAZ" => PieceRateHAZ,
+        "GIFT" => PieceRateGIFT,
+        "LUX" => PieceRateLUX,
         _ => PieceRateM
     };
 
@@ -66,6 +78,12 @@ public class PackSortSettings
         PieceRateDOC = PieceRateDOC,
         PieceRateCRATE = PieceRateCRATE,
         PieceRateMEGA = PieceRateMEGA,
+        PieceRatePADDED = PieceRatePADDED,
+        PieceRateTUBE = PieceRateTUBE,
+        PieceRateCOOL = PieceRateCOOL,
+        PieceRateHAZ = PieceRateHAZ,
+        PieceRateGIFT = PieceRateGIFT,
+        PieceRateLUX = PieceRateLUX,
         PenaltyWrongCode = PenaltyWrongCode,
         PenaltyWrongSpec = PenaltyWrongSpec,
         PenaltyWrongLabel = PenaltyWrongLabel,
@@ -98,6 +116,9 @@ public class PackSortSessionEntity
     /// <summary>basic / advanced / master</summary>
     [MaxLength(16)]
     public string Difficulty { get; set; } = "basic";
+    /// <summary>digital（屏幕扫码）/ physical（实体物料 · 显示端隐藏条码）</summary>
+    [MaxLength(16)]
+    public string MaterialMode { get; set; } = "digital";
 
     public DateTime CreatedAtUtc { get; set; }
     public DateTime? ConnectedAtUtc { get; set; }
@@ -107,7 +128,9 @@ public class PackSortSessionEntity
     public int CompletedOrders { get; set; }
     public decimal Earned { get; set; }
     public decimal Deducted { get; set; }
+    public decimal EventBonus { get; set; }
     public decimal Net { get; set; }
+    public int EventCount { get; set; }
     public int PenaltyCount { get; set; }
     public int WrongScans { get; set; }
     public int SuccessActions { get; set; }
@@ -144,7 +167,11 @@ public class PackSortOrder
     public int[] DimsCm { get; set; } = Array.Empty<int>();
     public double WeightKg { get; set; }
     public string Spec { get; set; } = "M";
+    /// <summary>生成本单时确定的选箱理由（专用包装或标准尺寸推荐），避免后续重复推导。</summary>
+    public string SpecReason { get; set; } = "";
     public List<string> Labels { get; set; } = new();
+    /// <summary>突发事件（临时新规）追加的标签；实际所需标签 = Labels ∪ ExtraLabels。</summary>
+    public List<string> ExtraLabels { get; set; } = new();
     public string NumericKind { get; set; } = "none";
     public List<PackSortNumericField> NumericFields { get; set; } = new();
     public decimal PieceAmount { get; set; }
@@ -175,6 +202,66 @@ public class PackSortEvent
     public string? OrderId { get; set; }
 }
 
+// ---------- AI 调度 · 突发事件（第三轮） ----------
+
+public class PackSortIncidentPlanItem
+{
+    public int Seq { get; set; }
+    /// <summary>rush / bulletin / audit</summary>
+    public string Type { get; set; } = "rush";
+    public bool Triggered { get; set; }
+}
+
+public class PackSortIncident
+{
+    public string Id { get; set; } = "";
+    public int Seq { get; set; }
+    /// <summary>rush / bulletin / audit</summary>
+    public string Type { get; set; } = "rush";
+    /// <summary>active / success / failed</summary>
+    public string Status { get; set; } = "active";
+    public string OrderId { get; set; } = "";
+    public string OrderNo { get; set; } = "";
+    public string OrderName { get; set; } = "";
+    public DateTime? DeadlineUtc { get; set; }
+    public int DeadlineSeconds { get; set; }
+    public string? ExtraLabelId { get; set; }
+    public string? ExtraLabelName { get; set; }
+    public decimal Bonus { get; set; }
+    public decimal Awarded { get; set; }
+    public decimal Intensity { get; set; } = 1m;
+    public string AiMode { get; set; } = "稳健模式";
+    public string? ResultMessage { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime? ResolvedAtUtc { get; set; }
+}
+
+public class PackSortIncidentDto
+{
+    public string Id { get; set; } = "";
+    public int Seq { get; set; }
+    public string Type { get; set; } = "rush";
+    public string Status { get; set; } = "active";
+    public string Title { get; set; } = "";
+    public string Message { get; set; } = "";
+    public string Icon { get; set; } = "";
+    public string Tone { get; set; } = "amber";
+    public string OrderId { get; set; } = "";
+    public string OrderNo { get; set; } = "";
+    public string OrderName { get; set; } = "";
+    public string? DeadlineUtc { get; set; }
+    public int DeadlineSeconds { get; set; }
+    public string? ExtraLabelId { get; set; }
+    public string? ExtraLabelName { get; set; }
+    public decimal Bonus { get; set; }
+    public decimal Awarded { get; set; }
+    public decimal Intensity { get; set; } = 1m;
+    public string AiMode { get; set; } = "稳健模式";
+    public string? ResultMessage { get; set; }
+    public string CreatedAtUtc { get; set; } = "";
+    public string? ResolvedAtUtc { get; set; }
+}
+
 // ---------- 静态目录 ----------
 
 public record PackSortSpecDef(
@@ -186,7 +273,9 @@ public record PackSortSpecDef(
     double MaxWeightKg,
     string Material,
     string Tone,
-    string Tagline);
+    string Tagline,
+    /// <summary>专用包装处理类型：空=标准瓦楞箱；padded/tube/cold/hazmat/gift/lux=仅由 PackCode 指定时使用。</summary>
+    string Handling = "");
 
 public record PackSortLabelDef(
     string Id,
@@ -208,7 +297,9 @@ public record PackSortItemDef(
     int Qty,
     string NumericKind,
     string[] Labels,
-    string Blurb);
+    string Blurb,
+    /// <summary>专用包装代码（PADDED/TUBE/COOL/HAZ/GIFT/LUX）；空=按尺寸/限重智能判箱。</summary>
+    string PackCode = "");
 
 public record PackSortDifficultyDef(
     string Code,
@@ -241,6 +332,13 @@ public static class PackSortCatalog
         new PackSortSpecDef("XXL", "超大号", "JUMBO", "80 × 60 × 50 cm", new[] { 80, 60, 50 }, 25.0, "五层加强瓦楞 + 护角 + 打包带", "gold", "巨件重货 · 全面加固"),
         new PackSortSpecDef("CRATE", "加固木箱", "WOODEN CRATE", "70 × 50 × 40 cm", new[] { 70, 50, 40 }, 32.0, "实木框架 + 防震内衬 + 钢带", "gold", "精密重货 · 木箱加固"),
         new PackSortSpecDef("MEGA", "巨无霸托盘箱", "MEGA PALLET", "100 × 80 × 70 cm", new[] { 100, 80, 70 }, 40.0, "蜂窝板 + 托盘 + 缠绕膜", "red", "巨件重货 · 托盘加固"),
+        // —— 第三轮新增：专用包装（仅由物品 PackCode 指定，不参与普通尺寸推荐） ——
+        new PackSortSpecDef("PADDED", "气泡信封", "PADDED MAILER", "34 × 26 × 8 cm", new[] { 34, 26, 8 }, 1.0, "共挤气泡膜 + 防水层", "mint", "随身小件 · 贴身缓冲", "padded"),
+        new PackSortSpecDef("TUBE", "圆筒", "POSTAL TUBE", "65 × 14 × 14 cm", new[] { 65, 14, 14 }, 1.2, "加厚牛皮纸筒 + 端盖", "amber", "卷装筒装 · 防折防压", "tube"),
+        new PackSortSpecDef("COOL", "冷链保温箱", "COOL CHAIN BOX", "50 × 40 × 40 cm", new[] { 50, 40, 40 }, 12.0, "EPS 保温层 + 冰袋 + 铝箔", "cyan", "温控生鲜 · 全程冷链", "cold"),
+        new PackSortSpecDef("HAZ", "危品专用箱", "HAZMAT BOX", "45 × 35 × 30 cm", new[] { 45, 35, 30 }, 10.0, "阻燃隔层 + 防漏吸附 + 危标", "red", "危险品类 · 隔离防护", "hazmat"),
+        new PackSortSpecDef("GIFT", "礼品礼盒", "GIFT BOX", "38 × 28 × 18 cm", new[] { 38, 28, 18 }, 5.0, "硬质礼盒 + 缎带 + 缓冲内衬", "pink", "礼赠场景 · 体面呈现", "gift"),
+        new PackSortSpecDef("LUX", "贵重品保险箱", "LUXURY VAULT", "45 × 35 × 25 cm", new[] { 45, 35, 25 }, 8.0, "防篡改箱体 + 锁扣 + 防震内衬", "violet", "高值典藏 · 防拆防震", "lux"),
     };
 
     public static readonly IReadOnlyList<PackSortLabelDef> Labels = new[]
@@ -261,6 +359,15 @@ public static class PackSortCatalog
         new PackSortLabelDef("SECURITY", "防拆封", "TAMPER EVIDENT", "PSLABEL:SECURITY", "PSLABEL:SECURITY", "bi-shield-lock", "red", "封条完整 · 防拆防调包"),
         new PackSortLabelDef("SHOCK", "防震", "SHOCK SENSITIVE", "PSLABEL:SHOCK", "PSLABEL:SHOCK", "bi-activity", "amber", "精密防震 · 避免抛掷"),
         new PackSortLabelDef("INSURE", "保价件", "INSURED", "PSLABEL:INSURE", "PSLABEL:INSURE", "bi-shield-check", "green", "高额保价 · 专人交接"),
+        // —— 第三轮新增 8 类标签 ——
+        new PackSortLabelDef("SUN", "避光防晒", "SUN PROTECTION", "PSLABEL:SUN", "PSLABEL:SUN", "bi-brightness-high", "gold", "避光保存 · 防晒防褪色"),
+        new PackSortLabelDef("GIFT", "礼品包装", "GIFT WRAPPED", "PSLABEL:GIFT", "PSLABEL:GIFT", "bi-gift", "pink", "礼品包装 · 小心轻放"),
+        new PackSortLabelDef("STATIC", "防静电", "ESD PROTECTED", "PSLABEL:STATIC", "PSLABEL:STATIC", "bi-lightning", "violet", "防静电 · 请勿裸手接触"),
+        new PackSortLabelDef("FOOD", "食品级", "FOOD SAFE", "PSLABEL:FOOD", "PSLABEL:FOOD", "bi-egg-fried", "green", "食品接触 · 清洁防污"),
+        new PackSortLabelDef("PERISH", "生鲜易腐", "PERISHABLE", "PSLABEL:PERISH", "PSLABEL:PERISH", "bi-thermometer-snow", "cyan", "生鲜易腐 · 限时配送"),
+        new PackSortLabelDef("RETURN", "退货件", "RETURN ITEM", "PSLABEL:RETURN", "PSLABEL:RETURN", "bi-arrow-return-left", "amber", "退货件 · 单独核验"),
+        new PackSortLabelDef("IDCHECK", "身份核验", "ID CHECK", "PSLABEL:IDCHECK", "PSLABEL:IDCHECK", "bi-person-badge", "blue", "高值交付 · 核验身份"),
+        new PackSortLabelDef("HAZMAT", "危险品", "HAZARDOUS GOODS", "PSLABEL:HAZMAT", "PSLABEL:HAZMAT", "bi-exclamation-octagon", "red", "危险品类 · 隔离警示"),
     };
 
     public static readonly IReadOnlyList<PackSortItemDef> Items = new[]
@@ -268,7 +375,7 @@ public static class PackSortCatalog
         new PackSortItemDef("earbuds", "无线降噪耳机", "Wireless ANC Earbuds", "/pack-sort/images/products/earbuds.jpg", new[] { 18, 15, 8 }, 0.42, 2, "qty_box", new[] { "ELEC", "BATTERY" }, "主动降噪 · 随行充电仓"),
         new PackSortItemDef("smartwatch", "智能手表", "Smart Watch", "/pack-sort/images/products/smartwatch.jpg", new[] { 12, 12, 8 }, 0.28, 1, "qty_confirm", new[] { "ELEC", "BATTERY", "VALUABLE" }, "全天候健康监测 · 运动表带"),
         new PackSortItemDef("speaker", "复古蓝牙音箱", "Retro Bluetooth Speaker", "/pack-sort/images/products/speaker.jpg", new[] { 26, 14, 12 }, 1.10, 1, "qty_confirm", new[] { "ELEC", "BATTERY", "FRAGILE" }, "胡桃木纹 · 内置可充电电池"),
-        new PackSortItemDef("aroma", "香薰精油礼盒", "Aroma Essential Oil Gift Set", "/pack-sort/images/products/aroma.jpg", new[] { 24, 18, 9 }, 0.90, 2, "qty_box", new[] { "FLAMMABLE", "FRAGILE", "LIQUID" }, "高浓度植物精油 · 玻璃瓶装"),
+        new PackSortItemDef("aroma", "香薰精油礼盒", "Aroma Essential Oil Gift Set", "/pack-sort/images/products/aroma.jpg", new[] { 24, 18, 9 }, 0.90, 2, "qty_box", new[] { "FLAMMABLE", "FRAGILE", "LIQUID", "GIFT" }, "高浓度植物精油 · 玻璃瓶装 · 礼赠场景"),
         new PackSortItemDef("gas", "户外卡式炉气罐", "Portable Camping Gas Canister", "/pack-sort/images/products/gas.jpg", new[] { 24, 16, 14 }, 0.80, 3, "qty_serial", new[] { "FLAMMABLE" }, "高压液化气 · 户外专用"),
         new PackSortItemDef("keyboard", "机械键盘", "Mechanical Keyboard", "/pack-sort/images/products/keyboard.jpg", new[] { 38, 16, 6 }, 1.20, 1, "qty_confirm", new[] { "ELEC", "FRAGILE" }, "紧凑配列 · 铝合金机身"),
         new PackSortItemDef("stove", "便携酒精炉套装", "Portable Alcohol Stove Set", "/pack-sort/images/products/stove.jpg", new[] { 32, 24, 18 }, 2.20, 1, "qty_confirm", new[] { "FLAMMABLE", "FRAGILE" }, "折叠炉架 + 燃料罐 · 户外炊具"),
@@ -280,24 +387,36 @@ public static class PackSortCatalog
         new PackSortItemDef("seafood", "冰鲜海产礼盒", "Chilled Seafood Box", "/pack-sort/images/products/seafood.jpg", new[] { 38, 30, 24 }, 3.40, 1, "qty_confirm", new[] { "COLD", "FRAGILE", "PRIORITY", "ORIENT" }, "冰袋锁鲜 · 当日冷链直发"),
         new PackSortItemDef("mattress", "卷装记忆棉床垫", "Rolled Memory Foam Mattress", "/pack-sort/images/products/mattress.jpg", new[] { 95, 38, 36 }, 23.80, 1, "none", new[] { "HEAVY", "NOSTACK", "ORIENT" }, "真空卷装 · 高密度慢回弹"),
         new PackSortItemDef("documents", "机密合同文件", "Confidential Document Portfolio", "/pack-sort/images/products/documents.jpg", new[] { 36, 26, 3 }, 0.40, 1, "qty_confirm", new[] { "VALUABLE", "SIGN", "SECURITY", "DRY" }, "证照原件 · 防折防潮封存"),
-        new PackSortItemDef("camera", "复古胶片相机套装", "Vintage Film Camera Kit", "/pack-sort/images/products/camera.jpg", new[] { 34, 26, 18 }, 2.60, 1, "qty_serial", new[] { "VALUABLE", "SIGN", "SHOCK", "INSURE" }, "旁轴胶片机 + 定焦镜头 · 收藏级"),
+        new PackSortItemDef("camera", "复古胶片相机套装", "Vintage Film Camera Kit", "/pack-sort/images/products/camera.jpg", new[] { 34, 26, 18 }, 2.60, 1, "qty_serial", new[] { "VALUABLE", "SIGN", "SHOCK", "INSURE", "RETURN" }, "旁轴胶片机 + 定焦镜头 · 客户退货件"),
         new PackSortItemDef("server", "机架式服务器", "Rackmount Server", "/pack-sort/images/products/server.jpg", new[] { 68, 46, 32 }, 26.80, 1, "qty_serial", new[] { "ELEC", "SECURITY", "SHOCK", "HEAVY", "NOSTACK" }, "双路至强 · 精密企业级设备"),
-        new PackSortItemDef("poster", "限量艺术版画", "Limited Edition Art Print", "/pack-sort/images/products/poster.jpg", new[] { 62, 10, 10 }, 0.90, 1, "qty_confirm", new[] { "VALUABLE", "INSURE", "ORIENT", "FRAGILE" }, "艺术家签名版 · 防折防潮"),
+        new PackSortItemDef("poster", "限量艺术版画", "Limited Edition Art Print", "/pack-sort/images/products/poster.jpg", new[] { 62, 10, 10 }, 0.90, 1, "qty_confirm", new[] { "VALUABLE", "INSURE", "ORIENT", "FRAGILE" }, "艺术家签名版 · 卷装防折防潮", "TUBE"),
+        // —— 第三轮新增 9 个 SKU（专用包装 + 更多品类） ——
+        new PackSortItemDef("tablet", "平板电脑", "Tablet Computer", "/pack-sort/images/products/tablet.jpg", new[] { 26, 18, 6 }, 0.75, 1, "qty_confirm", new[] { "ELEC", "BATTERY", "FRAGILE" }, "11 英寸全面屏 · 含手写笔与保护套", "PADDED"),
+        new PackSortItemDef("poster_roll", "限量艺术海报卷", "Rolled Art Print", "/pack-sort/images/products/poster_roll.jpg", new[] { 10, 10, 55 }, 0.65, 1, "qty_confirm", new[] { "FRAGILE", "VALUABLE", "SUN" }, "艺术家联名款 · 卷装防折防晒", "TUBE"),
+        new PackSortItemDef("coffee", "精品咖啡豆礼盒", "Specialty Coffee Beans", "/pack-sort/images/products/coffee.jpg", new[] { 28, 20, 5 }, 0.80, 2, "qty_box", new[] { "FOOD", "DRY", "SUN" }, "单一产区浅烘 · 充氮锁鲜袋", "BAG"),
+        new PackSortItemDef("ssd", "移动固态硬盘", "Portable SSD", "/pack-sort/images/products/ssd.jpg", new[] { 12, 8, 3 }, 0.12, 1, "qty_confirm", new[] { "ELEC", "FRAGILE", "STATIC" }, "2TB 高速读写 · 铝合金机身", "PADDED"),
+        new PackSortItemDef("certificates", "资质证照文件", "Certified Documents", "/pack-sort/images/products/certificates.jpg", new[] { 34, 24, 3 }, 0.35, 1, "qty_confirm", new[] { "VALUABLE", "DRY", "PRIORITY" }, "证照原件 · 防折防潮时效件", "DOC"),
+        new PackSortItemDef("icecream", "手工冰淇淋礼盒", "Artisan Ice Cream Gift Box", "/pack-sort/images/products/icecream.jpg", new[] { 34, 28, 20 }, 2.80, 2, "qty_confirm", new[] { "COLD", "PERISH", "FOOD", "ORIENT" }, "意式手工 Gelato · 干冰锁冷", "COOL"),
+        new PackSortItemDef("ring", "星芒钻戒", "Starlight Diamond Ring", "/pack-sort/images/products/ring.jpg", new[] { 12, 12, 10 }, 0.08, 1, "qty_confirm", new[] { "VALUABLE", "IDCHECK", "SIGN", "SECURITY" }, "18K 金 · 主钻 1.2 克拉 · 礼盒装", "GIFT"),
+        new PackSortItemDef("figure", "限量典藏手办", "Limited Collectible Figure", "/pack-sort/images/products/figure.jpg", new[] { 40, 28, 22 }, 2.20, 1, "qty_confirm", new[] { "VALUABLE", "IDCHECK", "SHOCK", "INSURE" }, "全球限量 500 体 · 编号收藏", "LUX"),
+        new PackSortItemDef("powerstation", "户外储能电源", "Portable Power Station", "/pack-sort/images/products/powerstation.jpg", new[] { 38, 30, 28 }, 8.80, 1, "qty_serial", new[] { "BATTERY", "FLAMMABLE", "HAZMAT", "HEAVY" }, "2000Wh 大容量 · 磷酸铁锂电芯", "HAZ"),
     };
 
     public static readonly IReadOnlyList<PackSortDifficultyDef> Difficulties = new[]
     {
         new PackSortDifficultyDef(
             "basic", "基础班", "FOUNDATION", "入门带教 · 系统推荐箱型",
-            "系统会标出推荐箱型与理由；先把接单、判箱、贴标、数字确认的完整链路走顺。",
+            "系统会标出推荐箱型与理由；新增气泡信封与圆筒，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。",
             "mint", 0, true, 1.00m, 2, 0,
-            new[] { "XS", "S", "M", "L", "XL", "XXL" },
-            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT" },
-            new[] { "earbuds", "smartwatch", "speaker", "aroma", "gas", "keyboard", "stove", "vase", "purifier", "table" },
+            new[] { "XS", "S", "PADDED", "TUBE", "M", "L", "XL", "XXL" },
+            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "SUN", "GIFT" },
+            new[] { "smartwatch", "earbuds", "tablet", "poster_roll", "speaker", "aroma", "gas", "keyboard", "stove", "vase", "purifier", "table" },
             new[]
             {
                 new[] { "smartwatch" },
                 new[] { "earbuds" },
+                new[] { "tablet" },
+                new[] { "poster_roll" },
                 new[] { "speaker", "aroma", "gas" },
                 new[] { "keyboard", "stove", "vase" },
                 new[] { "purifier" },
@@ -305,40 +424,50 @@ public static class PackSortCatalog
             }),
         new PackSortDifficultyDef(
             "advanced", "进阶班", "ADVANCED", "自主判箱 · 更多物料",
-            "推荐箱型下线，需要自己按尺寸与限重判箱；新增软包与巨无霸箱型、四类新标签，数字项也更多。",
+            "推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；新增软包、文件封、冷链箱与巨无霸，10 类新标签、更多数字项，并触发 4 次 AI 突发事件。",
             "amber", 2, false, 1.25m, 2, 1,
-            new[] { "XS", "S", "BAG", "M", "L", "XL", "XXL", "MEGA" },
-            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "COLD", "DRY", "NOSTACK", "PRIORITY" },
-            new[] { "earbuds", "smartwatch", "speaker", "aroma", "gas", "keyboard", "stove", "vase", "purifier", "table", "jacket", "skincare", "seafood", "mattress" },
+            new[] { "XS", "S", "PADDED", "TUBE", "BAG", "DOC", "M", "L", "XL", "XXL", "COOL", "MEGA" },
+            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "SUN", "GIFT", "COLD", "DRY", "NOSTACK", "PRIORITY", "STATIC", "FOOD" },
+            new[] { "smartwatch", "earbuds", "ssd", "poster_roll", "jacket", "coffee", "certificates", "speaker", "aroma", "gas", "skincare", "keyboard", "stove", "vase", "purifier", "seafood", "table", "mattress", "tablet" },
             new[]
             {
                 new[] { "smartwatch" },
                 new[] { "earbuds" },
-                new[] { "jacket" },
+                new[] { "ssd" },
+                new[] { "poster_roll" },
+                new[] { "jacket", "coffee" },
+                new[] { "certificates" },
                 new[] { "speaker", "aroma", "gas", "skincare" },
                 new[] { "keyboard", "stove", "vase" },
-                new[] { "purifier", "seafood" },
+                new[] { "purifier" },
+                new[] { "seafood" },
                 new[] { "table" },
                 new[] { "mattress" },
             }),
         new PackSortDifficultyDef(
-            "master", "大师班", "MASTER", "盲判多码 · 长串确认",
-            "在自主判箱之上再加文件封与加固木箱，最多四项数字、更长确认码，一局十单，每一步都要稳。",
+            "master", "大师班", "MASTER", "盲判多码 · 突发连环",
+            "在自主判箱之上再加加固木箱、危品专用箱、礼品礼盒与贵重品保险箱；16 种箱型、24 类标签、最多四项数字与三位确认码，一局十单、5 次 AI 突发事件。",
             "violet", 4, false, 1.50m, 3, 2,
-            new[] { "XS", "S", "BAG", "M", "DOC", "L", "XL", "XXL", "CRATE", "MEGA" },
-            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "COLD", "DRY", "NOSTACK", "PRIORITY", "SIGN", "SECURITY", "SHOCK", "INSURE" },
-            new[] { "earbuds", "smartwatch", "speaker", "aroma", "gas", "keyboard", "stove", "vase", "purifier", "table", "jacket", "skincare", "seafood", "mattress", "documents", "camera", "server", "poster" },
+            new[] { "XS", "S", "PADDED", "TUBE", "BAG", "DOC", "M", "L", "XL", "XXL", "COOL", "CRATE", "HAZ", "GIFT", "LUX", "MEGA" },
+            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "SUN", "GIFT", "COLD", "DRY", "NOSTACK", "PRIORITY", "STATIC", "FOOD", "SIGN", "SECURITY", "SHOCK", "INSURE", "PERISH", "RETURN", "IDCHECK", "HAZMAT" },
+            new[] { "smartwatch", "earbuds", "ssd", "poster", "jacket", "coffee", "documents", "certificates", "speaker", "aroma", "gas", "skincare", "keyboard", "stove", "vase", "camera", "ring", "purifier", "seafood", "icecream", "table", "server", "figure", "powerstation", "mattress", "poster_roll", "tablet" },
             new[]
             {
                 new[] { "smartwatch" },
                 new[] { "earbuds" },
-                new[] { "jacket" },
+                new[] { "ssd" },
+                new[] { "poster" },
+                new[] { "jacket", "coffee" },
+                new[] { "documents", "certificates" },
                 new[] { "speaker", "aroma", "gas", "skincare" },
-                new[] { "documents" },
                 new[] { "keyboard", "stove", "vase", "camera" },
-                new[] { "purifier", "seafood" },
-                new[] { "table", "poster" },
+                new[] { "ring" },
+                new[] { "purifier" },
+                new[] { "seafood", "icecream" },
+                new[] { "table" },
                 new[] { "server" },
+                new[] { "figure" },
+                new[] { "powerstation" },
                 new[] { "mattress" },
             }),
     };
@@ -353,6 +482,15 @@ public static class PackSortCatalog
             "master" => "master",
             _ => "basic"
         };
+
+    public static bool IsKnownMaterialMode(string? mode)
+    {
+        var normalized = (mode ?? "").Trim().ToLowerInvariant();
+        return normalized is "" or "digital" or "physical";
+    }
+
+    public static string NormalizeMaterialMode(string? mode)
+        => (mode ?? "").Trim().ToLowerInvariant() == "physical" ? "physical" : "digital";
 
     public static PackSortDifficultyDef Difficulty(string? code)
     {
@@ -375,17 +513,28 @@ public static class PackSortCatalog
 
     public static PackSortItemDef? Item(string sku) => Items.FirstOrDefault(i => i.Sku == sku);
 
-    /// <summary>按“三边各预留 1 cm 缓冲 + 重量不超过限重”选出最小可用箱型。</summary>
-    public static PackSortSpecDef Recommend(int[] dims, double weightKg, IReadOnlyList<PackSortSpecDef>? candidates = null)
+    /// <summary>
+    /// 智能选箱：物品声明了专用包装（PackCode）时直接使用对应包装；
+    /// 否则只在标准瓦楞箱中按“三边各预留 1 cm 缓冲 + 重量不超过限重”选最小可用箱型。
+    /// 专用包装（气泡信封/圆筒/冷链/危品/礼盒/保险箱）不会进入普通尺寸匹配，避免小件被误配进圆筒。
+    /// </summary>
+    public static PackSortSpecDef Recommend(int[] dims, double weightKg, IReadOnlyList<PackSortSpecDef>? candidates = null, string? packCode = null)
     {
         var pool = candidates ?? Specs;
+        if (!string.IsNullOrWhiteSpace(packCode))
+        {
+            var forced = pool.FirstOrDefault(s => string.Equals(s.Code, packCode, StringComparison.OrdinalIgnoreCase));
+            if (forced != null) return forced;
+        }
         var sorted = dims.OrderBy(d => d).ToArray();
-        foreach (var spec in pool)
+        foreach (var spec in pool.Where(s => string.IsNullOrEmpty(s.Handling)))
         {
             var box = spec.DimsCm.OrderBy(d => d).ToArray();
             if (sorted[0] + 1 <= box[0] && sorted[1] + 1 <= box[1] && sorted[2] + 1 <= box[2] && weightKg <= spec.MaxWeightKg)
                 return spec;
         }
+        var standard = pool.Where(s => string.IsNullOrEmpty(s.Handling)).ToList();
+        if (standard.Count > 0) return standard[^1];
         return pool.Count > 0 ? pool[^1] : Specs[^1];
     }
 }
@@ -448,6 +597,8 @@ public class PackSortOrderDto
     public string SpecMaxWeight { get; set; } = "";
     public string SpecReason { get; set; } = "";
     public List<string> Labels { get; set; } = new();
+    /// <summary>由突发事件「临时新规」追加的标签（已包含在 Labels 中）。</summary>
+    public List<string> ExtraLabels { get; set; } = new();
     public string NumericKind { get; set; } = "none";
     public string NumericKindLabel { get; set; } = "";
     public List<PackSortNumericFieldDto> NumericFields { get; set; } = new();
@@ -506,7 +657,9 @@ public class PackSortStateDto
     public int CompletedOrders { get; set; }
     public decimal Earned { get; set; }
     public decimal Deducted { get; set; }
+    public decimal EventBonus { get; set; }
     public decimal Net { get; set; }
+    public int EventCount { get; set; }
     public int PenaltyCount { get; set; }
     public int WrongScans { get; set; }
     public int SuccessActions { get; set; }
@@ -520,6 +673,16 @@ public class PackSortStateDto
     /// <summary>basic / advanced / master</summary>
     public string Difficulty { get; set; } = "basic";
     public PackSortDifficultyDto DifficultyInfo { get; set; } = new();
+    /// <summary>digital / physical</summary>
+    public string MaterialMode { get; set; } = "digital";
+    // —— AI 调度 · 突发事件 ——
+    public int CleanStreak { get; set; }
+    public decimal AiIntensity { get; set; } = 1m;
+    public string AiMode { get; set; } = "稳健模式";
+    public int PlannedIncidentCount { get; set; }
+    public int? NextEventOrderSeq { get; set; }
+    public PackSortIncidentDto? ActiveIncident { get; set; }
+    public List<PackSortIncidentDto> Incidents { get; set; } = new();
     public PackSortSettings Settings { get; set; } = new();
     public List<PackSortOrderDto> Orders { get; set; } = new();
     public List<PackSortEventDto> Events { get; set; } = new();
@@ -577,6 +740,9 @@ public class PackSortHistoryRoundDto
     public decimal Net { get; set; }
     public decimal Earned { get; set; }
     public decimal Deducted { get; set; }
+    public decimal EventBonus { get; set; }
+    public int EventCount { get; set; }
+    public string MaterialMode { get; set; } = "digital";
     public int PenaltyCount { get; set; }
     public int DurationSeconds { get; set; }
     public string Grade { get; set; } = "";
@@ -622,11 +788,14 @@ public class PackSortOverviewDto
     public string? ActiveSessionId { get; set; }
     public string? ActiveSessionStatus { get; set; }
     public string? ActiveSessionDifficulty { get; set; }
+    public string? ActiveSessionMaterialMode { get; set; }
     public PackSortSettings Settings { get; set; } = new();
     public int TotalRounds { get; set; }
     public int TotalPieces { get; set; }
     public decimal TotalEarned { get; set; }
     public decimal TotalDeducted { get; set; }
+    public decimal TotalEventBonus { get; set; }
+    public int TotalEventCount { get; set; }
     public decimal TotalNet { get; set; }
     public decimal BestNet { get; set; }
     public decimal AvgNet { get; set; }
@@ -651,6 +820,12 @@ public class PackSortSettingsUpdateRequest
     public decimal? PieceRateDOC { get; set; }
     public decimal? PieceRateCRATE { get; set; }
     public decimal? PieceRateMEGA { get; set; }
+    public decimal? PieceRatePADDED { get; set; }
+    public decimal? PieceRateTUBE { get; set; }
+    public decimal? PieceRateCOOL { get; set; }
+    public decimal? PieceRateHAZ { get; set; }
+    public decimal? PieceRateGIFT { get; set; }
+    public decimal? PieceRateLUX { get; set; }
     public decimal? PenaltyWrongCode { get; set; }
     public decimal? PenaltyWrongSpec { get; set; }
     public decimal? PenaltyWrongLabel { get; set; }

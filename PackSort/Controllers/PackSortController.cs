@@ -9,14 +9,16 @@ namespace MyPersonalWebsite.PackSort.Controllers;
 public class PackSortController : Controller
 {
     private readonly Code128BarcodeService _barcode;
+    private readonly PackSortService _packSort;
 
     private static readonly Regex AllowedRaw = new(
-        @"^(PSORD:PS-[A-Z0-9]{4}-[0-9]{2}|PSSPEC:(XS|S|BAG|M|DOC|L|XL|XXL|CRATE|MEGA)|PSLABEL:(ELEC|FRAGILE|FLAMMABLE|BATTERY|LIQUID|VALUABLE|HEAVY|ORIENT|COLD|DRY|NOSTACK|PRIORITY|SIGN|SECURITY|SHOCK|INSURE)|PSNUM:[0-9]|AURORA-PACKER-PASS)$",
+        @"^(PSORD:PS-[A-Z0-9]{4}-[0-9]{2}|PSSPEC:(XS|S|PADDED|TUBE|BAG|DOC|M|L|XL|XXL|COOL|CRATE|HAZ|GIFT|LUX|MEGA)|PSLABEL:(ELEC|FRAGILE|FLAMMABLE|BATTERY|LIQUID|VALUABLE|HEAVY|ORIENT|SUN|GIFT|COLD|DRY|NOSTACK|PRIORITY|STATIC|FOOD|SIGN|SECURITY|SHOCK|INSURE|PERISH|RETURN|IDCHECK|HAZMAT)|PSNUM:[0-9]|AURORA-PACKER-PASS)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    public PackSortController(Code128BarcodeService barcode)
+    public PackSortController(Code128BarcodeService barcode, PackSortService packSort)
     {
         _barcode = barcode;
+        _packSort = packSort;
     }
 
     private int? UserId => HttpContext.Session.GetInt32("UserId");
@@ -63,6 +65,19 @@ public class PackSortController : Controller
         ViewBag.RoomCode = (roomCode ?? "").Trim().ToUpperInvariant();
         ViewBag.Key = Request.Query["k"].ToString();
         return View();
+    }
+
+    /// <summary>实体物料模式：打印本局订单条码页（不显示条码原文，仅条码图片与订单号）。</summary>
+    [HttpGet("/PackSort/OrderSheet/{id}")]
+    public IActionResult OrderSheet(string id)
+    {
+        var uid = UserId;
+        if (!uid.HasValue)
+            return RedirectToAction("Login", "Auth", new { returnUrl = "/PackSort/OrderSheet/" + Uri.EscapeDataString(id ?? "") });
+        var state = _packSort.GetState(id ?? "", uid, null);
+        if (state == null) return Redirect("/PackSort");
+        ViewBag.Username = HttpContext.Session.GetString("Username") ?? "包装员";
+        return View("OrderSheet", state);
     }
 
     /// <summary>生成 Code 128 条码 PNG。只接受本玩法定义的条码值，避免被当作任意条码生成器。</summary>

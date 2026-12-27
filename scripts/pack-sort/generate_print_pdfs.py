@@ -3,26 +3,20 @@
 
 Design system: "Aurora Warehouse · PackFlow" (warm paper, ink navy, safety amber).
 
-Outputs (wwwroot/pack-sort/print/), three difficulty kits — BASIC L1 / ADVANCED L2 / MASTER L3:
-    BASIC (original names, 24 barcodes)
-        packaging-specs.pdf   1 page  — 6 spec cards (XS S M L XL XXL), 2 x 3
-        labels.pdf            1 page  — 8 shipping labels, 2 x 4
-        numeric-cards.pdf     1 page  — 10 digit confirmation cards (0–9), 2 x 5
-        all-in-one.pdf        3 pages — specs, labels, numeric cards in that order
-        preview-specs.png, preview-labels.png, preview-numeric.png
-    ADVANCED (advanced-*.pdf, 30 barcodes)
-        advanced-packaging-specs.pdf  1 page  — 8 spec cards (XS S BAG M L XL XXL MEGA), 2 x 4 ledger
-        advanced-labels.pdf           1 page  — 12 shipping labels, 2 x 6 compact
-        advanced-numeric-cards.pdf    1 page  — 10 digit cards, 2 x 5
-        advanced-all-in-one.pdf       3 pages — same order
-        preview-advanced-specs.png, preview-advanced-labels.png, preview-advanced-numeric.png
-    MASTER (master-*.pdf, 36 barcodes)
-        master-packaging-specs.pdf    1 page  — 10 spec cards (XS S BAG M DOC L XL XXL CRATE MEGA), 2 x 5 ledger
-        master-labels.pdf             1 page  — 16 shipping labels, 2 x 8 slim
-        master-numeric-cards.pdf      1 page  — 10 digit cards, 2 x 5
-        master-all-in-one.pdf         3 pages — same order
-        preview-master-specs.png, preview-master-labels.png, preview-master-numeric.png
-    Every preview is 1320 px wide; 12 PDFs and 9 previews in total, 90 barcodes across the three kits.
+Outputs (wwwroot/pack-sort/print/), three difficulty kits — BASIC L1 / ADVANCED L2 / MASTER L3
+(catalogue mirrors PackSort/Models/PackSortModels.cs; cards are shared across kits):
+    Every kit ships 4 PDFs: <prefix>packaging-specs.pdf, <prefix>labels.pdf,
+    <prefix>numeric-cards.pdf and <prefix>all-in-one.pdf (specs → labels → numeric).
+      BASIC    prefix ""          8 specs  (2x4, 1 sheet: 8)       10 labels (2x4: 8+2)   10 digits    all-in-one 4 pages, 28 barcodes
+      ADVANCED prefix "advanced-" 12 specs (2x4: 8+4)              16 labels (2x4: 8+8)   10 digits    all-in-one 5 pages, 38 barcodes
+      MASTER   prefix "master-"   16 specs (2x4: 8+8)              24 labels (2x4: 8+8+8) 10 digits    all-in-one 6 pages, 50 barcodes
+    Short final sheets (ADVANCED specs p2, BASIC labels p2) are centred above an ink
+    "kit complete" end plaque; every other sheet is a full 2 x 4 grid.
+    Preview PNGs: 9 vertical contact sheets (preview-<kit>-<kind>.png, 1320 px wide;
+    BASIC keeps preview-specs/labels/numeric.png as 3 aliases), 15 full-size page images
+    (preview-<kit>-<kind>-pN.png, 1320x1867: BASIC 4, ADVANCED 5, MASTER 6) and 4 BASIC
+    legacy page aliases (preview-specs-p1.png, preview-labels-p1/p2.png, preview-numeric-p1.png).
+    Total: 12 PDFs, 31 PNGs, 36 spec cards, 50 labels, 30 digit cards, 116 barcodes.
 
 Every barcode is a vector Code 128-B symbol drawn from the standard pattern table
 with an explicit 10-module quiet zone on each side.  Raw values are ASCII and are
@@ -47,6 +41,7 @@ served by the web app), so it necessarily records the expected payloads.
 from __future__ import annotations
 
 import json
+import math
 import sys
 import time
 from dataclasses import dataclass
@@ -218,71 +213,140 @@ LABELS = [
 
 # ----------------------------------------------------------------------------
 # Three difficulty kits — BASIC L1 / ADVANCED L2 / MASTER L3
-# The base lists above stay untouched so BASIC keeps its original filenames,
-# order, geometry and 24 payloads.  Extra cards are shared by reference.
+# Canonical round-3 catalogue (mirrors PackSort/Models/PackSortModels.cs):
+#   specs  BASIC 8, ADVANCED 12, MASTER 16   (all unique across the 3 kits)
+#   labels BASIC 10, ADVANCED 16, MASTER 24  (all unique across the 3 kits)
+# Every kit shares the same roomy card geometry; the kits differ in how many
+# cards they carry and therefore in how many A4 sheets they need.
 # ----------------------------------------------------------------------------
 MAILER_SPEC = Spec("BAG", "软包", "MAILER", "35 × 28 × 6", "1.2", "共挤气泡膜", "PSSPEC:BAG")
 MEGA_SPEC = Spec("MEGA", "巨无霸托盘箱", "MEGA PALLET", "100 × 80 × 70", "40", "蜂窝板 + 托盘 + 缠绕膜", "PSSPEC:MEGA")
 DOC_SPEC = Spec("DOC", "文件封", "DOCUMENT MAILER", "40 × 30 × 4", "1.0", "牛皮纸气泡信封", "PSSPEC:DOC")
 CRATE_SPEC = Spec("CRATE", "加固木箱", "WOODEN CRATE", "70 × 50 × 40", "32", "实木框架 + 防震内衬 + 钢带", "PSSPEC:CRATE")
-ALL_SPECS = {s.letter: s for s in SPECS + [MAILER_SPEC, MEGA_SPEC, DOC_SPEC, CRATE_SPEC]}
+PADDED_SPEC = Spec("PADDED", "气泡信封", "PADDED MAILER", "34 × 26 × 8", "1.0", "共挤气泡膜 + 防水层", "PSSPEC:PADDED")
+TUBE_SPEC = Spec("TUBE", "圆筒", "POSTAL TUBE", "65 × 14 × 14", "1.2", "加厚牛皮纸筒 + 端盖", "PSSPEC:TUBE")
+COOL_SPEC = Spec("COOL", "冷链保温箱", "COOL CHAIN BOX", "50 × 40 × 40", "12.0", "EPS 保温层 + 冰袋 + 铝箔", "PSSPEC:COOL")
+HAZ_SPEC = Spec("HAZ", "危品专用箱", "HAZMAT BOX", "45 × 35 × 30", "10.0", "阻燃隔层 + 防漏吸附 + 危标", "PSSPEC:HAZ")
+GIFT_SPEC = Spec("GIFT", "礼品礼盒", "GIFT BOX", "38 × 28 × 18", "5.0", "硬质礼盒 + 缎带 + 缓冲内衬", "PSSPEC:GIFT")
+LUX_SPEC = Spec("LUX", "贵重品保险箱", "LUXURY VAULT", "45 × 35 × 25", "8.0", "防篡改箱体 + 锁扣 + 防震内衬", "PSSPEC:LUX")
+ALL_SPECS = {s.letter: s for s in SPECS + [
+    MAILER_SPEC, MEGA_SPEC, DOC_SPEC, CRATE_SPEC, PADDED_SPEC, TUBE_SPEC, COOL_SPEC, HAZ_SPEC, GIFT_SPEC, LUX_SPEC,
+]}
 
 EXTRA_LABELS = [
+    # --- round-2 labels (hints aligned to the canonical backend catalogue) ----
     Label(
         key="COLD", cn="冷藏保鲜", en="KEEP REFRIGERATED",
-        instruction="冷藏保鲜 · 全程冷链",
-        instruction_en="Keep refrigerated · Cold chain",
+        instruction="恒温冷链 · 及时入柜",
+        instruction_en="Constant cold chain · Store promptly",
         base="#1E8CC9", deep="#13608C", strip="#0F4F75",
         ink_text=False, icon="cold", code="PSLABEL:COLD",
     ),
     Label(
         key="DRY", cn="防潮保存", en="KEEP DRY",
-        instruction="防潮保存 · 远离潮湿",
-        instruction_en="Keep dry · Away from moisture",
+        instruction="防潮防湿 · 干燥存放",
+        instruction_en="Keep dry · Store in a dry place",
         base="#2F6294", deep="#1D4368", strip="#173754",
         ink_text=False, icon="dry", code="PSLABEL:DRY",
     ),
     Label(
         key="NOSTACK", cn="禁止堆叠", en="DO NOT STACK",
-        instruction="禁止堆叠 · 请勿重压",
-        instruction_en="Do not stack · Do not crush",
+        instruction="禁止叠压 · 单独平放",
+        instruction_en="Do not stack · Lay flat separately",
         base="#D26A0B", deep="#8E4305", strip="#7A3904",
         ink_text=False, icon="nostack", code="PSLABEL:NOSTACK",
     ),
     Label(
         key="PRIORITY", cn="优先派送", en="PRIORITY",
-        instruction="优先派送 · 加急处理",
-        instruction_en="Priority delivery · Expedite",
+        instruction="时效优先 · 优先中转",
+        instruction_en="Time-critical · Priority transit",
         base="#7C3AED", deep="#5220B8", strip="#4719A6",
         ink_text=False, icon="priority", code="PSLABEL:PRIORITY",
     ),
     Label(
         key="SIGN", cn="需签收", en="SIGNATURE REQUIRED",
-        instruction="当面签收 · 核验身份",
-        instruction_en="Sign on delivery · Verify identity",
+        instruction="收件人签收 · 核验身份",
+        instruction_en="Recipient signature · Verify identity",
         base="#A63D7E", deep="#732957", strip="#63224B",
         ink_text=False, icon="sign", code="PSLABEL:SIGN",
     ),
     Label(
         key="SECURITY", cn="防拆封", en="TAMPER EVIDENT",
-        instruction="防拆封条 · 破损拒收",
-        instruction_en="Tamper-evident seal · Reject if broken",
+        instruction="封条完整 · 防拆防调包",
+        instruction_en="Seal intact · Tamper evident",
         base="#A61C2C", deep="#6E0F1C", strip="#5A0B16",
         ink_text=False, icon="shield_lock", code="PSLABEL:SECURITY",
     ),
     Label(
         key="SHOCK", cn="防震", en="SHOCK SENSITIVE",
-        instruction="防震防摔 · 轻拿轻放",
-        instruction_en="Shock sensitive · Handle with care",
+        instruction="精密防震 · 避免抛掷",
+        instruction_en="Precision protection · Do not drop",
         base="#D99A1C", deep="#7A5006", strip="#6B4505",
         ink_text=True, icon="shock", code="PSLABEL:SHOCK",
     ),
     Label(
         key="INSURE", cn="保价件", en="INSURED",
-        instruction="保价运输 · 小心轻放",
-        instruction_en="Insured parcel · Handle with care",
+        instruction="高额保价 · 专人交接",
+        instruction_en="High-value insured · Dedicated handover",
         base="#1F8A4C", deep="#136033", strip="#0F5029",
         ink_text=False, icon="shield_check", code="PSLABEL:INSURE",
+    ),
+    # --- round-3 labels (tone per lead's final catalogue) ----------------------
+    Label(
+        key="SUN", cn="避光防晒", en="SUN PROTECTION",
+        instruction="避光保存 · 防晒防褪色",
+        instruction_en="Keep out of sunlight · Prevent fading",
+        base="#EDB61E", deep="#7E5606", strip="#5E3F04",
+        ink_text=True, icon="sun", code="PSLABEL:SUN",
+    ),
+    Label(
+        key="GIFT", cn="礼品包装", en="GIFT WRAPPED",
+        instruction="礼品包装 · 小心轻放",
+        instruction_en="Gift wrapped · Handle with care",
+        base="#CE4F82", deep="#8E2F58", strip="#7A2548",
+        ink_text=False, icon="gift", code="PSLABEL:GIFT",
+    ),
+    Label(
+        key="STATIC", cn="防静电", en="ESD PROTECTED",
+        instruction="防静电 · 请勿裸手接触",
+        instruction_en="ESD protected · Avoid direct contact",
+        base="#3F3FB5", deep="#26247A", strip="#1E1D66",
+        ink_text=False, icon="esd", code="PSLABEL:STATIC",
+    ),
+    Label(
+        key="FOOD", cn="食品级", en="FOOD SAFE",
+        instruction="食品接触 · 清洁防污",
+        instruction_en="Food-safe · Clean & hygienic",
+        base="#3C8A2C", deep="#245C17", strip="#1C4A11",
+        ink_text=False, icon="leaf", code="PSLABEL:FOOD",
+    ),
+    Label(
+        key="PERISH", cn="生鲜易腐", en="PERISHABLE",
+        instruction="生鲜易腐 · 限时配送",
+        instruction_en="Perishable · Deliver promptly",
+        base="#0C8C99", deep="#075E68", strip="#064E57",
+        ink_text=False, icon="thermo", code="PSLABEL:PERISH",
+    ),
+    Label(
+        key="RETURN", cn="退货件", en="RETURN ITEM",
+        instruction="退货件 · 单独核验",
+        instruction_en="Return item · Verify separately",
+        base="#BC5E25", deep="#773712", strip="#652D0E",
+        ink_text=False, icon="return", code="PSLABEL:RETURN",
+    ),
+    Label(
+        key="IDCHECK", cn="身份核验", en="ID CHECK",
+        instruction="高值交付 · 核验身份",
+        instruction_en="High-value delivery · Verify identity",
+        base="#2846A8", deep="#182B6E", strip="#14245C",
+        ink_text=False, icon="idcard", code="PSLABEL:IDCHECK",
+    ),
+    Label(
+        key="HAZMAT", cn="危险品", en="HAZARDOUS GOODS",
+        instruction="危险品类 · 隔离警示",
+        instruction_en="Hazardous goods · Keep isolated",
+        base="#DE3A1E", deep="#8E1F0A", strip="#7A1706",
+        ink_text=False, icon="hazmat", code="PSLABEL:HAZMAT",
     ),
 ]
 ALL_LABELS = {l.key: l for l in LABELS + EXTRA_LABELS}
@@ -310,15 +374,13 @@ class Kit:
         return len(self.spec_keys) + len(self.label_keys) + len(DIGITS)
 
     def filenames(self) -> dict:
+        """PDF names (kept stable across rounds) + canonical preview stem."""
         if self.key == "basic":
             return {
                 "specs": "packaging-specs.pdf",
                 "labels": "labels.pdf",
                 "numeric": "numeric-cards.pdf",
                 "all": "all-in-one.pdf",
-                "specs_png": "preview-specs.png",
-                "labels_png": "preview-labels.png",
-                "numeric_png": "preview-numeric.png",
             }
         p = self.key
         return {
@@ -326,54 +388,79 @@ class Kit:
             "labels": f"{p}-labels.pdf",
             "numeric": f"{p}-numeric-cards.pdf",
             "all": f"{p}-all-in-one.pdf",
-            "specs_png": f"preview-{p}-specs.png",
-            "labels_png": f"preview-{p}-labels.png",
-            "numeric_png": f"preview-{p}-numeric.png",
         }
 
 
 KITS = [
     Kit(
         "basic", "L1", "基础物料包", "BASIC KIT",
-        ("XS", "S", "M", "L", "XL", "XXL"),
-        ("ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT"),
+        ("XS", "S", "PADDED", "TUBE", "M", "L", "XL", "XXL"),
+        ("ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT",
+         "SUN", "GIFT"),
     ),
     Kit(
         "advanced", "L2", "进阶物料包", "ADVANCED KIT",
-        ("XS", "S", "BAG", "M", "L", "XL", "XXL", "MEGA"),
+        ("XS", "S", "PADDED", "TUBE", "BAG", "DOC", "M", "L", "XL", "XXL", "COOL", "MEGA"),
         ("ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT",
-         "COLD", "DRY", "NOSTACK", "PRIORITY"),
+         "SUN", "GIFT", "COLD", "DRY", "NOSTACK", "PRIORITY", "STATIC", "FOOD"),
     ),
     Kit(
         "master", "L3", "大师物料包", "MASTER KIT",
-        ("XS", "S", "BAG", "M", "DOC", "L", "XL", "XXL", "CRATE", "MEGA"),
+        ("XS", "S", "PADDED", "TUBE", "BAG", "DOC", "M", "L", "XL", "XXL", "COOL", "CRATE", "HAZ",
+         "GIFT", "LUX", "MEGA"),
         ("ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT",
-         "COLD", "DRY", "NOSTACK", "PRIORITY", "SIGN", "SECURITY", "SHOCK", "INSURE"),
+         "SUN", "GIFT", "COLD", "DRY", "NOSTACK", "PRIORITY", "STATIC", "FOOD",
+         "SIGN", "SECURITY", "SHOCK", "INSURE", "PERISH", "RETURN", "IDCHECK", "HAZMAT"),
     ),
 ]
 KIT_BY_KEY = {k.key: k for k in KITS}
 
 
-def spec_grid(kit: Kit):
-    """(gap_y, card_h, layout) for the kit's spec sheet (always 2 columns)."""
-    if kit.key == "advanced":
-        gap = 5.0
-        return gap, (PAGE_H - 2 * MARGIN - 3 * gap) / 4.0, "ledger"
-    if kit.key == "master":
-        gap = 4.0
-        return gap, (PAGE_H - 2 * MARGIN - 4 * gap) / 5.0, "ledger_m"
-    return SPEC_GAP_Y, SPEC_H, "stacked"
+def chunked(seq, n: int):
+    return [list(seq[i:i + n]) for i in range(0, len(seq), n)]
 
 
-def label_grid(kit: Kit):
-    """(gap_y, card_h, layout) for the kit's label sheet (always 2 columns)."""
-    if kit.key == "advanced":
-        gap = 4.0
-        return gap, (PAGE_H - 2 * MARGIN - 5 * gap) / 6.0, "compact"
-    if kit.key == "master":
-        gap = 3.2
-        return gap, (PAGE_H - 2 * MARGIN - 7 * gap) / 8.0, "slim"
-    return LABEL_GAP_Y, LABEL_H, "full"
+def kit_pages(kit: Kit) -> dict:
+    """Which items land on which A4 sheet.  2 columns x 4 rows for specs & labels."""
+    return {
+        "specs": chunked(kit.spec_keys, 8),
+        "labels": chunked(kit.label_keys, 8),
+        "numeric": [list(DIGITS)],
+    }
+
+
+def kit_sheet_counts(kit: Kit) -> dict:
+    p = kit_pages(kit)
+    return {
+        "specs": len(p["specs"]),
+        "labels": len(p["labels"]),
+        "numeric": len(p["numeric"]),
+        "all": len(p["specs"]) + len(p["labels"]) + len(p["numeric"]),
+    }
+
+
+def preview_stems(kit: Kit) -> dict:
+    """Canonical preview names + legacy aliases.
+
+    The 9 master previews are *vertical contact sheets* of every page of that
+    kind (see make_previews); every page is also exported full-size as -pN.png.
+    BASIC keeps its historical preview-specs/labels/numeric.png names as
+    aliases of preview-basic-*.png, and its page files are also exposed under
+    the old prefix (preview-specs-p1.png, preview-labels-p2.png, ...).
+    """
+    kit_prefix = "basic" if kit.key == "basic" else kit.key
+    out = {}
+    legacy_main = {"basic": {"specs": "preview-specs.png", "labels": "preview-labels.png", "numeric": "preview-numeric.png"}}
+    legacy_page = {"basic": {"specs": "preview-specs", "labels": "preview-labels", "numeric": "preview-numeric"}}
+    for kind in ("specs", "labels", "numeric"):
+        stem = f"preview-{kit_prefix}-{kind}"
+        pages = [f"{stem}-p{i}.png" for i in (1, 2, 3)]
+        entry = {"main": f"{stem}.png", "page_stem": stem, "pages": pages,
+                 "legacy_main": legacy_main.get(kit.key, {}).get(kind),
+                 "legacy_pages": ([f"{legacy_page[kit.key][kind]}-p{i}.png" for i in (1, 2, 3)]
+                                  if kit.key == "basic" else [])}
+        out[kind] = entry
+    return out
 
 
 DIGITS = list(range(10))
@@ -1007,6 +1094,156 @@ def icon_shield_check(c, cx, cy, col, badge_bg):
     c.restoreState()
 
 
+def icon_sun(c, cx, cy, col, badge_bg):
+    """Radiant sun — keep away from direct sunlight."""
+    c.saveState()
+    circle(c, cx, cy, 2.55, fill=col)
+    for k in range(8):
+        ang = math.radians(k * 45.0)
+        dx, dy = math.cos(ang), math.sin(ang)
+        line(c, cx + dx * 3.75, cy + dy * 3.75, cx + dx * 5.55, cy + dy * 5.55, col, lw=1.18 * U, cap=1)
+    c.restoreState()
+
+
+def icon_gift(c, cx, cy, col, badge_bg):
+    """Wrapped gift box with ribbon and bow — gift wrapping."""
+    c.saveState()
+    # bow loops (two petals above the lid)
+    for sgn in (-1.0, 1.0):
+        pb = c.beginPath()
+        pb.moveTo(*_pt(cx + sgn * 0.25, cy - 3.55))
+        pb.curveTo(*_pt(cx + sgn * 1.25, cy - 6.45), *_pt(cx + sgn * 4.45, cy - 6.15), *_pt(cx + sgn * 3.95, cy - 4.45))
+        pb.curveTo(*_pt(cx + sgn * 3.65, cy - 3.25), *_pt(cx + sgn * 1.55, cy - 3.25), *_pt(cx + sgn * 0.25, cy - 3.55))
+        pb.close()
+        c.setFillColor(col)
+        c.drawPath(pb, fill=1, stroke=0)
+    # box body + lid
+    rect(c, cx - 4.55, cy - 1.85, 9.10, 6.45, fill=col, r=0.55)
+    rect(c, cx - 5.25, cy - 3.65, 10.50, 1.75, fill=col, r=0.5)
+    # ribbon separation (cut lines either side of a centre band)
+    rect(c, cx - 1.10, cy - 3.65, 2.20, 8.25, fill=badge_bg)
+    rect(c, cx - 0.62, cy - 3.65, 1.24, 8.25, fill=col)
+    # lid / body seam
+    rect(c, cx - 4.55, cy - 1.98, 9.10, 0.38, fill=badge_bg)
+    rect(c, cx - 0.62, cy - 1.98, 1.24, 0.38, fill=col)
+    # knot
+    circle(c, cx, cy - 4.28, 0.98, fill=col)
+    c.restoreState()
+
+
+def icon_esd(c, cx, cy, col, badge_bg):
+    """Shield carrying a lightning bolt — ESD protected."""
+    c.saveState()
+    p = _shield_outline(c, cx, cy)
+    c.setFillColor(col)
+    c.drawPath(p, fill=1, stroke=0)
+    bolt = [(0.95, -3.10), (-1.70, 0.15), (-0.32, 0.15), (-0.95, 3.05), (1.72, -0.42), (0.34, -0.42)]
+    _polygon(c, [(cx + dx, cy + dy) for dx, dy in bolt], badge_bg)
+    c.restoreState()
+
+
+def icon_leaf(c, cx, cy, col, badge_bg):
+    """Leaf with cut midrib and side veins — food safe / fresh."""
+    c.saveState()
+    p = c.beginPath()
+    p.moveTo(*_pt(cx - 4.85, cy + 4.35))
+    p.curveTo(*_pt(cx - 4.95, cy - 0.40), *_pt(cx - 1.55, cy - 4.55), *_pt(cx + 4.85, cy - 4.95))
+    p.curveTo(*_pt(cx + 4.75, cy + 0.15), *_pt(cx + 1.15, cy + 4.45), *_pt(cx - 4.85, cy + 4.35))
+    p.close()
+    c.setFillColor(col)
+    c.drawPath(p, fill=1, stroke=0)
+    # stem
+    line(c, cx - 4.75, cy + 4.30, cx - 5.65, cy + 5.25, col, lw=1.35 * U, cap=1)
+    # midrib + side veins cut out in badge colour
+    c.saveState()
+    c.setStrokeColor(badge_bg)
+    c.setLineCap(1)
+    c.setLineJoin(1)
+    c.setLineWidth(0.92 * U)
+    pm = c.beginPath()
+    pm.moveTo(*_pt(cx - 3.55, cy + 3.15))
+    pm.lineTo(*_pt(cx + 3.35, cy - 3.65))
+    c.drawPath(pm, stroke=1, fill=0)
+    c.setLineWidth(0.74 * U)
+    for (ax, ay, bx, by) in (
+        (-1.55, 1.10, 0.25, 2.25), (-1.55, 1.10, -2.75, -0.45),
+        (0.45, -0.80, 2.15, 0.35), (0.45, -0.80, -0.75, -2.35),
+    ):
+        pv = c.beginPath()
+        pv.moveTo(*_pt(cx + ax, cy + ay))
+        pv.lineTo(*_pt(cx + bx, cy + by))
+        c.drawPath(pv, stroke=1, fill=0)
+    c.restoreState()
+    c.restoreState()
+
+
+def icon_thermo(c, cx, cy, col, badge_bg):
+    """Thermometer with scale ticks — temperature controlled / perishable."""
+    c.saveState()
+    rect(c, cx - 1.15, cy - 5.55, 2.30, 8.20, fill=col, r=1.15)
+    circle(c, cx, cy + 3.60, 2.50, fill=col)
+    # cut-out tube + bulb ring
+    rect(c, cx - 0.50, cy - 4.00, 1.00, 5.40, fill=badge_bg, r=0.5)
+    circle(c, cx, cy + 3.60, 1.42, fill=badge_bg)
+    # mercury
+    circle(c, cx, cy + 3.60, 0.78, fill=col)
+    rect(c, cx - 0.30, cy - 1.55, 0.60, 4.55, fill=col, r=0.3)
+    # ticks
+    for (ty, tw) in ((-4.15, 1.15), (-2.45, 0.85), (-0.75, 1.15)):
+        line(c, cx + 1.95, cy + ty, cx + 1.95 + tw, cy + ty, col, lw=0.90 * U, cap=1)
+    c.restoreState()
+
+
+def icon_return(c, cx, cy, col, badge_bg):
+    """U-turn arrow pointing back — return item."""
+    c.saveState()
+    _polygon(c, [(cx - 5.45, cy - 1.35), (cx - 1.75, cy - 4.55), (cx - 1.75, cy + 1.85)], col)
+    c.setStrokeColor(col)
+    c.setLineWidth(2.35 * U)
+    c.setLineCap(1)
+    c.setLineJoin(1)
+    pr = c.beginPath()
+    pr.moveTo(*_pt(cx - 2.15, cy - 1.35))
+    pr.lineTo(*_pt(cx + 1.20, cy - 1.35))
+    pr.curveTo(*_pt(cx + 5.20, cy - 1.35), *_pt(cx + 5.20, cy + 3.95), *_pt(cx + 1.20, cy + 3.95))
+    pr.lineTo(*_pt(cx - 3.05, cy + 3.95))
+    c.drawPath(pr, stroke=1, fill=0)
+    c.restoreState()
+
+
+def icon_idcard(c, cx, cy, col, badge_bg):
+    """ID card with portrait and data lines — identity check."""
+    c.saveState()
+    rect(c, cx - 5.35, cy - 3.95, 10.70, 7.90, fill=col, r=1.55)
+    # portrait cut-out
+    circle(c, cx - 2.45, cy - 1.05, 1.38, fill=badge_bg)
+    ps = c.beginPath()
+    ps.moveTo(*_pt(cx - 4.75, cy + 3.00))
+    ps.curveTo(*_pt(cx - 4.75, cy + 0.80), *_pt(cx - 0.15, cy + 0.80), *_pt(cx - 0.15, cy + 3.00))
+    ps.close()
+    c.setFillColor(badge_bg)
+    c.drawPath(ps, fill=1, stroke=0)
+    # data lines (cut-outs)
+    rect(c, cx + 0.15, cy - 1.95, 3.85, 0.98, fill=badge_bg, r=0.49)
+    rect(c, cx + 0.15, cy - 0.15, 3.00, 0.98, fill=badge_bg, r=0.49)
+    rect(c, cx + 0.15, cy + 1.65, 2.15, 0.98, fill=badge_bg, r=0.49)
+    c.restoreState()
+
+
+def icon_hazmat(c, cx, cy, col, badge_bg):
+    """Warning octagon with an exclamation mark — hazardous goods."""
+    c.saveState()
+    R = 5.72
+    pts = []
+    for k in range(8):
+        ang = math.radians(22.5 + 45.0 * k)
+        pts.append((cx + R * math.cos(ang), cy + R * math.sin(ang)))
+    _polygon(c, pts, col)
+    rect(c, cx - 0.86, cy - 3.55, 1.72, 4.65, fill=badge_bg, r=0.86)
+    circle(c, cx, cy + 2.68, 1.03, fill=badge_bg)
+    c.restoreState()
+
+
 ICON_DRAWERS = {
     "elec": icon_elec,
     "fragile": icon_fragile,
@@ -1024,6 +1261,14 @@ ICON_DRAWERS = {
     "shield_lock": icon_shield_lock,
     "shock": icon_shock,
     "shield_check": icon_shield_check,
+    "sun": icon_sun,
+    "gift": icon_gift,
+    "esd": icon_esd,
+    "leaf": icon_leaf,
+    "thermo": icon_thermo,
+    "return": icon_return,
+    "idcard": icon_idcard,
+    "hazmat": icon_hazmat,
 }
 
 
@@ -1083,253 +1328,222 @@ def draw_gutter_caption(c, y_baseline, x1=MARGIN, x2=PAGE_W - MARGIN, size=5.2, 
 
 
 # ----------------------------------------------------------------------------
-# Sheet 1 — packaging spec cards (2 x 3)
+# Sheet 1 — packaging spec cards (2 columns x 4 rows on every sheet)
+#   BASIC 8 -> 1 sheet; ADVANCED 12 -> 2 sheets (8 + 4); MASTER 16 -> 2 sheets (8 + 8)
+# All kits share the same "ledger" card so the full 84.5 mm Code-128 band fits.
 # ----------------------------------------------------------------------------
-SPEC_BAND_H = 29.2
-SPEC_STRIPE_H = 1.3
-SPEC_FOOTER_B = 3.1        # footer baseline, mm above the card bottom
-SPEC_RULE_B = 5.95         # hairline above the footer, mm above the card bottom
+SPEC_COLS = 2
+SPEC_ROWS_MAX = 4
+SPEC_ROW_GAP = 5.0
+SPEC_CARD_H = (PAGE_H - 2 * MARGIN - (SPEC_ROWS_MAX - 1) * SPEC_ROW_GAP) / SPEC_ROWS_MAX  # 65.5 mm
+SPEC_BAND_H = 21.6
+SPEC_STRIPE_H = 1.15
+SPEC_BC_BAR_H = 14.2
+SPEC_BC_BOTTOM_B = 7.25       # bars bottom, mm above the card bottom
+# Row 3 (material) sits 0.6 mm higher than the old ledger so even the longest
+# material strings keep a clear gap above the Code-128 quiet zone.
+SPEC_ROW_B = (28.0, 35.0, 41.7)
+SPEC_RULE_DY = 2.55
+SPEC_FOOTER_RULE_B = 5.45     # hairline above the footer, mm above the card bottom
+SPEC_FOOTER_B = 2.95          # footer baseline, mm above the card bottom
+
+# Short final sheets (ADVANCED specs p2, BASIC labels p2) get an end-of-kit plaque.
+END_PANEL_H = 42.0
+END_PANEL_GAP = 9.0
 
 
-def draw_spec_card_basic(c, x, y, w, h, spec: Spec, idx: int, kit: Kit, n_specs: int):
-    """BASIC L1 — the original editorial stacked card (2 x 3, 88.33 mm tall)."""
+def draw_end_panel(c, x, y, w, h, kit: Kit, kind: str, total: int, page_no: int, n_pages: int, shown: int):
+    """Editorial "kit complete" plaque used on the short final sheet of a kit."""
+    rect(c, x, y, w, h, fill=INK, r=2.6)
+    rect(c, x + 2.4, y + 3.2, 1.25, h - 6.4, fill=AMBER, r=0.62)
+    px = x + 8.6
+    rx = x + w - 8.0
+
+    # --- left: level monogram + completion headline ------------------------------
+    level_w = text(c, px, y + 18.9, kit.level, "ArialBlack", 25.0, AMBER, tracking=0.5)
+    div_x = px + max(level_w + 5.4, 20.0)
+    line(c, div_x, y + 8.0, div_x, y + 24.6, "#2D3544", 0.6)
+
+    if kind == "specs":
+        head_cn = "包装规格卡已全部排完"
+        head_en = f"ALL {total} PACKAGING SPEC CARDS PRINTED"
+        unit_cn = "包装规格卡"
+    else:
+        head_cn = "运输标签已全部排完"
+        head_en = f"ALL {total} SHIPPING LABELS PRINTED"
+        unit_cn = "运输标签"
+    hx = div_x + 5.6
+    text(c, hx, y + 13.4, head_cn, "YaHeiBold", 14.0, WHITE, tracking=0.8)
+    text(c, hx, y + 19.7, head_en, "SegoeSemi", 6.1, "#A7ADB9", tracking=1.35)
+
+    # --- right: completion seal ---------------------------------------------------
+    sx, sy = x + w - 22.6, y + 15.9
+    circle(c, sx, sy, 8.5, stroke=AMBER, lw=0.95, stroke_alpha=0.92)
+    circle(c, sx, sy, 7.1, stroke=AMBER, lw=0.45, stroke_alpha=0.42)
+    for (ax, ay, bx, by) in ((sx - 3.55, sy + 0.15, sx - 1.05, sy + 2.75), (sx - 1.05, sy + 2.75, sx + 3.85, sy - 2.65)):
+        line(c, ax, ay, bx, by, AMBER, lw=1.55 * U, cap=1)
+
+    # --- lower band: kit identity / sheet mark / counts ---------------------------
+    line(c, px, y + 26.2, rx, y + 26.2, "#2D3544", 0.55)
+    text(c, px, y + 33.1, f"{kit.cn}  ·  {kit.en}  ·  {kit.level}", "YaHeiBold", 7.4, "#EDE8DD", tracking=0.45)
+    text(c, rx, y + 33.1, f"SHEET {page_no:02d} / {n_pages:02d}", "ConsolasBold", 8.4, AMBER, align="right", tracking=0.6)
+    counts = (f"全套 {total} 张{unit_cn}  ·  共 {n_pages} 页  ·  "
+              f"本页 {shown} 张（第 {page_no} / {n_pages} 页）")
+    text(c, px, y + 38.2, counts, "YaHei", 6.3, "#B9BEC9", tracking=0.35)
+    text(c, rx, y + 38.2, "Aurora Warehouse · PACKFLOW", "SegoeSemi", 5.6, "#8E95A3", align="right", tracking=0.55)
+
+
+def draw_spec_card(c, x, y, w, h, spec: Spec, idx: int, kit: Kit, n_specs: int, page_no: int, n_pages: int):
+    """Ledger card shared by all kits: dark header (letter + names + tier meter),
+    three data rows, full-size Code-128 on pure white and a kit-marked footer."""
     band_h, stripe_h = SPEC_BAND_H, SPEC_STRIPE_H
     rect(c, x, y, w, h, fill=WHITE)
     rect(c, x, y, w, band_h, fill=INK)
     rect(c, x, y + band_h, w, stripe_h, fill=AMBER)
 
-    # --- header band ---------------------------------------------------------
-    text(c, x + 6.4, y + 4.7, f"{kit.en}  ·  {kit.level}  ·  PACKAGING SPEC", "SegoeBold", 5.3, AMBER, tracking=1.25)
-    text(c, x + w - 6.4, y + 4.7, f"NO. {idx + 1:02d} / {n_specs:02d}", "Consolas", 5.7, NAVY_LINE,
-         align="right", tracking=0.5)
+    rx = x + w - 6.4
 
-    # large spec letter
-    letter_size = 44.0 if len(spec.letter) == 1 else 38.0
-    text(c, x + 6.0, y + 18.2, spec.letter, "ArialBlack", letter_size, AMBER, tracking=0.5)
+    # --- header: kit mark, card number, sheet number ------------------------------
+    text(c, x + 6.2, y + 4.05, f"{kit.en}  ·  {kit.level}  ·  PACKAGING SPEC",
+         "SegoeBold", 5.0, AMBER, tracking=1.15)
+    text(c, rx, y + 4.05, f"NO. {idx + 1:02d} / {n_specs:02d}", "Consolas", 5.4, WHITE,
+         align="right", tracking=0.45, alpha=0.74)
+    text(c, rx, y + 7.15, f"SHEET {page_no:02d} / {n_pages:02d}", "Consolas", 4.6, WHITE,
+         align="right", tracking=0.55, alpha=0.46)
 
-    # Chinese + English name, right aligned
-    text(c, x + w - 6.4, y + 16.0, spec.cn, "YaHeiBold", 22.0, WHITE, align="right", tracking=0.8)
-    text(c, x + w - 6.4, y + 22.0, spec.en, "SegoeBold", 8.6, AMBER, align="right", tracking=1.8)
+    # --- giant size letter ---------------------------------------------------------
+    letter_w = text(c, x + 6.0, y + 15.9, spec.letter, "ArialBlack", 30.0, AMBER, tracking=0.5)
 
-    # size-tier meter (one segment per spec; current tier filled in amber)
-    mx, my = x + 6.5, y + 23.45
-    seg_w, seg_gap, seg_h = 4.2, 1.0, 1.05
-    for k in range(n_specs):
-        if k <= idx:
-            rect(c, mx + k * (seg_w + seg_gap), my, seg_w, seg_h, fill=AMBER)
-        else:
-            rect(c, mx + k * (seg_w + seg_gap), my, seg_w, seg_h, fill=WHITE, alpha=0.20)
+    # --- Chinese name + English name (right aligned; English shrinks before crowding)
+    cn_size, cn_tr = 17.5, 0.9
+    cn_w = text_width(spec.cn, "YaHeiBold", cn_size, cn_tr) / U
+    text(c, rx, y + 14.2, spec.cn, "YaHeiBold", cn_size, WHITE, align="right", tracking=cn_tr)
+    if x + 6.0 + letter_w > rx - cn_w - 4.0:
+        raise ValueError(f"size letter collides with CN name on {kit.key}/{spec.letter}: "
+                         f"{x + 6.0 + letter_w:.1f} > {rx - cn_w - 4.0:.1f}")
+
+    en_size = 5.8
+    for cand in (6.8, 6.6, 6.4, 6.2, 6.0, 5.8):
+        if text_width(spec.en, "SegoeBold", cand, 1.5) / U <= 33.5:
+            en_size = cand
+            break
+    en_w = text_width(spec.en, "SegoeBold", en_size, 1.5) / U
+    text(c, rx, y + 20.35, spec.en, "SegoeBold", en_size, AMBER, align="right", tracking=1.5)
+    en_start = rx - en_w
+
+    # --- tier meter: one segment per spec in this kit, filled up to this card -------
     tier_txt = f"SIZE TIER {idx + 1:02d} / {n_specs:02d}"
-    tier_x = mx + n_specs * seg_w + (n_specs - 1) * seg_gap + 2.2
-    text(c, tier_x, y + 24.5, tier_txt, "SegoeSemi", 5.0, HexColor("#A7ADB9"), tracking=0.85)
-    tier_end = tier_x + text_width(tier_txt, "SegoeSemi", 5.0, 0.85) / U
-    en_start = x + w - 6.4 - text_width(spec.en, "SegoeBold", 8.6, 1.8) / U
-    if en_start < tier_end + 1.5:
-        raise ValueError(f"basic tier label collides with EN name on {spec.letter}: {en_start:.1f} < {tier_end + 1.5:.1f}")
+    tier_w = text_width(tier_txt, "SegoeSemi", 4.8, 0.8) / U
+    if n_specs <= 8:
+        seg_w, seg_gap = 3.40, 0.80
+    else:
+        seg_w, seg_gap = 1.30, 0.42
+    mx, my = x + 6.4, y + 18.55
+    for k in range(n_specs):
+        rect(c, mx + k * (seg_w + seg_gap), my, seg_w, 1.05,
+             fill=AMBER if k <= idx else WHITE, alpha=1.0 if k <= idx else 0.22)
+    tx = mx + n_specs * seg_w + (n_specs - 1) * seg_gap + 2.2
+    tier_end = tx + tier_w
+    if tier_end > en_start - 1.5:
+        raise ValueError(f"tier meter collides with EN name on {kit.key}/{spec.letter}: "
+                         f"tier_end={tier_end:.1f}, en_start={en_start:.1f}")
+    text(c, tx, y + 19.35, tier_txt, "SegoeSemi", 4.8, "#A7ADB9", tracking=0.8)
 
-    # --- data rows -----------------------------------------------------------
-    row_label_t = 34.3
-    row_value_t = 40.2
-    row_step = 11.3
-    mat = spec.material
-    mat_size = 11.8 if len(mat) <= 8 else (11.2 if len(mat) <= 12 else 10.5)
-    rows = [
-        ("内径尺寸", "INNER DIMENSIONS",
-         [(spec.dims, "SegoeBold", 12.6, INK, 0.3), (" cm", "Segoe", 7.2, MUTED, 0.5)]),
-        ("限重", "MAX LOAD",
-         [(spec.load, "SegoeBold", 12.6, INK, 0.3), (" kg", "Segoe", 7.2, MUTED, 0.5)]),
-        ("材质", "MATERIAL",
-         [(mat, "YaHeiBold", mat_size, INK, 0.4)]),
-    ]
-    for ri, (cn, en, value_parts) in enumerate(rows):
-        lt = row_label_t + ri * row_step
-        vt = row_value_t + ri * row_step
-        rect(c, x + 7.0, y + lt - 1.55, 1.05, 1.05, fill=AMBER)
-        lw_mm = text(c, x + 9.9, y + lt, cn, "YaHeiBold", 6.4, INK, tracking=0.4)
-        text(c, x + 9.9 + lw_mm + 1.5, y + lt - 0.05, f"/ {en}", "SegoeSemi", 5.0, FAINT, tracking=1.0)
-        rich_line(c, x + w - 6.5, y + vt, value_parts, align="right")
-        if ri < len(rows) - 1:
-            line(c, x + 6.9, y + vt + 2.25, x + w - 6.5, y + vt + 2.25, HAIR, lw=0.55)
+    # --- data rows: label left, value right ----------------------------------------
+    vx = x + w - 6.5
+    rows = (("内径尺寸", "INNER DIMENSIONS"), ("限重", "MAX LOAD"), ("材质", "MATERIAL"))
+    for ri, (cn, en) in enumerate(rows):
+        lt = y + SPEC_ROW_B[ri]
+        rect(c, x + 7.0, lt - 1.55, 1.05, 1.05, fill=AMBER)
+        lw_mm = text(c, x + 9.9, lt, cn, "YaHeiBold", 6.3, INK, tracking=0.4)
+        en_label = f"/ {en}"
+        text(c, x + 9.9 + lw_mm + 1.5, lt - 0.05, en_label, "SegoeSemi", 4.9, FAINT, tracking=1.0)
+        label_end = x + 9.9 + lw_mm + 1.5 + text_width(en_label, "SegoeSemi", 4.9, 1.0) / U
+        avail = vx - label_end - 3.8
+        if ri == 0:
+            rich_line(c, vx, lt, [(spec.dims, "SegoeBold", 11.4, INK, 0.3),
+                                  (" cm", "Segoe", 6.9, MUTED, 0.4)], align="right", gap=1.4)
+        elif ri == 1:
+            rich_line(c, vx, lt, [(spec.load, "SegoeBold", 11.4, INK, 0.3),
+                                  (" kg", "Segoe", 6.9, MUTED, 0.4)], align="right", gap=1.4)
+        else:
+            size = 8.2
+            for cand in (10.6, 10.2, 9.8, 9.4, 9.0, 8.6, 8.2, 7.8, 7.4):
+                if text_width(spec.material, "YaHeiBold", cand, 0.4) / U <= avail:
+                    size = cand
+                    break
+            if text_width(spec.material, "YaHeiBold", size, 0.4) / U > avail:
+                raise ValueError(f"material too wide on {kit.key}/{spec.letter}: {spec.material}")
+            text(c, vx, lt, spec.material, "YaHeiBold", size, INK, align="right", tracking=0.4)
+        if ri < 2:
+            line(c, x + 6.9, lt + SPEC_RULE_DY, x + w - 6.5, lt + SPEC_RULE_DY, HAIR, 0.55)
 
-    # --- barcode: large, pure white surround, no human-readable payload -----------
+    # --- barcode: identical 84.5 mm band on pure white -----------------------------
     band_x = x + (w - BC_BAND_W) / 2.0
-    bars_bottom_b = 7.3
-    draw_code128(c, band_x, y + h - bars_bottom_b - BC_BAR_H, BC_BAND_W, BC_BAR_H, spec.code,
-                 quiet_modules=BC_QUIET)
+    bars_top = y + h - SPEC_BC_BOTTOM_B - SPEC_BC_BAR_H
+    draw_code128(c, band_x, bars_top, BC_BAND_W, SPEC_BC_BAR_H, spec.code, quiet_modules=BC_QUIET)
 
-    # --- footer ---------------------------------------------------------------
-    line(c, x + 7.0, y + h - SPEC_RULE_B, x + w - 7.0, y + h - SPEC_RULE_B, HAIR, 0.55)
+    # --- footer ---------------------------------------------------------------------
+    line(c, x + 7.0, y + h - SPEC_FOOTER_RULE_B, x + w - 7.0, y + h - SPEC_FOOTER_RULE_B, HAIR, 0.55)
     rect(c, x + 7.0, y + h - SPEC_FOOTER_B - 1.55, 1.12, 1.12, fill=AMBER)
     text(c, x + 9.5, y + h - SPEC_FOOTER_B, f"PACKFLOW · {kit.cn} · 包装规格卡", "YaHeiBold", 5.4, INK, tracking=0.35)
     text(c, x + w - 7.0, y + h - SPEC_FOOTER_B, "Aurora Warehouse · PACKFLOW", "SegoeSemi", 5.3, MUTED,
          align="right", tracking=0.55)
 
-    # --- dashed cut guide ------------------------------------------------------
-    edges = two_tier_cut_edges(x, y, w, h, band_h=band_h + stripe_h, band_light=CUT_LIGHT)
-    draw_cut_edges(c, edges)
-
-
-# --- ADVANCED / MASTER: horizontal "ledger" cards ---------------------------
-# Same 92.5 mm column width as BASIC, so every barcode keeps its 84.5 mm band
-# (72.5 mm of bars + 10-module quiet zones each side) and the camera margin.
-SPEC_LEDGER = {
-    "ledger": dict(  # ADVANCED L2 — 8 cards, 2 x 4, 65.5 mm tall
-        band_h=21.6, stripe_h=1.15,
-        meta_b=4.05, meta_size=5.0, meta_tr=1.15, no_size=5.4,
-        letter_b=15.9, letter_size=30.0, cn_b=14.2, cn_size=17.5, cn_tr=0.9,
-        en_b=19.0, en_sizes=(6.8, 6.6, 6.4, 6.2, 6.0, 5.8), en_tr=1.5,
-        meter_x=6.4, meter_y=18.4, seg_w=3.4, seg_gap=0.85, seg_h=1.05,
-        tier_b=19.25, tier_size=4.8, tier_tr=0.8, tier_gap=2.2,
-        rows=(28.3, 35.3, 42.3), marker_size=1.05,
-        lab_size=6.3, lab_tr=0.4, lab_en_size=4.9, lab_en_tr=1.0, lab_en_gap=1.5,
-        val_size=11.4, val_tr=0.3, unit_size=6.9, unit_tr=0.4, unit_gap=1.4,
-        mat_tr=0.4, mat_sizes=(10.6, 10.2, 9.8, 9.4, 9.0, 8.6, 8.2, 7.8, 7.4),
-        rule_dy=2.55,
-        bar_h=14.2, bars_bottom_b=7.2,
-        footer_rule_b=5.95, footer_b=3.1, foot_size=5.4, right_size=5.3, marker=1.12,
-        gutter_size=4.9, gutter_dy=0.75,
-    ),
-    "ledger_m": dict(  # MASTER L3 — 10 cards, 2 x 5, 52.2 mm tall
-        band_h=17.2, stripe_h=1.0,
-        meta_b=3.65, meta_size=4.6, meta_tr=1.15, no_size=5.0,
-        letter_b=13.3, letter_size=25.0, cn_b=12.0, cn_size=14.0, cn_tr=0.9,
-        en_b=15.8, en_sizes=(6.0, 5.8, 5.6, 5.4, 5.2, 5.0), en_tr=1.3,
-        meter_x=6.4, meter_y=14.65, seg_w=2.5, seg_gap=0.6, seg_h=0.95,
-        tier_b=15.55, tier_size=4.3, tier_tr=0.8, tier_gap=2.1,
-        rows=(22.4, 27.65, 32.9), marker_size=0.95,
-        lab_size=5.9, lab_tr=0.35, lab_en_size=4.4, lab_en_tr=0.85, lab_en_gap=1.3,
-        val_size=9.7, val_tr=0.3, unit_size=5.9, unit_tr=0.35, unit_gap=1.2,
-        mat_tr=0.35, mat_sizes=(9.8, 9.4, 9.0, 8.6, 8.2, 7.8, 7.4, 7.0, 6.6),
-        rule_dy=1.95,
-        bar_h=11.4, bars_bottom_b=6.2,
-        footer_rule_b=4.8, footer_b=2.45, foot_size=5.0, right_size=4.9, marker=1.0,
-        gutter_size=4.55, gutter_dy=0.45,
-    ),
-}
-
-
-def draw_spec_card_ledger(c, x, y, w, h, spec: Spec, idx: int, kit: Kit, n_specs: int, layout: str):
-    """ADVANCED / MASTER — compact 'ledger' card: self-contained dark header
-    (letter + name + tier meter), three data rows and the full-size barcode."""
-    p = SPEC_LEDGER[layout]
-    band_h, stripe_h = p["band_h"], p["stripe_h"]
-    rect(c, x, y, w, h, fill=WHITE)
-    rect(c, x, y, w, band_h, fill=INK)
-    rect(c, x, y + band_h, w, stripe_h, fill=AMBER)
-
-    rx = x + w - 6.4
-    # meta row
-    text(c, x + 6.2, y + p["meta_b"], f"{kit.en}  ·  {kit.level}  ·  PACKAGING SPEC",
-         "SegoeBold", p["meta_size"], AMBER, tracking=p["meta_tr"])
-    text(c, rx, y + p["meta_b"], f"NO. {idx + 1:02d} / {n_specs:02d}", "Consolas", p["no_size"],
-         NAVY_LINE, align="right", tracking=0.45)
-
-    # giant size letter
-    text(c, x + 6.0, y + p["letter_b"], spec.letter, "ArialBlack", p["letter_size"], AMBER, tracking=0.5)
-
-    # Chinese name + English name (right aligned, English shrinks before it can crowd)
-    text(c, rx, y + p["cn_b"], spec.cn, "YaHeiBold", p["cn_size"], WHITE, align="right", tracking=p["cn_tr"])
-    en_size = p["en_sizes"][-1]
-    for cand in p["en_sizes"]:
-        if text_width(spec.en, "SegoeBold", cand, p["en_tr"]) / U <= 33.5:
-            en_size = cand
-            break
-    text(c, rx, y + p["en_b"], spec.en, "SegoeBold", en_size, AMBER, align="right", tracking=p["en_tr"])
-
-    # tier meter: one segment per card, filled up to the current one
-    mx, my = x + p["meter_x"], y + p["meter_y"]
-    for k in range(n_specs):
-        rect(c, mx + k * (p["seg_w"] + p["seg_gap"]), my, p["seg_w"], p["seg_h"],
-             fill=AMBER if k <= idx else WHITE, alpha=1.0 if k <= idx else 0.20)
-    tier_txt = f"SIZE TIER {idx + 1:02d} / {n_specs:02d}"
-    tx = mx + n_specs * p["seg_w"] + (n_specs - 1) * p["seg_gap"] + p["tier_gap"]
-    text(c, tx, y + p["tier_b"], tier_txt, "SegoeSemi", p["tier_size"], HexColor("#A7ADB9"), tracking=p["tier_tr"])
-    tier_end = tx + text_width(tier_txt, "SegoeSemi", p["tier_size"], p["tier_tr"]) / U
-    en_start = rx - text_width(spec.en, "SegoeBold", en_size, p["en_tr"]) / U
-    if en_start < tier_end + 1.8:
-        raise ValueError(f"tier label collides with EN name on {kit.key}/{spec.letter}: {en_start:.1f} < {tier_end + 1.8:.1f}")
-
-    # data rows: label left, value right
-    vx = x + w - 6.5
-    rows = (("内径尺寸", "INNER DIMENSIONS"), ("限重", "MAX LOAD"), ("材质", "MATERIAL"))
-    for ri, (cn, en) in enumerate(rows):
-        lt = y + p["rows"][ri]
-        rect(c, x + 7.0, lt - 1.55, p["marker_size"], p["marker_size"], fill=AMBER)
-        lw_mm = text(c, x + 9.9, lt, cn, "YaHeiBold", p["lab_size"], INK, tracking=p["lab_tr"])
-        en_label = f"/ {en}"
-        text(c, x + 9.9 + lw_mm + p["lab_en_gap"], lt - 0.05, en_label, "SegoeSemi", p["lab_en_size"], FAINT,
-             tracking=p["lab_en_tr"])
-        label_end = x + 9.9 + lw_mm + p["lab_en_gap"] + text_width(en_label, "SegoeSemi", p["lab_en_size"], p["lab_en_tr"]) / U
-        avail = vx - label_end - 3.8
-        if ri == 0:
-            rich_line(c, vx, lt, [(spec.dims, "SegoeBold", p["val_size"], INK, p["val_tr"]),
-                                  (" cm", "Segoe", p["unit_size"], MUTED, p["unit_tr"])], align="right", gap=p["unit_gap"])
-        elif ri == 1:
-            rich_line(c, vx, lt, [(spec.load, "SegoeBold", p["val_size"], INK, p["val_tr"]),
-                                  (" kg", "Segoe", p["unit_size"], MUTED, p["unit_tr"])], align="right", gap=p["unit_gap"])
-        else:
-            size = p["mat_sizes"][-1]
-            for cand in p["mat_sizes"]:
-                if text_width(spec.material, "YaHeiBold", cand, p["mat_tr"]) / U <= avail:
-                    size = cand
-                    break
-            if text_width(spec.material, "YaHeiBold", size, p["mat_tr"]) / U > avail:
-                raise ValueError(f"material too wide on {kit.key}/{spec.letter}: {spec.material}")
-            text(c, vx, lt, spec.material, "YaHeiBold", size, INK, align="right", tracking=p["mat_tr"])
-        if ri < 2:
-            hy = lt + p["rule_dy"]
-            line(c, x + 6.9, hy, x + w - 6.5, hy, HAIR, 0.55)
-
-    # barcode — identical 84.5 mm band, pure white surround
-    band_x = x + (w - BC_BAND_W) / 2.0
-    bars_top = y + h - p["bars_bottom_b"] - p["bar_h"]
-    draw_code128(c, band_x, bars_top, BC_BAND_W, p["bar_h"], spec.code, quiet_modules=BC_QUIET)
-
-    # footer
-    line(c, x + 7.0, y + h - p["footer_rule_b"], x + w - 7.0, y + h - p["footer_rule_b"], HAIR, 0.55)
-    rect(c, x + 7.0, y + h - p["footer_b"] - 1.55, p["marker"], p["marker"], fill=AMBER)
-    text(c, x + 9.5, y + h - p["footer_b"], f"PACKFLOW · {kit.cn} · 包装规格卡", "YaHeiBold", p["foot_size"], INK, tracking=0.35)
-    text(c, x + w - 7.0, y + h - p["footer_b"], "Aurora Warehouse · PACKFLOW", "SegoeSemi", p["right_size"], MUTED,
-         align="right", tracking=0.55)
-
     draw_cut_edges(c, two_tier_cut_edges(x, y, w, h, band_h=band_h + stripe_h, band_light=CUT_LIGHT))
 
 
-def draw_specs_page(c, kit=None):
+def draw_specs_page(c, kit=None, page_idx: int = 0):
     kit = kit or KITS[0]
     page_bg(c)
-    specs = kit.specs
-    n = len(specs)
-    gap_y, card_h, layout = spec_grid(kit)
-    for i, spec in enumerate(specs):
-        col, row = i % 2, i // 2
-        x = MARGIN + col * (SPEC_W + GAP_X)
-        y = MARGIN + row * (card_h + gap_y)
-        if layout == "stacked":
-            draw_spec_card_basic(c, x, y, SPEC_W, card_h, spec, i, kit, n)
-        else:
-            draw_spec_card_ledger(c, x, y, SPEC_W, card_h, spec, i, kit, n, layout)
-    if layout == "stacked":
-        gsize, gdy = 5.2, 0.8
+    pages = kit_pages(kit)["specs"]
+    page = pages[page_idx]
+    n_all, n_pages = len(kit.spec_keys), len(pages)
+    rows_n = (len(page) + 1) // 2
+    base_idx = page_idx * 8
+
+    if rows_n == SPEC_ROWS_MAX:
+        top, panel_y = MARGIN, None
     else:
-        gsize, gdy = SPEC_LEDGER[layout]["gutter_size"], SPEC_LEDGER[layout]["gutter_dy"]
-    for row in range(n // 2 - 1):
-        gutter_c = MARGIN + row * (card_h + gap_y) + card_h + gap_y / 2.0
-        draw_gutter_caption(c, gutter_c + gdy, size=gsize)
+        rows_h = rows_n * SPEC_CARD_H + (rows_n - 1) * SPEC_ROW_GAP
+        block_h = rows_h + END_PANEL_GAP + END_PANEL_H
+        top = MARGIN + (PAGE_H - 2 * MARGIN - block_h) / 2.0
+        panel_y = top + rows_h + END_PANEL_GAP
+
+    for pos, key in enumerate(page):
+        idx = base_idx + pos
+        col, row = pos % 2, pos // 2
+        x = MARGIN + col * (SPEC_W + GAP_X)
+        y = top + row * (SPEC_CARD_H + SPEC_ROW_GAP)
+        draw_spec_card(c, x, y, SPEC_W, SPEC_CARD_H, ALL_SPECS[key], idx, kit, n_all, page_idx + 1, n_pages)
+
+    for row in range(rows_n - 1):
+        gy = top + row * (SPEC_CARD_H + SPEC_ROW_GAP) + SPEC_CARD_H + SPEC_ROW_GAP / 2.0
+        draw_gutter_caption(c, gy + 0.74, size=4.9)
+
+    if panel_y is not None:
+        draw_end_panel(c, MARGIN, panel_y, PAGE_W - 2 * MARGIN, END_PANEL_H, kit, "specs",
+                       n_all, page_idx + 1, n_pages, len(page))
 
 
 # ----------------------------------------------------------------------------
-# Sheet 2 — shipping labels (2 x 4)
+# Sheet 2 — shipping labels (2 columns x 4 rows on every sheet)
+#   BASIC 10 -> 2 sheets (8 + 2); ADVANCED 16 -> 2 sheets (8 + 8); MASTER 24 -> 3 sheets (8 + 8 + 8)
+# Every kit keeps the premium full-bleed label: colour band with a vector
+# pictogram, bilingual name, handling instruction and the full 84.5 mm barcode.
 # ----------------------------------------------------------------------------
 LABEL_BAND_H = 27.0
 LABEL_STRIP_H = 1.3
 LABEL_BC_BAR_H = 14.6
-LABEL_BC_BOTTOM_B = 7.1      # bars bottom, mm above the card bottom
+LABEL_BC_BOTTOM_B = 7.1       # bars bottom, mm above the card bottom
 LABEL_ICON_SCALE = 0.74
+LABEL_ROW_GAP = 4.0
+LABEL_ROWS_MAX = 4
+LABEL_CARD_H = (PAGE_H - 2 * MARGIN - (LABEL_ROWS_MAX - 1) * LABEL_ROW_GAP) / LABEL_ROWS_MAX  # 66.25 mm
 
 
-def draw_label_card_full(c, x, y, w, h, lab: Label, idx: int, kit: Kit, n_labels: int):
-    """BASIC L1 — the original premium shipping label (2 x 4, 66.25 mm tall)."""
+def draw_label_card(c, x, y, w, h, lab: Label, idx: int, kit: Kit, n_labels: int, page_no: int, n_pages: int):
+    """Premium shipping label shared by all kits (92.5 x 66.25 mm)."""
     base = HexColor(lab.base)
     deep = HexColor(lab.deep)
     strip = HexColor(lab.strip)
@@ -1337,17 +1551,21 @@ def draw_label_card_full(c, x, y, w, h, lab: Label, idx: int, kit: Kit, n_labels
     fg = INK if ink_text else WHITE
     fg_soft = HexColor("#3B3528") if ink_text else WHITE
     band_h, strip_h = LABEL_BAND_H, LABEL_STRIP_H
+    rx = x + w - 6.6
 
     rect(c, x, y, w, h, fill=WHITE)
     rect(c, x, y, w, band_h, fill=base)
     rect(c, x, y + band_h, w, strip_h, fill=strip)
 
-    # --- top meta row ----------------------------------------------------------
+    # --- top meta: kit mark (left) / label + sheet numbers (right) -----------------
     text(c, x + 6.6, y + 4.7, f"{kit.en}  ·  {kit.level}  ·  SHIPPING LABEL", "SegoeBold", 5.2, fg, tracking=1.45)
-    text(c, x + w - 6.6, y + 4.7, f"LABEL {idx + 1:02d} / {n_labels:02d}", "Consolas", 5.6, fg_soft,
-         align="right", tracking=0.55, alpha=0.76)
+    text(c, rx, y + 4.72, f"LABEL {idx + 1:02d} / {n_labels:02d}", "Consolas", 5.6, fg_soft,
+         align="right", tracking=0.55, alpha=0.84)
+    sh_w = text(c, rx, y + 8.15, f"SHEET {page_no:02d} / {n_pages:02d}", "Consolas", 4.6, fg_soft,
+                align="right", tracking=0.55, alpha=0.64)
+    stack_left = rx - sh_w
 
-    # --- pictogram badge --------------------------------------------------------
+    # --- pictogram badge ------------------------------------------------------------
     bcx, bcy = x + 13.0, y + 16.0
     circle(c, bcx, bcy, 7.55, stroke=fg, lw=0.55, stroke_alpha=0.42)
     dark_badge = ink_text or lab.badge_ink
@@ -1361,253 +1579,83 @@ def draw_label_card_full(c, x, y, w, h, lab: Label, idx: int, kit: Kit, n_labels
     ICON_DRAWERS[lab.icon](c, bcx, bcy, icon_color, badge_fill)
     c.restoreState()
 
-    # --- bilingual title (short names get a larger cut) ---------------------------
+    # --- bilingual title (short names get a larger cut) ------------------------------
     if len(lab.cn) <= 2:
-        text(c, x + 23.6, y + 16.3, lab.cn, "YaHeiBold", 26.5, fg, tracking=1.2)
-        text(c, x + 23.8, y + 21.6, lab.en, "SegoeBold", 7.8, fg, tracking=1.65)
+        tw = text(c, x + 23.6, y + 16.3, lab.cn, "YaHeiBold", 26.5, fg, tracking=1.2)
+        ew = text(c, x + 23.8, y + 21.6, lab.en, "SegoeBold", 7.8, fg, tracking=1.65)
     else:
-        text(c, x + 23.4, y + 15.9, lab.cn, "YaHeiBold", 20.5, fg, tracking=0.9)
-        text(c, x + 23.6, y + 21.3, lab.en, "SegoeBold", 7.8, fg, tracking=1.65)
+        tw = text(c, x + 23.4, y + 15.9, lab.cn, "YaHeiBold", 20.5, fg, tracking=0.9)
+        ew = text(c, x + 23.6, y + 21.3, lab.en, "SegoeBold", 7.8, fg, tracking=1.65)
+    if x + 23.6 + max(tw, ew) > stack_left - 2.0:
+        raise ValueError(f"label title collides with sheet stack on {kit.key}/{lab.key}: "
+                         f"{x + 23.6 + max(tw, ew):.1f} > {stack_left - 2.0:.1f}")
 
-    # --- handling instruction on white ----------------------------------------------
+    # --- handling instruction on white ------------------------------------------------
     iy = y + band_h + strip_h
     rect(c, x + 7.0, iy + 4.05, 1.12, 1.12, fill=deep)
     rich_line(c, x + 10.2, iy + 5.2,
               [("HANDLING INSTRUCTION", "SegoeBold", 5.0, deep, 1.25),
                ("· 操作提示", "YaHeiBold", 5.35, deep, 0.8)],
               gap=1.2)
-    text(c, x + 7.0, iy + 10.3, lab.instruction, "YaHeiBold", 12.2, INK, tracking=0.55)
-    text(c, x + 7.0, iy + 14.3, lab.instruction_en, "SegoeSemi", 6.2, MUTED, tracking=0.4)
+    cw = text(c, x + 7.0, iy + 10.3, lab.instruction, "YaHeiBold", 12.2, INK, tracking=0.55)
+    ew2 = text(c, x + 7.0, iy + 14.3, lab.instruction_en, "SegoeSemi", 6.2, MUTED, tracking=0.4)
+    if x + 7.0 + cw > rx - 1.0 or x + 7.0 + ew2 > rx - 1.0:
+        raise ValueError(f"label instruction overflows on {kit.key}/{lab.key}: "
+                         f"cn_end={x + 7.0 + cw:.1f}, en_end={x + 7.0 + ew2:.1f}, limit={rx - 1.0:.1f}")
 
-    # --- barcode: 72.5 mm of bars for the longest payload + 10-module quiet zones each side
+    # --- barcode: 84.5 mm band on pure white (72.5 mm of bars for the longest payload)
     band_x = x + (w - BC_BAND_W) / 2.0
     bars_top_t = h - LABEL_BC_BOTTOM_B - LABEL_BC_BAR_H
     draw_code128(c, band_x, y + bars_top_t, BC_BAND_W, LABEL_BC_BAR_H, lab.code, quiet_modules=BC_QUIET)
 
-    # --- footer ---------------------------------------------------------------------
+    # --- footer -------------------------------------------------------------------------
     footer_t = h - 3.2
     line(c, x + 7.0, y + h - 6.0, x + w - 7.0, y + h - 6.0, HAIR, 0.55)
     rect(c, x + 7.0, y + footer_t - 1.55, 1.1, 1.1, fill=base if not ink_text else INK)
-    text(c, x + 9.4, y + footer_t, f"PACKFLOW · {kit.cn} · 运输标签", "YaHeiBold", 5.3, INK, tracking=0.35)
-    text(c, x + w - 7.0, y + footer_t, "Aurora Warehouse · PACKFLOW", "SegoeSemi", 5.2, MUTED,
-         align="right", tracking=0.5)
+    lw = text(c, x + 9.4, y + footer_t, f"PACKFLOW · {kit.cn} · 运输标签", "YaHeiBold", 5.3, INK, tracking=0.35)
+    rw = text(c, x + w - 7.0, y + footer_t, "Aurora Warehouse · PACKFLOW", "SegoeSemi", 5.2, MUTED,
+              align="right", tracking=0.5)
+    if x + 9.4 + lw > x + w - 7.0 - rw - 2.2:
+        raise ValueError(f"label footer collides on {kit.key}/{lab.key}")
 
-    # --- dashed cut guide ---------------------------------------------------------------
+    # --- dashed cut guide -----------------------------------------------------------------
     band_light = INK if ink_text else CUT_LIGHT
     edges = two_tier_cut_edges(x, y, w, h, band_h=band_h, band_light=band_light,
                                strip_h=strip_h, strip_light=CUT_LIGHT)
     draw_cut_edges(c, edges)
 
 
-# --- ADVANCED: 2 x 6 compact labels (42.83 mm tall) ---------------------------
-# Same 92.5 mm width -> the full 84.5 mm barcode band is kept; the coloured band
-# is slimmer, the pictogram scales down and the instruction sits on one accent bar.
-LABEL_COMPACT = dict(
-    band_h=15.4, strip_h=0.85,
-    meta_b=4.25, meta_size=4.9, meta_tr=1.2, no_size=5.1, no_tr=0.5,
-    badge_x=10.4, badge_y=9.72, ring_r=5.25, badge_r=4.32, icon_scale=0.55,
-    title_x=18.0, title2_b=9.98, title2_size=17.4, title_b=9.72, title_size=16.6, title_tr=0.85,
-    en_x=18.2, en_b=13.3, en_size=6.3, en_tr=1.35,
-    bar_h=11.6, bars_bottom_b=5.3, footer_b=2.35, foot_size=5.1, right_size=5.0,
-)
-
-
-def draw_label_card_compact(c, x, y, w, h, lab: Label, idx: int, kit: Kit, n_labels: int):
-    """ADVANCED L2 — 2 x 6 compact shipping label with a full-size barcode."""
-    base, deep, strip = HexColor(lab.base), HexColor(lab.deep), HexColor(lab.strip)
-    ink_text = lab.ink_text
-    fg = INK if ink_text else WHITE
-    fg_soft = HexColor("#3B3528") if ink_text else WHITE
-    p = LABEL_COMPACT
-    band_h, strip_h = p["band_h"], p["strip_h"]
-    iy = y + band_h + strip_h
-    rx = x + w - 6.2
-
-    rect(c, x, y, w, h, fill=WHITE)
-    rect(c, x, y, w, band_h, fill=base)
-    rect(c, x, y + band_h, w, strip_h, fill=strip)
-
-    # top meta row
-    meta_txt = f"{kit.en}  ·  {kit.level}  ·  SHIPPING LABEL"
-    text(c, x + 6.4, y + p["meta_b"], meta_txt, "SegoeBold", p["meta_size"], fg, tracking=p["meta_tr"])
-    no_txt = f"LABEL {idx + 1:02d} / {n_labels:02d}"
-    no_w = text(c, rx, y + p["meta_b"], no_txt, "Consolas", p["no_size"], fg_soft, align="right",
-                tracking=p["no_tr"], alpha=0.78)
-    meta_end = x + 6.4 + text_width(meta_txt, "SegoeBold", p["meta_size"], p["meta_tr"]) / U
-    if meta_end > rx - no_w - 2.0:
-        raise ValueError(f"compact label meta collides on {kit.key}/{lab.key}")
-
-    # pictogram badge
-    bcx, bcy = x + p["badge_x"], y + p["badge_y"]
-    circle(c, bcx, bcy, p["ring_r"], stroke=fg, lw=0.5, stroke_alpha=0.42)
-    dark_badge = ink_text or lab.badge_ink
-    badge_fill = INK if dark_badge else WHITE
-    icon_color = AMBER if dark_badge else base
-    circle(c, bcx, bcy, p["badge_r"], fill=badge_fill)
-    c.saveState()
-    c.translate(bcx * U, Y(bcy))
-    c.scale(p["icon_scale"], p["icon_scale"])
-    c.translate(-bcx * U, -Y(bcy))
-    ICON_DRAWERS[lab.icon](c, bcx, bcy, icon_color, badge_fill)
-    c.restoreState()
-
-    # bilingual title + English name
-    short = len(lab.cn) <= 2
-    tsize = p["title2_size"] if short else p["title_size"]
-    tb = p["title2_b"] if short else p["title_b"]
-    tw = text(c, x + p["title_x"], y + tb, lab.cn, "YaHeiBold", tsize, fg, tracking=p["title_tr"])
-    ew = text(c, x + p["en_x"], y + p["en_b"], lab.en, "SegoeBold", p["en_size"], fg, tracking=p["en_tr"])
-    if x + p["title_x"] + tw > rx or x + p["en_x"] + ew > rx:
-        raise ValueError(f"compact label title overflows on {kit.key}/{lab.key}")
-
-    # instruction: accent bar + CN line + EN line
-    rect(c, x + 6.8, iy + 1.35, 0.9, 6.55, fill=deep, r=0.45)
-    cw = text(c, x + 9.5, iy + 4.95, lab.instruction, "YaHeiBold", 11.4, INK, tracking=0.5)
-    ew2 = text(c, x + 9.5, iy + 8.05, lab.instruction_en, "SegoeSemi", 5.6, MUTED, tracking=0.35)
-    if x + 9.5 + cw > rx or x + 9.5 + ew2 > rx:
-        raise ValueError(f"compact label instruction overflows on {kit.key}/{lab.key}")
-
-    # barcode: full 84.5 mm band on pure white
-    band_x = x + (w - BC_BAND_W) / 2.0
-    bars_top = y + h - p["bars_bottom_b"] - p["bar_h"]
-    draw_code128(c, band_x, bars_top, BC_BAND_W, p["bar_h"], lab.code, quiet_modules=BC_QUIET)
-
-    # footer (no rule: bars sit close)
-    fb = y + h - p["footer_b"]
-    rect(c, x + 6.8, fb - 1.5, 1.05, 1.05, fill=INK if ink_text else base)
-    ltxt = f"PACKFLOW · {kit.cn} · 运输标签"
-    lw = text(c, x + 9.15, fb, ltxt, "YaHeiBold", p["foot_size"], INK, tracking=0.3)
-    rtxt = "Aurora Warehouse · PACKFLOW"
-    rw = text(c, rx, fb, rtxt, "SegoeSemi", p["right_size"], MUTED, align="right", tracking=0.5)
-    if x + 9.15 + lw > rx - rw - 2.0:
-        raise ValueError(f"compact label footer collides on {kit.key}/{lab.key}")
-
-    draw_cut_edges(c, two_tier_cut_edges(x, y, w, h, band_h=band_h, band_light=INK if ink_text else CUT_LIGHT,
-                                         strip_h=strip_h, strip_light=CUT_LIGHT))
-
-
-# --- MASTER: 2 x 8 slim labels (31.825 mm tall) --------------------------------
-# Badge at far left, big bilingual title in the middle, card number + kit mark
-# stacked at right; one instruction line (CN + EN) above a 10.4 mm barcode.
-LABEL_SLIM = dict(
-    band_h=10.0, strip_h=0.8,
-    badge_x=7.3, badge_y=5.05, ring_r=3.62, badge_r=3.0, icon_scale=0.39,
-    title_x=12.9, title2_b=6.2, title2_size=16.4, title_b=6.0, title_size=13.2, title_tr=0.7,
-    en_x=13.0, en2_b=8.9, en2_size=5.3, en_b=8.95, en_size=5.0, en_tr=1.15,
-    no_b=4.05, no_size=4.7, no_tr=0.5, kit_b=7.3, kit_size=4.6, kit_tr=1.15,
-    cn_x=9.5, cn_size=9.0, cn_tr=0.4, en_i_size=5.0, en_i_tr=0.25, en_i_gap=1.8,
-    bar_h=10.4, bars_bottom_b=5.15, footer_b=2.25, foot_size=4.9, right_size=4.8,
-)
-
-
-def draw_label_card_slim(c, x, y, w, h, lab: Label, idx: int, kit: Kit, n_labels: int):
-    """MASTER L3 — 2 x 8 slim shipping label; barcode still 84.5 mm wide."""
-    base, deep, strip = HexColor(lab.base), HexColor(lab.deep), HexColor(lab.strip)
-    ink_text = lab.ink_text
-    fg = INK if ink_text else WHITE
-    fg_soft = HexColor("#3B3528") if ink_text else WHITE
-    p = LABEL_SLIM
-    band_h, strip_h = p["band_h"], p["strip_h"]
-    iy = y + band_h + strip_h
-    rx = x + w - 6.2
-
-    rect(c, x, y, w, h, fill=WHITE)
-    rect(c, x, y, w, band_h, fill=base)
-    rect(c, x, y + band_h, w, strip_h, fill=strip)
-
-    # pictogram badge
-    bcx, bcy = x + p["badge_x"], y + p["badge_y"]
-    circle(c, bcx, bcy, p["ring_r"], stroke=fg, lw=0.45, stroke_alpha=0.42)
-    dark_badge = ink_text or lab.badge_ink
-    badge_fill = INK if dark_badge else WHITE
-    icon_color = AMBER if dark_badge else base
-    circle(c, bcx, bcy, p["badge_r"], fill=badge_fill)
-    c.saveState()
-    c.translate(bcx * U, Y(bcy))
-    c.scale(p["icon_scale"], p["icon_scale"])
-    c.translate(-bcx * U, -Y(bcy))
-    ICON_DRAWERS[lab.icon](c, bcx, bcy, icon_color, badge_fill)
-    c.restoreState()
-
-    # right-hand stack: card number + kit mark
-    no_txt = f"LABEL {idx + 1:02d} / {n_labels:02d}"
-    text(c, rx, y + p["no_b"], no_txt, "Consolas", p["no_size"], fg_soft, align="right", tracking=p["no_tr"], alpha=0.78)
-    kit_txt = f"{kit.en}  ·  {kit.level}"
-    kx = rx - text_width(kit_txt, "SegoeBold", p["kit_size"], p["kit_tr"]) / U
-    text(c, rx, y + p["kit_b"], kit_txt, "SegoeBold", p["kit_size"], fg_soft, align="right", tracking=p["kit_tr"], alpha=0.82)
-
-    # bilingual title + English name
-    short = len(lab.cn) <= 2
-    tsize = p["title2_size"] if short else p["title_size"]
-    tb = p["title2_b"] if short else p["title_b"]
-    tw = text(c, x + p["title_x"], y + tb, lab.cn, "YaHeiBold", tsize, fg, tracking=p["title_tr"])
-    esize = p["en2_size"] if short else p["en_size"]
-    eb = p["en2_b"] if short else p["en_b"]
-    ew = text(c, x + p["en_x"], y + eb, lab.en, "SegoeBold", esize, fg, tracking=p["en_tr"])
-    if x + p["title_x"] + tw > kx - 2.0 or x + p["en_x"] + ew > kx - 2.0:
-        raise ValueError(f"slim label title collides with right stack on {kit.key}/{lab.key} "
-                         f"(title_end={x + p['title_x'] + tw:.1f}, en_end={x + p['en_x'] + ew:.1f}, right={kx:.1f})")
-
-    # single instruction line: accent bar + CN + inline EN
-    rect(c, x + 6.8, iy + 1.22, 0.8, 3.95, fill=deep, r=0.4)
-    cw = text(c, x + p["cn_x"], iy + 3.85, lab.instruction, "YaHeiBold", p["cn_size"], INK, tracking=p["cn_tr"])
-    en_x = x + p["cn_x"] + cw + p["en_i_gap"]
-    avail = rx - en_x
-    es = p["en_i_size"]
-    chosen = None
-    for cand in (p["en_i_size"], 4.8, 4.6, 4.4, 4.2, 4.0):
-        if text_width(lab.instruction_en, "SegoeSemi", cand, p["en_i_tr"]) / U <= avail:
-            es = cand
-            chosen = cand
-            break
-    if chosen is None:
-        raise ValueError(f"slim label instruction too wide on {kit.key}/{lab.key}")
-    text(c, en_x, iy + 3.92, lab.instruction_en, "SegoeSemi", es, MUTED, tracking=p["en_i_tr"])
-
-    # barcode: full 84.5 mm band on pure white
-    band_x = x + (w - BC_BAND_W) / 2.0
-    bars_top = y + h - p["bars_bottom_b"] - p["bar_h"]
-    draw_code128(c, band_x, bars_top, BC_BAND_W, p["bar_h"], lab.code, quiet_modules=BC_QUIET)
-
-    # footer (no rule)
-    fb = y + h - p["footer_b"]
-    rect(c, x + 6.8, fb - 1.45, 1.0, 1.0, fill=INK if ink_text else base)
-    ltxt = f"PACKFLOW · {kit.cn} · 运输标签"
-    lw = text(c, x + 9.1, fb, ltxt, "YaHeiBold", p["foot_size"], INK, tracking=0.3)
-    rtxt = "Aurora Warehouse · PACKFLOW"
-    rw = text(c, rx, fb, rtxt, "SegoeSemi", p["right_size"], MUTED, align="right", tracking=0.5)
-    if x + 9.1 + lw > rx - rw - 2.0:
-        raise ValueError(f"slim label footer collides on {kit.key}/{lab.key}")
-
-    draw_cut_edges(c, two_tier_cut_edges(x, y, w, h, band_h=band_h, band_light=INK if ink_text else CUT_LIGHT,
-                                         strip_h=strip_h, strip_light=CUT_LIGHT))
-
-
-def draw_labels_page(c, kit=None):
+def draw_labels_page(c, kit=None, page_idx: int = 0):
     kit = kit or KITS[0]
     page_bg(c)
-    labels = kit.labels
-    n = len(labels)
-    gap_y, card_h, layout = label_grid(kit)
-    for i, lab in enumerate(labels):
-        col, row = i % 2, i // 2
-        x = MARGIN + col * (LABEL_W + GAP_X)
-        y = MARGIN + row * (card_h + gap_y)
-        if layout == "full":
-            draw_label_card_full(c, x, y, LABEL_W, card_h, lab, i, kit, n)
-        elif layout == "compact":
-            draw_label_card_compact(c, x, y, LABEL_W, card_h, lab, i, kit, n)
-        else:
-            draw_label_card_slim(c, x, y, LABEL_W, card_h, lab, i, kit, n)
-    if layout == "full":
-        gsize, gdy = 4.85, 0.8
-    elif layout == "compact":
-        gsize, gdy = 4.85, 0.55
+    pages = kit_pages(kit)["labels"]
+    page = pages[page_idx]
+    n_all, n_pages = len(kit.label_keys), len(pages)
+    rows_n = (len(page) + 1) // 2
+    base_idx = page_idx * 8
+
+    if rows_n == LABEL_ROWS_MAX:
+        top, panel_y = MARGIN, None
     else:
-        gsize, gdy = 4.55, 0.45
-    for row in range(n // 2 - 1):
-        gutter_c = MARGIN + row * (card_h + gap_y) + card_h + gap_y / 2.0
-        draw_gutter_caption(c, gutter_c + gdy, size=gsize)
+        rows_h = rows_n * LABEL_CARD_H + (rows_n - 1) * LABEL_ROW_GAP
+        block_h = rows_h + END_PANEL_GAP + END_PANEL_H
+        top = MARGIN + (PAGE_H - 2 * MARGIN - block_h) / 2.0
+        panel_y = top + rows_h + END_PANEL_GAP
+
+    for pos, key in enumerate(page):
+        idx = base_idx + pos
+        col, row = pos % 2, pos // 2
+        x = MARGIN + col * (LABEL_W + GAP_X)
+        y = top + row * (LABEL_CARD_H + LABEL_ROW_GAP)
+        draw_label_card(c, x, y, LABEL_W, LABEL_CARD_H, ALL_LABELS[key], idx, kit, n_all, page_idx + 1, n_pages)
+
+    for row in range(rows_n - 1):
+        gy = top + row * (LABEL_CARD_H + LABEL_ROW_GAP) + LABEL_CARD_H + LABEL_ROW_GAP / 2.0
+        draw_gutter_caption(c, gy + 0.66, size=5.2)
+
+    if panel_y is not None:
+        draw_end_panel(c, MARGIN, panel_y, PAGE_W - 2 * MARGIN, END_PANEL_H, kit, "labels",
+                       n_all, page_idx + 1, n_pages, len(page))
 
 
 # ----------------------------------------------------------------------------
@@ -1707,7 +1755,7 @@ def numeric_row_top(row: int) -> float:
     return MARGIN + row * (NUM_H + NUM_GAP_Y)
 
 
-def draw_numeric_page(c, kit=None):
+def draw_numeric_page(c, kit=None, page_idx: int = 0):
     kit = kit or KITS[0]
     page_bg(c)
     for idx, digit in enumerate(DIGITS):
@@ -1728,17 +1776,25 @@ def pdf_plan():
     plan = []
     for kit in KITS:
         f = kit.filenames()
+        counts = kit_sheet_counts(kit)
         tag = f"{kit.cn}（{kit.en} {kit.level}）"
         subj = f"Print-ready A4 materials for the PackFlow packing/sorting workstation game — {kit.en} {kit.level}"
+        spec_drawers = [(draw_specs_page, kit, i) for i in range(counts["specs"])]
+        label_drawers = [(draw_labels_page, kit, i) for i in range(counts["labels"])]
+        num_drawers = [(draw_numeric_page, kit, 0)]
         plan += [
-            dict(kit=kit, kind="specs", filename=f["specs"], title=f"PackFlow · {tag} · 包装规格卡 / Packaging Specs (A4)",
-                 subject=subj, drawers=[(draw_specs_page, kit)]),
-            dict(kit=kit, kind="labels", filename=f["labels"], title=f"PackFlow · {tag} · 运输标签 / Shipping Labels (A4)",
-                 subject=subj, drawers=[(draw_labels_page, kit)]),
-            dict(kit=kit, kind="numeric", filename=f["numeric"], title=f"PackFlow · {tag} · 数字确认卡 / Numeric Cards 0–9 (A4)",
-                 subject=subj, drawers=[(draw_numeric_page, kit)]),
-            dict(kit=kit, kind="all", filename=f["all"], title=f"PackFlow · {tag} · 打印总集 / All-in-One Print Pack (3 pages)",
-                 subject=subj, drawers=[(draw_specs_page, kit), (draw_labels_page, kit), (draw_numeric_page, kit)]),
+            dict(kit=kit, kind="specs", filename=f["specs"],
+                 title=f"PackFlow · {tag} · 包装规格卡 / Packaging Specs ({counts['specs']} pages, A4)",
+                 subject=subj, drawers=spec_drawers),
+            dict(kit=kit, kind="labels", filename=f["labels"],
+                 title=f"PackFlow · {tag} · 运输标签 / Shipping Labels ({counts['labels']} pages, A4)",
+                 subject=subj, drawers=label_drawers),
+            dict(kit=kit, kind="numeric", filename=f["numeric"],
+                 title=f"PackFlow · {tag} · 数字确认卡 / Numeric Cards 0–9 (1 page, A4)",
+                 subject=subj, drawers=num_drawers),
+            dict(kit=kit, kind="all", filename=f["all"],
+                 title=f"PackFlow · {tag} · 打印总集 / All-in-One Print Pack ({counts['all']} pages, A4)",
+                 subject=subj, drawers=spec_drawers + label_drawers + num_drawers),
         ]
     return plan
 
@@ -1750,8 +1806,8 @@ def make_pdf(path: Path, drawers, title: str, subject: str):
     c.setSubject(subject)
     c.setCreator("PackFlow print generator (reportlab)")
     c.setKeywords("PackFlow, Aurora Warehouse, Code 128, barcode, A4, printable, 包装分拣")
-    for drawer in drawers:
-        drawer(c)
+    for drawer, kit, page_idx in drawers:
+        drawer(c, kit, page_idx)
         c.showPage()
     c.save()
 
@@ -1761,7 +1817,7 @@ def build_pdfs():
     built = []
     for item in pdf_plan():
         path = OUT_DIR / item["filename"]
-        make_pdf(path, [(lambda c, d=drawer, k=kit: d(c, k)) for drawer, kit in item["drawers"]], item["title"], item["subject"])
+        make_pdf(path, item["drawers"], item["title"], item["subject"])
         built.append(path)
     return built
 
@@ -1771,9 +1827,13 @@ def build_pdfs():
 # ----------------------------------------------------------------------------
 import zxingcpp  # noqa: E402  (imported after fitz check for a clearer error)
 from pypdf import PdfReader  # noqa: E402
-from PIL import ImageChops  # noqa: E402
 
 PREVIEW_WIDTH = 1320
+PREVIEW_PAGE_H = 1867
+BAND_TOP_GAP = 6
+BAND_INNER_H = 44
+BAND_BOTTOM_GAP = 6
+BAND_TOTAL_H = BAND_TOP_GAP + BAND_INNER_H + BAND_BOTTOM_GAP   # 56 px between stitched pages
 
 
 def rasterize(page, dpi: float) -> Image.Image:
@@ -1798,40 +1858,63 @@ def expected_pages(pdf_name: str):
         if item["filename"] != pdf_name:
             continue
         kit = item["kit"]
-        spec_codes = [s.code for s in kit.specs]
-        label_codes = [l.code for l in kit.labels]
+        pg = kit_pages(kit)
+        spec_pages = [[ALL_SPECS[k].code for k in page] for page in pg["specs"]]
+        label_pages = [[ALL_LABELS[k].code for k in page] for page in pg["labels"]]
+        num_pages = [list(DIGIT_CODES)]
         if item["kind"] == "specs":
-            return [spec_codes]
+            return spec_pages
         if item["kind"] == "labels":
-            return [label_codes]
+            return label_pages
         if item["kind"] == "numeric":
-            return [list(DIGIT_CODES)]
-        return [spec_codes, label_codes, list(DIGIT_CODES)]
+            return num_pages
+        return spec_pages + label_pages + num_pages
     raise KeyError(pdf_name)
+
+
+KIND_CN = {"specs": "包装规格卡", "labels": "运输标签", "numeric": "数字确认卡", "all": "打印总集"}
+KIND_EN = {"specs": "PACKAGING SPECS", "labels": "SHIPPING LABELS", "numeric": "NUMERIC CARDS", "all": "ALL-IN-ONE"}
 
 
 def required_visible_strings(kit: Kit, kind: str):
     """Human-facing strings that must really be present in the PDF text layer."""
     req = []
+    pg = kit_pages(kit)
     if kind in ("specs", "all"):
         n = len(kit.specs)
         for i, s in enumerate(kit.specs):
             req += [s.letter, s.cn, s.en, s.dims, s.material,
                     f"NO. {i + 1:02d} / {n:02d}", f"SIZE TIER {i + 1:02d} / {n:02d}"]
+        for pi in range(len(pg["specs"])):
+            req += [f"SHEET {pi + 1:02d} / {len(pg['specs']):02d}"]
         req += [f"PACKFLOW · {kit.cn} · 包装规格卡", f"{kit.en} · {kit.level} · PACKAGING SPEC",
-                "INNER DIMENSIONS", "MAX LOAD"]
+                "INNER DIMENSIONS", "MAX LOAD", "Aurora Warehouse · PACKFLOW"]
+        if any(len(page) < 8 for page in pg["specs"]):
+            req += ["包装规格卡已全部排完", f"ALL {n} PACKAGING SPEC CARDS PRINTED", f"全套 {n} 张包装规格卡"]
     if kind in ("labels", "all"):
         n = len(kit.labels)
         for i, l in enumerate(kit.labels):
             req += [l.cn, l.en, l.instruction, l.instruction_en, f"LABEL {i + 1:02d} / {n:02d}"]
-        req += [f"PACKFLOW · {kit.cn} · 运输标签", f"{kit.en} · {kit.level}", "Aurora Warehouse · PACKFLOW"]
+        for pi in range(len(pg["labels"])):
+            req += [f"SHEET {pi + 1:02d} / {len(pg['labels']):02d}"]
+        req += [f"PACKFLOW · {kit.cn} · 运输标签", f"{kit.en} · {kit.level} · SHIPPING LABEL",
+                "HANDLING INSTRUCTION", "Aurora Warehouse · PACKFLOW"]
+        if any(len(page) < 8 for page in pg["labels"]):
+            req += ["运输标签已全部排完", f"ALL {n} SHIPPING LABELS PRINTED", f"全套 {n} 张运输标签"]
     if kind in ("numeric", "all"):
         for i in range(10):
             req += [numeric_pill_text(kit, i)]
         num_footer = "PACKFLOW · 数字确认卡" if kit.key == "basic" else f"PACKFLOW · {kit.cn} · 数字确认卡"
         req += ["数字确认码", num_footer, "SCAN TO VERIFY", "DIGIT CONFIRMATION",
                 "Aurora Warehouse · PACKFLOW"]
-    return req
+    # de-duplicate while keeping order
+    seen = set()
+    uniq = []
+    for t in req:
+        if t not in seen:
+            seen.add(t)
+            uniq.append(t)
+    return uniq
 
 
 def verify_pdfs():
@@ -1844,7 +1927,7 @@ def verify_pdfs():
         kind = item["kind"]
         path = OUT_DIR / pdf_name
         entry = {"path": str(path.relative_to(ROOT)).replace("\\", "/"), "bytes": path.stat().st_size,
-                 "kit": kit.key, "kind": kind}
+                 "kit": kit.key, "kind": kind, "filename": pdf_name}
         reader = PdfReader(str(path))
         n_pages = len(reader.pages)
         exp_pages = expected_pages(pdf_name)
@@ -1967,93 +2050,218 @@ def verify_pdfs():
     return report, failures, all_ok
 
 
+# ----------------------------------------------------------------------------
+# Preview PNGs — full-size page images + vertical contact sheets per kit
+# ----------------------------------------------------------------------------
+_PIL_FONTS = {}
+
+
+def _pil_font(key: str, size: int):
+    cache_key = (key, size)
+    if cache_key not in _PIL_FONTS:
+        from PIL import ImageFont
+        files = {"bold": "segoeuib.ttf", "semi": "seguisb.ttf", "reg": "segoeui.ttf",
+                 "cn_bold": "msyhbd.ttc", "cn_reg": "msyh.ttc", "mono_bold": "consolab.ttf"}
+        _PIL_FONTS[cache_key] = ImageFont.truetype(str(FONT_DIR / files[key]), size)
+    return _PIL_FONTS[cache_key]
+
+
+def draw_sheet_band(img: Image.Image, y: int, kit: Kit, kind: str, page_no: int, n_pages: int):
+    """Ink separator strip between stitched preview pages: amber rule + sheet caption."""
+    from PIL import ImageDraw
+    draw = ImageDraw.Draw(img)
+    W = img.width
+    total = BAND_TOTAL_H
+    draw.rectangle([0, y, W, y + total - 1], fill="#10151F")
+    draw.rectangle([0, y + BAND_TOP_GAP, W, y + BAND_TOP_GAP + 2], fill="#F2A93B")
+    cy = y + BAND_TOP_GAP + 2 + (BAND_INNER_H - 2) // 2 + 1
+    x = 38
+    runs = [
+        (f"SHEET {page_no:02d} / {n_pages:02d}", "bold", 21, "#F2A93B"),
+        ("    ", None, 0, None),
+        (f"{kit.en}  ·  {kit.level}", "bold", 19, "#FAF7F1"),
+        ("   /   ", "reg", 18, "#7C8494"),
+        (KIND_EN[kind], "semi", 18, "#E9E3D6"),
+        ("   ·   ", "cn_bold", 17, "#7C8494"),
+        (KIND_CN[kind], "cn_bold", 18, "#E9E3D6"),
+    ]
+    for txt, key, size, col in runs:
+        if key is None:
+            x += 18
+            continue
+        font = _pil_font(key, size)
+        draw.text((x, cy), txt, font=font, fill=col, anchor="lm")
+        x += draw.textlength(txt, font=font)
+    right = "Aurora Warehouse · PACKFLOW"
+    rf = _pil_font("reg", 16)
+    rw = draw.textlength(right, font=rf)
+    if x + 24 > W - 38 - rw:
+        raise ValueError(f"preview band caption too wide for {kit.key}/{kind}: {x:.0f} > {W - 38 - rw:.0f}")
+    draw.text((W - 38, cy), right, font=rf, fill="#939AA8", anchor="rm")
+
+
+def probe_preview(img: Image.Image, path: Path, kit: Kit, kind: str, source_pdf: str, exp, role: str):
+    """Stats + zxing decode for one saved preview PNG."""
+    import numpy as np
+    chk = Image.open(path).convert("RGB")
+    arr = np.asarray(chk).astype("float32")
+    gray = arr.mean(axis=2)
+    diff = abs(arr - arr[0, 0]).max(axis=2)
+    mask = diff > 12
+    non_paper = float(mask.mean())
+    stats = {
+        "kit": kit.key,
+        "kind": kind,
+        "role": role,
+        "source_pdf": source_pdf,
+        "width": chk.width,
+        "height": chk.height,
+        "bytes": path.stat().st_size,
+        "mean_luma": round(float(gray.mean()), 2),
+        "std_luma": round(float(gray.std()), 2),
+        "non_paper_fraction": round(non_paper, 4),
+        "distinct_colors_sampled": len({tuple(int(v) for v in px) for px in arr[::17, ::17].reshape(-1, 3)}),
+        "expected_barcodes": len(exp),
+        "decode_at_preview_scale": [r["text"] for r in decode_image(chk)],
+        "preview_width_ok": 1200 <= chk.width <= 1400,
+        "non_blank": bool(gray.std() > 8.0 and non_paper > 0.08 and len({tuple(int(v) for v in px) for px in arr[::17, ::17].reshape(-1, 3)}) > 50),
+    }
+    stats["preview_decode_all_ok"] = sorted(stats["decode_at_preview_scale"]) == sorted(exp)
+    if role == "page":
+        ys, xs = np.where(mask)
+        px_per_mm = chk.width / PAGE_W
+        bbox_mm = [
+            round(float(xs.min()) / px_per_mm, 2),
+            round(float(ys.min()) / px_per_mm, 2),
+            round(float(xs.max() + 1) / px_per_mm, 2),
+            round(float(ys.max() + 1) / px_per_mm, 2),
+        ]
+        stats["ink_bbox_mm"] = bbox_mm
+        stats["ink_inside_margins"] = bool(bbox_mm[0] >= 9.0 and bbox_mm[1] >= 9.0
+                                           and bbox_mm[2] <= PAGE_W - 9.0 and bbox_mm[3] <= PAGE_H - 9.0)
+        stats["size_ok"] = (chk.width == PREVIEW_WIDTH and chk.height == PREVIEW_PAGE_H)
+    else:
+        stats["ink_bbox_mm"] = None
+        stats["ink_inside_margins"] = True   # not applicable: the ink band bleeds to the sheet edge between pages
+        stats["size_ok"] = (chk.width == PREVIEW_WIDTH)
+    return stats
+
+
 def make_previews():
+    """Export full-size page previews (-pN.png) and vertical contact-sheet mains.
+
+    * Every page of every single-kind PDF becomes `preview-<kit>-<kind>-pN.png`
+      (1320 px wide, 1867 px tall) and must decode all of its own barcodes.
+    * The nine published `preview-<kit>-<kind>.png` mains are vertical contact
+      sheets of every page of that kind, separated by a 56 px ink band that
+      names the kit, the kind and "SHEET xx / yy".
+    * BASIC keeps the historical `preview-specs/labels/numeric.png` names as
+      byte-identical aliases of `preview-basic-*`, plus legacy page aliases
+      `preview-specs-p1.png`, `preview-labels-p1/p2.png`, `preview-numeric-p1.png`.
+    """
     info = {}
     failures = []
-    import numpy as np
     for kit in KITS:
         f = kit.filenames()
-        sources = [
-            ("specs", f["specs"], f["specs_png"], [s.code for s in kit.specs]),
-            ("labels", f["labels"], f["labels_png"], [l.code for l in kit.labels]),
-            ("numeric", f["numeric"], f["numeric_png"], list(DIGIT_CODES)),
-        ]
-        for kind, pdf_name, png_name, exp in sources:
+        stems = preview_stems(kit)
+        for kind in ("specs", "labels", "numeric"):
+            pdf_name = f[kind]
+            exp_pages = expected_pages(pdf_name)
             doc = fitz.open(str(OUT_DIR / pdf_name))
-            page = doc[0]
-            zoom = PREVIEW_WIDTH / page.rect.width
-            pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False, colorspace=fitz.csRGB)
-            img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-            out = OUT_DIR / png_name
-            img.save(out, "PNG", optimize=True)
+            page_imgs = []
+            for page in doc:
+                zoom = PREVIEW_WIDTH / page.rect.width
+                pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False, colorspace=fitz.csRGB)
+                img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                page_imgs.append(img)
             doc.close()
-
-            # --- quality probes on the saved PNG ---
-            chk = Image.open(out).convert("RGB")
-            arr = np.asarray(chk).astype("float32")
-            gray = arr.mean(axis=2)
-            non_paper = float((abs(arr - arr[0, 0]).max(axis=2) > 12).mean())
-            # every ink pixel must stay inside the sheet margins (nothing clipped at the page edge)
-            mask = abs(arr - arr[0, 0]).max(axis=2) > 12
-            ys, xs = np.where(mask)
-            px_per_mm = chk.width / PAGE_W
-            bbox_mm = [
-                round(float(xs.min()) / px_per_mm, 2),
-                round(float(ys.min()) / px_per_mm, 2),
-                round(float(xs.max() + 1) / px_per_mm, 2),
-                round(float(ys.max() + 1) / px_per_mm, 2),
-            ]
-            margins_ok = bbox_mm[0] >= 9.0 and bbox_mm[1] >= 9.0 and bbox_mm[2] <= PAGE_W - 9.0 and bbox_mm[3] <= PAGE_H - 9.0
-            dec = [r["text"] for r in decode_image(chk)]
-            stats = {
-                "kit": kit.key,
-                "kind": kind,
-                "source_pdf": pdf_name,
-                "width": chk.width,
-                "height": chk.height,
-                "bytes": out.stat().st_size,
-                "mean_luma": round(float(gray.mean()), 2),
-                "std_luma": round(float(gray.std()), 2),
-                "non_paper_fraction": round(non_paper, 4),
-                "ink_bbox_mm": bbox_mm,
-                "ink_inside_margins": margins_ok,
-                "distinct_colors_sampled": len({tuple(int(v) for v in px) for px in arr[::17, ::17].reshape(-1, 3)}),
-                "expected_barcodes": len(exp),
-                "decode_at_preview_scale": dec,
-                "preview_decode_all_ok": sorted(dec) == sorted(exp),
-            }
-            stats["preview_width_ok"] = 1200 <= chk.width <= 1400
-            stats["non_blank"] = stats["std_luma"] > 8.0 and non_paper > 0.08 and stats["distinct_colors_sampled"] > 50
-            info[png_name] = stats
-            if not stats["preview_width_ok"]:
-                failures.append(f"{png_name}: width {chk.width} outside 1200–1400")
-            if not stats["non_blank"]:
-                failures.append(f"{png_name}: blank/near-blank preview")
-            if not margins_ok:
-                failures.append(f"{png_name}: ink outside safe margins: bbox={bbox_mm}mm")
-            if not stats["preview_decode_all_ok"]:
-                failures.append(f"{png_name}: preview-scale decode mismatch: got {dec}, expected {exp}")
+            if len(page_imgs) != len(exp_pages):
+                failures.append(f"{kit.key}/{kind}: rendered {len(page_imgs)} preview pages but expected {len(exp_pages)}")
+            # --- full-size page PNGs ---------------------------------------------------
+            page_files = []
+            for pi, img in enumerate(page_imgs):
+                cname = stems[kind]["pages"][pi]
+                img.save(OUT_DIR / cname, "PNG", optimize=True)
+                page_files.append(cname)
+                stats = probe_preview(img, OUT_DIR / cname, kit, kind, pdf_name, exp_pages[pi], role="page")
+                stats["pdf_page"] = pi + 1
+                info[cname] = stats
+                if not stats["size_ok"]:
+                    failures.append(f"{cname}: page image is {stats['width']}x{stats['height']} (expected 1320x1867)")
+                if not stats["preview_decode_all_ok"]:
+                    failures.append(f"{cname}: decode mismatch at preview scale: got {stats['decode_at_preview_scale']}, expected {exp_pages[pi]}")
+                if not stats["non_blank"]:
+                    failures.append(f"{cname}: blank/near-blank preview page")
+                if not stats["ink_inside_margins"]:
+                    failures.append(f"{cname}: ink outside safe margins: bbox={stats['ink_bbox_mm']}mm")
+                if kit.key == "basic":
+                    lname = stems[kind]["legacy_pages"][pi]
+                    Image.open(OUT_DIR / cname).save(OUT_DIR / lname, "PNG", optimize=True)
+                    legacy = dict(stats)
+                    legacy["alias_of"] = cname
+                    legacy["role"] = "page_legacy_alias"
+                    info[lname] = legacy
+            # --- contact sheet (main preview) ------------------------------------------
+            if len(page_imgs) == 1:
+                stitched = page_imgs[0].copy()
+            else:
+                total_h = sum(im.height for im in page_imgs) + BAND_TOTAL_H * (len(page_imgs) - 1)
+                stitched = Image.new("RGB", (PREVIEW_WIDTH, total_h), (16, 21, 31))
+                yy = 0
+                for pi, im in enumerate(page_imgs):
+                    stitched.paste(im, (0, yy))
+                    yy += im.height
+                    if pi < len(page_imgs) - 1:
+                        draw_sheet_band(stitched, yy, kit, kind, pi + 1, len(page_imgs))
+                        yy += BAND_TOTAL_H
+            mname = stems[kind]["main"]
+            stitched.save(OUT_DIR / mname, "PNG", optimize=True)
+            exp_flat = [c for e in exp_pages for c in e]
+            mstats = probe_preview(stitched, OUT_DIR / mname, kit, kind, pdf_name, exp_flat, role="contact_sheet")
+            mstats["pages"] = len(page_imgs)
+            mstats["page_order"] = page_files
+            mstats["page_heights"] = [im.height for im in page_imgs]
+            mstats["separator_px"] = BAND_TOTAL_H
+            info[mname] = mstats
+            if not mstats["preview_decode_all_ok"]:
+                failures.append(f"{mname}: contact-sheet decode mismatch: got {mstats['decode_at_preview_scale']}, expected {exp_flat}")
+            if not mstats["non_blank"]:
+                failures.append(f"{mname}: blank/near-blank contact sheet")
+            if not mstats["preview_width_ok"]:
+                failures.append(f"{mname}: width {mstats['width']} outside 1200–1400")
+            if kit.key == "basic":
+                lname = stems[kind]["legacy_main"]
+                Image.open(OUT_DIR / mname).save(OUT_DIR / lname, "PNG", optimize=True)
+                legacy = dict(mstats)
+                legacy["alias_of"] = mname
+                legacy["role"] = "contact_sheet_legacy_alias"
+                info[lname] = legacy
     return info, failures
 
 
 def camera_simulation():
-    """Extra robustness evidence: decode every single-sheet PDF under a 'phone photo' degrade."""
-    from PIL import ImageEnhance
+    """Extra robustness evidence: decode every page of every single-kind PDF under a 'phone photo' degrade."""
+    from PIL import ImageEnhance  # noqa: F401
+    import io
     import numpy as np
 
     sim = {}
     failures = []
-    for kit in KITS:
-        f = kit.filenames()
-        for kind in ("specs", "labels", "numeric"):
-            pdf_name = f[kind]
-            doc = fitz.open(str(OUT_DIR / pdf_name))
-            img = rasterize(doc[0], 150)
-            doc.close()
-            exp = expected_pages(pdf_name)[0]
+    sim_desc = ("150 DPI raster per page → rotate +2.6° → Gaussian blur 0.75px → "
+                "brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72")
+    for item in pdf_plan():
+        if item["kind"] == "all":
+            continue
+        kit, kind, pdf_name = item["kit"], item["kind"], item["filename"]
+        doc = fitz.open(str(OUT_DIR / pdf_name))
+        exp_pages = expected_pages(pdf_name)
+        pages_out = []
+        all_texts, all_exp, all_missing = [], [], []
+        for pi, page in enumerate(doc):
+            img = rasterize(page, 150)
+            exp = exp_pages[pi]
             rng = np.random.default_rng(7)
             rot = img.rotate(2.6, resample=Image.BICUBIC, expand=True, fillcolor=(250, 247, 241))
-            # crop back to the sheet proportions after rotation to drop empty borders
             w0, h0 = img.size
             left = (rot.width - w0) // 2
             top = (rot.height - h0) // 2
@@ -2064,25 +2272,125 @@ def camera_simulation():
             arr = arr + rng.normal(0, 3.2, arr.shape)
             arr = np.clip(arr, 0, 255).astype("uint8")
             degraded = Image.fromarray(arr, "RGB")
-            buf = __import__("io").BytesIO()
+            buf = io.BytesIO()
             degraded.save(buf, "JPEG", quality=72)
             buf.seek(0)
             jpg = Image.open(buf).convert("RGB")
             texts = [r["text"] for r in decode_image(jpg)]
             ok = sorted(texts) == sorted(exp)
-            sim[pdf_name] = {
-                "kit": kit.key,
-                "kind": kind,
-                "description": "150 DPI raster → rotate +2.6° → Gaussian blur 0.75px → brightness 0.93+6 → gaussian noise σ3.2 → JPEG q72",
-                "expected_count": len(exp),
-                "decoded_count": len(texts),
-                "decoded": texts,
-                "all_decoded": ok,
-                "missing": sorted(set(exp) - set(texts)),
-            }
+            missing = sorted(set(exp) - set(texts))
+            pages_out.append({"page": pi + 1, "expected_count": len(exp), "decoded_count": len(texts),
+                              "decoded": texts, "all_decoded": ok, "missing": missing})
+            all_texts += texts
+            all_exp += exp
+            all_missing += missing
             if not ok:
-                failures.append(f"{pdf_name}: camera-simulation decode mismatch: got {texts}, expected {exp}")
+                failures.append(f"{pdf_name} p{pi + 1}: camera-simulation decode mismatch: got {texts}, expected {exp}")
+        doc.close()
+        sim[pdf_name] = {
+            "kit": kit.key,
+            "kind": kind,
+            "description": sim_desc,
+            "pages": len(exp_pages),
+            "expected_count": len(all_exp),
+            "decoded_count": len(all_texts),
+            "decoded": all_texts,
+            "all_decoded": all(p["all_decoded"] for p in pages_out),
+            "missing": sorted(set(all_missing)),
+            "page_detail": pages_out,
+        }
     return sim, failures
+
+
+def build_manifest(pdf_report, preview_report):
+    """Authoritative catalogue + file/page manifest for the web layer and docs."""
+    spec_cat = {}
+    for s in ALL_SPECS.values():
+        spec_cat[s.letter] = {"code": s.code, "letter": s.letter, "cn": s.cn, "en": s.en,
+                              "dims_cm": s.dims, "load_kg": s.load, "material": s.material}
+    label_cat = {}
+    for l in ALL_LABELS.values():
+        label_cat[l.key] = {"code": l.code, "key": l.key, "cn": l.cn, "en": l.en,
+                            "instruction": l.instruction, "instruction_en": l.instruction_en,
+                            "color": {"base": l.base, "deep": l.deep, "strip": l.strip, "ink_text": bool(l.ink_text)},
+                            "icon": l.icon}
+    kits_out = []
+    for kit in KITS:
+        f = kit.filenames()
+        cnt = kit_sheet_counts(kit)
+        pg = kit_pages(kit)
+        stems = preview_stems(kit)
+        order = []
+        for i, page in enumerate(pg["specs"]):
+            order.append({"page": len(order) + 1, "kind": "specs", "source_sheet": i + 1, "source_pdf": f["specs"],
+                          "items": [ALL_SPECS[k].letter for k in page],
+                          "codes": [ALL_SPECS[k].code for k in page]})
+        for i, page in enumerate(pg["labels"]):
+            order.append({"page": len(order) + 1, "kind": "labels", "source_sheet": i + 1, "source_pdf": f["labels"],
+                          "items": [ALL_LABELS[k].key for k in page],
+                          "codes": [ALL_LABELS[k].code for k in page]})
+        for i, page in enumerate(pg["numeric"]):
+            order.append({"page": len(order) + 1, "kind": "numeric", "source_sheet": i + 1, "source_pdf": f["numeric"],
+                          "items": [f"PSNUM:{d}" for d in page], "codes": list(DIGIT_CODES)})
+        pv = {}
+        for kind in ("specs", "labels", "numeric"):
+            main = stems[kind]["main"]
+            n = cnt[kind]
+            pv[kind] = {
+                "main": main,
+                "width": preview_report[main]["width"],
+                "height": preview_report[main]["height"],
+                "page_count": n,
+                "pages": [{"page": i + 1, "file": stems[kind]["pages"][i], "pdf_page": i + 1,
+                           "width": preview_report[stems[kind]["pages"][i]]["width"],
+                           "height": preview_report[stems[kind]["pages"][i]]["height"]} for i in range(n)],
+                "legacy_main_alias": stems[kind]["legacy_main"],
+                "legacy_page_aliases": stems[kind]["legacy_pages"][:n],
+            }
+        pdfs = {}
+        for k in ("specs", "labels", "numeric", "all"):
+            r = pdf_report[f[k]]
+            pdfs[k] = {"file": f[k], "pages": r["pages"], "bytes": r["bytes"], "barcodes": r["expected_count"]}
+        kits_out.append({
+            "key": kit.key, "level": kit.level, "cn": kit.cn, "en": kit.en,
+            "specs_count": len(kit.spec_keys), "labels_count": len(kit.label_keys), "digits_count": len(DIGITS),
+            "total_codes": kit.total_codes,
+            "specs_order": list(kit.spec_keys), "labels_order": list(kit.label_keys),
+            "specs": [spec_cat[k] for k in kit.spec_keys],
+            "labels": [label_cat[k] for k in kit.label_keys],
+            "pages": {"specs": cnt["specs"], "labels": cnt["labels"], "numeric": cnt["numeric"], "all_in_one": cnt["all"]},
+            "pdfs": pdfs,
+            "all_in_one_page_order": order,
+            "previews": pv,
+        })
+    return {
+        "style": "Aurora Warehouse · PackFlow",
+        "preview_rules": {
+            "main_preview_kind": "vertical contact sheet of every page of that kind",
+            "preview_width_px": PREVIEW_WIDTH,
+            "page_image_px": [PREVIEW_WIDTH, PREVIEW_PAGE_H],
+            "separator_between_pages_px": BAND_TOTAL_H,
+            "separator_note": f"{BAND_TOP_GAP}px ink + {BAND_INNER_H}px caption band (amber rule, SHEET xx / yy, kit, kind) + {BAND_BOTTOM_GAP}px ink",
+            "basic_main_names": "preview-basic-{specs,labels,numeric}.png (legacy aliases: preview-{specs,labels,numeric}.png, identical bytes)",
+            "page_names": "preview-<kit>-<kind>-p<N>.png (basic also: preview-specs-p1.png, preview-labels-p1.png, preview-labels-p2.png, preview-numeric-p1.png)",
+            "numeric": "single page — contact sheet equals the single 1320x1867 page image",
+        },
+        "grid": {
+            "specs": {"columns": 2, "rows_per_sheet": 4, "per_sheet": 8, "card_mm": [92.5, 65.5], "row_gap_mm": 5.0, "barcode_mm": [84.5, 14.2]},
+            "labels": {"columns": 2, "rows_per_sheet": 4, "per_sheet": 8, "card_mm": [92.5, 66.25], "row_gap_mm": 4.0, "barcode_mm": [84.5, 14.6]},
+            "numeric": {"columns": 2, "rows_per_sheet": 5, "per_sheet": 10, "card_mm": [92.5, 52.2], "row_gap_mm": 4.2, "barcode_mm": [66.0, 16.0]},
+            "partial_final_sheets": "centred block + ink 'kit complete' end panel (ADVANCED specs sheet 2 with 4 cards; BASIC labels sheet 2 with 2 cards)",
+        },
+        "catalog": {"specs": spec_cat, "labels": label_cat, "digit_codes": list(DIGIT_CODES)},
+        "kits": kits_out,
+        "totals": {
+            "kits": len(KITS), "pdfs": len(pdf_report),
+            "spec_cards": sum(len(k.spec_keys) for k in KITS),
+            "labels": sum(len(k.label_keys) for k in KITS),
+            "digit_cards": sum(len(DIGITS) for _ in KITS),
+            "barcodes": sum(k.total_codes for k in KITS),
+        },
+    }
 
 
 def main():
@@ -2091,7 +2399,7 @@ def main():
     built = build_pdfs()
     print("Generated PDFs:")
     for p in built:
-        print(f"  {p.name:30s} {p.stat().st_size:>9,d} bytes")
+        print(f"  {p.name:32s} {p.stat().st_size:>9,d} bytes")
 
     pdf_report, pdf_failures, pdf_ok = verify_pdfs()
     preview_report, preview_failures = make_previews()
@@ -2099,44 +2407,71 @@ def main():
 
     print("\nPDF verification (pypdf + PyMuPDF + zxing-cpp):")
     for name, e in pdf_report.items():
-        sizes = ", ".join(f"{w:.2f}×{h:.2f}" for w, h in e["page_sizes_pt"])
-        print(f"  {name:30s} [{e['kit']:8s} {e['kind']:7s}] pages={e['pages']} size={sizes}pt A4={e['a4_portrait_ok']} "
+        print(f"  {name:32s} [{e['kit']:8s} {e['kind']:7s}] pages={e['pages']} A4={e['a4_portrait_ok']} "
               f"300dpi={len(e['decoded_300dpi'])}/{e['expected_count']} "
               f"200dpi={len(e['decoded_200dpi'])}/{e['expected_count']} match={e['exact_match']} "
               f"payload_hidden={e['anti_spoiler']['payload_hidden_ok']} raw_visible={e['anti_spoiler']['raw_visible_occurrences']} "
               f"visible_ok={e['visible_content']['all_present']}")
-        for p in e["pages_detail"]:
-            print(f"      p{p['page']}: {len(p['decoded_300dpi'])} barcodes -> {p['decoded_300dpi']}")
-
-    print("\nPreview PNGs:")
+    print("\nPreview PNGs (contact sheets + full-size pages + aliases):")
     for name, s in preview_report.items():
-        print(f"  {name:32s} {s['width']}×{s['height']}px  {s['bytes']:>8,d} bytes  "
-              f"std={s['std_luma']} non_paper={s['non_paper_fraction']} colors={s['distinct_colors_sampled']} "
-              f"preview_decode={len(s['decode_at_preview_scale'])}/{s['expected_barcodes']} ok={s['preview_decode_all_ok']} "
-              f"ink_bbox_mm={s['ink_bbox_mm']} margins_ok={s['ink_inside_margins']}")
-
-    print("\nCamera simulation (degraded 150-DPI raster):")
+        tag = s["role"]
+        extra = ""
+        if tag == "contact_sheet":
+            extra = f" pages={s['pages']} sep={s['separator_px']}px"
+        print(f"  {name:36s} {s['width']}x{s['height']:<5d} {s['bytes']:>8,d}B  {tag:26s} "
+              f"decode={len(s['decode_at_preview_scale'])}/{s['expected_barcodes']} ok={s['preview_decode_all_ok']} "
+              f"std={s['std_luma']}{extra}")
+    print("\nCamera simulation (degraded 150-DPI raster, every page):")
     for name, s in sim_report.items():
-        print(f"  {name:22s} {s['decoded_count']}/{s['expected_count']} decoded  missing={s['missing']}")
+        print(f"  {name:32s} pages={s['pages']} {s['decoded_count']}/{s['expected_count']} decoded  all_ok={s['all_decoded']} missing={s['missing']}")
+
+    manifest = build_manifest(pdf_report, preview_report)
+    main_names = {k["previews"][t]["main"] for k in manifest["kits"] for t in ("specs", "labels", "numeric")}
+    files = []
+    for p in sorted(OUT_DIR.iterdir()):
+        if p.is_file() and p.suffix.lower() in (".pdf", ".png"):
+            files.append({"name": p.name, "bytes": p.stat().st_size,
+                          "kind": ("pdf" if p.suffix.lower() == ".pdf" else
+                                   ("preview_main" if p.name in main_names else "preview"))})
+
+    manifest["preview_pages_count"] = sum(len(k["previews"][t]["pages"]) for k in manifest["kits"] for t in ("specs", "labels", "numeric"))
+    manifest["contact_sheets_count"] = 9
+    manifest["legacy_alias_count"] = 3 + 4
+    manifest["files"] = files
 
     inventory = {}
     for kit in KITS:
+        f = kit.filenames()
+        counts = kit_sheet_counts(kit)
+        stems = preview_stems(kit)
         inventory[kit.key] = {
             "level": kit.level, "cn": kit.cn, "en": kit.en,
             "specs": len(kit.specs), "labels": len(kit.labels), "digits": len(DIGITS),
             "total_codes": kit.total_codes,
+            "counts": counts,
             "spec_codes": [s.code for s in kit.specs],
             "label_codes": [l.code for l in kit.labels],
             "digit_codes": list(DIGIT_CODES),
-            "files": kit.filenames(),
+            "files": f,
+            "preview_main": {t: stems[t]["main"] for t in ("specs", "labels", "numeric")},
+            "preview_pages": {t: stems[t]["pages"][:counts[t]] for t in ("specs", "labels", "numeric")},
         }
+    n_main = 9
+    n_pages = sum(len(k["previews"][t]["pages"]) for k in manifest["kits"] for t in ("specs", "labels", "numeric"))
+    n_alias = len(preview_report) - n_main - n_pages
     totals = {
         "kits": len(KITS),
         "pdfs": len(pdf_report),
         "previews": len(preview_report),
+        "preview_contact_sheets": n_main,
+        "preview_pages": n_pages,
+        "preview_aliases": n_alias,
         "specs": sum(len(k.specs) for k in KITS),
         "labels": sum(len(k.labels) for k in KITS),
         "digits": sum(len(DIGITS) for _ in KITS),
+        "spec_cards": sum(len(k.specs) for k in KITS),
+        "label_cards": sum(len(k.labels) for k in KITS),
+        "digit_cards": sum(len(DIGITS) for _ in KITS),
         "total_codes": sum(k.total_codes for k in KITS),
     }
     all_failures = pdf_failures + preview_failures + sim_failures
@@ -2146,31 +2481,30 @@ def main():
         "style": "Aurora Warehouse · PackFlow",
         "symbology": "Code 128-B (vector), ASCII raw values, 10-module quiet zones",
         "kits": [
-            {"key": "basic", "level": "L1", "name": "基础物料包 / BASIC KIT"},
-            {"key": "advanced", "level": "L2", "name": "进阶物料包 / ADVANCED KIT"},
-            {"key": "master", "level": "L3", "name": "大师物料包 / MASTER KIT"},
+            {"key": "basic", "level": "L1", "name": "基础物料包 / BASIC KIT", "specs": 8, "labels": 10, "digits": 10, "pages": {"specs": 1, "labels": 2, "numeric": 1, "all": 4}},
+            {"key": "advanced", "level": "L2", "name": "进阶物料包 / ADVANCED KIT", "specs": 12, "labels": 16, "digits": 10, "pages": {"specs": 2, "labels": 2, "numeric": 1, "all": 5}},
+            {"key": "master", "level": "L3", "name": "大师物料包 / MASTER KIT", "specs": 16, "labels": 24, "digits": 10, "pages": {"specs": 2, "labels": 3, "numeric": 1, "all": 6}},
         ],
-        "inventory": {
-            **inventory,
-            "totals": totals,
-        },
+        "inventory": {**inventory, "totals": totals},
         "anti_spoiler": {
             "rule": "no raw payload (PSSPEC:/PSLABEL:/PSNUM:) is rendered as readable text or stored in any PDF text layer",
             "all_pdfs_payload_hidden": all(e["anti_spoiler"]["payload_hidden_ok"] for e in pdf_report.values()),
             "raw_visible_occurrences_total": sum(e["anti_spoiler"]["raw_visible_occurrences"] for e in pdf_report.values()),
         },
         "expected_codes": {kit.key: expected_pages(kit.filenames()["all"]) for kit in KITS},
+        "manifest": manifest,
         "pdfs": pdf_report,
         "previews": preview_report,
         "camera_simulation": sim_report,
         "failures": all_failures,
-        "all_passed": pdf_ok and not preview_failures and not sim_failures,
+        "all_passed": bool(pdf_ok and not preview_failures and not sim_failures and not all_failures),
         "elapsed_seconds": round(time.time() - t0, 1),
     }
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nReport: {REPORT_PATH}")
-    print(f"Inventory: {totals['pdfs']} PDFs, {totals['previews']} previews, "
-          f"{totals['specs']} spec cards, {totals['labels']} labels, {totals['digits']} digit cards, "
+    print(f"Inventory: {totals['pdfs']} PDFs, {totals['previews']} PNGs "
+          f"({totals['preview_contact_sheets']} contact sheets + {totals['preview_pages']} full-size pages + {totals['preview_aliases']} aliases), "
+          f"{totals['spec_cards']} spec cards, {totals['label_cards']} labels, {totals['digit_cards']} digit cards, "
           f"{totals['total_codes']} barcodes across kits")
     print(f"ALL PASSED: {report['all_passed']}  ({report['elapsed_seconds']}s)")
     if not report["all_passed"]:

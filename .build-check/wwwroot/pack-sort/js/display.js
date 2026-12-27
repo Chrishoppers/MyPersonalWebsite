@@ -369,6 +369,13 @@
     return m[n] || (String(n) + ' 位');
   }
 
+  /* 给条码图片 URL 追加版本号：若某一版服务端曾对某条码返回过错误并被浏览器缓存，
+     刷新后也能拿到新版本，而不是在缓存有效期内一直显示破图。 */
+  function barcodeImgUrl(url) {
+    if (!url) { return ''; }
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=2';
+  }
+
   /* ==========================================================================
      VIEW 切换 & 顶部
      ========================================================================== */
@@ -1480,7 +1487,7 @@
           '<span class="lc-check">' + (isDone ? '<i class="bi bi-check-lg"></i>' : '') + '</span>' +
         '</div>' +
         '<div class="lc-hint"><i class="bi bi-info-circle"></i> ' + esc(l.hint || '扫描标签条码完成确认') + '</div>' +
-        '<div class="lc-barcode-box"><img src="' + esc(l.barcodeUrl || '') + '" alt="' + esc((l.name || '') + ' 标签条码') + '" loading="lazy" draggable="false"></div>' +
+        '<div class="lc-barcode-box"><img src="' + esc(barcodeImgUrl(l.barcodeUrl)) + '" alt="' + esc((l.name || '') + ' 标签条码') + '" loading="lazy" draggable="false"></div>' +
         '</div>';
     }).join('');
 

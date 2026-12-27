@@ -152,7 +152,8 @@
   /* -------------------------------- sound ---------------------------------- */
   const SOUND_GAIN = {
     click: 0.34, connect: 0.82, scan_ok: 0.72, scan_error: 0.78, label_ok: 0.7,
-    order_complete: 0.86, deduction: 0.8, settlement: 0.92
+    order_complete: 0.86, deduction: 0.8, settlement: 0.92,
+    event_alert: 0.55, event_bonus: 0.6, event_fail: 0.52
   };
   const sound = (function () {
     let enabled = true;

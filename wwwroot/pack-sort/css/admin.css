@@ -918,3 +918,36 @@
   }
   .ops-scanline, .ops-glow { animation: none !important; }
 }
+/* ==========================================================================
+   15. R3 · 16 档计件（基础 8 + 进阶新增 4 + 大师新增 4）与三档物料规模
+   ========================================================================== */
+.row-hint-basic { color: #cfe0ff; background: rgba(125, 170, 240, .10); border-color: rgba(125, 170, 240, .26); }
+.row-hint-basic i { color: #9db9ff; }
+.edit-divider-basic { border-top-color: rgba(125, 170, 240, .26); }
+.edit-divider-basic .edit-divider-label { color: #cfe0ff; }
+.edit-divider-adv { border-top-color: rgba(98, 227, 179, .26); }
+.edit-divider-adv .edit-divider-label { color: #a9f3d9; }
+.edit-divider-master { border-top-color: rgba(167, 139, 250, .28); }
+.edit-divider-master .edit-divider-label { color: #d3c4ff; }
+
+.summary-code.is-code-long { font-size: 7px; letter-spacing: 0; }
+.summary-row { padding-top: 5px; padding-bottom: 5px; }
+.summary-sep { margin: 5px 0 3px; }
+
+/* 速算箱型：按难度分三组，每组 4 列 × 若干行，16 键都能轻松点中 */
+.calc-tier-groups { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.calc-tier-group { min-width: 0; }
+.calc-tier-cap { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 5px; font-size: 8.5px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.calc-tier-cap i { font-size: 9px; }
+.calc-tier-cap small { font-family: var(--font-mono); font-size: 7px; font-weight: 500; color: var(--dim); letter-spacing: .04em; }
+.calc-tier-group:nth-child(1) .calc-tier-cap i { color: var(--amber); }
+.calc-tier-group:nth-child(2) .calc-tier-cap i { color: var(--mint); }
+.calc-tier-group:nth-child(3) .calc-tier-cap i { color: #b39dfb; }
+.calc-tier-groups .calc-tiers { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; gap: 5px; }
+.calc-tier-groups .calc-tier { padding: 6px 2px; font-size: 9px; letter-spacing: .03em; }
+
+@media (max-width: 400px) {
+  .edit-spec.code-long { font-size: 8.5px; }
+  .row-hint { padding: 1.5px 5px; font-size: 8.5px; }
+  .summary-row { grid-template-columns: 30px minmax(0, 1fr) 54px 62px; gap: 5px; }
+}

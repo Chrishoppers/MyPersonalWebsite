@@ -41,14 +41,14 @@ public class PackSortApiController : ControllerBase
 
     // ---------- 创建对局 ----------
     [HttpPost("sessions")]
-    public IActionResult CreateSession([FromQuery] string? difficulty = null)
+    public IActionResult CreateSession([FromQuery] string? difficulty = null, [FromQuery] string? materialMode = null)
     {
         var uid = Uid;
         if (!uid.HasValue) return Err(401, "请先登录 DSH 账号后再开始游戏。");
         PackSortStateDto state;
         try
         {
-            state = _service.CreateSession(uid.Value, Uname, IsAdmin, difficulty);
+            state = _service.CreateSession(uid.Value, Uname, IsAdmin, difficulty, materialMode);
         }
         catch (ArgumentException ex)
         {

@@ -1,0 +1,206 @@
+{
+  "sheet": "round3_products_contact_sheet.jpg",
+  "tile": 380,
+  "cols": 3,
+  "rows": 3,
+  "items": [
+    {
+      "sku": "tablet",
+      "file": "tablet.jpg",
+      "cn": "平板电脑",
+      "source_raw": "_art-round3/raw/tablet.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1159651,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 53528,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        188,
+        177,
+        158
+      ]
+    },
+    {
+      "sku": "poster_roll",
+      "file": "poster_roll.jpg",
+      "cn": "限量艺术海报卷",
+      "source_raw": "_art-round3/raw/poster_roll.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1354320,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 82664,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        202,
+        175,
+        138
+      ]
+    },
+    {
+      "sku": "coffee",
+      "file": "coffee.jpg",
+      "cn": "精品咖啡豆礼盒",
+      "source_raw": "_art-round3/raw/coffee.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1301799,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 76910,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        207,
+        186,
+        150
+      ]
+    },
+    {
+      "sku": "ssd",
+      "file": "ssd.jpg",
+      "cn": "移动固态硬盘",
+      "source_raw": "_art-round3/raw/ssd.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1268439,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 69753,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        206,
+        192,
+        166
+      ]
+    },
+    {
+      "sku": "certificates",
+      "file": "certificates.jpg",
+      "cn": "资质证照文件",
+      "source_raw": "_art-round3/raw/certificates.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1614385,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 121805,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        173,
+        163,
+        142
+      ]
+    },
+    {
+      "sku": "icecream",
+      "file": "icecream.jpg",
+      "cn": "手工冰淇淋礼盒",
+      "source_raw": "_art-round3/raw/icecream.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1469645,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 102443,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        203,
+        185,
+        161
+      ]
+    },
+    {
+      "sku": "ring",
+      "file": "ring.jpg",
+      "cn": "星芒钻戒",
+      "source_raw": "_art-round3/raw/ring.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1761526,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 157194,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        182,
+        163,
+        137
+      ]
+    },
+    {
+      "sku": "figure",
+      "file": "figure.jpg",
+      "cn": "限量典藏手办",
+      "source_raw": "_art-round3/raw/figure.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1232729,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 74379,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        209,
+        191,
+        162
+      ]
+    },
+    {
+      "sku": "powerstation",
+      "file": "powerstation.jpg",
+      "cn": "户外储能电源",
+      "source_raw": "_art-round3/raw/powerstation.png",
+      "raw_px": [
+        1024,
+        1024
+      ],
+      "raw_bytes": 1141087,
+      "out_px": [
+        960,
+        960
+      ],
+      "out_bytes": 63853,
+      "jpeg_quality": 86,
+      "mean_rgb": [
+        198,
+        184,
+        155
+      ]
+    }
+  ]
+}
