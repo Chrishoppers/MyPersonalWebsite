@@ -121,10 +121,34 @@ namespace MyPersonalWebsite.Services.Mbti
         {
             await _db.Database.EnsureCreatedAsync();
             await EnsureSessionSchemaAsync();
-            if (!await _db.MbtiSettings.AnyAsync())
+            var settings = await _db.MbtiSettings.OrderBy(s => s.Id).FirstOrDefaultAsync();
+            if (settings == null)
             {
                 _db.MbtiSettings.Add(new MbtiSettings());
                 await _db.SaveChangesAsync();
+            }
+            else
+            {
+                // 法律文本升级：旧库里的默认版本号（v1.0）不会随代码默认值自动更新，
+                // 这里在新版首次启动时把仍为旧默认值的版本升到 v1.1，确保新同意书记录与实际文本一致。
+                // 管理员手工填写过的其他版本值不受影响。
+                var upgraded = false;
+                if (string.Equals(settings.PrivacyVersion, "v1.0", StringComparison.OrdinalIgnoreCase))
+                {
+                    settings.PrivacyVersion = "v1.1";
+                    upgraded = true;
+                }
+                if (string.Equals(settings.DisclaimerVersion, "v1.0", StringComparison.OrdinalIgnoreCase))
+                {
+                    settings.DisclaimerVersion = "v1.1";
+                    upgraded = true;
+                }
+                if (upgraded)
+                {
+                    settings.UpdatedAtUtc = DateTime.UtcNow;
+                    await _db.SaveChangesAsync();
+                    _logger.LogInformation("Mbti 数据库升级：法律文本版本已从 v1.0 更新为 v1.1");
+                }
             }
             await _localAuth.EnsureSeededAsync();
             _logger.LogInformation("Mbti 数据库已就绪" + (_localAuth.IsEnabled ? "（本地演示登录已启用）" : ""));

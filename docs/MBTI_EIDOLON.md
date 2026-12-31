@@ -1002,4 +1002,12 @@ dotnet run --project MyPersonalWebsite.csproj
 
 新增：`Services/Mbti/MbtiUserContext.cs`。修改：`Models/MbtiModels.cs`、`Services/Mbti/MbtiBootstrapService.cs`、`Controllers/MbtiApiController.cs`、`Services/Mbti/MbtiService.cs`、`Services/Mbti/MbtiService.Prefetch.cs`、`Services/Mbti/MbtiService.Profile.cs`、`Services/Mbti/MbtiAdminService.cs`、`Views/Mbti/Index.cshtml`、`Views/Mbti/Test.cshtml`、`Views/Mbti/Report.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`、`wwwroot/js/mbti.js`、`wwwroot/js/mbti-test.js`、`wwwroot/css/mbti.css`、`wwwroot/css/mbti-test.css`、`wwwroot/css/mbti-admin.css`、`wwwroot/js/mbti-admin.js`、`wwwroot/css/mbti-report.css`。文档：`docs/releases/V1.0.6.md`、本节。测试脚本：`scripts/qa_context_api.py`、`scripts/qa_context_export_test.py`、`scripts/qa_context_live_test.py`、`scripts/_context_report_seed.py`、`scripts/ego/qa-context-ui.mjs`、`qa-context-test.mjs`、`qa-context-over.mjs`、`qa-context-mobile.mjs`、`qa-context-report.mjs`、`qa-main-context.mjs`；截图 `scripts/ego-shots/qa-ctx-*`、`qa-main-5088-context-*.png`、`qa-main-5088-privacy-v11.png`。
 
+### 21.8 上线与 Git 部署记录（2026-12-31 晚）
+
+- **Git 提交**：`ac95b0ff2c9454ba83a6cee9277422fb6b3a117e`（`main`，父提交 `d537a6d…`）。在 Visual Studio 自带的 Git 命令行中提交（`d3dda2c…`，49 个文件），但本机到 GitHub 的 git 协议连接反复被重置；改用 GitHub Git Data API 写入同一棵树（`4ba5c858…`）生成远端提交，之后由 Render 自动部署。`scripts/_deploy_git_via_api.py` 为本次一次性部署脚本，不属于运行时代码。
+- **生产验证（`https://chris-hopper.org`）**：隐私声明 / 免责声明已是 **v1.1** 并含前情探索、如实确认、参考时间；`/Mbti` 的 `mbti.js` / `mbti.css` 与本地构建哈希一致，含 `startContextStep` 与「参考答题时间」；`/api/mbti/overview` 的 `aiDurations` 为 30 / 40 / 50（44 / 60 / 76 题，早停门槛 14 / 20 / 26，描述含「预载 3 题」）。已认真实浏览器访问生产着陆页、隐私页与公开光谱。
+- **上线后修复（迁移）**：生产旧库 `MbtiSettings` 仍为 `v1.0`，新会话的 `ConsentVersion` 仍会记录为 v1.0，与页面 v1.1 不一致。已在 `MbtiBootstrapService.InitializeAsync` 增加启动迁移：旧值为 `v1.0` 时把 `PrivacyVersion` / `DisclaimerVersion` 升到 `v1.1` 并更新 `UpdatedAtUtc`（在 Turso 云快照恢复之后执行，其他手工版本值不动）。用隔离库 `App_Data/mbti-migration-test.db`（将两版本强制改回 v1.0）验证：启动后 `/api/mbti/overview` 返回 v1.1，DB 中两版本与 `UpdatedAtUtc` 均更新；迁移测试库与进程已清理。该迁移随后续提交部署后，生产无需手工改设置。
+- **本地环境**：`http://127.0.0.1:5088` 为本机主站（`.build-r4`，主库 `App_Data/mbti.db`，已是 v1.1）；QA 实例 5097 / 5098 与 mock 5101 均已停止。测试会话均 DELETE 清理；本地主库现有 5 场历史测试记录（V1.0.6 前创建，无前情字段）。
+- **仍未配置真实 DeepSeek Key**：AI 前情注入（出题 / 追问 / 预取 / 报告提示词）用本地 mock 验证通过；真实模型上线后需用真实 key 抽检前情遵循度与语言自然度，后台 AI 日志可查看请求原文与 token / 费用。
+
 > 发布说明见 [`releases/V1.0.6.md`](releases/V1.0.6.md)。
