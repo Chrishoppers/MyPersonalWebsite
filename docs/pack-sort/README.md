@@ -1,13 +1,13 @@
 # AURORA PACKFLOW · 智能包装分拣模拟
 
-> DSH「智能包装分拣模拟」玩法 · 第四轮交付说明与验收记录
-> 更新：2026-12-31 18:00（第四轮验收）· 工作区：`C:\Users\CSH\Desktop\1`
+> DSH「智能包装分拣模拟」玩法 · 第五轮交付说明与验收记录（含第四轮）
+> 更新：2026-12-31 19:45（第五轮修复）· 工作区：`C:\Users\CSH\Desktop\1`
 >
-> **当前版本：第四轮（R4）**。在第三轮 AI 调度 / 16 箱型 / 24 标签 / 双物料基础上，新增 **108 件货品图鉴（+81 件）**、**商品条码模式（只显示商品条码、其它码不显示）**、**AI 突发事件中文语音朗读**、**扫码端完成一单后不自动滚动**、**5 / 10 分钟限时挑战**、**限时排行榜**，并加入 **扫码端直达入口**。
+> **当前版本：第五轮（R5）**。在第四轮（**108 件货品图鉴**、**商品条码模式**、**AI 突发事件中文语音朗读**、**扫码端完成后不自动滚动**、**5 / 10 分钟限时挑战**、**限时排行榜**、**扫码端直达入口**）基础上，按反馈修复三处流程：① **仅商品条码模式**改为「扫码接单 → 显示端点选箱型 → 逐张点击标签 → 有数字要求时扫码端九宫格确认」，不再由商品码一次跳过判箱与标签；② **数字物料自主判箱**点击箱型后显示所选箱型的规格条码，由扫码端扫码确认；③ **重新扫码连接**不再恢复旧局（裸入口不自动恢复 sessionStorage，重新扫码/换局路径规范化）。并同步更新提示文案与回归。
 >
-> **第四轮规则、数据与验收见 §15**；§14 为第三轮基线，涉及数量 / 字段 / 物料的旧数据以 §15 为准（如商品 27→108、基础/进阶/大师货池 36/73/108、新增 `materialMode=goods`、限时 5/10 分钟、排行榜等）。
+> **第五轮修复、验证与当前状态见 §16**；**§15 为第四轮验收记录**（其中「商品码模式扫码后自动通过规格+标签」等为 R4 当时行为，已被 §16 取代；`r4-goods-*` / `r4-scan-goods-*` 截图与 R4 报告为历史证据）；§14 为第三轮基线；旧数据（商品 27→108、货池 36/73/108、`materialMode=goods`、限时、排行榜等）仍以 §15 为准。
 
-在 DSH 站点中新增的模拟包装员 / 分拣员扫码互动玩法：**显示端（控制端）+ 扫码端 + 实体打印物料** 三端协同，完成「选难度、物料模式与限时时长 → 自动接单 → 扫码接单 → 判箱 → 扫标签 → 扫码端九宫格确认数字 → 计件 / 事件奖励 / 扣款 → 班次结算」的完整班次。每局还会穿插由 AI 调度发出的临时新规、加急件与 VIP 巡检（带中文语音朗读），越高级的班次物料越多、事件越密、扣款倍率越高。第四轮起可在 **5 / 10 分钟限时挑战** 中比拼净收入并登上 **限时排行榜**，也可以选 **商品条码模式** 只扫商品码完成整单。
+在 DSH 站点中新增的模拟包装员 / 分拣员扫码互动玩法：**显示端（控制端）+ 扫码端 + 实体打印物料** 三端协同，完成「选难度、物料模式与限时时长 → 自动接单 → 扫码接单 → 判箱 → 扫标签 → 扫码端九宫格确认数字 → 计件 / 事件奖励 / 扣款 → 班次结算」的完整班次。每局还会穿插由 AI 调度发出的临时新规、加急件与 VIP 巡检（带中文语音朗读），越高级的班次物料越多、事件越密、扣款倍率越高。第四轮起可在 **5 / 10 分钟限时挑战** 中比拼净收入并登上 **限时排行榜**；也可以选 **商品条码模式**：只由商品条码接单，判箱与标签改为在显示端点选箱型、逐张点击确认（R5 起），有数字要求时仍由扫码端九宫格输入并确认。
 
 ---
 
@@ -659,6 +659,8 @@ dotnet .\.build-check\MyPersonalWebsite.dll
 > 第四轮用户原话（m04840）：「增加货品（至少100件），增加模式“￼只显示商品条码其他码不显示”类似的模式，并且AI突发事件需要语音朗读，还有扫码端完成一单之后不要自动滑动。增加限时模式（5min/10min）并设置排行榜。」
 > 本轮在第三轮之上增量实现，第三轮的三档难度、三套打印物料、三类 AI 事件、扫码端九宫格、实体物料与订单条码页全部保留；**本轮涉及的数量、模式、计分与验收以 §15 为准**（如货品 27→108、物料模式 2→3、新增限时与排行榜）。
 
+> **R5 注记（2026-12-31 晚，优先于本节）**：§15 是 R4 交付时的验收记录。R4 当时「仅商品条码模式」在扫商品码后由服务端一次性自动通过规格与标签；R5 已按用户反馈改为**显示端点选箱型 → 逐张点击标签 → 有数字要求再到扫码端九宫格**，数字物料自主判箱也新增「点箱型 → 规格条码 → 扫码确认」。因此本节的 goods 自动通过描述、`r4-goods-*` / `r4-scan-goods-*` 截图及对应 R4 QA 仅作**历史证据**；现行行为、R5 验证与最终服务状态以 §16 为准。第四轮的货品数量、物料模式定义（仍只显示商品条码）、限时、排行榜、语音、不自动滚动等其余设计不变。
+
 ### 15.1 第四轮需求 → 交付对照
 
 | 用户要求 | 本轮交付 | 验收位置 |
@@ -880,3 +882,112 @@ dotnet .\.build-check\MyPersonalWebsite.dll
 | 增加限时模式（5min/10min） | 三选一时长（不限时/5/10 分钟）；限时目标单 24/30/36；独立计时 Lobby 说明、双端 HUD/紧迫态、归零自动结算、Expired、事件作废、超时文案/评级说明、提前完成「限时挑战，收工。」、再来一班保留选择 | API T05/T06/T07；显示端 timeout 流程（`42 PASS / 0 FAIL`）与 goods 提前完成 183/183；扫码端 T1/T2/T3 全 PASS；`r4-timed-*`、`r4-scan-timed-*` 截图 |
 | 设置排行榜 | 限时榜：5/10 分钟 Tab × 全部/基础/进阶/大师；净收入→完成单数→违规次数→完成时间排序；每局一行、超时局入榜（≥1 单）；Top10 + 我的名次；结算页同限时同难度名次/Top3/未上榜；登录可见 | API T09（排序/字段/筛选/边界/匿名）；显示端 Landing 榜单（`r4-leaderboard.png`）与超时/提前完成名次截图；`r4-timed-finished-ranked.png` |
 | 旧功能不回退 | 数字/实体物料 R3 流程、自主判箱、10 单队列、打印/管理/订单条码页、AI 三类事件、管理员规则配置 | API T03/T04/T08/T10；显示端 regress `25 PASS / 0 FAIL`；扫码端 D01–D08/P01–P02；pages 71/71 |
+
+---
+
+## 16. 第五轮修复（2026-12-31 晚）：商品码模式点选流程 · 自主判箱出码 · 重新扫码连接
+
+> 用户反馈（原文）：
+> - m06130：「有点问题，就是为什么扫码接单之后直接就到数字确认了？」
+> - m06138：「重新扫码连接连接的是之前的，请修复」
+> - m06298：「有点问题，就是为什么扫码接单之后直接就到数字确认了？（仅修复“仅商品条码”）模式的（只有这个模式有问题！）；还有数字物料模式的时候为什么自助判箱部分点击想要的箱子没有对应的条码？请修复」
+>
+> 本轮只修这三处，不增删货品、价格、限时、排行榜或 AI 规则；**§15 的 R4 报告是当时的验收历史**，其中「商品码模式扫码自动通过规格+标签」已被本节取代。**最终运行服务、数据库与截图索引见 §16.8 / §16.9。**
+
+### 16.1 根因 / 设计变更一句话
+
+| 反馈 | 原因 | R5 修复 |
+|---|---|---|
+| 仅商品条码模式扫码接单后直接到数字确认 | R4 把商品码当成「订单+推荐规格+标签」的一次性合成动作（`HandleGoodsSkuScanLocked` 自动连过三关） | **商品码只负责接单**：接单后进入 `awaiting_spec`，玩家在显示端点选箱型；选中后进入 `awaiting_labels`，逐张点击标签；有数字项才到 `awaiting_numeric`（仍由扫码端九宫格输入确认），无数字项直接计件完成 |
+| 数字物料自主判箱点击箱型没有对应条码 | 自主判箱阶段从 R3/R4 起只渲染可选箱型文字卡（无推荐条码，也不出条码），没有任何点击交互 | 显示端把箱型卡做成可点选：点击某箱型后，在工作区显示该箱型的**规格条码卡**（`PSSPEC:<code>`，`mw=3&h=160`），扫码端扫码确认；仅选择/换选不提交、不扣款；扫错仍按规格错误扣款 |
+| 重新扫码连接连到之前的对局 | ① `initFromUrl()` 在裸 `/PackSort/Scan` 入口也会从 `sessionStorage['packflow.scan.session.v1']` 自动恢复旧会话；② 结算/放弃后未清除保存的旧会话；③ `resetToConnect()` 把旧房间保留在 URL 路径且不清空旧输入 | ① 仅当 URL **同时带房间号与 `k`**（或扫码得到完整连接码）才自动进入；裸入口/半截链接先清 saved 并回到干净连接页；② 只在 `Playing` / `Lobby` 保存会话，`Finished` / `Abandoned`、旧对局链接进入时清除；③ 重新扫码/结束后重置为规范 URL `/PackSort/Scan`，清空状态与输入，再扫新码/新链接即进入新局 |
+
+### 16.2 仅商品条码模式（goods）：新的四步流程
+
+**适用范围**：仅 `materialMode=goods`（三档难度 × 是否限时均适用）。标准数字 / 实体物料流程不变。
+
+| 阶段 | 显示端 | 扫码端 / 服务端 |
+|---|---|---|
+| ① 接单 `awaiting_order` | 每单只显示一条**商品条码** `PSSKU:<sku>`（队列 / 工位大条码 / 商品图 / 推荐箱型与标签提示；订单码/规格码/标签码/数字码图与 raw 全部不出现） | 扫商品码（或手动输入 SKU / 订单号）→ 只接单：`active.Stage=awaiting_spec`，事件 `order_ok`；**不再直接跳到数字确认** |
+| ② 判箱 `awaiting_spec` | 显示端「看物品，选对箱子。」8 / 12 / 16 档箱型卡可点选（`button.spec-opt.is-pickable`，基础班仍高亮推荐并给推荐理由；进阶/大师自主判断）；卡片标明「点击选择箱型 · 无需扫规格条码」；**无规格条码图** | 点击 = 显示端调用 scan action（`PSSPEC:<code>`）；选错：`包装规格错误 · 扣款 −¥(2.00×难度系数)`，停在 `awaiting_spec` 可重选；选对：`包装规格已确认`，进入 `awaiting_labels`。重复扫同一 `PSSKU` 仍幂等返回 `ignored` |
+| ③ 贴标 `awaiting_labels` | 显示端「按单核对标签，贴对每一张。」每张所需标签（含 AI 临时新规加贴的额外标签）显示为可点击卡（`role=button`、`data-label-id`）；无条码图；提示「点击确认已贴上『…』」与已贴进度 | 点击一张 = `PSLABEL:<id>`；每张只认一次（重复点/重复扫幂等忽略）；全部贴齐后：若本单有数字项 → `awaiting_numeric`；否则自动计件完成并进入下一单 `awaiting_order` |
+| ④ 数字 `awaiting_numeric` | 只读数字清单（要求值、字段名、提示），**没有任何输入框/按钮**（`inputs=0`）；说明「请在扫码端九宫格填写并确认」 | 扫码端自动弹出九宫格；填满后「确认数字」→ `PSNUM` 提交；数字正确 → 计件完成进入下一单；错误 → 数字确认错误扣款并保留输入；扫码端仍可扫 `PSSPEC:/PSLABEL:/PSNUM:` 实体卡（若玩家使用） |
+
+- **数字仍只在扫码端输入**：显示端只展示期望值（只读）；`numeric` 动作仍只接受扫码端密钥。
+- `PSSKU` 仍是商品条码白名单值；商品码只做接单，`PSSPEC` / `PSLABEL` / `PSNUM` 在扫码端/API 路径继续可用且校验有效（不破坏实体卡、数字卡兼容）。
+- 服务端状态机：`HandleGoodsSkuScanLocked` 只负责 `awaiting_order → awaiting_spec`；重复 `PSSKU` 在后续阶段返回 `ignored`「本单商品码已扫描，请按显示端提示完成判箱与贴标」。`HandleScanLocked` 的 `PSSPEC` / `PSLABEL` / `PSNUM` 分支按 `isGoods` 给出专用中文提示并沿用同一套校验 / 扣款 / 计件 / 事件逻辑。`SanitizeActionForGoods` 仍在接单前清除 `barcode / requiredSpecBarcode / labelDefs.rawCode / numericFields.value`；`state.goodsBarcode` 仍只暴露当前 active 单的 `PSSKU:`。
+- 关联 UI 更新：工作区阶段提示、右侧 QUICK GUIDE（基础：系统推荐·点击确认；自主判箱：点选箱型再扫码确认）、订单卡阶段徽标（待选箱型/待贴标/待数字确认）、Lobby 的 goods 说明改为「扫商品码接单后，请在显示端依次选箱型、逐张点标签；数字在扫码端九宫格确认」；扫码端订单摘要提示「在显示端点选箱型/标签，数字仍在扫码端九宫格」。
+
+### 16.3 数字物料自主判箱（advanced / master）：点箱型 → 规格条码 → 扫码确认
+
+- **触发条件**：`difficulty ∈ {advanced, master}` 且 `materialMode=digital` 且当前 `awaiting_spec`。基础班数字物料仍保持原样（直接显示规格条码卡，可直接扫）；实体物料仍完全不出现任何条码图（用打印规格卡）。
+- 显示端 `stageSpecAutoHtml`：
+  - 所有箱型卡改为可点击 `button.judge-opt.is-pickable`（含 `data-spec`，12 / 16 档；原有颜色处理保留）；提示「先点击你判断的箱型，再扫描出现的规格条码」。
+  - **点击 = 纯本地选择**：只更新 `judgePicked`、`.is-picked` 与 `#judgePick` 条码卡；**不调用 API、不扣款、不推进阶段**；提示「选定后可继续换箱型；扫码确认前不会扣款，也不会视为提交。」
+  - `#judgePick` 内 `.judge-barcode-card`：大字「已选 L · 大号」+ 英文名 +「请用扫码端扫描此条码确认箱型（或在扫码端手动输入对应规格码）」+ 条码图 `/PackSort/Barcode?text=PSSPEC%3A<code>&mw=3&h=160`；DOM 中仍**无** `PSSPEC:` 明文（img src 为 URL 编码）。再点其它箱型，条码与文字即时切换。
+  - 扫码端扫出 `PSSPEC:<code>` 并回传（或玩家在扫码端手动输入）→ 服务端按既有规则校验：正确 → `awaiting_labels`，`#judgePick` 随阶段消失；错误 → `包装规格错误` 扣款并停在 `awaiting_spec`，原选择保留可重选。空选直接扫旧条码/文字等边缘仍按服务端校验。
+  - 键盘：`.judge-opt` 为原生 `button`，支持 Enter / Space；`aria-pressed` 标明选中；颜色不单独承载含义（`.is-picked` 同时加粗描边与「已选」条码卡）。
+- 实现位置：`display.js` 的 `stageSpecAutoHtml` / `stageSpecHtml` / `bindEvents` 的 `#workspace` 委托点击；新增 CSS 仅限 `.spec-opt.is-pickable`、`.judge-opt.is-pickable/.is-picked`、`.judge-barcode-card`、`.judge-pick` 等，不改变实体/基础数字样式。`getJudgeSpec` 仍由 `ocrSeed` / 商品目标箱型推导（页面上不展示该算法）。
+
+### 16.4 重新扫码连接（扫码端旧局恢复修复）
+
+- **根因**：`scan.js initFromUrl()` 在 URL 既无完整 `room+key` 时回退 `restoreSession()`（sessionStorage）；该保存从未在结算/放弃时清理。`resetToConnect()` 只清 state 但 `history.replaceState` 保留了旧 `/PackSort/Scan/{OLDROOM}` 路径，且未清空 `linkInput/roomInput/keyInput`，旧房间/密钥留在内存与表单。结果：完成后点「重新扫码连接」或再次打开 `/PackSort/Scan` 时自动进入旧局（旧局进行中就是连到之前的，旧局结束则显示旧结算）。
+- **修复（`wwwroot/pack-sort/js/scan.js`）**：
+  1. `initFromUrl()`：只有 `roomCode && key` 同时存在才自动 `joinTarget(...,'url')`；缺任一则提示不完整；**无参数入口不再 restore**，清 `savedSession` 后进入连接页（`switchTab('link')`）。
+  2. `saveSession()` 只在 `state.status === 'Playing' || 'Lobby'` 时写入；重连/扫码/新链接一律覆盖 saved 为新会话；`joinTarget` 成功但状态为 Finished/Abandoned 时不保存。
+  3. 进入 `Finished` / `Abandoned` 时 `clearSavedSession()`；`resetToConnect()` 额外清 `S.roomCode/S.key/S.sessionId`、清空 `linkInput/roomInput/keyInput`、重置连接相机与临时状态，并 `history.replaceState` 为规范 URL `/PackSort/Scan`；`resetViews()` 同步清理重连重扫提示与遮罩；结束页/放弃页的「重新扫码连接」「重新扫码」与反馈条按钮统一走该路径。
+  4. **进行中的刷新仍可重连**：对局中 URL 一直是 `/PackSort/Scan/<ROOM>?k=<KEY>`，刷新即完整参数自动重连原局；旧对局链接被重新打开只展示旧结算且不写入 saved；新局/新链接/新二维码总能正常接管并保存。
+- 结果：完成或放弃后 →「重新扫码连接」→ 干净连接页（路径 `/PackSort/Scan`、表单全空、无 saved）→ 扫新连接码 / 粘贴新链接 / 输入新房间+密钥 → 进入新局；裸入口/刷新不再回旧局。
+
+### 16.5 验证记录（真实服务 `http://127.0.0.1:5088`，R5 构建）
+
+| 验证 | 方式 | 结果 |
+|---|---|---|
+| R5 后端 API（`_r5_lead_test.ps1`，真实登录+CSRF） | 三组状态机：goods 点击流、数字物料判箱流、数字物料完整回归 | **20 / 20 PASS**（0 FAIL）；脚本与输出归档 `docs/pack-sort/qa/r5-fixes/` |
+| R5 显示端真实浏览器（`_r5_ui_test.mjs`，Chromium 1440×900） | T1 goods 基础：接单→点箱型（错/对）→逐张点标签→完成；T2 进阶数字：点错/点对箱型→条码切换→扫码进贴标 | **11 / 11 PASS**（0 FAIL）；脚本/输出/结果 JSON 归档 `qa/r5-fixes/` |
+| 只读数字确认（`_r5_numeric_test.mjs`） | goods 基础带数字单：点 XL→逐张标签→`awaiting_numeric` 只读；扫码端 key 提交 `{qty:'1',box:'9'}` | **3 / 3 PASS**；显示端 `inputs=0`、无 raw；提交后完成并到下一单 |
+| 重新扫码连接（`_r5_reconnect_test.mjs`，390×844） | C1–C7：进行中保存/刷新重连、改 deadline 超时结算、重置后干净连接页与规范 URL、裸入口不恢复、粘贴新链接进新局、旧 Finished 链接不重存 | **7 / 7 PASS**（0 FAIL）；截图 `r5-reconnect-connect.png`、`r5-reconnect-new-session.png` |
+| 数字物料未回退 smoke（`_r5_regress_smoke.mjs`） | basic digital 首单：PSORD → awaiting_spec → PSSPEC:XXL → awaiting_labels → 两张 PSLABEL → 完成进入下一单 | **PASS**；日志 `digital-regression-smoke.out.txt` |
+
+- **R5 后端 API 关键实测**（详见 `qa/r5-fixes/_r5_lead_test.out.txt`）：goods 基础 6 单完整通关（S，计件 39.70 + 事件 3.95 − 扣款 2.00 = 净 41.65；含错箱型 XS 扣 2.00、随后正确箱型继续）；goods 基础首单扫 `PSSKU:table` 后 `stage=awaiting_spec`（不是数字确认），记录 8 张可选箱型、`barcode`/`requiredSpecBarcode`/`labelDefs.rawCode` 为空；进 `awaiting_labels` 后逐张 `PSLABEL` 生效；带数字单（`PS-88PN-01`，2 字段）读 `numericFields` 正常，扫码端九宫格 `numeric` 提交成功；数字物料 12 档可选箱型、`spec=""`、无 `requiredSpecBarcode`；`PSSPEC` 成功→`awaiting_labels`，完整 8 单通关（S，净 69.05）。
+- **验证口径说明**：R5 期间未重跑 R4 的 3,252 项全量套件（当时 R4 报告已归档，见 §15.8）；已复跑：数字物料基础回归、goods 新流程真实浏览器/API 全链路、只读数字、重连。基础/进阶/大师的物料、打印、Admin 未改动；R4 报告作为历史证据保留。R5 修改的 `PackSortService.cs` 为既有状态机内调整，构建 0 error（39 条为既有 EF1002 等 warning）。
+
+### 16.6 R5 截图索引（13 张，`docs/pack-sort/screenshots/`）
+
+| 文件 | 内容 |
+|---|---|
+| `r5-goods-01-awaiting-order.png` | 仅商品条码模式 · 接单页（每单仅商品条码） |
+| `r5-goods-02-choose-carton.png` | 扫商品码后进入「看物品，选对箱子」：8 档箱型可点击，无规格条码 |
+| `r5-goods-03-wrong-carton.png` | 点错箱型：红色扣款提示、仍停在选箱型；左卡记已扣 ¥2.00（队列见扣款标记） |
+| `r5-goods-04-labels.png` | 选对后进入「按单核对标签」：逐张点击标签卡、无条码、已贴进度 |
+| `r5-goods-05-label-clicked.png` | 已贴第一张标签后的状态 |
+| `r5-goods-06-numeric-readonly.png` | 三张标签贴完 → `awaiting_numeric` 只读数字面板（工位无输入框/按钮，等待扫码端九宫格） |
+| `r5-goods-07-next-order.png` | 扫码端九宫格确认后 → 本单完成、自动进入下一单 awaiting_order |
+| `r5-auto-01-before-pick.png` | 进阶数字物料自主判箱：12 档箱型卡可点选，无条码、无推荐 |
+| `r5-auto-02-picked-wrong.png` | 点击某箱型后出现「已选 XS · 迷你号」规格条码卡（尚未提交、不扣款） |
+| `r5-auto-03-picked-correct.png` | 切换所选箱型 → 条码同步切换为「已选 L · 大号」 |
+| `r5-auto-04-labels.png` | 扫码端扫描该规格条码确认后进入贴标阶段（条码卡消失） |
+| `r5-reconnect-connect.png` | 点击重新扫码连接后的干净扫码端连接页（规范 URL `/PackSort/Scan`、输入为空） |
+| `r5-reconnect-new-session.png` | 扫码/粘贴新局链接后进入新对局（不是旧局） |
+
+### 16.7 QA 与临时文件
+
+- R5 归档目录：`docs/pack-sort/qa/r5-fixes/`（15 个文件）：`_r5_lead_test.ps1` / `_r5_lead_test.out.txt`、`_r5_ui_test.mjs` / `.out.txt` / `.result.json`、`_r5_reconnect_test.mjs` / `.out.txt` / `.result.json`、`_r5_numeric_test.mjs` / `.out.txt` / `.result.json`、`digital-regression-smoke.out.txt`、`server-build.log`、`server-r5-run.log`、`final-clean-check.out.txt`。
+- R5 回归脚本与复现脚本（`_r5_*`、`_repro-*`、`_final_check*` 等）已从 `scripts/pack-sort/` 清除；R4 的 `e2e-r4-*`、`_r4-server-final.log` 与 R4 QA 保留为历史证据。
+- R4 遗留注意：R4 的 `r4-goods-*` / `r4-scan-goods-*` 截图和 R4 显示端/扫码端/后端报告描述的是 R4 行为（商品码自动通过规格+标签），R5 起以本节的截图与测试为准。
+
+### 16.8 最终运行状态（2026-12-31 19:31）
+
+- **服务**：`http://127.0.0.1:5088`（DSH 个人站），运行 `.build-r4/MyPersonalWebsite.dll --urls http://127.0.0.1:5088`，`ASPNETCORE_ENVIRONMENT=Development`；后台任务 `pwsh-2443d16411764eaf`，PID `44384`；日志 `scripts/pack-sort/_server-final.log`（无异常）。
+- **账号**：`admin / admin123456`（或 `/Auth/Login?demo=admin&returnUrl=/PackSort`）；管理员入口 `/PackSort/Admin`。
+- **数据库**：`App_Data/packsort.db` 已清空 → `PackSortSessions=0`、`PackSortSettings=1`（16 档计件/5 项扣款/6 单默认），overview `rounds=0 / net=0 / active=''`；未登录访问 `/PackSort` 302 到登录页；首次从 `/PackSort` 或 `/Game` 进入即可。
+- **当前构建**：`.build-r4`（R5 源码，19:09 构建，0 error / 39 条既有 warning）；R4 旧构建目录已不在。曾用于验证的临时对局（API 20 项测试、UI、重连、数字物料 smoke）全部清除。
+- **入口**：显示端 `/PackSort`（或 `/Game` 入口卡）；扫码端 `/PackSort/Scan`（顶栏「扫码端入口」/ 首页「扫码端入口」/ 管理页）/ 每局连接二维码或链接；打印 `/PackSort/Print`；管理 `/PackSort/Admin`；订单条码页 `/PackSort/OrderSheet/{sessionId}`（实体物料）。
+
+### 16.9 本轮反馈验收对照
+
+| 用户反馈（m06130 / m06138 / m06298） | R5 结果 | 证据 |
+|---|---|---|
+| 仅商品条码模式：扫码接单后不要直接跳到数字确认，只有该模式有问题 | 仅 goods：扫商品码只接单 → 显示端点选箱型（错箱型扣款）→ 逐张点击标签 → 有数字项才到扫码端九宫格只读等待；无数字直接完成。数字/实体物料原流程不变 | API 20/20 + 浏览器 UI 11/11 + 只读数字 3/3；`r5-goods-01..07`；`_r5_lead_test.out.txt` / `_r5_ui_test.out.txt` |
+| 数字物料自主判箱：点击想要的箱子没有对应条码 | 点击任意箱型 → 显示该箱型的规格条码（换选即换码）；仅本地选择不提交不扣款；扫码确认后进入贴标；扫错照常扣款 | API 20/20 + UI T2 全 PASS；`r5-auto-01..04` |
+| 重新扫码连接连到之前的 | 裸入口不再恢复旧局；结束后清理 saved；重连/重置回 `/PackSort/Scan` 干净连接页；新码/新链接进入新局；进行中刷新仍可重连同一局 | 重连 C1–C7 7/7 PASS；`r5-reconnect-connect.png` / `r5-reconnect-new-session.png`；`_r5_reconnect_test.out.txt` |

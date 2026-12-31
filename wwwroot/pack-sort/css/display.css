@@ -1911,3 +1911,52 @@ body[data-difficulty="master"] .hero-diff-note { color: #d8c8ff; border-color: r
   .fot-row.is-expired { grid-template-columns: 38px minmax(0, 1fr) 86px; }
   .fot-row.is-expired .fot-spec { display: none; }
 }
+
+/* ==========================================================================
+   R5：显示端点选确认
+   - 仅商品条码模式：点箱型卡（PSSPEC）、点标签卡（PSLABEL）即确认；
+   - 数字物料自主判箱：点选箱型后在 #judgePick 展示对应规格条码；
+   - 实体物料不参与点选。
+   ========================================================================== */
+.spec-opt.is-pickable { opacity: .88; cursor: pointer; }
+.spec-opt.is-pickable:hover { opacity: 1; border-color: rgba(240, 179, 94, .5); background: rgba(240, 179, 94, .08); transform: translateY(-1px); }
+.spec-opt.is-pickable:active { transform: translateY(0); }
+.spec-opt.is-pickable:focus-visible,
+.judge-opt.is-pickable:focus-visible,
+.label-card.is-goods-click[role="button"]:focus-visible { outline: 2px solid var(--amber-bright); outline-offset: 2px; }
+.judge-opt.is-pickable { cursor: pointer; }
+.judge-opt.is-pickable:hover { border-color: rgba(240, 179, 94, .55); background: rgba(240, 179, 94, .07); transform: translateY(-1px); }
+.judge-opt.is-pickable:active { transform: translateY(0); }
+.judge-opt.is-picked { border-color: rgba(240, 179, 94, .72); background: linear-gradient(160deg, rgba(240, 179, 94, .14), rgba(240, 179, 94, .04)); box-shadow: 0 0 0 1px rgba(240, 179, 94, .28), 0 12px 24px -18px rgba(240, 179, 94, .7); }
+.judge-opt.is-picked::after { content: "✓"; position: absolute; top: 5px; right: 8px; font-size: 12px; font-weight: 700; line-height: 1; color: var(--amber-bright); }
+.judge-pick { margin: 8px 0 10px; animation: judgePickIn .26s ease both; }
+.judge-pick[hidden] { display: none !important; }
+@keyframes judgePickIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.judge-barcode-card { margin-top: 0; border: 1px solid rgba(240, 179, 94, .55); box-shadow: 0 10px 26px -18px rgba(240, 179, 94, .65), inset 0 0 0 1px rgba(92, 68, 34, .06); }
+.judge-barcode-card .sbc-copy b { font-size: 13px; }
+.judge-barcode-card .sbc-copy small { display: block; margin-top: 2px; font-size: 9px; line-height: 1.5; color: #7d6646; letter-spacing: .01em; }
+.judge-barcode-card img { height: 70px; }
+.judge-opt { position: relative; }
+
+.lc-barcode-box.is-goods-click { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 11px; border: 1px dashed rgba(240, 179, 94, .45); background: linear-gradient(160deg, rgba(240, 179, 94, .09), rgba(240, 179, 94, .025)); transition: border-color .2s, background .2s, transform .2s; }
+.lc-barcode-box.is-goods-click .lcb-ico { flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: rgba(240, 179, 94, .14); color: var(--amber-bright); font-size: 14px; }
+.lc-barcode-box.is-goods-click .lcb-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lc-barcode-box.is-goods-click .lcb-txt b { font-size: 12px; font-weight: 600; color: #fff3df; line-height: 1.45; }
+.lc-barcode-box.is-goods-click .lcb-txt small { font-size: 9.5px; color: var(--muted); line-height: 1.5; }
+.lc-barcode-box.is-goods-click.is-checked { border-style: solid; border-color: rgba(98, 227, 179, .45); background: linear-gradient(160deg, rgba(98, 227, 179, .12), rgba(98, 227, 179, .03)); }
+.lc-barcode-box.is-goods-click.is-checked .lcb-ico { background: rgba(98, 227, 179, .16); color: #7ef0c5; }
+.lc-barcode-box.is-goods-click.is-checked .lcb-txt b { color: #b9f7df; }
+.label-card.is-goods-click { transition: border-color .2s, background .2s, transform .2s; }
+.label-card.is-goods-click[role="button"] { cursor: pointer; }
+.label-card.is-goods-click[role="button"]:hover { border-color: rgba(240, 179, 94, .55); background: rgba(240, 179, 94, .055); transform: translateY(-1px); }
+.label-card.is-goods-click[role="button"]:hover .lc-barcode-box.is-goods-click { border-color: rgba(240, 179, 94, .75); background: rgba(240, 179, 94, .11); }
+.label-card.is-goods-click[role="button"]:active { transform: translateY(0); }
+.label-card.is-goods-click.is-done .lc-hint { opacity: .55; }
+.is-pending { opacity: .55 !important; pointer-events: none !important; }
+#workspace.is-busy .spec-opt.is-pickable,
+#workspace.is-busy .judge-opt.is-pickable,
+#workspace.is-busy .label-card.is-goods-click[role="button"] { pointer-events: none; }
+@media (max-width: 900px) {
+  .judge-barcode-card { flex-wrap: wrap; row-gap: 6px; }
+  .judge-barcode-card img { height: 58px; }
+}

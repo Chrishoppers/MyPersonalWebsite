@@ -1201,7 +1201,10 @@
     S.completingOrderId = null;
     S.jobCamAutoTried = false;
     S.camPermissionDenied = false;
-    saveSession();
+    /* R5：只有进行中的对局才写入自动恢复缓存；已结算/已放弃的会话不再保存，
+       避免下次打开扫码端又被带回上一局。 */
+    if (st.status === 'Playing' || st.status === 'Lobby') saveSession();
+    else clearSavedSession();
     try {
       const path = st.scanPath || (BASE + '/Scan/' + encodeURIComponent(S.roomCode) + '?k=' + encodeURIComponent(S.key));
       const url = new URL(path, window.location.origin);
@@ -1310,6 +1313,8 @@
     S.sending = false;
     S.inFlight = false;
     S.sessionId = '';
+    S.roomCode = '';
+    S.key = '';
     S.state = null;
     S.lastRev = -1;
     S.lastSeenSeq = 0;
@@ -1324,7 +1329,11 @@
     stopHub();
     clearSavedSession();
     resetViews();
-    try { window.history.replaceState(null, '', window.location.pathname); } catch (e) { /* ignore */ }
+    /* R5：重连入口回到规范的 /PackSort/Scan，不再残留上一局的房间路径与房间码/密钥输入。 */
+    try { window.history.replaceState(null, '', BASE + '/Scan'); } catch (e) { /* ignore */ }
+    if (D.linkInput) D.linkInput.value = '';
+    if (D.roomInput) D.roomInput.value = '';
+    if (D.keyInput) D.keyInput.value = '';
     setBusyUI();
     refreshConnUI();
     switchTab('link');
@@ -2146,6 +2155,7 @@
     const status = String(state.status || 'Lobby');
 
     if (status === 'Abandoned') {
+      clearSavedSession();
       hideCompleteOverlay();
       hideFeedback();
       hideHint();
@@ -2158,6 +2168,7 @@
     }
 
     if (status === 'Finished') {
+      clearSavedSession();
       hideCompleteOverlay();
       hideFeedback();
       hideHint();
@@ -2273,7 +2284,7 @@
     if (D.manualInput) D.manualInput.placeholder = goods ? '输入商品条码 / 商品编号 / 订单号' : (physical ? '输入条码 / 订单号' : '输入条码 / 备用');
     if (D.manualHintText) {
       D.manualHintText.textContent = goods
-        ? '商品条码模式：显示端只显示商品条码；扫描商品条码或输入商品编号（SKU）/ 订单号即可接单，规格与标签由系统自动核对，有数字项时弹出九宫格。'
+        ? '商品条码模式：显示端只显示商品条码；扫描商品条码或输入商品编号（SKU）/ 订单号即可接单，接单后请在显示端点选箱型并逐张点击确认标签，有数字项时弹出九宫格。'
         : (physical
           ? '实物物料模式：显示端已隐藏条码，请扫描纸质订单条码页 / 可输入订单号；规格、标签与数字卡照常扫描。'
           : '摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。');
@@ -2655,13 +2666,13 @@
     } else if (stage === 'awaiting_spec') {
       if (showRec) {
         info = {
-          icon: 'bi-box-seam', tag: '包装规格', title: '扫描推荐规格：' + (specName || '推荐规格'),
-          desc: '本单推荐使用 ' + (specName || '推荐规格') + (specCode ? '（' + specCode + '）' : '') + (specDims ? ' · ' + specDims : '') + (goods ? '；商品条码模式下规格由系统自动核对，无需再扫规格条码。' : '，请找到对应规格的条码并扫描。'),
+          icon: 'bi-box-seam', tag: '包装规格', title: goods ? ('请在显示端点选箱型：' + (specName || '推荐规格')) : ('扫描推荐规格：' + (specName || '推荐规格')),
+          desc: '本单推荐使用 ' + (specName || '推荐规格') + (specCode ? '（' + specCode + '）' : '') + (specDims ? ' · ' + specDims : '') + (goods ? '；仅商品条码模式无需再扫规格条码，请在显示端点选并确认你实际使用的箱型（点选即提交，选错会扣款）。' : '，请找到对应规格的条码并扫描。'),
         };
       } else {
         info = {
-          icon: 'bi-rulers', tag: '自主判箱', title: '自主判箱：选择正确的包装规格',
-          desc: '本单不提供推荐规格。请根据「' + (order.name || '本单物品') + '」的尺寸与重量，自主判断合适的包装箱型' + (goods ? '；商品条码模式下规格由系统自动核对，请稍候。' : '，并扫描对应的规格条码。'),
+          icon: 'bi-rulers', tag: '自主判箱', title: goods ? '自主判箱：请在显示端点选箱型' : '自主判箱：选择正确的包装规格',
+          desc: '本单不提供推荐规格。请根据「' + (order.name || '本单物品') + '」的尺寸与重量，自主判断合适的包装箱型' + (goods ? '；仅商品条码模式无需再扫规格条码，请在显示端点击你选择的箱型确认（点选即提交，选错会扣款）。' : '，并扫描对应的规格条码。'),
         };
       }
     } else if (stage === 'awaiting_labels') {
@@ -2678,17 +2689,19 @@
         return !!(d && (extraSet.has(String(d.id)) || extraSet.has(String(d.name))));
       }).map(nameOf);
       const extraHint = pendingExtraNames.length
-        ? ('其中 ' + pendingExtraNames.join('、') + ' 为临时新规加贴标签，同样需要扫描并张贴。')
+        ? ('其中 ' + pendingExtraNames.join('、') + ' 为临时新规加贴标签，' + (goods ? '同样需要在显示端逐张点击确认。' : '同样需要扫描并张贴。'))
         : '';
       info = pending.length
         ? {
           icon: 'bi-tags', tag: '物料标签',
-          title: pending.length === 1 ? ('补贴标签：' + names[0]) : ('补贴剩余 ' + pending.length + ' 个标签'),
+          title: goods
+            ? (pending.length === 1 ? ('请在显示端确认标签：' + names[0]) : ('请在显示端确认剩余 ' + pending.length + ' 个标签'))
+            : (pending.length === 1 ? ('补贴标签：' + names[0]) : ('补贴剩余 ' + pending.length + ' 个标签')),
           desc: goods
-            ? ('商品条码已识别，所需标签由系统自动确认：' + names.join('、') + '，无需再扫标签条码；请稍候。' + extraHint)
+            ? ('请在显示端逐张点击确认已贴上：' + names.join('、') + '，无需再扫标签条码。每确认一张，上方清单会亮起一个勾。' + extraHint)
             : ('请按所需标签依次扫描：' + names.join('、') + '。每扫对一个，上方清单会亮起一个勾。' + extraHint),
         }
-        : { icon: 'bi-tags', tag: '物料标签', title: goods ? '标签由系统自动确认' : '请扫描所需标签', desc: goods ? '商品条码模式下，所需标签已由系统自动确认，请稍候。' : '请核对上方「所需标签」，逐一扫描并张贴。' };
+        : { icon: 'bi-tags', tag: '物料标签', title: goods ? '标签确认完成' : '请扫描所需标签', desc: goods ? '所需标签已在显示端全部确认，请稍候。' : '请核对上方「所需标签」，逐一扫描并张贴。' };
     } else if (stage === 'awaiting_numeric') {
       info = { icon: 'bi-grid-3x3-gap-fill', tag: '数字确认', title: '在数字九宫格中填写并确认', desc: '九宫格已弹出：点选输入格，用九宫格数字键填写全部数字项；也可以扫描数字卡自动填格。全部填完后再点「确认数字」。' };
     } else if (stage === 'done') {
@@ -4092,14 +4105,11 @@
       setConnectError('error', '连接链接不完整：缺少房间码或设备密钥。请重新扫描显示端的连接二维码，或在下方手动填写。');
       return;
     }
-    const saved = restoreSession();
-    if (saved && saved.roomCode && saved.key) {
-      D.roomInput.value = saved.roomCode;
-      D.keyInput.value = saved.key;
-      switchTab('room');
-      joinTarget({ roomCode: saved.roomCode, key: saved.key }, 'restore');
-      return;
-    }
+    /* R5：裸入口 / 扫码端入口不再自动恢复旧会话 —— 之前这里会直接用 sessionStorage 里的旧房间
+       join 回上一局（甚至已结算的旧班次），让「重新扫码连接」看起来连的总是之前的对局。
+       进行中的对局刷新时地址栏仍保留 /Scan/ROOM?k=KEY，会走上面的 urlRoom && urlKey 分支重新加入；
+       点「重新扫码连接」/ 结束本班后则一律回到全新的连接页，必须扫/粘贴新的连接二维码。 */
+    clearSavedSession();
     switchTab('link');
   }
 

@@ -1,0 +1,17 @@
+R5 FINAL CLEAN CHECK 2026-12-31T11:33:39.823Z
+{
+  "at": "2026-12-31T11:33:39.823Z",
+  "view": "landing",
+  "title": "智能包装分拣模拟 · AURORA PACKFLOW",
+  "timeLimitSection": true,
+  "leaderboardSection": true,
+  "overview": {
+    "status": 200,
+    "totalRounds": 0,
+    "activeSessionId": "",
+    "activeSessionStatus": "",
+    "recent": 0,
+    "totalEventBonus": 0,
+    "orderCount": 6
+  }
+}

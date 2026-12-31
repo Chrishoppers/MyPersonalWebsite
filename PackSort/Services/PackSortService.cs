@@ -1258,7 +1258,7 @@ public sealed class PackSortService
                         return Success("包装规格确认，本单包装完成。", ev);
                     }
                     var next = active.Stage == "awaiting_labels"
-                        ? $"请依次扫描 {active.Labels.Count} 张所需标签。"
+                        ? (isGoods ? $"请在显示端逐张点击确认 {active.Labels.Count} 张所需标签。" : $"请依次扫描 {active.Labels.Count} 张所需标签。")
                         : "请根据订单要求完成数字确认。";
                     return Success("包装规格确认通过，" + next, ev);
                 }
@@ -1280,12 +1280,16 @@ public sealed class PackSortService
             var chosen = PackSortCatalog.Label(labelId);
             if (active.Stage == "awaiting_order")
                 return Penalty(s, active, "wrong_code", "操作顺序有误 · 扣款",
-                    $"请先扫描当前订单条码 {active.OrderNo}，再按「规格 → 标签 → 数字」的顺序完成包装。", st.PenaltyWrongCode);
+                    isGoods
+                        ? "请先扫描当前订单的商品条码接单，再按「判箱 → 标签 → 数字」的顺序完成包装。"
+                        : $"请先扫描当前订单条码 {active.OrderNo}，再按「规格 → 标签 → 数字」的顺序完成包装。", st.PenaltyWrongCode);
             if (active.Stage == "awaiting_spec")
             {
                 if (chosen != null && active.Labels.Contains(labelId))
                     return Penalty(s, active, "wrong_code", "操作顺序有误 · 扣款",
-                        $"请先扫描本单的包装规格 {active.Spec}，再扫描标签条码。", st.PenaltyWrongCode);
+                        isGoods
+                            ? "请先在显示端点选并确认包装箱型，再确认所需标签。"
+                            : $"请先扫描本单的包装规格 {active.Spec}，再扫描标签条码。", st.PenaltyWrongCode);
                 return Penalty(s, active, "wrong_label", "标签错误 · 扣款",
                     chosen != null
                         ? $"本单物品「{active.Name}」无需「{chosen.Name}」标签，请重新核对物品属性与标签要求。"
@@ -1322,7 +1326,9 @@ public sealed class PackSortService
                             ? "全部标签已确认，本单完成，全部订单已结束。"
                             : "全部标签已确认，本单包装完成，计件已入账。", allEvents.ToArray());
                     }
-                return Success($"标签已确认（{accepted}/{total}），请继续扫描其余标签。", ev);
+                return Success(isGoods
+                    ? $"标签已确认（{accepted}/{total}），请继续在显示端点击确认其余标签。"
+                    : $"标签已确认（{accepted}/{total}），请继续扫描其余标签。", ev);
             }
             // awaiting_numeric
             if (chosen != null && active.AcceptedLabels.Contains(labelId))
@@ -1343,10 +1349,12 @@ public sealed class PackSortService
                     : $"当前工位首先需要扫描订单条码 {active.OrderNo}，请核对后重新扫描。", st.PenaltyWrongCode),
             "awaiting_spec" => Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
                 isGoods
-                    ? $"当前需要扫描包装规格条码（PSSPEC:…），识别到的「{SanitizeGoodsText(raw)}」不属于可用物料。"
+                    ? $"当前阶段请在显示端点选并确认包装箱型，无需扫描「{SanitizeGoodsText(raw)}」。"
                     : $"当前需要扫描包装规格条码（PSSPEC:…），识别到的「{raw}」不属于可用物料。", st.PenaltyWrongCode),
             "awaiting_labels" => Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
-                $"当前需要扫描本单所需的标签条码，识别到的「{(isGoods ? SanitizeGoodsText(raw) : raw)}」不属于可用物料。", st.PenaltyWrongCode),
+                isGoods
+                    ? $"当前阶段请在显示端逐张点击确认所需标签，无需扫描「{SanitizeGoodsText(raw)}」。"
+                    : $"当前需要扫描本单所需的标签条码，识别到的「{raw}」不属于可用物料。", st.PenaltyWrongCode),
             _ => Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
                 $"当前为数字确认阶段，无需扫描「{(isGoods ? SanitizeGoodsText(raw) : raw)}」，请在数字输入区填写并确认。", st.PenaltyWrongCode)
         };
@@ -1391,79 +1399,30 @@ public sealed class PackSortService
                 st.PenaltyWrongOrder);
         }
 
-        // 已经在数字确认阶段 / 本单已处理完：重复扫同一商品码只提示，不扣款、不推进。
-        if (active.Stage == "awaiting_numeric")
-            return Ignore("该订单的商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。");
-        if (active.Stage == "done")
-            return Ignore("该订单已处理完成，无需重复扫描。");
-
-        PackSortEvent? firstEv = null;
-        void Remember(PackSortEvent ev)
-        {
-            if (firstEv == null) firstEv = ev;
-        }
-        List<PackSortEvent> SinceFirst()
-            => firstEv != null
-                ? s.Events.SkipWhile(e => !ReferenceEquals(e, firstEv)).ToList()
-                : new List<PackSortEvent>();
-
-        // 1) 接单：商品条码即订单条码（awaiting_order → awaiting_spec）
+        // R5：商品条码只负责接单，接单后停在「判定箱型」；规格与标签改为在显示端点击确认，
+        // 不再自动通过，也不再把玩家直接送到数字确认。之后沿用 HandleScanLocked 的
+        // PSSPEC / PSLABEL / 数字九宫格通用状态机（显示端提交的 scan action 走同一路径）。
         if (active.Stage == "awaiting_order")
         {
             active.Stage = "awaiting_spec";
             active.StartedAtUtc ??= now;
             s.SuccessActions++;
-            Remember(AppendEventLocked(s, "order_ok", "success", "订单条码已识别",
-                $"{active.OrderNo} · {active.Name} 已进入包装工位，请核对系统推荐的包装规格与标签要求。",
-                active.Seq, null, active.Id));
+            var ev = AppendEventLocked(s, "order_ok", "success", "商品条码已识别",
+                $"{active.OrderNo} · {active.Name} 已进入包装工位，请在显示端点选包装箱型并确认所需标签。",
+                active.Seq, null, active.Id);
+            return Success("商品条码已识别，请在显示端选择包装箱型。", ev);
         }
 
-        // 2) goods 模式：商品条码是唯一动作 —— 自动核对系统推荐规格
+        // 同一商品码重复扫描：只给当前阶段提示，不扣款、不推进。
         if (active.Stage == "awaiting_spec")
-        {
-            var spec = PackSortCatalog.Spec(active.Spec);
-            active.Stage = "awaiting_labels";
-            s.SuccessActions++;
-            Remember(AppendEventLocked(s, "spec_ok", "success", "包装规格确认",
-                $"已选用 {spec.Name} {spec.Code}（{spec.DimText} · {spec.Material}），箱型与物品尺寸、重量匹配正确。",
-                active.Seq, "spec", active.Id));
-        }
-
-        // 3) 自动确认本单全部所需标签（含临时新规追加的加贴标签，ExtraLabels 已在 order.Labels 中）
+            return Ignore("商品条码已识别，请在显示端点选并确认包装箱型。");
         if (active.Stage == "awaiting_labels")
-        {
-            foreach (var labelId in active.Labels.ToList())
-            {
-                if (active.AcceptedLabels.Contains(labelId)) continue;
-                active.AcceptedLabels.Add(labelId);
-                s.SuccessActions++;
-                var ld = PackSortCatalog.Label(labelId);
-                var acceptedN = active.AcceptedLabels.Count;
-                var total = active.Labels.Count;
-                Remember(AppendEventLocked(s, "label_ok", "success", "标签已确认",
-                    acceptedN >= total
-                        ? $"「{ld?.Name ?? labelId}」标签已确认，所需 {total} 张标签全部完成。"
-                        : $"「{ld?.Name ?? labelId}」标签已确认（{acceptedN}/{total}），还差 {total - acceptedN} 张。",
-                    active.Seq, "label", active.Id, labelId));
-            }
-            active.Stage = active.NumericFields.Count > 0 ? "awaiting_numeric" : "done";
-        }
-
-        // 4) 无数字项 → 直接完成本单；有数字项 → 停在 awaiting_numeric 等扫码端九宫格提交
+            return Ignore("包装箱型已确认，请在显示端逐张点击确认所需标签。");
+        if (active.Stage == "awaiting_numeric")
+            return Ignore("该订单的商品条码已识别，请在数字输入区填写并确认订单数字。");
         if (active.Stage == "done")
-        {
-            CompleteOrderLocked(s, active, now);
-            var events = SinceFirst();
-            if (events.Count == 0 && s.Events.Count > 0) events.Add(s.Events[^1]);
-            var last = events[^1];
-            var msg = last.Type == "settled"
-                ? "商品条码已识别，规格与标签自动核对通过，本单包装完成，全部订单已结束。"
-                : "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。";
-            return Success(msg, events.ToArray());
-        }
-
-        return Success("商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。",
-            SinceFirst().ToArray());
+            return Ignore("该订单已处理完成，无需重复扫描。");
+        return Ignore("商品条码已识别，请按显示端提示继续完成本单。");
     }
 
     private ActOutcome HandleNumericLocked(Session s, Dictionary<string, string?>? values, DateTime now)

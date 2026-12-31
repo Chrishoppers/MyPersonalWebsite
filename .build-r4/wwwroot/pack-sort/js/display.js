@@ -77,8 +77,8 @@
     ,
     goods: {
       code: 'goods', name: '仅商品条码', nameEn: 'GOODS ONLY', icon: 'bi-upc-scan',
-      desc: '只显示每单的商品条码，订单、规格、标签等其他码都不显示；扫商品码接单后系统自动核对规格与标签，若有数字项仅展示只读要求值，数字在扫码端九宫格确认。',
-      tip: '仅商品条码模式：接单前只显示每单的商品条码，订单、规格、标签等其他码都不显示；扫商品码接单后，若有数字项仅展示只读要求值（不显示任何其他条码）。',
+  desc: '只显示每单的商品条码，订单、规格、标签等其他条码都不显示；扫商品码接单后，在显示端依次点选箱型、逐张点击确认标签卡，若有数字项仅展示只读要求值，数字在扫码端九宫格确认。',
+  tip: '仅商品条码模式：只显示每单的商品条码；接单后在显示端点选箱型、逐张点击确认标签卡；若有数字项仅展示只读要求值（不显示任何其他条码）。',
       short: '仅商品条码 · 只显示商品条码'
     }
   };
@@ -161,6 +161,10 @@
   var fbNode = null;
   var workspaceSig = '';
   var workspaceOrderId = '';
+  /* R5：仅商品条码模式的「显示端点击确认」运行态（点选箱型 / 展示规格条码 / 点击标签卡）。 */
+  var workspaceStage = '';
+  var workspaceBusy = false;
+  var judgePicked = '';
   var feedInitialized = false;
   var feedSeen = {};
   var busyCreate = false;
@@ -1180,6 +1184,9 @@ function renderLanding() {
     clockBase = null;
     workspaceSig = '';
     workspaceOrderId = '';
+    workspaceStage = '';
+    workspaceBusy = false;
+    judgePicked = '';
     feedInitialized = false;
     feedSeen = {};
     finishing = false;
@@ -1194,6 +1201,9 @@ function renderLanding() {
   function resetPlayingUi() {
     workspaceSig = '';
     workspaceOrderId = '';
+    workspaceStage = '';
+    workspaceBusy = false;
+    judgePicked = '';
     feedInitialized = false;
     feedSeen = {};
     var ol = byId('ordersList'); if (ol) { ol.innerHTML = ''; }
@@ -1615,7 +1625,7 @@ function renderLanding() {
       if (phys) {
         flow.textContent = '实体物料模式：显示端全程不显示任何条码；请先打印订单条码页，再用扫码端扫描纸质订单条码接入并派单，规格与标签请扫描实体卡。';
       } else if (good) {
-        flow.textContent = '仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他码均不在显示端展示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。';
+        flow.textContent = '仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他条码均不在显示端展示。扫商品码接单后，请在显示端依次点选箱型、逐张点击确认标签卡；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。';
       } else {
         flow.textContent = d.showRecommendation === false
           ? '接入后自动派单；本班次不提供推荐箱型，需按物品尺寸与重量自主判箱，并扫描对应包装规格条码。'
@@ -1630,7 +1640,7 @@ function renderLanding() {
       if (phys) {
         bannerNote = '<div class="ldb-note is-physical"><i class="bi bi-printer"></i><span>实体物料模式：<b>显示端全程不显示条码</b>。请打印订单条码页，让扫码端扫描纸质订单条码；规格与标签请使用实体卡。</span><a class="ldb-sheet-btn" href="' + esc(orderSheetHref(next.sessionId)) + '" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 打印订单条码页</a></div>';
       } else if (good) {
-        bannerNote = '<div class="ldb-note is-goods"><i class="bi bi-upc-scan"></i><span>仅商品条码模式：<b>显示端只显示每单的商品条码</b>，订单 / 规格 / 标签等其他码均不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值（数字在扫码端九宫格确认）。</span></div>' +
+        bannerNote = '<div class="ldb-note is-goods"><i class="bi bi-upc-scan"></i><span>仅商品条码模式：<b>显示端只显示每单的商品条码</b>，订单 / 规格 / 标签等其他条码均不显示。扫商品码接单后，请在显示端依次点选箱型、逐张点击确认标签卡；若有数字项，显示端仅展示只读要求值（数字在扫码端九宫格确认）。</span></div>' +
           '<div class="ldb-note is-ai"><i class="bi bi-cpu"></i><span>AI 调度已就绪：本局计划 <b>' + (Number(next.plannedIncidentCount) || 0) + ' 波</b>突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。</span></div>';
       } else {
         bannerNote = (d.showRecommendation === false
@@ -1703,9 +1713,15 @@ function renderLanding() {
     var specTag;
     if (goods) {
       /* 仅商品条码模式：队列卡只保留商品条码，不出现箱型代码 / 其他条码。 */
-      specTag = o.spec
-        ? '<span class="tag tag-amber"><i class="bi bi-box-seam"></i> 已判箱</span>'
-        : '<span class="tag tag-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
+      /* R5：商品码只接单，箱型需在显示端点击确认；按真实阶段显示，不再一接单就显示「已判箱」。 */
+      var specDone = status === 'Completed' || stage === 'awaiting_labels' || stage === 'awaiting_numeric' || stage === 'done';
+      if (specDone) {
+        specTag = '<span class="tag tag-amber"><i class="bi bi-box-seam"></i> 已判箱</span>';
+      } else if (status === 'Active' && stage === 'awaiting_spec') {
+        specTag = '<span class="tag tag-pending"><i class="bi bi-hand-index-thumb"></i> 待选箱型</span>';
+      } else {
+        specTag = '<span class="tag tag-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
+      }
     } else {
       specTag = o.spec
         ? '<span class="tag tag-amber">' + esc(o.spec) + ' · ' + esc(o.specName || '') + '</span>'
@@ -2124,9 +2140,19 @@ function renderLanding() {
     var defs = labelsOf(order);
     var fields = numericFieldsOf(order);
     var hasSpec = !!order.spec;
-    var specChip = hasSpec
-      ? (goodsMode ? '<span class="tc"><i class="bi bi-box-seam"></i> 已判箱</span>' : '<span class="tc"><i class="bi bi-box-seam"></i> ' + esc(order.spec) + ' · ' + esc(order.specName || '') + '</span>')
-      : '<span class="tc tc-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
+    /* R5：仅商品条码模式下，箱型需在显示端点击确认；确认前不显示「已判箱」。 */
+    var goodsStage = order.stage || '';
+    var goodsSpecDone = !goodsMode || order.status === 'Completed' || goodsStage === 'awaiting_labels' || goodsStage === 'awaiting_numeric' || goodsStage === 'done';
+    var specChip;
+    if (goodsMode) {
+      specChip = goodsSpecDone
+        ? '<span class="tc"><i class="bi bi-box-seam"></i> 已判箱</span>'
+        : '<span class="tc tc-pending"><i class="bi bi-hand-index-thumb"></i> 待点选箱型</span>';
+    } else if (hasSpec) {
+      specChip = '<span class="tc"><i class="bi bi-box-seam"></i> ' + esc(order.spec) + ' · ' + esc(order.specName || '') + '</span>';
+    } else {
+      specChip = '<span class="tc tc-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
+    }
     var extraCount = extraLabelIds(order).length;
     var labelChip = defs.length
       ? '<span class="tc"><i class="bi bi-tags"></i> ' + defs.length + ' 张标签</span>'
@@ -2136,12 +2162,14 @@ function renderLanding() {
       ? '<span class="tc"><i class="bi bi-123"></i> ' + esc(order.numericKindLabel || '数字确认') + '</span>'
       : '<span class="tc"><i class="bi bi-check2"></i> 免数字确认</span>';
     var specLineOpt = '';
-    if (hasSpec) {
-      if (goodsMode) {
-        specLineOpt = showRec ? ' · 推荐箱型已确认' : ' · 已判箱';
+    if (goodsMode) {
+      if (!goodsSpecDone) {
+        specLineOpt = showRec ? (' · 推荐 ' + esc(order.spec || '') + ' ' + esc(order.specName || '') + '（待确认）') : ' · 待自主判箱';
       } else {
-        specLineOpt = showRec ? (' · 推荐 ' + esc(order.spec || '') + ' ' + esc(order.specName || '')) : (' · 已判箱 ' + esc(order.spec || '') + ' ' + esc(order.specName || ''));
+        specLineOpt = showRec ? ' · 推荐箱型已确认' : ' · 已判箱';
       }
+    } else if (hasSpec) {
+      specLineOpt = showRec ? (' · 推荐 ' + esc(order.spec || '') + ' ' + esc(order.specName || '')) : (' · 已判箱 ' + esc(order.spec || '') + ' ' + esc(order.specName || ''));
     } else if (!showRec) {
       specLineOpt = ' · 待自主判箱';
     }
@@ -2196,9 +2224,9 @@ function renderLanding() {
     ? '<div class="scan-barcode-card goods-barcode-card"><span class="bc-label">PRODUCT CODE · 商品条码</span><img src="' + esc(gurl) + '" alt="' + esc((order.name || '商品') + ' 商品条码') + '" loading="lazy" draggable="false"><span class="bc-no">SKU · ' + esc(order.sku || order.name || '商品条码') + '</span></div>'
         : '<div class="scan-barcode-card goods-barcode-card is-empty"><span class="bc-label">PRODUCT CODE · 商品条码</span><span class="bc-no">本单商品条码暂未下发，请稍候或联系调度</span></div>';
       return '<div class="stage stage-order stage-order-goods" data-mode="goods">' +
-        stageHead('STEP 01 · SCAN PRODUCT CODE', '先扫<em>商品条码</em>，接住这一单。', '仅商品条码模式下，显示端只显示每单的商品条码，订单 / 规格 / 标签等其他码都不显示。请用扫码端扫描下方商品条码接单；接单后系统自动核对推荐规格与所需标签，若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。', '<span class="rec-tag rec-tag-goods"><i class="bi bi-upc-scan"></i> 商品条码 · 扫码接单</span>') +
+        stageHead('STEP 01 · SCAN PRODUCT CODE', '先扫<em>商品条码</em>，接住这一单。', '仅商品条码模式下，显示端只显示每单的商品条码，订单 / 规格 / 标签等其他条码都不显示。请用扫码端扫描下方商品条码接单；接单后请在显示端依次点选包装箱型、逐张点击确认所需标签；有数字项时，最后在扫码端九宫格确认。', '<span class="rec-tag rec-tag-goods"><i class="bi bi-upc-scan"></i> 商品条码 · 扫码接单</span>') +
         '<div class="scan-cta scan-cta-goods">' +
-          '<div class="scan-cta-copy"><h3>扫描<em>商品条码</em>，把这单接进工位。</h3><p>商品条码在下方白色卡面与左侧订单队列里。扫码端识别后，系统自动核对推荐规格与所需标签；有数字项时在扫码端九宫格确认，随后自动切换到下一单。</p></div>' +
+          '<div class="scan-cta-copy"><h3>扫描<em>商品条码</em>，把这单接进工位。</h3><p>商品条码在下方白色卡面与左侧订单队列里。扫码端识别后，请在这个显示端依次点选箱型、逐张点击确认标签；有数字项时，最后在扫码端九宫格确认。</p></div>' +
           goodsCard +
           '<div class="order-brief">' +
             '<div class="brief-card"><span class="bc-k"><i class="bi bi-box"></i> 物品</span><b>' + esc(order.name || '') + '<small> · ' + esc(order.dimText || '') + '</small></b></div>' +
@@ -2239,20 +2267,28 @@ function renderLanding() {
 
     var options = all.map(function (sp) {
       var isRec = sp.code === code;
-      return '<div class="spec-opt spec-' + esc(String(sp.code).toLowerCase()) + (isRec ? ' is-rec' : '') + '" title="' + esc(sp.dimText + ' · 最大承重 ' + sp.maxWeightKg + ' kg') + '">' +
+      /* R5：仅商品条码模式没有规格条码可扫 —— 箱型卡改为显示端可点选（点选即提交确认）。 */
+      var pickable = goodsMode;
+      return '<div class="spec-opt spec-' + esc(String(sp.code).toLowerCase()) + (isRec ? ' is-rec' : '') + (pickable ? ' is-pickable' : '') + '"' +
+        (pickable ? ' data-spec="' + esc(sp.code) + '" role="button" tabindex="0" aria-label="选择 ' + esc(sp.code) + ' ' + esc(sp.name) + ' 并确认箱型"' : '') +
+        ' title="' + esc(sp.dimText + ' · 最大承重 ' + sp.maxWeightKg + ' kg') + '">' +
         '<span class="so-badge">' + esc(sp.code) + '</span><b>' + esc(sp.name) + '</b></div>';
     }).join('');
 
     var barcode = '';
     if (hide) {
-      barcode = '<div class="spec-physical-note' + (goodsMode ? ' is-goods' : '') + '"><span class="spn-ico"><i class="bi ' + (goodsMode ? 'bi-upc-scan' : 'bi-printer') + '"></i></span><div><b>' + (goodsMode ? '仅商品条码模式 · 规格条码不显示' : '实体物料 · 规格条码不显示') + '</b><small>请扫描实体箱体或规格卡上的包装规格条码；显示端仅保留推荐与箱型信息。</small></div></div>';
+      barcode = goodsMode
+        ? '<div class="spec-physical-note is-goods"><span class="spn-ico"><i class="bi bi-hand-index-thumb"></i></span><div><b>仅商品条码模式 · 无需扫描规格条码</b><small>请在下方点选你实际使用的箱型，点选即提交确认；规格条码不显示，选错将按倍率扣款。</small></div></div>'
+        : '<div class="spec-physical-note"><span class="spn-ico"><i class="bi bi-printer"></i></span><div><b>实体物料 · 规格条码不显示</b><small>请扫描实体箱体或规格卡上的包装规格条码；显示端仅保留推荐与箱型信息。</small></div></div>';
     } else if (order.requiredSpecBarcodeUrl) {
       barcode = '<div class="spec-barcode-card"><div class="sbc-copy"><span>SPEC BARCODE · 规格条码</span><b>扫描此条码确认箱型</b></div>' +
         '<img src="' + esc(order.requiredSpecBarcodeUrl) + '" alt="' + esc(code + ' ' + (rec.name || '') + ' 包装规格条码') + '" loading="lazy" draggable="false"></div>';
     }
 
     return '<div class="stage stage-spec">' +
-      stageHead('STEP 02 · CHOOSE CARTON', '看物品，<em>选对箱子。</em>', hide ? ('系统已根据物品的尺寸与重量给出推荐。请用扫码端扫描实体箱体或规格卡上的包装规格条码（显示端不显示规格条码），或对照下方 ' + all.length + ' 种箱型判断。') : ('系统已根据物品的尺寸与重量给出推荐。请扫描对应包装规格条码，或对照下方 ' + all.length + ' 种箱型判断。'), '<span class="rec-tag"><i class="bi bi-stars"></i> 系统推荐 ' + esc(code) + ' ' + esc(rec.name || '') + '</span>') +
+      stageHead('STEP 02 · CHOOSE CARTON', '看物品，<em>选对箱子。</em>', goodsMode
+        ? ('系统已根据物品的尺寸与重量给出推荐箱型。仅商品条码模式无需扫描规格条码，请在下方点选你实际使用的箱型确认，或对照 ' + all.length + ' 种箱型判断。')
+        : (hide ? ('系统已根据物品的尺寸与重量给出推荐。请用扫码端扫描实体箱体或规格卡上的包装规格条码（显示端不显示规格条码），或对照下方 ' + all.length + ' 种箱型判断。') : ('系统已根据物品的尺寸与重量给出推荐。请扫描对应包装规格条码，或对照下方 ' + all.length + ' 种箱型判断。')), '<span class="rec-tag"><i class="bi bi-stars"></i> 系统推荐 ' + esc(code) + ' ' + esc(rec.name || '') + '</span>') +
       '<div class="spec-focus tone-' + esc(code.toLowerCase()) + '">' +
         '<div class="carton-wrap"><div class="carton"><span class="face front"></span><span class="face side"></span><span class="face top"></span><span class="spec-letter">' + esc(code) + '</span></div></div>' +
         '<div class="spec-info">' +
@@ -2265,7 +2301,7 @@ function renderLanding() {
         '</div>' +
       '</div>' +
       '<div class="spec-options">' + options + '</div>' +
-      '<div class="spec-footnote"><i class="bi bi-exclamation-circle"></i> 扫错规格将扣款 <b>' + money(penaltyWithMult('penaltyWrongSpec', d)) + '</b>' + (mult !== 1 ? '（基础 ' + money(penaltyFor('penaltyWrongSpec')) + ' × ' + fmtMult(mult).replace('×', '') + '）' : '') + '；请核对物品尺寸与承重后再扫描。</div>' +
+      '<div class="spec-footnote"><i class="bi bi-exclamation-circle"></i> ' + (goodsMode ? '点错箱型将扣款 ' : '扫错规格将扣款 ') + '<b>' + money(penaltyWithMult('penaltyWrongSpec', d)) + '</b>' + (mult !== 1 ? '（基础 ' + money(penaltyFor('penaltyWrongSpec')) + ' × ' + fmtMult(mult).replace('×', '') + '）' : '') + (goodsMode ? '；请核对物品尺寸与承重后再点选确认。' : '；请核对物品尺寸与承重后再扫描。') + '</div>' +
       '</div>';
   }
 
@@ -2273,6 +2309,9 @@ function renderLanding() {
   function stageSpecAutoHtml(order, d) {
     var hide = hideBarcodes(state);
     var goodsMode = isGoods(state);
+    /* R5：数字物料（自主判箱）与仅商品条码模式都改为「先点选箱型」；
+       digital 点选后在工作区上方显示所选箱型规格条码，goods 点选即提交确认。实体物料仍扫实体规格卡。 */
+    var pickable = !hide || goodsMode;
     var all = specsList();
     var codes = specCodesForDiff(d);
     var byCode = {};
@@ -2280,7 +2319,8 @@ function renderLanding() {
     var options = codes.map(function (c) {
       var sp = byCode[c] || specMetaFor(c);
       var tone = sp.tone || 'amber';
-      return '<div class="judge-opt spec-' + esc(String(sp.code).toLowerCase()) + '" data-spec="' + esc(sp.code) + '" data-tone="' + esc(tone) + '">' +
+      return '<div class="judge-opt spec-' + esc(String(sp.code).toLowerCase()) + (pickable ? ' is-pickable' : '') + '" data-spec="' + esc(sp.code) + '" data-tone="' + esc(tone) + '"' +
+        (pickable ? ' role="button" tabindex="0" aria-label="' + (goodsMode ? '选择 ' : '点击查看 ') + esc(sp.code) + ' ' + esc(sp.name) + (goodsMode ? ' 的规格条码并确认箱型' : ' 对应的规格条码') + '"' : '') + '>' +
         '<div class="jo-head"><span class="jo-badge">' + esc(sp.code) + '</span><span class="jo-name"><b>' + esc(sp.name) + '</b><small>' + esc(sp.nameEn || '') + '</small></span></div>' +
         '<div class="jo-dims"><i class="bi bi-box"></i> ' + esc(sp.dimText || '') + '<span class="jo-sep">·</span>承重 ≤ ' + esc(String(sp.maxWeightKg != null ? sp.maxWeightKg : '—')) + ' kg</div>' +
         '<div class="jo-mat"><i class="bi bi-layers"></i> ' + esc(sp.material || '') + (sp.tagline ? ' · ' + esc(sp.tagline) : '') + '</div>' +
@@ -2289,17 +2329,29 @@ function renderLanding() {
     var mult = Number(d.penaltyMultiplier) || 1;
     var penalty = penaltyWithMult('penaltyWrongSpec', d);
     var weightText = order.weightText || ((order.weightKg || 0) + ' kg');
+    var stageDesc = goodsMode
+      ? '本班次不提供推荐箱型，请根据物品尺寸与重量自主判箱；仅商品条码模式无需扫描规格条码，请在下方点击你选择的箱型确认。'
+      : (hide ? '本班次不提供推荐箱型，请根据物品尺寸与重量自主判箱，并扫描对应包装规格条码（实体规格卡）。' : '本班次不提供推荐箱型，请根据物品尺寸与重量自主判箱：先点击下方你判断的箱型，再扫描出现的对应包装规格条码。');
+    var waitHtml;
+    if (goodsMode) {
+      waitHtml = '<div class="judge-wait" id="judgeWait"><span class="jw-pulse"></span><i class="bi bi-hand-index-thumb"></i><div><b>请在显示端点选箱型确认</b><small>点选下方任一箱型即提交确认；选错规格将按倍率扣款，请核对物品尺寸与承重后再点。</small></div></div>';
+    } else if (hide) {
+      waitHtml = '<div class="judge-wait" id="judgeWait"><span class="jw-pulse"></span><i class="bi bi-upc-scan"></i><div><b>等待扫描包装规格条码</b><small>请用扫码端扫描实体箱体或规格卡上的包装规格条码；扫错规格将按倍率扣款。</small></div></div>';
+    } else {
+      waitHtml = '<div class="judge-wait" id="judgeWait"><span class="jw-pulse"></span><i class="bi bi-hand-index-thumb"></i><div><b>先点击你判断的箱型</b><small>点击下方任一箱型后，这里会显示对应的规格条码，再用扫码端扫描它确认；扫错规格将按倍率扣款。</small></div></div>';
+    }
     return '<div class="stage stage-spec stage-spec-auto" data-mode="auto">' +
-      stageHead('STEP 02 · JUDGE &amp; CHOOSE CARTON', '看物品，<em>自主判箱。</em>', '本班次不提供推荐箱型，请根据物品尺寸与重量自主判箱，并扫描对应包装规格条码。', '<span class="rec-tag rec-tag-auto"><i class="bi bi-compass"></i> 自主判箱 · 无推荐</span>') +
+      stageHead('STEP 02 · JUDGE &amp; CHOOSE CARTON', '看物品，<em>自主判箱。</em>', stageDesc, '<span class="rec-tag rec-tag-auto"><i class="bi bi-compass"></i> 自主判箱 · 无推荐</span>') +
       '<div class="judge-facts">' +
         '<div class="jf-item"><span class="jf-k"><i class="bi bi-box"></i> 物品尺寸</span><b>' + esc(order.dimText || '—') + '</b></div>' +
         '<div class="jf-item"><span class="jf-k"><i class="bi bi-speedometer2"></i> 物品重量</span><b>' + esc(weightText) + '</b></div>' +
         '<div class="jf-rule"><i class="bi bi-lightbulb"></i><span>判箱规则：箱内三边各预留约 1 cm 缓冲能装下物品、且物品重量不超过承重上限；在可用箱型中选择<b>能装下的最小一档</b>。</span></div>' +
       '</div>' +
       '<div class="judge-grid-h"><span><i class="bi bi-boxes"></i> 全部可选箱型</span><b>' + codes.length + ' 档 · 由小到大</b></div>' +
+      '<div class="judge-pick" id="judgePick" hidden></div>' +
       '<div class="judge-grid">' + options + '</div>' +
-      '<div class="judge-wait"><span class="jw-pulse"></span><i class="bi bi-upc-scan"></i><div><b>等待扫描包装规格条码</b><small>' + (hide ? ((goodsMode ? '仅商品条码模式：' : '') + '请用扫码端扫描实体箱体或规格卡上的包装规格条码；扫错规格将按倍率扣款。') : '用扫码端扫描你判断的箱型规格条码即可；扫错规格将按倍率扣款。') + '</small></div></div>' +
-      '<div class="spec-footnote"><i class="bi bi-exclamation-circle"></i> 扫错规格将扣款 <b>' + money(penalty) + '</b>' + (mult !== 1 ? '（基础 ' + money(penaltyFor('penaltyWrongSpec')) + ' × ' + fmtMult(mult).replace('×', '') + '）' : '') + '；请核对物品尺寸与承重后再扫描。</div>' +
+      waitHtml +
+      '<div class="spec-footnote"><i class="bi bi-exclamation-circle"></i> ' + (goodsMode ? '点错箱型将扣款 ' : '扫错规格将扣款 ') + '<b>' + money(penalty) + '</b>' + (mult !== 1 ? '（基础 ' + money(penaltyFor('penaltyWrongSpec')) + ' × ' + fmtMult(mult).replace('×', '') + '）' : '') + (goodsMode ? '；请核对物品尺寸与承重后再点选确认。' : '；请核对物品尺寸与承重后再扫描。') + '</div>' +
       '</div>';
   }
 
@@ -2317,14 +2369,21 @@ function renderLanding() {
       var isDone = accepted.indexOf(l.id) !== -1;
       var isExtra = isExtraLabel(order, l);
       var bcBox;
-      if (hide) {
-        bcBox = '<div class="lc-barcode-box is-physical"><span class="lcb-ico"><i class="bi ' + (goodsMode ? 'bi-upc-scan' : 'bi-printer') + '"></i></span><span class="lcb-txt"><b>' + (goodsMode ? '仅商品条码模式 · 实体标签不显示条码' : '实体标签 · 不显示条码') + '</b><small>请扫描实体标签卡上的「' + esc(l.name || '') + '」条码</small></span></div>';
+      if (goodsMode) {
+        /* R5：仅商品条码模式没有标签条码可扫 —— 每张标签卡改为显示端点击确认。 */
+        bcBox = isDone
+          ? '<div class="lc-barcode-box is-goods-click is-checked"><span class="lcb-ico"><i class="bi bi-check2-circle"></i></span><span class="lcb-txt"><b>已确认贴上「' + esc(l.name || '') + '」</b><small>本张标签已核验</small></span></div>'
+          : '<div class="lc-barcode-box is-goods-click"><span class="lcb-ico"><i class="bi bi-hand-index-thumb"></i></span><span class="lcb-txt"><b>点击确认已贴上「' + esc(l.name || '') + '」</b><small>仅商品条码模式 · 无需扫描标签条码</small></span></div>';
+      } else if (hide) {
+        bcBox = '<div class="lc-barcode-box is-physical"><span class="lcb-ico"><i class="bi bi-printer"></i></span><span class="lcb-txt"><b>实体标签 · 不显示条码</b><small>请扫描实体标签卡上的「' + esc(l.name || '') + '」条码</small></span></div>';
       } else if (l.barcodeUrl) {
         bcBox = '<div class="lc-barcode-box"><img src="' + esc(barcodeImgUrl(l.barcodeUrl)) + '" alt="' + esc((l.name || '') + ' 标签条码') + '" loading="lazy" draggable="false"></div>';
       } else {
         bcBox = '<div class="lc-barcode-box is-physical"><span class="lcb-ico"><i class="bi bi-tag"></i></span><span class="lcb-txt"><b>标签条码暂未下发</b><small>请稍候或改用实体标签卡</small></span></div>';
       }
-      return '<div class="label-card tone-' + esc(toneSafe(l.tone || 'amber')) + (isDone ? ' is-done' : '') + (isExtra ? ' is-extra' : '') + (hide ? ' is-physical' : '') + '" data-label-id="' + esc(l.id) + '" data-extra="' + (isExtra ? '1' : '0') + '">' +
+      var goodsClickable = goodsMode && !isDone;
+      return '<div class="label-card tone-' + esc(toneSafe(l.tone || 'amber')) + (isDone ? ' is-done' : '') + (isExtra ? ' is-extra' : '') + (hide && !goodsMode ? ' is-physical' : '') + (goodsMode ? ' is-goods-click' : '') + '" data-label-id="' + esc(l.id) + '" data-extra="' + (isExtra ? '1' : '0') + '"' +
+        (goodsClickable ? ' role="button" tabindex="0" aria-label="确认已贴上 ' + esc(l.name || '') + ' 标签"' : '') + '>' +
         '<div class="lc-head">' +
           '<span class="lc-icon"><i class="bi ' + esc(iconClass(l.icon, 'bi-tag')) + '"></i></span>' +
           '<div class="lc-name"><b>' + esc(l.name || '') + (isExtra ? ' <em class="lc-extra-tag"><i class="bi bi-megaphone"></i> 临时新规</em>' : '') + '</b><small>' + esc(l.nameEn || '') + '</small></div>' +
@@ -2335,10 +2394,16 @@ function renderLanding() {
         '</div>';
     }).join('');
 
+    var headDesc = goodsMode
+      ? '仅商品条码模式无需扫描标签条码，请逐张点击下方标签卡，确认已贴上对应标签。每张标签只能确认一次；贴错、漏贴都会影响本单。'
+      : (hide ? '扫描实体标签卡上的标签条码（显示端不显示条码）。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。' : '扫描所需标签条码。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。');
+    var footLeft = goodsMode
+      ? ('还需 ' + remain + ' 张标签；请逐张点击标签卡确认已贴。')
+      : ('还需 ' + remain + ' 张标签；请按订单要求逐一扫描确认。');
     return '<div class="stage stage-labels' + (doneCount > 0 ? ' has-done' : '') + '">' +
-      stageHead('STEP 03 · APPLY LABELS', '按单<em>核对标签</em>，贴对每一张。', hide ? '扫描实体标签卡上的标签条码（显示端不显示条码）。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。' : '扫描所需标签条码。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。', '<span class="labels-progress">已贴 <b>' + doneCount + '</b> / ' + defs.length + '</span>') +
+      stageHead('STEP 03 · APPLY LABELS', '按单<em>核对标签</em>，贴对每一张。', headDesc, '<span class="labels-progress">已贴 <b>' + doneCount + '</b> / ' + defs.length + '</span>') +
       '<div class="label-grid">' + grid + '</div>' +
-      '<div class="label-footer"><span><i class="bi bi-info-circle"></i> 还需 ' + remain + ' 张标签；请按订单要求逐一扫描确认。</span><span>错贴标签扣款 <b>−' + money(penaltyWithMult('penaltyWrongLabel', d)) + '</b>' + (mult !== 1 ? '（×' + fmtMult(mult).replace('×', '') + '）' : '') + '</span></div>' +
+      '<div class="label-footer"><span><i class="bi bi-info-circle"></i> ' + footLeft + '</span><span>错贴标签扣款 <b>−' + money(penaltyWithMult('penaltyWrongLabel', d)) + '</b>' + (mult !== 1 ? '（×' + fmtMult(mult).replace('×', '') + '）' : '') + '</span></div>' +
       '</div>';
   }
 
@@ -2383,6 +2448,124 @@ function renderLanding() {
       '</div>';
   }
 
+  /* ==========================================================================
+     R5：显示端点选确认
+     - 仅商品条码模式：点选箱型 = 确认规格（PSSPEC），逐张点击标签卡 = 确认标签（PSLABEL）；
+       数字仍在扫码端九宫格确认。
+     - 数字物料的自主判箱（进阶/大师）：先点选箱型，只在本页显示所选箱型的规格条码，再用扫码端扫描确认。
+     - 实体物料：不提供点选提交，仍扫实体卡。
+     ========================================================================== */
+  function activeOrderNow() {
+    if (!state || !state.orders) { return null; }
+    for (var i = 0; i < state.orders.length; i++) {
+      if (state.orders[i] && state.orders[i].status === 'Active') { return state.orders[i]; }
+    }
+    return null;
+  }
+
+  function pickJudgeCarton(code) {
+    var sp = null;
+    specsList().forEach(function (x) { if (x && x.code === code) { sp = x; } });
+    if (!sp) { sp = specMetaFor(code); }
+    if (!sp) { return; }
+    judgePicked = code;
+    var ws = byId('workspace');
+    if (!ws) { return; }
+    var opts = ws.querySelectorAll('.judge-opt');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('is-picked', opts[i].getAttribute('data-spec') === code);
+    }
+    var slot = byId('judgePick');
+    if (!slot) { return; }
+    var maxW = sp.maxWeightKg != null ? sp.maxWeightKg : '—';
+    slot.innerHTML = '<div class="spec-barcode-card judge-barcode-card">' +
+      '<div class="sbc-copy"><span>SPEC BARCODE · 规格条码</span><b>已选 ' + esc(code) + ' · ' + esc(sp.name || '') + '</b><small>' + esc(sp.dimText || '') + ' · 最大承重 ' + esc(String(maxW)) + ' kg</small></div>' +
+      '<img src="/PackSort/Barcode?text=' + encodeURIComponent('PSSPEC:' + code) + '&mw=3&h=160" alt="' + esc(code + ' ' + (sp.name || '') + ' 包装规格条码') + '" draggable="false"></div>';
+    slot.hidden = false;
+    var wait = byId('judgeWait');
+    if (wait) {
+      var b = wait.querySelector('b');
+      var sm = wait.querySelector('small');
+      if (b) { b.textContent = '请扫描出现的包装规格条码'; }
+      if (sm) { sm.textContent = '已选 ' + code + ' ' + (sp.name || '') + '：用扫码端扫描上方条码确认；扫错规格将按倍率扣款。'; }
+    }
+    try { PS.sound.play('click'); } catch (e) { /* noop */ }
+  }
+
+  async function submitWorkspaceScan(raw, target) {
+    if (workspaceBusy || !sessionId || !state || state.status !== 'Playing') { return; }
+    workspaceBusy = true;
+    var ws = byId('workspace');
+    if (ws) { ws.classList.add('is-busy'); }
+    if (target && target.classList) { target.classList.add('is-pending'); }
+    try {
+      var res = await PS.apiPost('/sessions/' + encodeURIComponent(sessionId) + '/action', {
+        type: 'scan', rawCode: raw, actionId: makeActionId('ui')
+      });
+      if (res && res.state) { judgePicked = ''; applyState(res.state); }
+      if (res && res.outcome === 'ignored') {
+        PS.toast({ type: 'info', title: '暂无需操作', message: res.message || '请按页面提示继续。', icon: 'bi-info-circle' });
+      }
+    } catch (e) {
+      var d = e && e.data;
+      if (d && d.state) {
+        /* 服务端已把错误后的状态带回（含扣款 / 事件 / 订单状态）；applyState 会派发扣款提示与音效。 */
+        judgePicked = '';
+        applyState(d.state);
+      } else {
+        PS.toast({ type: 'error', title: '操作未生效', message: (e && e.message) || '请检查网络后重试。', icon: 'bi-wifi-off' });
+      }
+    } finally {
+      workspaceBusy = false;
+      var ws2 = byId('workspace');
+      if (ws2) { ws2.classList.remove('is-busy'); }
+      if (target && target.classList) { target.classList.remove('is-pending'); }
+    }
+  }
+
+  function onWorkspaceClick(e) {
+    if (!state || state.status !== 'Playing' || workspaceBusy) { return; }
+    var ws = byId('workspace');
+    if (!ws || !e.target || !ws.contains(e.target)) { return; }
+    if (e.target.closest && e.target.closest('#judgePick')) { return; }
+    var active = activeOrderNow();
+    if (!active) { return; }
+    var stage = active.stage || 'awaiting_order';
+    var goods = isGoods(state);
+    var target = e.target.closest ? e.target.closest('[data-spec], .label-card') : null;
+    if (!target) { return; }
+
+    if (stage === 'awaiting_spec') {
+      var code = target.getAttribute('data-spec');
+      if (!code) { return; }
+      if (goods) {
+        submitWorkspaceScan('PSSPEC:' + code, target);
+        return;
+      }
+      /* 数字物料的自主判箱：只切出规格条码，不提交；由扫码端扫 PSSPEC 确认。 */
+      if (!hideBarcodes(state) && target.classList.contains('judge-opt')) {
+        pickJudgeCarton(code);
+      }
+      return;
+    }
+
+    if (stage === 'awaiting_labels' && goods && target.classList.contains('label-card')) {
+      if (target.classList.contains('is-done')) { return; }
+      var labelId = target.getAttribute('data-label-id');
+      if (!labelId) { return; }
+      submitWorkspaceScan('PSLABEL:' + labelId, target);
+    }
+  }
+
+  function onWorkspaceKeydown(e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') { return; }
+    var t = e.target;
+    if (!t || !t.getAttribute || t.getAttribute('role') !== 'button') { return; }
+    if (t.closest && t.closest('#judgePick')) { return; }
+    e.preventDefault();
+    if (typeof t.click === 'function') { t.click(); }
+  }
+
   function workspaceSignature(order) {
     if (!order) { return ''; }
     var fields = numericFieldsOf(order);
@@ -2399,8 +2582,15 @@ function renderLanding() {
     if (!active) {
       workspaceSig = '';
       workspaceOrderId = '';
+      workspaceStage = '';
+      judgePicked = '';
       ws.innerHTML = '<div class="ws-panel panel"><div class="ws-empty"><span class="spinner"></span><span>全部包装任务已提交，正在结算本班账目…</span></div></div>';
       return;
+    }
+    var stage = active.stage || 'awaiting_order';
+    if (workspaceStage !== stage || workspaceOrderId !== active.id) {
+      judgePicked = '';
+      workspaceStage = stage;
     }
     var sig = workspaceSignature(active);
     if (sig === workspaceSig && ws.querySelector('.ws-panel')) { return; }
@@ -2408,7 +2598,6 @@ function renderLanding() {
     workspaceOrderId = active.id;
 
     var d = diffOfState(state);
-    var stage = active.stage || 'awaiting_order';
     var body = '';
     if (stage === 'awaiting_spec') { body = stageSpecHtml(active); }
     else if (stage === 'awaiting_labels') { body = stageLabelsHtml(active); }
@@ -2447,9 +2636,9 @@ function renderLanding() {
     var hasLabels = defs.length > 0;
     var hasNumeric = numericFieldsOf(active).length > 0;
     var descs = [
-      phys ? '打开打印好的订单条码页，用扫码端扫描纸质订单条码' : (goods ? '扫商品条码接单（一次完成接单，系统自动核对规格与标签）' : '扫描订单条码或输入订单号接入工位'),
-      goods ? '扫商品条码后系统自动核对推荐规格' : (autoMode ? ('看尺寸与承重，自主判箱并扫描' + (hide ? '实体规格条码' : '对应规格条码')) : ('看尺寸与承重，扫描推荐包装规格' + (hide ? '（实体规格卡）' : ''))),
-      goods ? (hasLabels ? '扫商品条码后系统自动确认所需标签' : '本单无需标签，自动跳过') : (hasLabels ? (hide ? '按订单要求逐张扫描实体标签卡条码' : '按订单要求逐张扫描标签条码') : '本单无需标签，自动跳过'),
+      phys ? '打开打印好的订单条码页，用扫码端扫描纸质订单条码' : (goods ? '扫商品条码接单（仅商品条码模式只显示每单商品条码）' : '扫描订单条码或输入订单号接入工位'),
+      goods ? '在显示端点击你实际使用的箱型确认（无需扫规格条码）' : (autoMode ? ('看尺寸与承重，先点击自主判箱的箱型' + (hide ? '，再扫实体规格条码' : '，再扫描出现的规格条码')) : ('看尺寸与承重，扫描推荐包装规格' + (hide ? '（实体规格卡）' : ''))),
+      goods ? (hasLabels ? '在显示端逐张点击标签卡，确认已贴上所需标签' : '本单无需标签，自动跳过') : (hasLabels ? (hide ? '按订单要求逐张扫描实体标签卡条码' : '按订单要求逐张扫描标签条码') : '本单无需标签，自动跳过'),
       hasNumeric ? '在扫码端九宫格弹窗输入并确认' : '本单无需数字确认，自动跳过'
     ];
     var html = '<div class="panel-head"><div><span class="panel-eyebrow">QUICK GUIDE · 本单指引</span><h3>照着步骤扫，不慌。</h3></div></div><div class="guide-body"><div class="guide-steps">';
@@ -2466,13 +2655,13 @@ function renderLanding() {
     html += '</div>' +
       '<div class="guide-mode">' +
         (autoMode
-          ? '<span class="gm-mode gm-auto"><i class="bi bi-compass"></i> 本班模式：<b>自主判箱，扫码确认</b></span>'
-          : '<span class="gm-mode gm-rec"><i class="bi bi-stars"></i> 本班模式：<b>系统推荐，扫码确认</b></span>') +
+          ? '<span class="gm-mode gm-auto"><i class="bi bi-compass"></i> 本班模式：<b>' + (goods ? '自主判箱，点击确认' : (phys ? '自主判箱，扫码确认' : '自主判箱，点选取码再扫码确认')) + '</b></span>'
+          : '<span class="gm-mode gm-rec"><i class="bi bi-stars"></i> 本班模式：<b>' + (goods ? '系统推荐，点击确认' : '系统推荐，扫码确认') + '</b></span>') +
         '<span class="gm-ai"><i class="bi bi-cpu"></i> AI 调度：<b>' + esc(aiModeLabel(state)) + ' ×' + aiIntensityOf(state).toFixed(2) + '</b> · 计划 ' + (Number(state && state.plannedIncidentCount) || 0) + ' 波</span>' +
         '<span class="gm-mat' + (phys ? ' is-physical' : '') + (goods ? ' is-goods' : '') + '"><i class="bi ' + esc(mat.icon) + '"></i> 物料：<b>' + esc(mat.name) + (phys ? '（无条码）' : (goods ? '（仅商品条码）' : '')) + '</b></span>' +
         '<span class="gm-num"><i class="bi bi-phone"></i> 数字确认：<b>扫码端九宫格确认</b></span>' +
       '</div>' +
-      '<div class="guide-tip"><b>' + (phys ? '实体物料提示' : (goods ? '仅商品条码提示' : '节奏提示')) + '</b>　' + (phys ? '先打印本局订单条码页再开工；显示端全程不显示任何条码，订单扫纸质条码、规格与标签扫实体卡。' : (goods ? '显示端只显示每单的商品条码；订单、规格、标签等其他码都不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。AI 突发事件会语音播报，留意音效开关。' : '先看清物品与订单，再下扫码枪；不确定时慢一秒，比扫错扣款更划算。AI 突发事件到来时，先读清规则再做。')) + '</div>' +
+      '<div class="guide-tip"><b>' + (phys ? '实体物料提示' : (goods ? '仅商品条码提示' : '节奏提示')) + '</b>　' + (phys ? '先打印本局订单条码页再开工；显示端全程不显示任何条码，订单扫纸质条码、规格与标签扫实体卡。' : (goods ? '显示端只显示每单的商品条码；订单、规格、标签等其他条码都不显示。扫商品码接单后，请在显示端依次点选箱型、逐张点击确认标签卡；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。AI 突发事件会语音播报，留意音效开关。' : '先看清物品与订单，再下扫码枪；不确定时慢一秒，比扫错扣款更划算。AI 突发事件到来时，先读清规则再做。')) + '</div>' +
       '<div class="guide-penalty">' +
         '<div class="guide-penalty-head"><span>本班扣款 · ' + esc(d.name) + '</span><b>' + fmtMult(d.penaltyMultiplier) + '</b></div>' +
         '<span>错码 <b>' + money(penaltyWithMult('penaltyWrongCode', d)) + '</b></span>' +
@@ -3217,6 +3406,13 @@ function renderLanding() {
         scrollLbOnHome = true;
         goHome();
       });
+    }
+
+    /* R5：工作区点击确认（仅商品条码模式 / 数字物料自主判箱取规格条码）。事件委托，兼容重绘。 */
+    var wsEl = byId('workspace');
+    if (wsEl) {
+      wsEl.addEventListener('click', onWorkspaceClick);
+      wsEl.addEventListener('keydown', onWorkspaceKeydown);
     }
 
     document.addEventListener('visibilitychange', function () {
