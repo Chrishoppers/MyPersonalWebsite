@@ -24,7 +24,7 @@ namespace MyPersonalWebsite.Services
     public static class BrandedEmailBuilder
     {
         public const string PublicBaseUrl = "https://chris-hopper.org";
-        public const string Marker = "constellation-email-v2";
+        public const string Marker = "constellation-email-v3";
 
         private const string Page = "#070812";
         private const string Card = "#0d1020";
@@ -99,6 +99,8 @@ namespace MyPersonalWebsite.Services
 <html lang='zh-CN' xmlns='http://www.w3.org/1999/xhtml'>
 <head>
   <meta charset='utf-8' />
+  <meta http-equiv='Content-Type' content='text/html; charset=UTF-8' />
+  <meta name='format-detection' content='telephone=no,address=no,email=no' />
   <meta name='viewport' content='width=device-width,initial-scale=1' />
   <meta name='x-apple-disable-message-reformatting' />
   <meta name='color-scheme' content='dark only' />
@@ -106,9 +108,10 @@ namespace MyPersonalWebsite.Services
   <meta name='x-chris-email' content='{Marker}' />
   <title>{safeTitle}</title>
 </head>
-<body style='margin:0;padding:0;width:100%;background-color:{Page};color:{Ink};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;'>
-  <div style='display:none;max-height:0;max-width:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:{Page};opacity:0;'>{safeSubject}&#847;&zwnj;&#847;&zwnj;&#847;&zwnj;&#847;&zwnj;&#847;&zwnj;&#847;&zwnj;&#847;&zwnj;&#847;&zwnj;</div>
-  <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%;background-color:{Page};'>
+<body bgcolor='{Page}' style='margin:0;padding:0;width:100%;background-color:{Page};color:{Ink};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;'>
+  <!-- Hidden preview summary. Keep zero-width filler characters out of the HTML too. -->
+  <div data-email-preheader='true' style='display:none;max-height:0;max-width:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:{Page};opacity:0;'>{safeSubject}</div>
+  <table role='presentation' width='100%' bgcolor='{Page}' cellpadding='0' cellspacing='0' border='0' style='width:100%;background-color:{Page};'>
     <tr>
       <td align='center' style='padding:30px 12px 38px;font-family:{Sans};'>
         <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='width:100%;max-width:640px;margin:0 auto;'>
@@ -282,17 +285,45 @@ namespace MyPersonalWebsite.Services
                 accent: "gold");
         }
 
-        /// <summary>外发邮件同时附带纯文本版本，供不渲染 HTML 的客户端与无障碍工具阅读。</summary>
+        /// <summary>
+        /// 外发邮件同时附带纯文本版本，供不渲染 HTML 的客户端、通知摘要与读屏工具阅读。
+        /// 隐藏的预览摘要不能出现在这里；零宽填充符、CGJ 等也只能留在 HTML 中。
+        /// </summary>
         public static string ToPlainText(string html)
         {
             if (string.IsNullOrWhiteSpace(html)) return "";
-            var s = Regex.Replace(html, @"<(head|style|script|title)[^>]*>.*?</\1>", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-            s = Regex.Replace(s, @"<\s*(br|/p|/div|/h[1-6]|/tr|/li|/table)\s*/?\s*>", "\n", RegexOptions.IgnoreCase);
+
+            // 先去掉不进入正文的整块内容：文档头、注释、样式脚本，以及带标记的隐藏预览摘要。
+            var s = Regex.Replace(html, @"<!--.*?-->", " ", RegexOptions.Singleline);
+            s = Regex.Replace(s, @"<(head|style|script|title|xml)\b[^>]*>.*?</\1\s*>", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            s = Regex.Replace(s, @"<div\b[^>]*\bdata-email-preheader\s*=\s*['""]?true['""]?[^>]*>.*?</div\s*>", " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+            // 链接若只剩按钮文字，纯文本收件人无法访问；把目标地址一并保留下来。
+            s = Regex.Replace(s, @"<a\b[^>]*?\bhref\s*=\s*(?<q>['""])(?<url>.*?)\k<q>[^>]*>(?<label>.*?)</a\s*>", m =>
+            {
+                var label = Regex.Replace(m.Groups["label"].Value, @"<[^>]+>", " ");
+                label = Regex.Replace(WebUtility.HtmlDecode(label), @"\s+", " ").Trim();
+                var url = WebUtility.HtmlDecode(m.Groups["url"].Value).Trim();
+                if (url.Length == 0) return label;
+                if (label.Length == 0) return url;
+                if (string.Equals(label, url, StringComparison.OrdinalIgnoreCase)) return label;
+                return $"{label} ({url})";
+            }, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+            // 用私有占位符记录真正需要换行的位置，避免 HTML 源码里的缩进和换行被当成正文。
+            const string lineBreak = "\uE000";
+            s = Regex.Replace(s, @"<\s*(?:br|hr)\b[^>]*>", lineBreak, RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @"<\s*/\s*(?:p|div|h[1-6]|tr|li|table|blockquote|section|article|header|footer|ul|ol)\s*>", lineBreak, RegexOptions.IgnoreCase);
             s = Regex.Replace(s, @"<[^>]+>", " ", RegexOptions.Singleline);
             s = WebUtility.HtmlDecode(s).Replace('\u00A0', ' ');
-            s = Regex.Replace(s, @"[ \t]+", " ");
-            s = Regex.Replace(s, @"\s*\n\s*", "\n");
-            s = Regex.Replace(s, @"\n{3,}", "\n\n");
+
+            // ToPlainText 只输出可读文本。保留 U+200D（emoji 组合仍需要它），
+            // 但移除预览填充常用的 CGJ / 零宽字符 / BOM 等不可见格式字符。
+            s = Regex.Replace(s, @"[\u00AD\u034F\u061C\u180E\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]", "");
+            s = Regex.Replace(s, @"\s+", " ");
+            s = Regex.Replace(s, " *" + lineBreak + " *", lineBreak);
+            s = Regex.Replace(s, lineBreak + "{2,}", "\n");
+            s = s.Replace(lineBreak, "\n");
             return s.Trim();
         }
     }
