@@ -484,6 +484,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 modeLabel = MbtiCatalog.ModeLabel(s.Mode),
                 status = s.Status,
                 targetMinutes = s.TargetMinutes,
+                userContext = MbtiUserContext.FromJson(s.UserContextJson)?.ToExportObject(),
                 startedAt = MbtiClock.ToIsoChina(s.StartedAtUtc),
                 completedAt = MbtiClock.ToIsoChina(s.CompletedAtUtc),
                 terminatedAt = MbtiClock.ToIsoChina(s.TerminatedAtUtc),

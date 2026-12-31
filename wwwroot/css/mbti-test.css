@@ -254,6 +254,8 @@ button { font-family: inherit; }
 .test-timer.is-warning { border-color: rgba(245, 166, 187, 0.38); background: rgba(245, 166, 187, 0.06); }
 .test-timer.is-warning .test-timer__clock { color: var(--t-rose); }
 .test-timer.is-over .test-timer__clock { animation: tBlink 1s ease-in-out infinite; }
+.test-timer.is-reference-over { border-color: rgba(242, 207, 141, 0.26); background: rgba(242, 207, 141, 0.045); }
+.test-timer.is-reference-over .test-timer__label { color: var(--t-gold); }
 
 .test-exit-btn {
     display: inline-flex;
@@ -1151,7 +1153,7 @@ button { font-family: inherit; }
     .test-exit-btn span { display: none; }
     .test-exit-btn { padding: 0.45rem; border-radius: 10px; }
     .test-timer { padding: 0.38rem 0.62rem; }
-    .test-timer__label { display: none; }
+    .test-timer__label { display: inline; font-size: 0.56rem; letter-spacing: 0.02em; white-space: nowrap; }
     .test-timer__clock { font-size: 0.82rem; }
     .test-stage { width: calc(100% - 22px); padding-top: 0.4rem; }
     .test-progress-wrap { margin-bottom: 1.2rem; }

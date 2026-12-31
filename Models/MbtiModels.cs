@@ -22,8 +22,8 @@ namespace MyPersonalWebsite.Models
         public string DefaultVisibility { get; set; } = "public";
         public bool AllowTitleVisibility { get; set; } = true;
         public int DataRetentionDays { get; set; } = 365;
-        public string PrivacyVersion { get; set; } = "v1.0";
-        public string DisclaimerVersion { get; set; } = "v1.0";
+        public string PrivacyVersion { get; set; } = "v1.1";
+        public string DisclaimerVersion { get; set; } = "v1.1";
         public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
     }
 
@@ -57,6 +57,8 @@ namespace MyPersonalWebsite.Models
         public string? FollowUpAxesJson { get; set; }
         /// <summary>AI 预加载的未来核心题缓存（JSON 数组）；仅 AI 模式使用。</summary>
         public string? PrefetchedQuestionsJson { get; set; }
+        /// <summary>AI 模式开始前「前情探索」的回答（JSON）；仅用于让题目与解读贴合用户当前处境，不参与计分、不公开。</summary>
+        public string? UserContextJson { get; set; }
 
         public string? ResultJson { get; set; }
         public string? MbtiType { get; set; }
@@ -321,6 +323,8 @@ namespace MyPersonalWebsite.Models
         /// <summary>local | deepseek</summary>
         public string Engine { get; set; } = "local";
         public string EngineLabel { get; set; } = "心象推演引擎";
+        /// <summary>AI 智能体版开始前采集的前情摘要（不含用户补充说明原文），用于报告页展示。</summary>
+        public string? UserContextSummary { get; set; }
         public string Headline { get; set; } = string.Empty;
         public MbtiTypeReport Mbti { get; set; } = new();
         public string Summary { get; set; } = string.Empty;

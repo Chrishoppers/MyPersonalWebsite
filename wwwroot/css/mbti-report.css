@@ -7,6 +7,36 @@
     padding-bottom: 2rem;
 }
 
+/* 报告页展示：本次解读参考的前情摘要（AI 智能体版）；不展示公开光谱 */
+.report-context-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    max-width: 100%;
+    margin: 0 0 .95rem;
+    padding: .38rem .85rem;
+    border: 1px solid rgba(232, 201, 133, .24);
+    border-radius: 999px;
+    background: rgba(232, 201, 133, .055);
+    color: rgba(244, 232, 212, .82);
+    font-size: .78rem;
+    line-height: 1.55;
+    letter-spacing: .02em;
+    text-wrap: pretty;
+}
+@media (max-width: 640px) {
+    .report-context-note {
+        display: flex;
+        border-radius: 14px;
+        padding: .5rem .75rem;
+        font-size: .74rem;
+        line-height: 1.65;
+    }
+}
+@media print {
+    .report-context-note { display: none !important; }
+}
+
 .report-page > .e-ambient--c { top: auto; bottom: 600px; }
 .report-page .e-ambient--a { opacity: 0.4; }
 .report-page .e-ambient--b { top: 1600px; }

@@ -2063,5 +2063,12 @@ body.mbta-body-lock { overflow: hidden !important; }
 .mbta-void-banner.mbta-user-deleted-banner > i { color: #ffc27a; }
 .mbta-void-banner.mbta-user-deleted-banner strong { color: #ffe0b8; }
 .mbta-void-banner.mbta-user-deleted-banner span { color: #e9cfa9; }
+
+/* AI 前情探索：管理员抽屉中的处境说明；不参与评分、不公开 */
+.mbta-void-banner.mbta-context-banner { background: rgba(117, 199, 255, .065); border-color: rgba(117, 199, 255, .22); }
+.mbta-void-banner.mbta-context-banner > i { color: #8ed4ff; }
+.mbta-void-banner.mbta-context-banner strong { color: #d6efff; }
+.mbta-void-banner.mbta-context-banner span { color: #c4dfee; }
+.mbta-void-banner.mbta-context-banner .mbta-context-note-tip { color: #8fb2c6; }
 .mbta-session-card .mbta-user-deleted-pill { margin-left: 0; }
 .mbta-sc-badges .mbta-user-deleted-pill { font-size: 9px; }

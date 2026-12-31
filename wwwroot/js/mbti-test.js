@@ -267,20 +267,14 @@
         if (!el.timerClock || !state.timeBase) return;
         var elapsed = state.timeBase.elapsedSec + (Date.now() - state.timeBase.at) / 1000;
         if (mode === 'ai' && targetMinutes > 0) {
-            var remain = Math.max(0, targetMinutes * 60 - elapsed);
-            if (el.timerLabel) el.timerLabel.textContent = remain > 0 ? '目标剩余' : '时间到';
-            el.timerClock.textContent = formatClock(remain);
+            var remain = targetMinutes * 60 - elapsed;
+            var over = remain < 0;
+            if (el.timerLabel) el.timerLabel.textContent = over ? '参考已到' : '参考剩余';
+            el.timerClock.textContent = over ? ('+' + formatClock(-remain)) : formatClock(remain);
             if (el.timer) {
-                el.timer.classList.toggle('is-warning', remain <= 60 && remain > 0);
-                el.timer.classList.toggle('is-over', remain <= 0);
-            }
-            if (remain <= 0) {
-                state.timeUp = true;
-                var p = state.progress;
-                if (!state.autoFinishing && !state.submitting && !state.done && !state.generating && state.question && p && p.canEarlyFinish) {
-                    state.autoFinishing = true;
-                    finishEarly(true);
-                }
+                // 参考用时不是硬性截止：到点不催促、不自动交卷，仍可按自己的节奏答完。
+                el.timer.classList.remove('is-warning', 'is-over');
+                el.timer.classList.toggle('is-reference-over', over);
             }
         } else {
             if (el.timerLabel) el.timerLabel.textContent = '已专注';
@@ -865,7 +859,7 @@
         if (el.early) el.early.hidden = true;
         if (el.qKind) el.qKind.textContent = mode === 'ai' ? 'AI 即时出题' : '此刻的你';
         if (el.timerClock) el.timerClock.textContent = mode === 'ai' ? formatClock(targetMinutes * 60) : '00:00';
-        if (el.timerLabel) el.timerLabel.textContent = mode === 'ai' ? '目标剩余' : '已专注';
+        if (el.timerLabel) el.timerLabel.textContent = mode === 'ai' ? '参考剩余' : '已专注';
         buildOptionButtons();
         // Initially hide options until question is loaded
         if (el.options) el.options.innerHTML = '';

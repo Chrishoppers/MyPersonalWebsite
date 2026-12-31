@@ -26,14 +26,15 @@ namespace MyPersonalWebsite.Services.Mbti
         /// Ã¦Â¸â€¦Ã§Ââ€ Ã©Â¢â€žÃ¥Å Â Ã¨Â½Â½Ã§Â¼â€œÃ¥Â­ËœÃ¯Â¼Å¡Ã¥ÂÂªÃ¤Â¿ÂÃ§â€¢â„¢Ã¤Â»ÂÃ¥Â±Å¾Ã¤ÂºÅ½Ã¦Å“ÂªÃ¦ÂÂ¥Ã©Â¢ËœÃ¥ÂÂ·Ã£â‚¬ÂÃ¤Â»ÂÃ¦ËœÂ¯ AI Ã¥â€¡ÂºÃ©Â¢ËœÃ£â‚¬ÂÃ¤Â¸â€Ã©Â¢ËœÃ§â€ºÂ®Ã¦â€“â€¡Ã¦Å“Â¬Ã©ÂÅ¾Ã§Â©ÂºÃ§Å¡â€žÃ¦ÂÂ¡Ã§â€ºÂ®Ã£â‚¬â€š
         /// Ã¥Â·Â²Ã§Â­â€Ã¨Â¿â€¡Ã§Å¡â€žÃ©Â¢ËœÃ¥ÂÂ·Ã¯Â¼Ë†Ã¥ÂÂ«Ã¥Â½â€œÃ¥â€°ÂÃ©Â¢ËœÃ¯Â¼â€°Ã¤Â¸â‚¬Ã¥Â¾â€¹Ã¥â€°â€Ã©â„¢Â¤Ã¯Â¼Å’Ã©ÂÂ¿Ã¥â€¦ÂÃ¥ÂÂ Ã§â€Â¨Ã©Â¢â€žÃ§Â®â€”Ã¦Ë†â€“Ã¦Â³â€žÃ¦Â¼ÂÃ§Â»â„¢Ã¥ÂÅ½Ã§Â»Â­Ã¦ÂµÂÃ§Â¨â€¹Ã£â‚¬â€š
         /// </summary>
-        private static List<MbtiPrefetchedQuestion> CleanPrefetchCache(MbtiSession session, List<MbtiPlanEntry> plan)
+        private static List<MbtiPrefetchedQuestion> CleanPrefetchCache(MbtiSession session, List<MbtiPlanEntry> plan, MbtiUserContext? ctx = null)
         {
             var cache = MbtiJson.Deserialize<List<MbtiPrefetchedQuestion>>(session.PrefetchedQuestionsJson) ?? new List<MbtiPrefetchedQuestion>();
             return cache
                 .Where(c => c.PlanIndex >= session.CoreAnswered
                             && c.PlanIndex < plan.Count
                             && plan[c.PlanIndex].Type == "ai"
-                            && !string.IsNullOrWhiteSpace(c.Prompt))
+                            && !string.IsNullOrWhiteSpace(c.Prompt)
+                            && MbtiUserContext.QuestionFitsContext(c.Prompt, ctx))
                 .GroupBy(c => c.PlanIndex)
                 .Select(g => g.First())
                 .OrderBy(c => c.PlanIndex)
@@ -49,7 +50,8 @@ namespace MyPersonalWebsite.Services.Mbti
             if (session.CoreAnswered >= session.CoreTarget) return;
             if (AiPrefetchCount <= 0) return;
             var plan = MbtiJson.Deserialize<List<MbtiPlanEntry>>(session.PlanJson) ?? new List<MbtiPlanEntry>();
-            if (CleanPrefetchCache(session, plan).Count >= AiPrefetchCount) return;
+            var ctx = MbtiUserContext.FromSession(session);
+            if (CleanPrefetchCache(session, plan, ctx).Count >= AiPrefetchCount) return;
             _prefetch.Enqueue(session.PublicId);
         }
 
@@ -77,7 +79,8 @@ namespace MyPersonalWebsite.Services.Mbti
                 .Where(a => a.SessionId == snapshot.Id)
                 .OrderBy(a => a.Sequence)
                 .ToListAsync(ct);
-            var cache = CleanPrefetchCache(snapshot, plan);
+            var ctx = MbtiUserContext.FromJson(snapshot.UserContextJson);
+            var cache = CleanPrefetchCache(snapshot, plan, ctx);
             var have = cache.Select(c => c.PlanIndex).ToHashSet();
 
             var goals = new List<PrefetchGoal>();
@@ -91,7 +94,7 @@ namespace MyPersonalWebsite.Services.Mbti
                     Index = i,
                     Entry = entry,
                     Target = target,
-                    Facet = ChooseFacetHint(target, answers, entry.Facet)
+                    Facet = ChooseFacetHint(target, answers, entry.Facet, ctx)
                 });
             }
             if (goals.Count == 0) return;
@@ -107,7 +110,7 @@ namespace MyPersonalWebsite.Services.Mbti
             {
                 try
                 {
-                    var attempt = await GenerateAiQuestionAttemptAsync(g.Target, g.Entry.Direction, g.Facet, answers, false, null, avoid);
+                    var attempt = await GenerateAiQuestionAttemptAsync(g.Target, g.Entry.Direction, g.Facet, answers, false, null, avoid, ctx);
                     return (Goal: g, Attempt: attempt);
                 }
                 catch (Exception ex)
@@ -136,7 +139,7 @@ namespace MyPersonalWebsite.Services.Mbti
                                && live.UserDeletedAtUtc == null && live.CoreAnswered < live.CoreTarget;
                 if (canCache)
                 {
-                    var liveCache = CleanPrefetchCache(live, livePlan);
+                    var liveCache = CleanPrefetchCache(live, livePlan, ctx);
                     var prompts = liveCache.Select(c => c.Prompt.Trim()).ToHashSet(StringComparer.Ordinal);
                     // Anything already asked or currently on screen must never be cached
                     // again as a future question, even if the model ignores the avoid list.
@@ -156,6 +159,7 @@ namespace MyPersonalWebsite.Services.Mbti
                         if (index <= live.CoreAnswered || index >= livePlan.Count || livePlan[index].Type != "ai") continue;
                         if (liveCache.Any(c => c.PlanIndex == index)) continue;
                         if (!IsAcceptableQuestionText(r.Attempt.Text)) continue;
+                        if (!MbtiUserContext.QuestionFitsContext(r.Attempt.Text, ctx)) continue;
                         if (!prompts.Add(r.Attempt.Text.Trim())) continue;
                         liveCache.Add(new MbtiPrefetchedQuestion
                         {

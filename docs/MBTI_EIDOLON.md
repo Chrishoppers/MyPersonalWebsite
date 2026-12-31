@@ -2,9 +2,9 @@
 
 > 你并非一种类型，而是一片星云。
 
-> 文档版本：V1.0.5（2026-12-31）· 历史更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md) 与 [`releases/V1.0.5.md`](releases/V1.0.5.md)；AI 题量扩容见第 19 节，AI 长程探索升级（30 / 40 / 50 分钟、预载 3 题、探索下滑引导、星图合成生成层）见第 20 节
+> 文档版本：V1.0.6（2026-12-31）· 历史更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md)、[`releases/V1.0.5.md`](releases/V1.0.5.md) 与 [`releases/V1.0.6.md`](releases/V1.0.6.md)；AI 题量扩容见第 19 节，AI 长程探索升级（30 / 40 / 50 分钟、预载 3 题、探索下滑引导、星图合成生成层）见第 20 节，**AI 前情探索与参考时间（V1.0.6）见第 21 节**
 >
-> 阅读说明：本文按版本累积编写，第 6、10 节及第 19 节之前的部分验收记录保留了当时的旧口径（如 5 / 10 / 15 分钟、26 / 34 / 42 题）；**当前 AI 三档与题量以第 20 节为准**（30 / 40 / 50 分钟，44 / 60 / 76 题，预载 3 题）。
+> 阅读说明：本文按版本累积编写，第 6、10 节及第 19 节之前的部分验收记录保留了当时的旧口径（如 5 / 10 / 15 分钟、26 / 34 / 42 题）；**当前 AI 三档与题量以第 20 节为准**（30 / 40 / 50 分钟，44 / 60 / 76 题，预载 3 题）。**自 V1.0.6 起，AI 三档时间是参考用时，不设答题倒计时、到点不会自动交卷；开始前还需完成「前情探索」——以第 21 节为准**（第 20 节中“倒计时/到点自动收束”等表述为 V1.0.5 旧口径，已被第 21 节取代）。
 
 本文档说明本次为 Chris hopper 个人网站新增的「心象 EIDOLON · 人格星图」功能：它是什么、如何运行、管理员如何管理，以及如何在本地验收。功能入口为 **`/Mbti`**，管理控制台为 **`/Admin/Mbti`**。
 
@@ -14,10 +14,10 @@
 
 | 能力 | 实现位置 / 说明 |
 | --- | --- |
-| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（30 / 40 / 50 分钟，44 / 60 / 76 题，预载 3 题，另最多 2 道追问） |
+| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（开始前先做「前情探索」；30 / 40 / 50 分钟为参考用时，44 / 60 / 76 题，预载 3 题，另最多 2 道追问） |
 | 详细 MBTI 计分 | 四维 × 四个面向（共 16 个面向），5 点量表；含反向题、注意力校验、边界追问 |
 | AI 智能出题 | AI 模式下逐题实时生成；**开始后后台预载接下来的 3 题**，优先复用并边答边补；在接近两端之间时追加 1–2 道更具体的情境题 |
-| AI 深度解读 | 所有模式在配置模型密钥时由大模型增强解读；无密钥或失败时自动回退本地心象推演引擎 |
+| AI 深度解读 | 所有模式在配置模型密钥时由大模型增强解读；AI 智能体版会把前情摘要用于出题、追问与解读；无密钥或失败时自动回退本地心象推演引擎 |
 | 多体系结果 | AI 模式一次输出：MBTI、大五人格（交叉映射）、DISC、九型倾向、霍兰德兴趣、依恋风格 |
 | 作答可信度 | 基于服务端作答用时、注意力校验、连续同选、作答变异度进行逐题权重与整体可信度计算 |
 | 专属头衔 | 16 型各有专属头衔与稀有度；完成即点亮、自动佩戴；默认所有人可见，可设置可见范围 |
@@ -41,11 +41,11 @@
 | --- | --- | --- | --- |
 | 标准版 · 星轨速测 | 40 道主轴题（每轴 10 题，覆盖 4 个面向）+ **4 道注意力校验** = **44 题** | 约 5–8 分钟 | 本周基础机会 |
 | 完整版 · 深空全析 | 80 道主轴题（每轴 20 题，每面向 5 题）+ **8 道注意力校验** = **88 题** | 约 12–18 分钟 | 本周基础机会 |
-| AI 智能体 · 超维共创 | 30 分钟 **44 题**（16 MBTI + 24 交叉体系 + 4 校验）；40 分钟 **60 题**（20 + 36 + 4）；50 分钟 **76 题**（24 + 48 + 4，另最多 2 道边界追问）；三档均**预载 3 题** | 30 / 40 / 50 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
+| AI 智能体 · 超维共创 | 30 分钟 **44 题**（16 MBTI + 24 交叉体系 + 4 校验）；40 分钟 **60 题**（20 + 36 + 4）；50 分钟 **76 题**（24 + 48 + 4，另最多 2 道边界追问）；三档均**预载 3 题**；开始前必须完成前情探索 | 30 / 40 / 50 分钟为**参考用时**（不设倒计时） | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
 
 - 边界追问不额外消耗机会；单次最多 2 题（后台可调 0–4）。
 - 中途离开会自动保存；再次点击任意模式会回到未完成的同一场测评，不重复消耗次数（同一用户同时只能有一场进行中的测评）。**单场测评自开始起超过 1 小时未完成会被自动撤回**（详见第 17 节）：记录保留、不生成报告/头衔，占用的配额与 AI 星钥释放。
-- AI 模式答满最低题数（30 分钟档 14 题、40 分钟档 20 题、50 分钟档 26 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
+- AI 模式答满最低题数（30 分钟档 14 题、40 分钟档 20 题、50 分钟档 26 题）后可选择「提前生成报告」；**参考时间到点不会自动交卷或停止作答**，你仍可按自己的节奏继续；系统另行保留 1 小时安全上限（到点仍未完成则自动撤回并释放本次配额 / 星钥）。
 - AI 智能体题量已在 V1.0.4 扩容、V1.0.5 调整为 30 / 40 / 50 分钟（详见第 19、20 节）：三档各含 4 道注意力校验；交叉体系题按比例从 50 题池中不重复抽取，方向与目标分布沿用第 19 节。
 - **过程不泄露**：`GET /api/mbti/sessions/{id}/state` 与答题接口只返回公开题目文本、序号、总题数与进度；不返回维度、方向、得分、边界判断或可信度。题目 key 为随机 GUID；测试过程中界面也不展示任何当前测算数据。此点已由自动化安全测试断言。
 
@@ -929,4 +929,77 @@ dotnet run --project MyPersonalWebsite.csproj
 
 `Services/Mbti/MbtiCatalog.cs`、`Services/Mbti/MbtiService.cs`、`Services/Mbti/MbtiService.Prefetch.cs`、`Services/Mbti/MbtiQuestionPrefetchQueue.cs`、`Services/Mbti/MbtiQuestionBank.cs`、`Models/MbtiModels.cs`、`Data/mbti-cross-bank.json`（50 题）、`Views/Mbti/Index.cshtml`、`Views/Mbti/Test.cshtml`、`Views/Mbti/Me.cshtml`、`Views/Home/_MbtiHomeShowcase.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`、`wwwroot/js/mbti.js`、`wwwroot/js/mbti-test.js`、`wwwroot/css/mbti-test.css`、`wwwroot/css/mbti-generating.css`、`wwwroot/css/eidolon-fx.css`（仅测试生成层伪元素覆盖相关，见 `mbti-generating.css` 最终覆盖）；测试脚本见 20.6。
 
-> 发布说明见 [`releases/V1.0.5.md`](releases/V1.0.5.md)。
+---
+
+## 21. AI 前情探索与参考时间（V1.0.6，2026-12-31）
+
+### 21.1 需求与总览
+
+用户反馈（原文）：「AI测试前需要了解被测试者的当前所处情况，否则例如婚姻/工作等内容学生答不上来。应该有前情探索，并标注一定要如实填写才能有准确的结果。还有那个时间要标明为参考时间，否则测试者会知难而退。」
+
+本轮做三件事：**AI 智能体版开始前增加「前情探索」**、**用真实生活处境适配 AI 出题 / 本地兜底 / 报告解读**、**把 30 / 40 / 50 分钟明确改为「参考用时」，到点不再自动交卷**。评分公式、可信度权重、风控阈值、AI 星钥、配额、每周次数、标准版 44 题、完整版 88 题均未改变。
+
+| 项目 | V1.0.5（旧） | V1.0.6（现） |
+| --- | --- | --- |
+| AI 版开始前 | 直接进入时间选择 | **先完成「前情探索」，再选择参考用时并确认** |
+| 出题情境 | 通用题面，可能默认职场 / 伴侣 | 按前情适配；学生 / 无职场经历 / 单身者避开职场、婚恋情境 |
+| 必填信息 | 无 | 身份阶段、工作 / 实习经历、感情 / 婚恋状况、此刻最关注（均可选「暂不愿透露」）+ 勾选如实确认 |
+| 三档时间含义 | 倒计时；到点且已达门槛自动收束 | **参考用时**；不设答题倒计时、到点不自动交卷；另设 1 小时安全上限 |
+| 计时显示 | 「目标剩余」倒计时 | 「参考剩余」；超过后显示「参考已到 +mm:ss」并继续可答 |
+| 法律文本 | v1.0 | 隐私声明 / 免责声明 **v1.1（2026-12-31）**，补充前情探索、参考时间、数据项与权利说明 |
+
+### 21.2 前情探索（AI 智能体版）
+
+- **入口与步骤**：`Views/Mbti/Index.cshtml` 的开始弹窗改为两步：`#startContextStep`（先让星图认识此刻的你）→ `#startConfirmStep`（开启 AI 智能体 · 超维共创，再选参考时间并同意）。仅 AI 模式显示第一步；标准 / 完整版仍直接进入原确认步骤。`wwwroot/js/mbti.js` 的 `openStartModal` / `goStartStep` / `validateStartContext` / `collectStartContext` / `updateContextSummary` / `submitStart` 等负责交互与提交；`#startContextBack` 可从确认步返回修改前情。弹窗 CSS 见 `wwwroot/css/mbti.css`（`.e-context-*`、`.e-truth-box` 等）。
+- **四组单选**（来自 `Services/Mbti/MbtiUserContext.cs` 的 `LifeStages / WorkExperiences / Relationships / Foci`）：
+  1. **身份与阶段**：在校学生（高中 / 大学 / 研究生等）、初入职场、职场多年、自由职业 / 创业 / 间隔期、其他、暂不愿透露；
+  2. **工作 / 实习经历**：暂无职场经历、有实习 / 兼职经历、有全职工作经历、暂不愿透露；
+  3. **感情与婚恋状况**：单身、恋爱中 / 有伴侣、已婚、其他 / 不便归类、暂不愿透露；
+  4. **此刻最关注**：学业与成长、工作与职业、亲密关系、自我探索、日常生活与家庭、暂不愿透露。
+- **补充说明**：可选，最多 160 字；服务端 `MbtiUserContext.FromInput` 去控制字符、截断至 160 字再入库；占位提示明确“请勿填写身份证号、手机号等敏感信息”。
+- **如实填写确认**：必须勾选「我确认：以上信息来自我的真实情况。我理解前情只用于适配题目与解读、不参与评分；若填写不实，结果可能偏离真实的我。」未勾选不能下一步；服务端也强制校验 `TruthConfirmed`，缺失返回 `context_required` 与提示「请勾选确认：以上填写来自你的真实情况」。**必须如实填写，结果才会准确**——这句提示在弹窗顶部、确认步、测试页与本说明中均有强调；同时每项都提供「暂不愿透露」，不强迫披露。
+- **服务端校验**：`POST /api/mbti/sessions` 的 AI 模式必须带 `userContext`（四组均须为合法选项或 `undisclosed`，`truthConfirmed=true`），否则 `success:false, code:"context_required"`，不会创建会话、不会消耗配额 / 星钥；管理员开启 AI 模式同样需填写（管理员账号免次数 / 星钥，但不豁免前情校验）。标准 / 完整版忽略并保存为空（`UserContextJson = null`）。
+- **持久化**：`MbtiSession.UserContextJson`（`Models/MbtiModels.cs`；`MbtiBootstrapService.EnsureSessionSchemaAsync` 启动补列），保存原始代码 + 文本备注 + `TruthConfirmed`。仅管理员与本人可见；**不参与 MBTI / 交叉体系计分，不改变类型、头衔、稀有度、可信度**；不出现在首页、成员光谱或公开头衔展示中。`/Mbti/Me` 的历史列表不展示前情；导出的个人数据中每场会话包含 `userContext` 可读副本（标签 + 原始备注 + 是否确认）。
+- **管理端**：记录详情抽屉顶部新增 `.mbta-context-banner`「AI 前情探索 · 仅管理员可见」，显示身份、工作 / 实习、感情、关注、补充与如实确认状态；「导出逐题作答」CSV 增加 `AI前情探索` 列；管理员仍可对已撤回 / 已删除记录看到前情（与记录审计一致）。`Privacy` / `Disclaimer` 已补充前情属于收集项、用途、保存位置、导出与删除说明，并把 `MbtiSettings.PrivacyVersion / DisclaimerVersion` 与页面统一升到 **v1.1（生效 2026-12-31）**；历史会话的 ConsentVersion 保持当时版本（v1.0），新会话记录 v1.1。
+
+### 21.3 前情如何影响出题与解读
+
+- **AI 出题 / 追问**：`MbtiService.cs` 在 `GenerateAiQuestionAttemptAsync` 的 system prompt 后追加 `MbtiUserContext.ToPromptBlock()`，user prompt 也带前情约束；`ToPromptBlock` 明确：只用于适配，不复述、不泄露背景，并列出「本题需要避开的情境」：学生 / 暂无职场经历者不得出现同事、上司、老板、客户、公司、办公室、开会、绩效、求职等职场设定，改写成校园、课堂、社团、小组作业、同学、老师、朋友、家庭；无伴侣 / 未透露者不得出现伴侣、恋人、配偶、婚姻、约会、分手、怀孕、育儿，依恋倾向改用亲近朋友、家人、信任的人、室友场景；有伴侣者可用日常亲密情境但不戏剧化、不预设性别或婚育。提示词要求题目读起来像自然普适的日常陈述，不点破背景。
+- **适配校验**：`MbtiUserContext.QuestionFitsContext` 对生成的题目做硬词拦截（职场 / 婚恋词表）；不合适的生成会被拒绝并重试，仍失败则回退到本地题库的适配题面；`ChooseFacetHint` 与 `DescribeTargetForPrompt` 也按前情改写面向 / 目标说明（如 DISC 的「工作协作中的真实反应」→ 校园 / 日常情境）。`GenerateAiQuestionAttemptAsync`、`TryGenerateAiQuestionAsync`、`CreateAiModeQuestionAsync`、`GenerateFollowUpQuestionAsync`、`EnsureCurrentQuestionAsync` 与预加载队列（`MbtiService.Prefetch.cs` 的 `QueueAiPrefetch` / `RunAiPrefetchAsync` / `CleanPrefetchCache`）都传递同一份 `ctx`；预加载同样应用前情与适配校验，不会因后台预取绕过。
+- **本地题库兜底**：`MbtiUserContext.AdaptBankText` 对本地题库做轻量措辞改写，保持测量方向与语义，只替换情境词（例：学生把「同事」→「同学」、「团队」→「小组」、「新项目」→「新活动」、「任务 / 方案」→「作业 / 活动」；无伴侣者把「伴侣 / 恋人 / 男友 / 女友」→「亲近的人」、「婚姻」→「长久关系」、「约会」→「见面」、「分手」→「闹别扭」）。实际效果示例（学生 / 单身）：`TF-06`「和同事意见不合…」→「和同学意见不合…」；`TF-09`「和伴侣闹别扭…」→「和亲近的人闹别扭…」；`TF-13`「看到同事一脸疲惫…」→「看到同学一脸疲惫…」；`ATTACH-11`「伴侣情绪低落…」→「亲近的人情绪低落…」。标准版 / 完整版不采集前情、不做改写（保持原通用题面）。
+- **AI 解读**：`MbtiService` 的报告增强请求把 `context.ToReportFacts()`（身份、工作 / 实习、感情、关注、备注、是否如实、避让开关）作为事实块提供给模型，提示词要求结合真实生活处境解读但不复述 / 不暴露背景、不把前情当临床诊断；`report.UserContextSummary` 生成「在校学生 · 暂无职场经历 · 单身 · 关注学业与成长」，报告头部以 `.report-context-note` 展示「本次解读已参考你的生活前情：…」；无前情的历史报告不显示。本地引擎报告不因前情改变计分或类型，仅展示用户填写的前情摘要。
+
+### 21.4 参考时间（不是倒计时）
+
+- `wwwroot/js/mbti-test.js`：AI 模式计时器改为「参考用时」语义。初始标签 `#testTimerLabel` 为「参考剩余」，clock 从所选档位（30 / 40 / 50 分钟）倒数显示；**到达 0 时不调用 finish / 不跳转 / 不弹窗**，标签变为「参考已到」、clock 改为正向计时 `+mm:ss`，计时器加 `is-reference-over` 样式；用户可继续答题、提前生成（达到最少题数后）或退出。标准 / 完整版保持正向计时（已专注）不变。
+- `Views/Mbti/Test.cshtml`：底部说明改为「参考时间」——页面的分时数只是参考用时，用来匹配题量与深度；不必耗满，到点不会自动交卷，按自己的节奏作答即可；系统另设 1 小时安全上限（超过 1 小时仍未完成会撤回并释放本次配额 / 星钥）。`wwwroot/css/mbti-test.css` 新增 `.test-timer.is-reference-over` 金色 / 暖色提示，不出现“红字警告 / 目标失败”。
+- **1 小时安全上限不变**：`MbtiSessionTimeoutService` 与 `WithdrawTimeoutIfNeededAsync` 仍按 `StartedAtUtc + 60 分钟` 自动撤回（任何模式、含管理员）；AI 参考时间只是节奏建议，不是超时依据。达到 30 分钟档 14 / 40 分钟档 20 / 50 分钟档 26 题后仍可点「提前生成报告」；三档最少门槛不变。
+- 开始弹窗文案：`选择参考答题时间`（旁注「仅作参考 · 按你的节奏作答，无需耗满」），每档显示「30 min · 参考 / 40 min · 参考 / 50 min · 参考」；下方注明「这里的分钟数是参考时间，用来匹配题量与深度，不是必须耗满的考场时限；你阅读题目时后台会预载后续 2–3 题，减少等待；答完核心题可提前生成报告（AI 可能追加 1–2 道边界追问）。真正会在 1 小时仍未完成时触发自动撤回。」摘要为「参考用时约 40 分钟」。默认仍高亮 40 分钟档，可改 30 / 50。
+- 隐私声明 / 免责声明同步为「参考用时」：不设答题倒计时、到点不会自动交卷扣分，只有 1 小时安全上限会触发撤回；`PrivacyVersion / DisclaimerVersion` 至 v1.1（2026-12-31）。
+
+### 21.5 验收记录（2026-12-31）
+
+- **构建**：`dotnet build MyPersonalWebsite.csproj -o .build-context` 与 `-o .build-r4` 均 0 errors；`node --check wwwroot/js/mbti.js`、`node --check wwwroot/js/mbti-test.js` 通过；QA 实例 **5097**（`.build-context`，测试库 `App_Data/mbti-context-qa.db`，当前 PID 19224）与主站 **5088**（`.build-r4`，主库 `App_Data/mbti.db`，当前 PID 372）均由新代码启动；`/api/mbti/overview` 两者 `privacyVersion / disclaimerVersion = v1.1`、`aiDurations = [30,40,50]`。
+- **API / 数据（`scripts/qa_context_api.py`，5097）**：AI 无前情 → `context_required` 且不建会话；`truthConfirmed=false` → 拒绝；非 AI 标准版无需前情可正常创建；学生 / 单身 / 无职场前情创建 AI30（44 题、1800 秒）成功并持久化；DB `UserContextJson` 正确；首题 / 后续本地适题为校园日常（无同事、无伴侣词）；同一前情在提前结束后报告 `userContextSummary` =「在校学生 · 暂无职场经历 · 单身 · 关注学业与成长」；管理端详情 `userContextText` 与逐题 CSV 含「AI前情探索」；删除成功；全部检查 `ALL CONTEXT API CHECKS PASSED`。
+- **导出**：`scripts/qa_context_export_test.py` 验证 `/api/mbti/me/export` 的会话包含 `userContext`（`lifeStage=在校学生, workExperience=暂无职场经历, relationship=单身, focus=学业与成长, note=导出测试：大二在读。, truthConfirmed=true, summary=…`）；测试后 DELETE 200。
+- **AI live 前情（mock 模型）**：5098 live 实例 + `scripts/mock_ai_server.py 5101`；`scripts/qa_context_live_test.py` 创建带学生前情的 AI30 会话，后台 5 条出题 AI 日志（1 道当前 + 预取）**全部**包含「【被测试者当前前情」块，含「在校学生」「不要出现同事」「不要出现伴侣」「大二在读…」；生成的题目无职场 / 婚恋禁用词。测试后 DELETE 200；5098 / 5101 已停止。真实 DeepSeek 仍需有 key 时上线复测（本轮为 mock 验证）。
+- **浏览器 QA（QA 5097，ego-browser 0.6.6.32）**：
+  - 桌面 1440×900：`#heroStartBtn` → `#modes.top=0`、滚动 924、未开弹窗；AI 卡 → 前情探索弹窗（`#startContextStep` 可见，标题「先让星图认识此刻的你」；4 组选项 + 备注 + 如实确认；未勾确认时「下一步」禁用）；填「在校学生 / 暂无职场经历 / 单身 / 学业与成长」+ 备注并勾选后下一步可用；确认步标题「开启 AI 智能体 · 超维共创」，摘要「参考用时约 40 分钟」、前情摘要与「修改前情」；选 30 后「参考用时约 30 分钟 / 44 题」；勾同意后可开始。截图 `qa-ctx-01-modal-context.png`、`qa-ctx-02-modal-filled.png`、`qa-ctx-03-modal-time.png`。
+  - 测试页：开始后 timer「参考剩余 27:59」、参考时间说明、底部 1 小时上限；无「目标剩余 / 目标倒计时」旧文案；答 Q1 后到 Q2，题目无职场 / 婚恋词。把 DB `StartedAtUtc` 调到 31 分钟前：timer 显示「参考已到 +01:21」、class `test-timer is-reference-over`，等 5 秒仍停在 Q2 不自动交卷，继续答题可到 Q3。截图 `qa-ctx-04-test-student.png`、`qa-ctx-06-test-reference-over.png`。
+  - 移动端 390×844：Hero 点击后 `scrollY=998`、`#modes.top=0`、无横向溢出；前情弹窗 panel clientH 804 / scrollH 1366 可滚动、四组可点选、未勾确认禁用、确认步含摘要与 30/40/50；开始后 `/Mbti/Test/c5d73983…`，Q1「我习惯做事留有余地，遇到变化时先稳住小组的情绪，再一步步调整。」、timer 参考剩余 29:58、页面 sw=cw=390、可纵向滚动。截图 `qa-ctx-08-mobile-context.png`、`qa-ctx-09-mobile-filled.png`、`qa-ctx-10-mobile-time.png`、`qa-ctx-11-test-mobile.png`。
+  - 报告与管理端：创建并提前完成 AI30（`scripts/_context_report_seed.py`）→ 报告 h1=天穹统帅，`report-context-note` =「本次解读已参考你的生活前情：在校学生 · 暂无职场经历 · 单身 · 关注学业与成长」，无横向溢出；管理员抽屉 `.mbta-context-banner` 展示完整前情与「已确认如实填写」；截图 `qa-ctx-12-report-desktop.png`、`qa-ctx-13-report-context.png`、`qa-ctx-14-admin-drawer-context.png`。测试会话均 DELETE 200。
+- **法律页与主站**：5097 与 5088 的 `/Mbti/Privacy`、`/Mbti/Disclaimer` 200，均含 v1.1、前情探索、参考用时；主站浏览器 `scripts/ego/qa-main-context.mjs`：`#heroStartBtn` 滚动 924 / `#modes.top=0` / 无弹窗；AI 模态初始「先让星图认识此刻的你」、未填时下一步禁用、勾如实确认后可用；确认步摘要「参考用时约 40 分钟」；选 30 → 44 题；勾同意后确认按钮可用；关闭弹窗后 URL `/Mbti`、无活跃会话、主页 `overview.privacyVersion=v1.1`、`aiDurations=[30,40,50]`；`/Mbti/Privacy` v1.1、含前情卡、overflow=0。截图 `qa-main-5088-context-modal.png`、`qa-main-5088-context-confirm.png`、`qa-main-5088-privacy-v11.png`。
+
+### 21.6 已知边界
+
+- 前情是**自述**，用于改善题目贴近度；不是心理测量学意义上的个性化诊断，也不能保证每道题都贴合。如实填写才能提高准确度；选项均可「暂不愿透露」，此时使用中性 / 适应后的题面。
+- 本地词表替换是轻量改写，个别题目仍可能保留通用“任务”“团队”等词；AI 生成题经硬词拦截和重试，但属于规则拦截，不是人工逐题审校。前情不参与计分，所以不会改变同一组答案的类型 / 头衔 / 可信度。
+- 历史会话（V1.0.6 前创建）没有 `UserContextJson`：报告不显示前情摘要，管理端不显示前情横幅；新会话才有。旧的 ConsentVersion 仍为创建时版本。
+- AI 前情注入验证使用本机 mock（无真实 DeepSeek Key）；真实模型的遵循度 / 语言自然度需上线后用真实 key 抽检，后台 AI 日志可查请求原文。
+- 参考时间到点后仍可继续作答，只有 1 小时安全上限会撤回；若选择拖延，记录 / 费用（AI 预取）仍会发生。三档题量与最少题数不变。
+
+### 21.7 相关文件
+
+新增：`Services/Mbti/MbtiUserContext.cs`。修改：`Models/MbtiModels.cs`、`Services/Mbti/MbtiBootstrapService.cs`、`Controllers/MbtiApiController.cs`、`Services/Mbti/MbtiService.cs`、`Services/Mbti/MbtiService.Prefetch.cs`、`Services/Mbti/MbtiService.Profile.cs`、`Services/Mbti/MbtiAdminService.cs`、`Views/Mbti/Index.cshtml`、`Views/Mbti/Test.cshtml`、`Views/Mbti/Report.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`、`wwwroot/js/mbti.js`、`wwwroot/js/mbti-test.js`、`wwwroot/css/mbti.css`、`wwwroot/css/mbti-test.css`、`wwwroot/css/mbti-admin.css`、`wwwroot/js/mbti-admin.js`、`wwwroot/css/mbti-report.css`。文档：`docs/releases/V1.0.6.md`、本节。测试脚本：`scripts/qa_context_api.py`、`scripts/qa_context_export_test.py`、`scripts/qa_context_live_test.py`、`scripts/_context_report_seed.py`、`scripts/ego/qa-context-ui.mjs`、`qa-context-test.mjs`、`qa-context-over.mjs`、`qa-context-mobile.mjs`、`qa-context-report.mjs`、`qa-main-context.mjs`；截图 `scripts/ego-shots/qa-ctx-*`、`qa-main-5088-context-*.png`、`qa-main-5088-privacy-v11.png`。
+
+> 发布说明见 [`releases/V1.0.6.md`](releases/V1.0.6.md)。

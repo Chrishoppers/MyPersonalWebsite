@@ -2614,6 +2614,9 @@
         var userDeletedBanner = isUserDeleted
             ? '<div class="mbta-void-banner mbta-user-deleted-banner" role="status"><i class="bi bi-person-dash" aria-hidden="true"></i><div><strong>用户已删除全部测评数据</strong><span>该用户于 ' + esc(fmtFull(s.userDeletedAt)) + ' 在「我的星图」删除了自己的测评数据：用户端已不可恢复、不再显示，头衔也已从光谱移除；但管理员审计仍保留本场记录、逐题答案、AI 日志与头衔记录，且<b>本周已用次数未重置</b>。</span></div></div>'
             : '';
+        var contextBanner = s.userContextText
+            ? '<div class="mbta-void-banner mbta-context-banner" role="status"><i class="bi bi-person-vcard" aria-hidden="true"></i><div><strong>AI 前情探索 · 仅管理员可见</strong><span>' + esc(s.userContextText) + '　<span class="mbta-context-note-tip">仅用于让 AI 出题与解读贴合 ta 当前的生活处境，不参与评分，也不出现在公开光谱中。</span></span></div></div>'
+            : '';
 
         var hero = '<section class="mbta-detail-hero" aria-label="记录概览">' +
             '<div class="mbta-detail-hero-glow" aria-hidden="true"></div>' +
@@ -2656,7 +2659,7 @@
 
         return header +
             '<div class="mbta-drawer-scroll" id="mbtaDrawerScroll">' +
-            voidBanner + termBanner + userDeletedBanner + hero + nav + sectionsHtml +
+            voidBanner + termBanner + userDeletedBanner + contextBanner + hero + nav + sectionsHtml +
             '<div class="mbta-drawer-end"><span class="mbta-drawer-end-line" aria-hidden="true"></span><span>EIDOLON · RECORD END</span><span class="mbta-drawer-end-line" aria-hidden="true"></span></div>' +
             '</div>';
     }

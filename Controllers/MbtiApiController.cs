@@ -33,6 +33,7 @@ namespace MyPersonalWebsite.Controllers
             public string? Mode { get; set; }
             public int? TargetMinutes { get; set; }
             public bool Consent { get; set; }
+            public MbtiUserContext? UserContext { get; set; }
         }
 
         [HttpPost("sessions")]
@@ -41,7 +42,7 @@ namespace MyPersonalWebsite.Controllers
             if (!UserId.HasValue) return Ok(LoginRequired());
             if (body == null) return Ok(new { success = false, code = "invalid_request", message = "请求内容为空" });
             var ua = Request.Headers.UserAgent.ToString();
-            var result = await _mbti.StartSessionAsync(UserId.Value, Username, IsAdmin, body.Mode, body.TargetMinutes, body.Consent, ua);
+            var result = await _mbti.StartSessionAsync(UserId.Value, Username, IsAdmin, body.Mode, body.TargetMinutes, body.Consent, ua, body.UserContext);
             return Ok(result);
         }
 

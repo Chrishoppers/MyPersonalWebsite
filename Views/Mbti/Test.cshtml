@@ -37,7 +37,7 @@
                 <span class="test-save" id="testSaveState"><i></i> 每答一题，自动保存</span>
             </div>
             <div class="test-top__right">
-                <div class="test-timer" id="testTimer" title="本次作答计时">
+                <div class="test-timer" id="testTimer" title="参考用时与已作答时间；到点仍可继续">
                     <span class="test-timer__label" id="testTimerLabel">已专注</span>
                     <span class="test-timer__clock" id="testTimerClock">00:00</span>
                 </div>
@@ -100,7 +100,7 @@
                 <button type="button" class="test-finish-btn" id="testEarlyFinish" hidden>提前生成报告 <span>→</span></button>
             </div>
             <p class="test-integrity-note" role="note"><span>AI 行为风控</span> 若在极短时间内出现连续强烈的选项反差，或与历史有效作答相比出现异常反转，AI 有权立即终止测评并扣除本次次数（AI 版同时消耗星钥），不生成报告。管理员账号除外。</p>
-            <p class="test-integrity-note" role="note"><span>单次时限</span> 每次测评从开始起限时 1 小时；超过 1 小时仍未完成，系统会自动撤回本次测评，并释放占用的本周次数与 AI 星钥，可重新开始。</p>
+            <p class="test-integrity-note" role="note"><span>参考时间</span> 页面的分钟数只是参考用时，用来匹配题量与深度——不必耗满，到点也不会自动交卷，按你的节奏作答即可。系统另设 1 小时安全上限：从开始起超过 1 小时仍未完成，会自动撤回本次测评，并释放占用的本周次数与 AI 星钥，可重新开始。</p>
         </main>
 
         <div class="test-footnote" aria-hidden="true">

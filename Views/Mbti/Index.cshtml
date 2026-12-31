@@ -1,4 +1,5 @@
 @using MyPersonalWebsite.Models
+@using MyPersonalWebsite.Services.Mbti
 @{
     ViewData["Title"] = "心象 EIDOLON · 人格星图";
     var loggedIn = ViewBag.LoggedIn == true;
@@ -43,7 +44,7 @@
                 <div class="e-eyebrow e-reveal"><span class="e-pulse"></span> EIDOLON · 心象人格星图 <span class="e-eyebrow__tag">2026 全新启幕</span></div>
                 <h1 class="eidolon-hero__title e-reveal" style="--d:.08s;">你并非一种类型，<br /><em>而是一片星云。</em></h1>
                 <p class="eidolon-hero__lead e-reveal" style="--d:.16s;">
-                    超越四个字母的自我探索。让 AI 智能体陪你穿过 <strong>MBTI · 大五 · DISC · 九型 · 霍兰德 · 依恋风格</strong> 六重镜像，在 30–50 分钟的长程探索里，收下一张只属于你的深度人格星图，与一枚会被所有人看见的专属头衔。
+                    超越四个字母的自我探索。让 AI 智能体陪你穿过 <strong>MBTI · 大五 · DISC · 九型 · 霍兰德 · 依恋风格</strong> 六重镜像，在参考用时约 30–50 分钟的探索里，收下一张只属于你的深度人格星图，与一枚会被所有人看见的专属头衔。
                 </p>
                 <div class="eidolon-hero__actions e-reveal" style="--d:.24s;">
                     <button type="button" class="e-btn e-btn--gold e-btn--lg" id="heroStartBtn">
@@ -125,7 +126,7 @@
                         <li><i>✦</i> 专属头衔，可与所有人分享</li>
                     </ul>
                     <div class="e-mode-card__meta">
-                        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> 约 5–8 分钟</span>
+                        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> 参考 5–8 分钟</span>
                     <span>44 题</span>
                         <span>基础测评</span>
                     </div>
@@ -149,7 +150,7 @@
                         <li><i>✦</i> 最长篇的专属画像与成长航线</li>
                     </ul>
                     <div class="e-mode-card__meta">
-                        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> 约 12–18 分钟</span>
+                        <span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2" stroke-linecap="round"/></svg> 参考 12–18 分钟</span>
                     <span>88 题</span>
                         <span>推荐</span>
                     </div>
@@ -165,14 +166,14 @@
                         <span class="e-mode-card__tag">AI 共创 · SUPER AGENT</span>
                     </div>
                     <h3 class="e-mode-card__title">AI 智能体<span>超维共创</span></h3>
-                    <p class="e-mode-card__desc">AI 根据你的每一次选择实时出题，在边界处追问；你阅读时后台已预载后续 2–3 题。在 30 / 40 / 50 分钟里把六重镜像一并测绘：不止 MBTI，更是一整片人格光谱。</p>
+                    <p class="e-mode-card__desc">AI 根据你的每一次选择实时出题，在边界处追问；你阅读时后台已预载后续 2–3 题。在参考用时约 30 / 40 / 50 分钟里把六重镜像一并测绘：不止 MBTI，更是一整片人格光谱。</p>
                     <ul class="e-mode-card__list">
                         <li><i>✦</i> AI 自适应出题 + 边界追加问题</li>
                         <li><i>✦</i> MBTI · 大五 · DISC · 九型 · 霍兰德 · 依恋</li>
                         <li><i>✦</i> 五维画像、AI 综合研判与全维头衔</li>
                     </ul>
                     <div class="e-mode-card__meta">
-                        <span>30 / 40 / 50 分钟</span>
+                        <span>参考 30 / 40 / 50 分钟</span>
                         <span>约 44–76 题 · 预载 3 题</span>
                         <span class="e-mode-card__lock" data-ai-lock><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3" stroke-linecap="round"/></svg> 完成基础版后解锁</span>
                     </div>
@@ -390,7 +391,7 @@
             <div class="e-faq-list">
                 <details class="e-faq e-reveal" open>
                     <summary><span>01</span> 标准版、完整版和 AI 智能体版有什么不同？<i>+</i></summary>
-                <div class="e-faq__answer"><p>标准版是 40 道主轴题 + 4 道注意力校验，适合快速定位四维偏好；完整版为 80 道主轴题 + 8 道注意力校验，并展示更细的 16 个面向坐标；AI 智能体版由 AI 按你的选择实时出题，在 30 / 40 / 50 分钟内把 MBTI 与另外五套体系一并测绘；作答时后台会自动预加载后续 2–3 道题，减少等待。AI 版需先完成一次标准版或完整版解锁。</p></div>
+                <div class="e-faq__answer"><p>标准版是 40 道主轴题 + 4 道注意力校验，适合快速定位四维偏好；完整版为 80 道主轴题 + 8 道注意力校验，并展示更细的 16 个面向坐标；AI 智能体版由 AI 按你的选择实时出题，在参考用时约 30 / 40 / 50 分钟里把 MBTI 与另外五套体系一并测绘；时间仅为参考、不必耗满，可提前生成报告；作答时后台会自动预加载后续 2–3 道题，减少等待。AI 版需先完成一次标准版或完整版解锁。</p></div>
                 </details>
                 <details class="e-faq e-reveal">
                     <summary><span>02</span> 每周只能测一次吗？AI 版会占用次数吗？<i>+</i></summary>
@@ -441,14 +442,82 @@
         <h3 id="startModalTitle">开启标准版 · 星轨速测</h3>
         <p class="e-modal__desc" id="startModalDesc"></p>
 
-        <div class="e-duration-wrap" id="startDurationWrap" hidden>
-            <div class="e-duration-label">选择大致答题时间 <span>AI 会据此安排题量与深度</span></div>
-            <div class="e-duration-opts" role="group" aria-label="答题时长">
-                    <button type="button" class="e-duration-opt" data-minutes="30"><strong>30</strong><span>min</span><em>光年速写 · 约 44 题</em></button>
-                    <button type="button" class="e-duration-opt is-active" data-minutes="40"><strong>40</strong><span>min</span><em>星轨漫游 · 约 60 题</em></button>
-                    <button type="button" class="e-duration-opt" data-minutes="50"><strong>50</strong><span>min</span><em>深空测绘 · 约 76 题</em></button>
+        <div class="e-context-step" id="startContextStep" hidden>
+            <div class="e-truth-note" role="note">
+                <span class="e-truth-note__star" aria-hidden="true">✦</span>
+                <div>
+                    <strong>请一定按你的真实情况填写。</strong>
+                    <p>前情只用来让 AI 出题、举例与解读更贴合你此刻的生活，<b>不参与任何计分，也不会出现在公开光谱</b>。若真实情况不符合某些选项，请选「暂不愿透露」或「其他」，不要为了看起来更好而虚构——只有如实填写，结果才会准确，题目才不会让你无从下笔。</p>
+                </div>
             </div>
-            <p class="e-duration-note">时间为大致引导；你阅读题目时后台会预加载后续 2–3 题，减少等待。可答完核心题后提前生成报告，AI 可能追加 1–2 道边界追问。</p>
+
+            <div class="e-context-groups">
+                <fieldset class="e-context-group" data-context-group="lifeStage">
+                    <legend><span>01</span> 你当前的身份与阶段</legend>
+                    <div class="e-context-opts" role="radiogroup" aria-label="你当前的身份与阶段">
+                        @foreach (var o in MbtiUserContext.LifeStages)
+                        {
+                            <button type="button" class="e-context-opt" role="radio" aria-checked="false" data-context-value="@o.Code"><strong>@o.Label</strong><span>@o.Hint</span></button>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset class="e-context-group" data-context-group="workExperience">
+                    <legend><span>02</span> 你的工作 / 实习经历</legend>
+                    <div class="e-context-opts" role="radiogroup" aria-label="你的工作或实习经历">
+                        @foreach (var o in MbtiUserContext.WorkExperiences)
+                        {
+                            <button type="button" class="e-context-opt" role="radio" aria-checked="false" data-context-value="@o.Code"><strong>@o.Label</strong><span>@o.Hint</span></button>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset class="e-context-group" data-context-group="relationship">
+                    <legend><span>03</span> 你目前的感情与婚恋状况</legend>
+                    <div class="e-context-opts" role="radiogroup" aria-label="你目前的感情与婚恋状况">
+                        @foreach (var o in MbtiUserContext.Relationships)
+                        {
+                            <button type="button" class="e-context-opt" role="radio" aria-checked="false" data-context-value="@o.Code"><strong>@o.Label</strong><span>@o.Hint</span></button>
+                        }
+                    </div>
+                </fieldset>
+                <fieldset class="e-context-group" data-context-group="focus">
+                    <legend><span>04</span> 此刻的你最关注什么</legend>
+                    <div class="e-context-opts" role="radiogroup" aria-label="此刻最关注的生活场域">
+                        @foreach (var o in MbtiUserContext.Foci)
+                        {
+                            <button type="button" class="e-context-opt" role="radio" aria-checked="false" data-context-value="@o.Code"><strong>@o.Label</strong><span>@o.Hint</span></button>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="e-context-note-wrap">
+                <label for="contextNote">还有什么希望 AI 知道的当下处境？<span>选填 · 最多 160 字</span></label>
+                <textarea id="contextNote" maxlength="160" rows="2" placeholder="例如：我是一名大二学生，最近在准备考试，和室友相处较多。（请勿填写身份证号、手机号等敏感信息）"></textarea>
+                <div class="e-context-count"><span id="contextNoteCount">0</span> / 160</div>
+            </div>
+
+            <label class="e-consent e-context-truth" for="contextTruth">
+                <input type="checkbox" id="contextTruth" />
+                <span class="e-consent__box" aria-hidden="true"></span>
+                <span class="e-consent__text"><b>我确认：以上信息来自我的真实情况。</b> 我理解前情只用于适配题目与解读、不参与评分；若填写不实，结果可能偏离真实的我。</span>
+            </label>
+            <div class="e-modal__error" id="startContextError" role="alert"></div>
+        </div>
+
+        <div class="e-modal__actions e-context-actions" id="startContextActions" hidden>
+            <button type="button" class="e-btn e-btn--ghost" data-close-modal>先不开始</button>
+            <button type="button" class="e-btn e-btn--gold" id="contextNext" disabled>下一步 · 选择时间与确认 <span>→</span></button>
+        </div>
+
+        <div class="e-confirm-step" id="startConfirmStep">
+        <div class="e-duration-wrap" id="startDurationWrap" hidden>
+            <div class="e-duration-label">选择参考答题时间 <span>仅作参考 · 按你的节奏作答，无需耗满</span></div>
+            <div class="e-duration-opts" role="group" aria-label="答题时长">
+                    <button type="button" class="e-duration-opt" data-minutes="30"><strong>30</strong><span>min · 参考</span><em>光年速写 · 约 44 题</em></button>
+                    <button type="button" class="e-duration-opt is-active" data-minutes="40"><strong>40</strong><span>min · 参考</span><em>星轨漫游 · 约 60 题</em></button>
+                    <button type="button" class="e-duration-opt" data-minutes="50"><strong>50</strong><span>min · 参考</span><em>深空测绘 · 约 76 题</em></button>
+            </div>
+            <p class="e-duration-note">这里的分钟数是<b>参考时间</b>，用来匹配题量与深度，不是必须耗满的考场限时：你阅读题目时后台会预加载后续 2–3 题，减少等待；答完核心题可提前生成报告（AI 可能追加 1–2 道边界追问）。真正会在 1 小时仍未完成时触发自动撤回。</p>
         </div>
 
         <div class="e-modal__summary" id="startSummary"></div>
@@ -464,14 +533,16 @@
         <label class="e-consent" for="startConsent">
             <input type="checkbox" id="startConsent" />
             <span class="e-consent__box" aria-hidden="true"></span>
-            <span class="e-consent__text">我已阅读并同意 <a href="/Mbti/Privacy" target="_blank" rel="noopener">《隐私声明》</a> 与 <a href="/Mbti/Disclaimer" target="_blank" rel="noopener">《免责声明》</a>，理解本测评仅用于自我探索、不构成任何诊断或高风险决策依据，并同意为生成报告处理我的作答与用时数据；我已知晓 AI 行为风控与 1 小时超时撤回规则，理解异常作答可能被立即终止并扣除次数。</span>
+            <span class="e-consent__text">我已阅读并同意 <a href="/Mbti/Privacy" target="_blank" rel="noopener">《隐私声明》</a> 与 <a href="/Mbti/Disclaimer" target="_blank" rel="noopener">《免责声明》</a>，理解本测评仅用于自我探索、不构成任何诊断或高风险决策依据，并同意为生成报告处理我的作答、用时数据及（AI 版的）前情探索信息；我已知晓 AI 行为风控与 1 小时超时撤回规则，理解异常作答可能被立即终止并扣除次数。</span>
         </label>
         <div class="e-modal__error" id="startError" role="alert"></div>
         <div class="e-modal__actions">
+            <button type="button" class="e-btn e-btn--ghost e-context-back" id="startBackToContext" hidden>← 返回前情</button>
             <button type="button" class="e-btn e-btn--ghost" data-close-modal>再想想</button>
             <button type="button" class="e-btn e-btn--gold" id="startConfirm" disabled>同意并开启星图 <span>→</span></button>
         </div>
-        <div class="e-modal__fineprint">✦ 单次测评限时 1 小时，超时自动撤回并释放占用的次数 / AI 星钥；开始时记录同意版本与时间，可随时在「我的星图」导出或删除全部测评数据。</div>
+        <div class="e-modal__fineprint">✦ 分钟数为参考用时，不必耗满；系统另设 1 小时安全上限，超时自动撤回并释放占用的次数 / AI 星钥；开始时记录同意版本与时间，可随时在「我的星图」导出或删除全部测评数据。</div>
+        </div>
     </div>
 </div>
 

@@ -225,7 +225,11 @@
         var root = $('#eidolonLanding');
         if (!root) return;
         var modal = $('#startModal');
-        var state = { overview: null, mode: 'standard', minutes: 40, starting: false, lastFocus: null };
+        var state = {
+            overview: null, mode: 'standard', minutes: 40, starting: false, lastFocus: null,
+            step: 'confirm',
+            context: { lifeStage: '', workExperience: '', relationship: '', focus: '', note: '', truthConfirmed: false }
+        };
 
         // ----- starfield + reveal -----
         $$('.e-stars', root).forEach(initStars);
@@ -386,6 +390,76 @@
         }
 
         // ----- modal -----
+        var CONTEXT_GROUPS = ['lifeStage', 'workExperience', 'relationship', 'focus'];
+
+        function contextLabel(group) {
+            var btn = $('.e-context-group[data-context-group="' + group + '"] .e-context-opt.is-selected strong');
+            return btn ? btn.textContent.trim() : '';
+        }
+
+        function contextSummaryText() {
+            return CONTEXT_GROUPS.map(contextLabel).filter(Boolean).join(' · ');
+        }
+
+        function contextComplete() {
+            return CONTEXT_GROUPS.every(function (k) { return !!state.context[k]; }) && !!state.context.truthConfirmed;
+        }
+
+        function updateContextNext() {
+            var btn = $('#contextNext');
+            if (btn) btn.disabled = !contextComplete();
+        }
+
+        function syncContextUI() {
+            $$('.e-context-group', modal).forEach(function (group) {
+                var key = group.getAttribute('data-context-group');
+                $$('.e-context-opt', group).forEach(function (btn) {
+                    var on = btn.getAttribute('data-context-value') === state.context[key];
+                    btn.classList.toggle('is-selected', on);
+                    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+                });
+            });
+            var truth = $('#contextTruth');
+            if (truth) truth.checked = !!state.context.truthConfirmed;
+            var note = $('#contextNote');
+            if (note) note.value = state.context.note || '';
+            var count = $('#contextNoteCount');
+            if (count) count.textContent = String((state.context.note || '').length);
+            updateContextNext();
+        }
+
+        function resetModalScroll() {
+            var panel = modal ? $('.e-modal__panel', modal) : null;
+            if (panel) panel.scrollTop = 0;
+        }
+
+        function setModalStep(step) {
+            state.step = step;
+            var isContext = state.mode === 'ai' && step === 'context';
+            var contextStep = $('#startContextStep');
+            var confirmStep = $('#startConfirmStep');
+            var contextActions = $('#startContextActions');
+            var back = $('#startBackToContext');
+            if (contextStep) contextStep.hidden = !isContext;
+            if (confirmStep) confirmStep.hidden = isContext;
+            if (contextActions) contextActions.hidden = !isContext;
+            if (back) back.hidden = !(state.mode === 'ai' && !isContext);
+            var title = $('#startModalTitle');
+            var eyebrow = $('#startModalEyebrow');
+            var desc = $('#startModalDesc');
+            if (isContext) {
+                if (eyebrow) eyebrow.textContent = 'BEFORE WE BEGIN · 前情探索';
+                if (title) title.textContent = '先让星图认识此刻的你';
+                if (desc) desc.textContent = 'AI 智能体版会顺着你的回答实时出题。开始前，请先告诉我们你当前真实的生活处境——它只用来调整题目情境与解读视角，不参与评分。';
+                var ctxErr = $('#startContextError');
+                if (ctxErr) ctxErr.textContent = '';
+                syncContextUI();
+            } else {
+                updateModalSummary();
+            }
+            resetModalScroll();
+        }
+
         function updateModalSummary() {
             var ov = state.overview || {};
             var settings = ov.settings || {};
@@ -408,12 +482,14 @@
                 var minutesLabel = meta ? meta.label : (state.minutes + ' 分钟');
                 var questions = meta ? meta.questions : '';
                 var fallbackQuestions = state.minutes === 30 ? 44 : (state.minutes === 50 ? 76 : 60);
-        summary = '<b>AI 智能体 · ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || fallbackQuestions) + ' 题 · 含 4 道注意力校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
+        summary = '<b>AI 智能体 · 参考用时约 ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || fallbackQuestions) + ' 题 · 含 4 道注意力校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
                     '<br>输出报告：MBTI 四维 + 大五交叉映射 + DISC + 九型倾向 + 霍兰德兴趣 + 依恋风格。' +
                     '<br>' + (unlimited ? '<span class="hl">管理员 · 不占用基础次数，也无需星钥。</span>' : (ov.unlock && ov.unlock.expiresAt ? '<span class="hl">本次使用 1 枚 AI 星钥（有效期至 ' + esc(fmtDate(ov.unlock.expiresAt)) + '），正常完成不占用每周基础次数；若被 AI 风控异常终止，仍会扣除本次次数。</span>' : '<span class="hl">本次使用 1 枚 AI 星钥，正常完成不占用每周基础次数。</span>'));
+                var ctxText = contextSummaryText();
+                if (ctxText) summary += '<br><span class="hl">前情：' + esc(ctxText) + '</span> · <button type="button" class="e-context-edit" data-context-edit>修改前情</button>';
             } else {
                 var isFull = state.mode === 'full';
-            summary = '<b>' + esc(info.label) + '</b> · ' + (isFull ? '88' : '44') + ' 题（' + (isFull ? '80' : '40') + ' 道主轴题 + ' + (isFull ? '8' : '4') + ' 道注意力校验）· 约 ' + (isFull ? '12–18' : '5–8') + ' 分钟。' +
+            summary = '<b>' + esc(info.label) + '</b> · ' + (isFull ? '88' : '44') + ' 题（' + (isFull ? '80' : '40') + ' 道主轴题 + ' + (isFull ? '8' : '4') + ' 道注意力校验）· 参考用时约 ' + (isFull ? '12–18' : '5–8') + ' 分钟。' +
                     '<br>完成后点亮 1 枚专属头衔，并获得 1 枚 AI 星钥（有效期 ' + esc(settings.aiUnlockDays == null ? 7 : settings.aiUnlockDays) + ' 天）。' +
                     '<br>' + (unlimited ? '<span class="hl">管理员 · 不占用每周次数。</span>' : '<span class="hl">本次将使用 1 次本周基础机会（剩余 ' + esc(quota.remaining == null ? 0 : quota.remaining) + ' 次）。</span>');
             }
@@ -421,6 +497,8 @@
             if (sumEl) sumEl.innerHTML = summary;
             var err = $('#startError');
             if (err) err.textContent = '';
+            var ctxErr = $('#startContextError');
+            if (ctxErr) ctxErr.textContent = '';
             var consent = $('#startConsent');
             var confirmBtn = $('#startConfirm');
             if (confirmBtn) confirmBtn.disabled = !(consent && consent.checked);
@@ -430,15 +508,20 @@
             state.mode = mode;
             state.minutes = 40;
             state.lastFocus = document.activeElement;
+            state.context.truthConfirmed = false;
             $$('.e-duration-opt').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-minutes')) === 40); });
             var consent = $('#startConsent');
             if (consent) consent.checked = false;
             updateModalSummary();
+            setModalStep(mode === 'ai' ? 'context' : 'confirm');
             if (modal) {
                 modal.classList.add('is-open');
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
-                setTimeout(function () { if (consent) { try { consent.focus({ preventScroll: true }); } catch (e) { } } }, 240);
+                setTimeout(function () {
+                    var target = mode === 'ai' ? $('.e-context-opt', modal) : consent;
+                    if (target) { try { target.focus({ preventScroll: true }); } catch (e) { } }
+                }, 240);
             }
         }
 
@@ -492,12 +575,28 @@
             if (!consent || !consent.checked) { return; }
             var confirmBtn = $('#startConfirm');
             var errEl = $('#startError');
+            if (state.mode === 'ai' && !contextComplete()) {
+                setModalStep('context');
+                var ce = $('#startContextError');
+                if (ce) ce.textContent = state.context.truthConfirmed ? '请补全前情探索中的每一项，再继续。' : '请先补全前情，并勾选「以上信息来自真实情况」，再继续。';
+                return;
+            }
             state.starting = true;
             if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = '正在展开星图…'; }
             if (errEl) errEl.textContent = '';
             try {
                 var payload = { mode: state.mode, consent: true };
-                if (state.mode === 'ai') payload.targetMinutes = state.minutes;
+                if (state.mode === 'ai') {
+                    payload.targetMinutes = state.minutes;
+                    payload.userContext = {
+                        lifeStage: state.context.lifeStage,
+                        workExperience: state.context.workExperience,
+                        relationship: state.context.relationship,
+                        focus: state.context.focus,
+                        note: (state.context.note || '').slice(0, 160),
+                        truthConfirmed: !!state.context.truthConfirmed
+                    };
+                }
                 var res = await api('/api/mbti/sessions', { method: 'POST', body: JSON.stringify(payload) });
                 if (res.success) {
                     if (res.resumed) toast(res.message || '继续你未完成的探索', 'success');
@@ -506,6 +605,14 @@
                 }
                 if (res.code === 'login_required') { location.href = '/Auth/Login?returnUrl=' + encodeURIComponent('/Mbti'); return; }
                 var msg = res.message || '暂时无法开始，请稍后重试';
+                if (res.code === 'context_required') {
+                    setModalStep('context');
+                    var contextErr = $('#startContextError');
+                    if (contextErr) contextErr.textContent = msg;
+                    toast(msg, 'info');
+                    await loadOverview();
+                    return;
+                }
                 if (errEl) errEl.textContent = msg;
                 toast(msg, 'error');
                 await loadOverview();
@@ -562,12 +669,68 @@
                     updateModalSummary();
                 });
             });
+            $$('.e-context-opt', modal).forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var group = btn.closest('.e-context-group');
+                    var key = group ? group.getAttribute('data-context-group') : '';
+                    if (!key || !Object.prototype.hasOwnProperty.call(state.context, key)) return;
+                    state.context[key] = btn.getAttribute('data-context-value') || '';
+                    syncContextUI();
+                });
+            });
+            var contextTruth = $('#contextTruth');
+            if (contextTruth) contextTruth.addEventListener('change', function () {
+                state.context.truthConfirmed = !!contextTruth.checked;
+                var ce = $('#startContextError');
+                if (ce) ce.textContent = '';
+                updateContextNext();
+            });
+            var contextNote = $('#contextNote');
+            if (contextNote) contextNote.addEventListener('input', function () {
+                state.context.note = contextNote.value.slice(0, 160);
+                var count = $('#contextNoteCount');
+                if (count) count.textContent = String(state.context.note.length);
+            });
+            var contextNext = $('#contextNext');
+            if (contextNext) contextNext.addEventListener('click', function () {
+                if (!contextComplete()) {
+                    var ce = $('#startContextError');
+                    if (ce) ce.textContent = '请完成以上四项前情，并勾选「以上信息来自真实情况」。';
+                    return;
+                }
+                setModalStep('confirm');
+                var sc = $('#startConsent');
+                if (sc) { try { sc.focus({ preventScroll: true }); } catch (e) { } }
+            });
+            var backToContext = $('#startBackToContext');
+            if (backToContext) backToContext.addEventListener('click', function () { setModalStep('context'); });
+            modal.addEventListener('click', function (e) {
+                var edit = e.target.closest ? e.target.closest('[data-context-edit]') : null;
+                if (edit) { e.preventDefault(); setModalStep('context'); }
+            });
             var consent = $('#startConsent');
             if (consent) consent.addEventListener('change', function () { var c = $('#startConfirm'); if (c) c.disabled = !consent.checked; });
             var confirmBtn = $('#startConfirm');
             if (confirmBtn) confirmBtn.addEventListener('click', submitStart);
             modal.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') { e.preventDefault(); closeStartModal(); return; }
+                var radio = e.target.closest ? e.target.closest('.e-context-opt') : null;
+                if (radio && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(e.key) >= 0) {
+                    var group = radio.closest('.e-context-group');
+                    var radios = group ? $$('.e-context-opt', group) : [];
+                    if (radios.length) {
+                        e.preventDefault();
+                        var idx = radios.indexOf(radio);
+                        var nextIdx = idx;
+                        if (e.key === 'Home') nextIdx = 0;
+                        else if (e.key === 'End') nextIdx = radios.length - 1;
+                        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + radios.length) % radios.length;
+                        else nextIdx = (idx + 1) % radios.length;
+                        radios[nextIdx].click();
+                        radios[nextIdx].focus();
+                    }
+                    return;
+                }
                 if (e.key === 'Tab') {
                     var focusables = $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', modal).filter(function (el) { return el.offsetParent !== null; });
                     if (!focusables.length) return;

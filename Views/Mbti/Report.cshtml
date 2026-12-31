@@ -71,6 +71,10 @@
             <div class="report-hero__copy">
                 <div class="e-eyebrow"><span class="e-pulse"></span> EIDOLON PERSONALITY ATLAS · @r.ModeLabel</div>
                 <div class="report-owner">@s.Username 的专属星图 <span>·</span> @r.GeneratedAt 落笔</div>
+                @if (!string.IsNullOrWhiteSpace(r.UserContextSummary))
+                {
+                    <div class="report-context-note">✦ 本次解读已参考你的生活前情：@r.UserContextSummary</div>
+                }
                 <h1 class="report-title">@mbti.Title</h1>
                 <div class="report-type-row">
                     <span class="report-code">@mbti.Type</span>

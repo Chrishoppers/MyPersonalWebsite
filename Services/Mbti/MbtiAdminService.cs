@@ -445,6 +445,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 terminationCode = s.TerminationCode,
                 terminationTitle = s.TerminationTitle,
                 terminationReason = s.TerminationReason,
+                userContextSummary = MbtiUserContext.FromJson(s.UserContextJson)?.ToSummary(),
                 adminNote = s.AdminNote,
                 hasReport = !string.IsNullOrEmpty(s.ResultJson)
             }).ToList();
@@ -539,6 +540,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     terminationTitle = s.TerminationTitle,
                     terminationReason = s.TerminationReason,
                     terminationEvidence = string.IsNullOrWhiteSpace(s.TerminationEvidenceJson) ? null : MbtiJson.Deserialize<MbtiIntegrityEvidence>(s.TerminationEvidenceJson),
+                    userContextText = MbtiUserContext.FromJson(s.UserContextJson)?.ToAdminText(),
+                    userContextSummary = MbtiUserContext.FromJson(s.UserContextJson)?.ToSummary(),
                     generatedAt = MbtiClock.ToIsoChina(s.GeneratedAtUtc),
                     mbtiType = s.MbtiType,
                     title = s.Title,
@@ -916,7 +919,7 @@ namespace MyPersonalWebsite.Services.Mbti
             var sessions = await _db.MbtiSessions.AsNoTracking().OrderByDescending(s => s.StartedAtUtc).ToListAsync();
             var users = (await GetKnownUsersAsync(sessions)).ToDictionary(u => u.Id, u => u.Username);
             var sb = new StringBuilder();
-            sb.AppendLine("记录ID,用户ID,用户名,版本,状态,是否撤回,MBTI,头衔,稀有度,可信度分,可信度等级,开始时间(北京时间),完成时间(北京时间),AI引擎,模型,输入Tokens,输出Tokens,总Tokens,估算成本(元),AI调用次数,累计AI耗时ms,管理员备注,终止时间(北京时间),终止代码,终止判定,终止原因,是否扣除本周次数,是否消耗AI星钥,用户已删除");
+            sb.AppendLine("记录ID,用户ID,用户名,版本,状态,是否撤回,MBTI,头衔,稀有度,可信度分,可信度等级,开始时间(北京时间),完成时间(北京时间),AI引擎,模型,输入Tokens,输出Tokens,总Tokens,估算成本(元),AI调用次数,累计AI耗时ms,管理员备注,终止时间(北京时间),终止代码,终止判定,终止原因,是否扣除本周次数,是否消耗AI星钥,用户已删除,AI前情");
             foreach (var s in sessions)
             {
                 var status = s.IsVoided ? "已撤回" : (s.Status == "completed" ? "已完成" : (s.Status == "terminated" ? "AI风控终止" : "进行中"));
@@ -928,7 +931,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     Csv(s.Engine), Csv(s.ModelName), s.PromptTokens.ToString(), s.CompletionTokens.ToString(), (s.PromptTokens + s.CompletionTokens).ToString(),
                     s.EstimatedCost.ToString("F6", CultureInfo.InvariantCulture), s.AiCalls.ToString(), s.AiLatencyMs.ToString(), Csv(s.AdminNote),
                     Csv(MbtiClock.FormatChina(s.TerminatedAtUtc, "yyyy-MM-dd HH:mm:ss")), Csv(s.TerminationCode), Csv(s.TerminationTitle), Csv(s.TerminationReason),
-                    s.CountsTowardQuota ? "是" : "否", s.Mode == MbtiCatalog.ModeAi ? "是" : "否", s.UserDeletedAtUtc != null ? "是" : "否"
+                    s.CountsTowardQuota ? "是" : "否", s.Mode == MbtiCatalog.ModeAi ? "是" : "否", s.UserDeletedAtUtc != null ? "是" : "否",
+                    Csv(MbtiUserContext.FromJson(s.UserContextJson)?.ToAdminText() ?? "")
                 };
                 sb.AppendLine(string.Join(",", row));
             }
@@ -984,11 +988,12 @@ namespace MyPersonalWebsite.Services.Mbti
             var filteredSessions = string.IsNullOrWhiteSpace(publicId) ? sessions : sessions.Where(s => s.PublicId == publicId).ToList();
             var ids = filteredSessions.Select(s => s.Id).ToList();
             var idToPublic = filteredSessions.ToDictionary(s => s.Id, s => s.PublicId);
+            var idToSession = filteredSessions.ToDictionary(s => s.Id, s => s);
             var answers = await _db.MbtiAnswers.AsNoTracking().Where(a => ids.Contains(a.SessionId)).OrderBy(a => a.SessionId).ThenBy(a => a.Sequence).ToListAsync();
             var users = (await GetKnownUsersAsync(sessions)).ToDictionary(u => u.Id, u => u.Username);
 
             var sb = new StringBuilder();
-            sb.AppendLine("记录ID,用户ID,用户名,题序,系统,维度/目标,面向,题型,题干,所选选项,分值,方向,服务端用时ms,客户端用时ms,质量权重,是否异常,异常原因,是否效度题,是否追问,作答时间(北京时间)");
+            sb.AppendLine("记录ID,用户ID,用户名,题序,系统,维度/目标,面向,题型,题干,所选选项,分值,方向,服务端用时ms,客户端用时ms,质量权重,是否异常,异常原因,是否效度题,是否追问,作答时间(北京时间),AI前情");
             foreach (var a in answers)
             {
                 var pub = idToPublic.GetValueOrDefault(a.SessionId, "");
@@ -997,7 +1002,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     Csv(pub), a.UserId.ToString(), Csv(users.GetValueOrDefault(a.UserId, "")), a.Sequence.ToString(), Csv(a.System), Csv(a.Axis), Csv(a.Facet),
                     Csv(a.QuestionType), Csv(a.Prompt), Csv(a.OptionText), a.Value.ToString(), a.Direction.ToString(), a.ResponseMs.ToString(), a.ClientMs.ToString(),
                     a.Weight.ToString("0.###", CultureInfo.InvariantCulture), a.Flagged ? "是" : "否", Csv(a.FlagReason), a.IsAttention ? "是" : "否", a.IsFollowUp ? "是" : "否",
-                    Csv(MbtiClock.FormatChina(a.CreatedAtUtc, "yyyy-MM-dd HH:mm:ss"))
+                    Csv(MbtiClock.FormatChina(a.CreatedAtUtc, "yyyy-MM-dd HH:mm:ss")),
+                    Csv(idToSession.TryGetValue(a.SessionId, out var session) ? (MbtiUserContext.FromJson(session.UserContextJson)?.ToAdminText() ?? "") : "")
                 };
                 sb.AppendLine(string.Join(",", row));
             }

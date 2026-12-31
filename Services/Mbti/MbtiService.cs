@@ -198,7 +198,7 @@ namespace MyPersonalWebsite.Services.Mbti
         // 开始 / 继续测评
         // ============================================================
 
-        public async Task<object> StartSessionAsync(int userId, string username, bool isAdmin, string? modeRaw, int? targetMinutes, bool consent, string? userAgent = null)
+        public async Task<object> StartSessionAsync(int userId, string username, bool isAdmin, string? modeRaw, int? targetMinutes, bool consent, string? userAgent = null, MbtiUserContext? userContext = null)
         {
             var gate = GateForUser(userId);
             await gate.WaitAsync();
@@ -234,6 +234,32 @@ namespace MyPersonalWebsite.Services.Mbti
                         modeLabel = MbtiCatalog.ModeLabel(active.Mode),
                         message = "已为你继续上次未完成的探索"
                     };
+                }
+
+                MbtiUserContext? normalizedContext = null;
+                if (mode == MbtiCatalog.ModeAi)
+                {
+                    normalizedContext = MbtiUserContext.FromInput(userContext);
+                    if (normalizedContext == null)
+                    {
+                        return new
+                        {
+                            success = false,
+                            code = "context_required",
+                            field = "userContext",
+                            message = "请先完成「前情探索」：告诉我们你当前的生活处境，才能为你出更贴合、不尴尬的题目。"
+                        };
+                    }
+                    if (!normalizedContext.Validate(out var contextError))
+                    {
+                        return new
+                        {
+                            success = false,
+                            code = "context_required",
+                            field = "userContext",
+                            message = contextError
+                        };
+                    }
                 }
 
                 var minutes = 40;
@@ -286,6 +312,7 @@ namespace MyPersonalWebsite.Services.Mbti
                     CoreTarget = plan.Count,
                     PlanJson = MbtiJson.Serialize(plan),
                     AskedItemsJson = "[]",
+                    UserContextJson = normalizedContext?.ToJson(),
                     CountsTowardQuota = mode != MbtiCatalog.ModeAi && !isAdmin,
                     IsAdminBypass = isAdmin,
                     UnlockSourceSessionId = unlockBase?.Id,
@@ -504,8 +531,10 @@ namespace MyPersonalWebsite.Services.Mbti
             }
         }
 
-        private string DescribeTargetForPrompt(string target, int direction)
+        private string DescribeTargetForPrompt(string target, int direction, MbtiUserContext? ctx = null)
         {
+            var noWork = ctx?.AvoidWorkScenes == true;
+            var noRomance = ctx?.AvoidRomanceScenes == true;
             if (IsMbtiAxis(target))
             {
                 var meta = MbtiCatalog.Axes.First(a => a.Axis == target);
@@ -518,10 +547,16 @@ namespace MyPersonalWebsite.Services.Mbti
                 "BIG_N" => direction > 0
                     ? "测量情绪反应性/神经质：同意表示情绪更容易波动、担忧或对压力敏感；只写一个具体情境下的真实反应。"
                     : "测量情绪稳定性：同意表示情绪较稳定、恢复较快、面对压力时更松弛；只写一个具体情境下的真实反应。",
-                "DISC_D" => "测量 DISC 中的 D（掌控型）：同意表示在团队/任务中更直接、果断、结果导向、喜欢主导。请写一个具体行为倾向。",
+                "DISC_D" => noWork
+                    ? "测量 DISC 中的 D（掌控型）：同意表示在小组/学习任务中更直接、果断、结果导向、喜欢主导。请写一个学生熟悉的具体行为倾向（社团、小组作业、班级活动、朋友相处）。"
+                    : "测量 DISC 中的 D（掌控型）：同意表示在团队/任务中更直接、果断、结果导向、喜欢主导。请写一个具体行为倾向。",
                 "DISC_I" => "测量 DISC 中的 I（影响型）：同意表示更外向、热情、善于表达和感染他人、喜欢与人互动。请写一个具体行为倾向。",
-                "DISC_S" => "测量 DISC 中的 S（稳健型）：同意表示更耐心、重视稳定与关系和谐、节奏平稳、不喜欢突变。请写一个具体行为倾向。",
-                "DISC_C" => "测量 DISC 中的 C（严谨型）：同意表示重视准确、规则、逻辑、细节和品质标准。请写一个具体行为倾向。",
+                "DISC_S" => noWork
+                    ? "测量 DISC 中的 S（稳健型）：同意表示更耐心、重视稳定与关系和谐、节奏平稳、不喜欢突变。请写一个校园/小组/朋友相处中的具体行为倾向。"
+                    : "测量 DISC 中的 S（稳健型）：同意表示更耐心、重视稳定与关系和谐、节奏平稳、不喜欢突变。请写一个具体行为倾向。",
+                "DISC_C" => noWork
+                    ? "测量 DISC 中的 C（严谨型）：同意表示重视准确、规则、逻辑、细节和品质标准。请写一个学习、社团事务或小组作业中的具体行为倾向。"
+                    : "测量 DISC 中的 C（严谨型）：同意表示重视准确、规则、逻辑、细节和品质标准。请写一个具体行为倾向。",
                 "RIASEC_R" => "测量霍兰德 R 现实型兴趣：同意表示喜欢动手操作、工具器械、户外或看得见成果的实践。请写一个具体的兴趣偏好。",
                 "RIASEC_I" => "测量霍兰德 I 研究型兴趣：同意表示喜欢分析、解谜、研究原理、探索知识。请写一个具体的兴趣偏好。",
                 "RIASEC_A" => "测量霍兰德 A 艺术型兴趣：同意表示喜欢创作、审美、表达与不设限的想象。请写一个具体的兴趣偏好。",
@@ -529,16 +564,24 @@ namespace MyPersonalWebsite.Services.Mbti
                 "RIASEC_E" => "测量霍兰德 E 企业型兴趣：同意表示喜欢影响、说服、领导、推动项目或结果。请写一个具体的兴趣偏好。",
                 "RIASEC_C" => "测量霍兰德 C 常规型兴趣：同意表示喜欢整理数据、遵循规则、维持秩序与稳定。请写一个具体的兴趣偏好。",
                 "ATTACH_ANX" => direction > 0
-                    ? "测量依恋焦虑：同意表示在亲密关系中更容易担心被抛下、需要反复确认对方是否在乎自己。请写一个具体感受或反应。"
-                    : "测量低依恋焦虑：同意表示在亲密关系中较安心、不太担心被抛下或失去对方。请写一个具体感受或反应。",
+                    ? (noRomance
+                        ? "测量依恋焦虑：同意表示在亲近关系（值得信任的朋友、家人、室友等）中更容易担心被冷落、需要反复确认对方是否在乎自己。请写一个具体感受或反应，不要提伴侣/恋人/婚姻。"
+                        : "测量依恋焦虑：同意表示在亲密关系中更容易担心被抛下、需要反复确认对方是否在乎自己。请写一个具体感受或反应。")
+                    : (noRomance
+                        ? "测量低依恋焦虑：同意表示在亲近关系（值得信任的朋友、家人、室友等）中较安心、不太担心被冷落或失去对方。请写一个具体感受或反应，不要提伴侣/恋人/婚姻。"
+                        : "测量低依恋焦虑：同意表示在亲密关系中较安心、不太担心被抛下或失去对方。请写一个具体感受或反应。"),
                 "ATTACH_AVOID" => direction > 0
-                    ? "测量依恋回避：同意表示在关系里更重视独立空间、不太愿意依赖或暴露脆弱。请写一个具体感受或反应。"
-                    : "测量低依恋回避：同意表示能较自在地靠近、信任并表达需要。请写一个具体感受或反应。",
+                    ? (noRomance
+                        ? "测量依恋回避：同意表示在亲近关系里更重视独立空间、不太愿意依赖或暴露脆弱。请写一个与朋友/家人/室友相处的具体感受或反应，不要提伴侣/恋人/婚姻。"
+                        : "测量依恋回避：同意表示在关系里更重视独立空间、不太愿意依赖或暴露脆弱。请写一个具体感受或反应。")
+                    : (noRomance
+                        ? "测量低依恋回避：同意表示在亲近关系（朋友、家人、室友等）里能较自在地靠近、信任并表达需要。请写一个具体感受或反应，不要提伴侣/恋人/婚姻。"
+                        : "测量低依恋回避：同意表示能较自在地靠近、信任并表达需要。请写一个具体感受或反应。"),
                 _ => "测量一个具体、日常、可观察的人格倾向。"
             };
         }
 
-        private string ChooseFacetHint(string target, List<MbtiAnswer> answers, string? explicitFacet)
+        private string ChooseFacetHint(string target, List<MbtiAnswer> answers, string? explicitFacet, MbtiUserContext? ctx = null)
         {
             if (!string.IsNullOrWhiteSpace(explicitFacet)) return explicitFacet!;
             if (IsMbtiAxis(target))
@@ -553,9 +596,13 @@ namespace MyPersonalWebsite.Services.Mbti
             return target switch
             {
                 "BIG_N" => "日常压力下的情绪反应",
-                "DISC_D" or "DISC_I" or "DISC_S" or "DISC_C" => "工作协作中的真实反应",
+                "DISC_D" or "DISC_I" or "DISC_S" or "DISC_C" => ctx?.AvoidWorkScenes == true
+                    ? "校园、小组活动或朋友相处中的真实反应"
+                    : "工作协作中的真实反应",
                 "RIASEC_R" or "RIASEC_I" or "RIASEC_A" or "RIASEC_S" or "RIASEC_E" or "RIASEC_C" => "日常兴趣与投入感",
-                "ATTACH_ANX" or "ATTACH_AVOID" => "亲密关系中的感受与反应",
+                "ATTACH_ANX" or "ATTACH_AVOID" => ctx?.AvoidRomanceScenes == true
+                    ? "与亲近的朋友、家人或信任的人相处时的感受与反应"
+                    : "亲密关系中的感受与反应",
                 _ => "日常情境"
             };
         }
@@ -593,7 +640,8 @@ namespace MyPersonalWebsite.Services.Mbti
             List<MbtiAnswer> answers,
             bool isFollowUp,
             int? provisionalLeft = null,
-            IEnumerable<string>? avoidExtra = null)
+            IEnumerable<string>? avoidExtra = null,
+            MbtiUserContext? ctx = null)
         {
             if (!_ai.IsLiveEnabled)
             {
@@ -607,6 +655,9 @@ namespace MyPersonalWebsite.Services.Mbti
             var systemPrompt = isFollowUp
                 ? "你是「心象 EIDOLON」人格测评的首席边界追问设计师。你每次只写一道中文、第一人称、5 点同意度的陈述句，用来区分用户在两端之间的细微偏好。陈述句必须为 12–86 个字符、只写一句、不要换行。要求：必须是一个具体、画面感强的单一情境，最好暗含两种反应的自然取舍；单维、无双重否定、无极端词、无社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不得重复已有题目。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。"
                 : "你是「心象 EIDOLON」人格测评的首席出题师。你每次只写一道中文、第一人称、5 点同意度的单维陈述句。陈述句必须为 12–86 个字符、只写一句、不要换行。要求：具体、日常、自然、有画面感；只测一个倾向；避免双重问题、双重否定、极端词、社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不要暗示哪种选择更好；不得与已问题目重复或只是换词。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。";
+            if (ctx != null)
+                systemPrompt += "\n\n" + ctx.ToPromptBlock(includeNote: true) +
+                    "\n以上前情只用于选择题目情境，不要改变测量目标、不要降低题目区分度，也不要在题目中评论或揭示用户身份。";
 
             var recent = answers.OrderByDescending(a => a.Sequence).Take(12).Select(a => "- " + Truncate(a.Prompt, 80)).ToList();
             if (avoidExtra != null)
@@ -623,7 +674,8 @@ namespace MyPersonalWebsite.Services.Mbti
             }
 
             var userPrompt =
-                $"【本轮测量目标】\n{DescribeTargetForPrompt(target, direction)}\n\n" +
+                $"【本轮测量目标】\n{DescribeTargetForPrompt(target, direction, ctx)}\n\n" +
+                (ctx != null ? ctx.ToPromptBlock(includeNote: true) + "\n" : "") +
                 $"【建议面向 / 情境角度】\n{facetHint}\n\n" +
                 $"【当前作答线索】\n{adaptive}\n\n" +
                 $"【已问题目（务必避免重复或近似改写）】\n{(recent.Count > 0 ? string.Join("\n", recent) : "（暂无）")}\n\n" +
@@ -637,11 +689,24 @@ namespace MyPersonalWebsite.Services.Mbti
             var r = await _ai.CompleteJsonAsync(systemPrompt, userPrompt, maxTokens, 0.92, disableThinking: true);
             var text = TryExtractAiQuestion(r);
             var ok = r.Success && !string.IsNullOrEmpty(text);
-            var rejection = r.Success
-                ? (r.FinishReason == "length"
-                    ? $"题目被截断（finish_reason=length，max_tokens={maxTokens}）"
-                    : "题目未通过出题校验，回退本地题库")
-                : r.Error;
+            var contextRejected = false;
+            if (ok && !MbtiUserContext.QuestionFitsContext(text, ctx))
+            {
+                // 模型忽略了前情限制（例如给在校学生写了“同事/伴侣”）：不放行，调用方会回退到已适配的本地题库。
+                ok = false;
+                text = "";
+                contextRejected = true;
+            }
+            string? rejection = null;
+            if (!r.Success) rejection = r.Error;
+            else if (!ok)
+            {
+                rejection = contextRejected
+                    ? "题目包含不适应前情的职场/婚恋情境，回退本地题库"
+                    : (r.FinishReason == "length"
+                        ? $"题目被截断（finish_reason=length，max_tokens={maxTokens}）"
+                        : "题目未通过出题校验，回退本地题库");
+            }
             return new AiQuestionAttempt { Result = r, Text = text, Ok = ok, Rejection = ok ? null : rejection, MaxTokens = maxTokens };
         }
 
@@ -653,10 +718,11 @@ namespace MyPersonalWebsite.Services.Mbti
             List<MbtiAnswer> answers,
             MbtiSettings settings,
             bool isFollowUp,
-            int? provisionalLeft = null)
+            int? provisionalLeft = null,
+            MbtiUserContext? ctx = null)
         {
             if (!_ai.IsLiveEnabled) return "";
-            var attempt = await GenerateAiQuestionAttemptAsync(target, direction, facetHint, answers, isFollowUp, provisionalLeft);
+            var attempt = await GenerateAiQuestionAttemptAsync(target, direction, facetHint, answers, isFollowUp, provisionalLeft, null, ctx);
             await RecordAiLogAsync(session, isFollowUp ? "followup" : "question", attempt.Result, attempt.Ok, attempt.Ok ? null : attempt.Rejection);
             return attempt.Ok ? attempt.Text : "";
         }
@@ -734,6 +800,7 @@ namespace MyPersonalWebsite.Services.Mbti
         private MbtiQuestionInternal PickBankQuestionForTarget(MbtiSession session, string target, int preferredDirection, string facetHint, DateTime now)
         {
             var asked = (MbtiJson.Deserialize<List<string>>(session.AskedItemsJson) ?? new List<string>()).ToHashSet();
+            var ctx = MbtiUserContext.FromSession(session);
             if (IsMbtiAxis(target))
             {
                 var all = _bank.Core.Mbti.Where(i => i.Axis == target).ToList();
@@ -746,7 +813,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 return new MbtiQuestionInternal
                 {
                     Key = Guid.NewGuid().ToString("N"), BankItemId = item.Id, Source = "bank", Kind = "mbti", System = "MBTI",
-                    Axis = item.Axis, Facet = item.Facet, Prompt = item.Text, Direction = item.Direction,
+                    Axis = item.Axis, Facet = item.Facet, Prompt = MbtiUserContext.AdaptBankText(item.Text, ctx), Direction = item.Direction,
                     IsAttention = false, IsFollowUp = false, Stage = "core", ServedAtUtc = now
                 };
             }
@@ -761,7 +828,7 @@ namespace MyPersonalWebsite.Services.Mbti
             return new MbtiQuestionInternal
             {
                 Key = Guid.NewGuid().ToString("N"), BankItemId = cross.Id, Source = "bank", Kind = "cross", System = system,
-                Axis = target, Facet = string.IsNullOrWhiteSpace(cross.Facet) ? facetHint : cross.Facet, Prompt = cross.Text,
+                Axis = target, Facet = string.IsNullOrWhiteSpace(cross.Facet) ? facetHint : cross.Facet, Prompt = MbtiUserContext.AdaptBankText(cross.Text, ctx),
                 Direction = cross.Direction, IsAttention = false, IsFollowUp = false, Stage = "core", ServedAtUtc = now
             };
         }
@@ -772,11 +839,12 @@ namespace MyPersonalWebsite.Services.Mbti
             var direction = entry.Direction;
             var system = SystemForTarget(target);
             var kind = IsMbtiAxis(target) ? "mbti" : "cross";
-            var facet = ChooseFacetHint(target, answers, entry.Facet);
+            var ctx = MbtiUserContext.FromSession(session);
+            var facet = ChooseFacetHint(target, answers, entry.Facet, ctx);
 
             if (_ai.IsLiveEnabled)
             {
-                var aiText = await TryGenerateAiQuestionAsync(session, target, direction, facet, answers, settings, false);
+                var aiText = await TryGenerateAiQuestionAsync(session, target, direction, facet, answers, settings, false, null, ctx);
                 if (!string.IsNullOrWhiteSpace(aiText))
                 {
                     return new MbtiQuestionInternal
@@ -806,9 +874,10 @@ namespace MyPersonalWebsite.Services.Mbti
             DateTime now)
         {
             var meta = MbtiCatalog.Axes.First(a => a.Axis == pending.Axis);
+            var ctx = MbtiUserContext.FromSession(session);
             if (_ai.IsLiveEnabled)
             {
-                var aiText = await TryGenerateAiQuestionAsync(session, pending.Axis, pending.Direction, "边界情境 · 二选一", answers, settings, true, baselineLeft);
+                var aiText = await TryGenerateAiQuestionAsync(session, pending.Axis, pending.Direction, "边界情境 · 二选一", answers, settings, true, baselineLeft, ctx);
                 if (!string.IsNullOrWhiteSpace(aiText))
                 {
                     return new MbtiQuestionInternal
@@ -832,7 +901,7 @@ namespace MyPersonalWebsite.Services.Mbti
             return new MbtiQuestionInternal
             {
                 Key = Guid.NewGuid().ToString("N"), BankItemId = item.Id, Source = "bank", Kind = "followup", System = "MBTI",
-                Axis = pending.Axis, Facet = "边界情境", Prompt = item.Text, Direction = item.Direction,
+                Axis = pending.Axis, Facet = "边界情境", Prompt = MbtiUserContext.AdaptBankText(item.Text, ctx), Direction = item.Direction,
                 IsAttention = false, IsFollowUp = true, Stage = "followup", ServedAtUtc = now
             };
         }
@@ -888,9 +957,10 @@ namespace MyPersonalWebsite.Services.Mbti
                     if (idx >= plan.Count) return null;
                     MbtiQuestionInternal q;
                     var planEntry = plan[idx];
-                    var cache = CleanPrefetchCache(session, plan);
+                    var ctx = MbtiUserContext.FromSession(session);
+                    var cache = CleanPrefetchCache(session, plan, ctx);
                     var hit = planEntry.Type == "ai" ? cache.FirstOrDefault(c => c.PlanIndex == idx) : null;
-                    if (hit != null && IsAcceptableQuestionText(hit.Prompt))
+                    if (hit != null && IsAcceptableQuestionText(hit.Prompt) && MbtiUserContext.QuestionFitsContext(hit.Prompt, ctx))
                     {
                         // 命中后台预加载：直接揭晓题目，不再等待一次模型往返。
                         cache.Remove(hit);
@@ -904,7 +974,7 @@ namespace MyPersonalWebsite.Services.Mbti
                             Kind = IsMbtiAxis(target) ? "mbti" : "cross",
                             System = SystemForTarget(target),
                             Axis = target,
-                            Facet = string.IsNullOrWhiteSpace(hit.Facet) ? ChooseFacetHint(target, answers, planEntry.Facet) : hit.Facet,
+                            Facet = string.IsNullOrWhiteSpace(hit.Facet) ? ChooseFacetHint(target, answers, planEntry.Facet, ctx) : hit.Facet,
                             Prompt = hit.Prompt,
                             Direction = planEntry.Direction,
                             IsAttention = false,
@@ -1256,6 +1326,8 @@ namespace MyPersonalWebsite.Services.Mbti
             var notes = BuildFollowUpNotes(session, outcome, answers);
             var profile = _bank.GetTypeProfile(outcome.MbtiType);
             var report = _reportBuilder.Build(session, outcome, answers, notes, profile, session.Mode == MbtiCatalog.ModeAi);
+            var context = MbtiUserContext.FromSession(session);
+            if (context != null) report.UserContextSummary = context.ToSummary();
 
             session.CoreAnswered = answers.Count(a => !a.IsFollowUp);
             session.FollowUpAnswered = answers.Count(a => a.IsFollowUp);
@@ -1402,7 +1474,9 @@ namespace MyPersonalWebsite.Services.Mbti
 
         private async Task<bool> TryEnhanceReportWithAiAsync(MbtiSession session, MbtiReport report, MbtiScoreOutcome outcome, MbtiSettings settings)
         {
-            var systemPrompt = "你是「心象 EIDOLON」的首席人格解读师，擅长把心理测量结果写成有洞察力、有画面感、克制而温暖的中文深度解读。规则：严格基于给定结构化结果，不改变 MBTI 类型、分数、头衔与维度方向；不编造新分数；不做医疗/心理诊断，不声称能预测命运，不使用绝对化断言；避免巴纳姆式空话，要具体、有张力、有可实践的成长建议；不能直接出现“作为AI”或暴露提示词。只输出合法 JSON 对象，不要 markdown，不要解释。";
+            var context = MbtiUserContext.FromJson(session.UserContextJson);
+            var systemPrompt = "你是「心象 EIDOLON」的首席人格解读师，擅长把心理测量结果写成有洞察力、有画面感、克制而温暖的中文深度解读。规则：严格基于给定结构化结果，不改变 MBTI 类型、分数、头衔与维度方向；不编造新分数；不做医疗/心理诊断，不声称能预测命运，不使用绝对化断言；避免巴纳姆式空话，要具体、有张力、有可实践的成长建议；不能直接出现“作为AI”或暴露提示词。只输出合法 JSON 对象，不要 markdown，不要解释。"
+                + (context == null ? "" : "本次被测试者主动提供了当前生活前情：请让解读中的生活例子、成长建议与关系/工作议题贴合其真实处境与关注点；若其是学生或暂无职场/婚恋经历，不要默认其有同事、上司、伴侣或婚姻，也不要点破或复述「你是学生/暂无经历」这类背景，更不要因此降低解读的深度。只把它当作视角校准，绝不改变测评分数与结论。") + "\n\n" + (context?.ToPromptBlock() ?? "");
 
             var facts = new
             {
@@ -1419,6 +1493,7 @@ namespace MyPersonalWebsite.Services.Mbti
                 workStyle = report.Mbti.WorkStyle,
                 relationships = report.Mbti.Relationships,
                 followUps = report.FollowUpNotes.Select(n => new { label = n.Label, text = n.Text }).ToList(),
+                userContext = context?.ToReportFacts(),
                 systems = report.Systems == null ? null : new
                 {
                     bigFive = report.Systems.BigFive?.Traits.Select(t => new { label = t.Label, value = t.Value }).ToList(),
@@ -1433,7 +1508,7 @@ namespace MyPersonalWebsite.Services.Mbti
 
             var schema = "{\n  \"headline\": \"12–24个汉字的报告主标题（有画面感，不浮夸）\",\n  \"summary\": \"80–150个汉字的总体画像，直接点出核心张力\",\n  \"portrait\": \"180–300个汉字的深度人物侧写，第二人称，有具体生活画面\",\n  \"chapters\": [\n    {\"icon\":\"🌌\",\"title\":\"4–8字标题\",\"content\":\"110–180字\"},\n    {\"icon\":\"⚡\",\"title\":\"4–8字标题\",\"content\":\"110–180字\"},\n    {\"icon\":\"🌑\",\"title\":\"4–8字标题\",\"content\":\"110–180字\"},\n    {\"icon\":\"🌱\",\"title\":\"4–8字标题\",\"content\":\"110–180字\"}\n  ],\n  \"systemInsights\": {\"bigFive\":\"50–110字\",\"disc\":\"50–110字\",\"enneagram\":\"50–110字\",\"holland\":\"50–110字\",\"attachment\":\"50–110字\"}\n}";
 
-            var userPrompt = $"请基于以下结构化测评事实，写一份专属深度解读。\n\n【结构化事实】\n{MbtiJson.Serialize(facts)}\n\n【输出要求】\n- 只输出一个 JSON 对象，字段严格遵循下方结构；不要二创分数，不要更改头衔。\n- 四章分别聚焦：内在宇宙（核心机制与张力）、天赋锋芒（具体优势如何显现）、阴影低语（温柔而诚实的盲点/代价）、进化航线（可落地的成长实验）。\n- 语气高级、有洞察、有留白；第二人称；避免堆砌形容词和陈词滥调；避免“测试显示/根据数据”这种生硬措辞。\n- 若 systems 为 null（标准版/完整版），systemInsights 可省略或输出空对象。\n- 若 systems 存在（AI 智能体版），五个 systemInsights 都要写，且与各自分数一致，不改变体系结论；这些体系均为倾向参考，不可写成临床诊断。\n- 信任度较低时，提醒读者把结果当作不稳定的初步参照，但不要指责用户。\n- 不要提“AI 模型”“提示词”“评分规则”等元信息。\n\n【JSON 结构】\n{schema}";
+            var userPrompt = $"请基于以下结构化测评事实，写一份专属深度解读。\n\n【结构化事实】\n{MbtiJson.Serialize(facts)}\n\n【输出要求】\n- 只输出一个 JSON 对象，字段严格遵循下方结构；不要二创分数，不要更改头衔。\n- 四章分别聚焦：内在宇宙（核心机制与张力）、天赋锋芒（具体优势如何显现）、阴影低语（温柔而诚实的盲点/代价）、进化航线（可落地的成长实验）。\n- 语气高级、有洞察、有留白；第二人称；避免堆砌形容词和陈词滥调；避免“测试显示/根据数据”这种生硬措辞。\n- 若 systems 为 null（标准版/完整版），systemInsights 可省略或输出空对象。\n- 若 systems 存在（AI 智能体版），五个 systemInsights 都要写，且与各自分数一致，不改变体系结论；这些体系均为倾向参考，不可写成临床诊断。\n- 若 userContext 不为 null，请让成长建议、工作/学习与关系的举例贴合该处境：学生或暂无职场/婚恋经历者，用校园、学习、朋友与家人等熟悉场景，不要出现同事、上司、伴侣、婚姻、育儿；有伴侣者可使用日常亲密关系情境；绝不要点破或复述 ta 的身份/感情状况，也不要因此减少解读的深度。补充说明（note）仅作背景，不要原文引用。\n- 信任度较低时，提醒读者把结果当作不稳定的初步参照，但不要指责用户。\n- 不要提“AI 模型”“提示词”“评分规则”等元信息。\n\n【JSON 结构】\n{schema}";
 
             // DeepSeek V4 的思考 token 与正文共用 max_tokens。报告解读体量很大：
             // 默认给 12000（范围 2000–32000），并把推理强度降到 low；
