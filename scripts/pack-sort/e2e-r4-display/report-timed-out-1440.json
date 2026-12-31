@@ -1,0 +1,1102 @@
+{
+  "tag": "timed-out-1440",
+  "startedAt": "2026-12-31T09:48:30.617Z",
+  "checks": [
+    {
+      "name": "创建新局（UI）：payload materialMode=goods / timeLimitMinutes=5 / difficulty=basic；返回 sessionId/roomCode/scannerKey",
+      "ok": true,
+      "detail": {
+        "sid": "9063f30a990e426ea33a3eba86ce028c",
+        "payload": {
+          "difficulty": "basic",
+          "materialMode": "goods",
+          "timeLimitMinutes": 5
+        },
+        "roomLen": 6,
+        "keyLen": 32
+      }
+    },
+    {
+      "name": "Lobby：限时 5 分钟 · 目标 24 单 · 连接后才开始计时；订单目标 24",
+      "ok": true,
+      "detail": {
+        "banner": "基础班 · FOUNDATION 仅商品条码 限时 5 分钟 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 限时挑战：限时 5 分钟 · 目标 24 单。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入",
+        "orderCount": "24"
+      }
+    },
+    {
+      "name": "扫码端 join 成功",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true
+      }
+    },
+    {
+      "name": "join 后进入 Playing：status=Playing、deadlineUtc 已生成、remainingSeconds≈300",
+      "ok": true,
+      "detail": {
+        "enteredPlaying": true,
+        "status": "Playing",
+        "remainingSeconds": 300,
+        "deadlineUtc": "2026-12-31T09:53:36.1022636Z",
+        "total": 24
+      }
+    },
+    {
+      "name": "state：goods / 5min / basic / totalOrders=24 / isTimed=true / timedOut=false",
+      "ok": true,
+      "detail": {
+        "mode": "goods",
+        "tl": 5,
+        "total": 24,
+        "isTimed": true,
+        "timedOut": false,
+        "diff": "basic"
+      }
+    },
+    {
+      "name": "前 7 单完成（goods 单动作；含数字单走扫码端 numeric）：completedOrders=7、numOrders+plainOrders=7",
+      "ok": true,
+      "detail": {
+        "doneSeqs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "numOrders": 6,
+        "plainOrders": 1,
+        "completed": 7
+      }
+    },
+    {
+      "name": "完成 7 单后 active 订单为 #8（awaiting_order），第 2 单起触发的 AI 突发事件已产生 event_alert（bulletin 临时新规）",
+      "ok": true,
+      "detail": {
+        "activeSeq": 8,
+        "stage": "awaiting_order",
+        "activeOrderId": "o8",
+        "alertSeq": 40,
+        "alertTitle": "AI 事件 · 临时新规",
+        "alertMsg": "AI 调度临时加规：订单 #08「护眼智能台灯」须额外加贴「此面向上」标签，完成本单可获 ¥3.40 事件奖励。",
+        "activeIncident": {
+          "status": "active",
+          "title": "临时新规 · 加贴标签"
+        },
+        "maxSeq": 40
+      }
+    },
+    {
+      "name": "activeIncident 处于进行中（与 AI 面板一致）",
+      "ok": true,
+      "detail": {
+        "activeIncident": {
+          "status": "active",
+          "title": "临时新规 · 加贴标签"
+        }
+      }
+    },
+    {
+      "name": "刷新恢复（?session= 重载，倒计时中）：直接回到 Playing，未跳 Lobby/landing；倒计时 mm:ss 已恢复且 > 0、≤ 00:14",
+      "ok": true,
+      "detail": {
+        "backPlaying": true,
+        "view": "playing",
+        "timer": "00:14",
+        "timerLabel": "限时剩余"
+      }
+    },
+    {
+      "name": "重载后顶栏：限时 5 分钟徽标 + 倒计时标签「限时剩余」，且剩余 ≤30s 已进入紧迫态（is-urgent 加在 #statTimer / 计时框 / 徽标上）",
+      "ok": true,
+      "detail": {
+        "timerLabel": "限时剩余",
+        "timerCls": "sstat stat-timer is-urgent",
+        "badgeCls": "timed-badge is-urgent"
+      }
+    },
+    {
+      "name": "刷新基线：历史旧 AI 事件不重读（重载后无任何 ev: 语音日志、utter=0；此前的 event_alert #40 未重新朗读）",
+      "ok": true,
+      "detail": {
+        "wasReload": true,
+        "evLogs": [],
+        "utter": 0,
+        "mode": "wrapped-speak",
+        "info": {
+          "hadSpeech": true,
+          "hadUtter": true
+        }
+      }
+    },
+    {
+      "name": "倒计时归零自动刷新：计时文本递减到 ≤00:02（最后 Playing 采样 00:01，最小 1s），随后无需任何点击自动切换到 Finished",
+      "ok": true,
+      "detail": {
+        "finishedSeen": true,
+        "finishDelayMs": 14663,
+        "minTimer": 1,
+        "lastPlayTimer": "00:01",
+        "samples": 8
+      }
+    },
+    {
+      "name": "结算时间与设定 deadline 一致：修改 DeadlineUtc 为 now+14s 后约 14s 进入 Finished（12.5s–21s 区间内）",
+      "ok": true,
+      "detail": {
+        "finishDelay": 14663,
+        "expected": 14000
+      }
+    },
+    {
+      "name": "后端超时结算：state.status=Finished、timedOut=true、completedOrders=7、totalOrders=24、remainingSeconds=0",
+      "ok": true,
+      "detail": {
+        "status": "Finished",
+        "timedOut": true,
+        "completed": 7,
+        "total": 24,
+        "remaining": 0
+      }
+    },
+    {
+      "name": "订单状态：7 单 Completed + 17 单 Expired（stage=expired），无其他状态",
+      "ok": true,
+      "detail": {
+        "completed": 7,
+        "expired": 17,
+        "stages": [
+          "expired"
+        ]
+      }
+    },
+    {
+      "name": "超时产生 event_fail（AI 事件未达成 · 限时结束）+ settled 结算事件",
+      "ok": true,
+      "detail": {
+        "failEvents": [
+          {
+            "seq": 41,
+            "type": "event_fail",
+            "title": "AI 事件未达成 · 限时结束",
+            "message": "限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。",
+            "amount": 0
+          }
+        ],
+        "settled": [
+          {
+            "seq": 42,
+            "type": "settled",
+            "title": "限时结束 · 超时结算"
+          }
+        ]
+      }
+    },
+    {
+      "name": "账目：net = earned + eventBonus − deducted（¥46.10 = 46.10 + 0.00 − 0.00），Expired 订单无计件收入（仅 7 单贡献 earned）",
+      "ok": true,
+      "detail": {
+        "net": 46.1,
+        "earned": 46.1,
+        "eventBonus": 0,
+        "deducted": 0
+      }
+    },
+    {
+      "name": "Finished 标题/副标题：超时收工文案「时间到，本班次收工」+「限时挑战结束 · 完成 7 / 24 单，未完成订单不计件」",
+      "ok": true,
+      "detail": {
+        "headline": "时间到，本班次收工。",
+        "sub": "限时挑战结束 · 完成 7 / 24 单，未完成订单不计件"
+      }
+    },
+    {
+      "name": "Finished 限时徽章：含「限时 5 分钟」且带超时收工标识；难度徽章=基础班",
+      "ok": true,
+      "detail": {
+        "timedBadge": "限时 5 分钟 · 超时收工",
+        "badge": "基础班 · FOUNDATION",
+        "timedBadgeCls": "timed-badge timed-badge-lg is-timeout"
+      }
+    },
+    {
+      "name": "KPI 计件订单仍为 7 / 24（completed/total）；耗时 05:00；准确率/评级来自 state",
+      "ok": true,
+      "detail": {
+        "kpis": [
+          "耗时 05:00",
+          "准确率 100%",
+          "计件订单 7 / 24",
+          "共计件 +¥46.10",
+          "事件奖励 +¥0.00"
+        ]
+      }
+    },
+    {
+      "name": "超时评级文案：不再出现「通关」；描述改为限时收工口径（含「限时结束」/「限时收工」）；grade 值本身仍为 state.grade（S）",
+      "ok": true,
+      "detail": {
+        "grade": "S",
+        "label": "零失误 · 限时收工",
+        "desc": "已完成的订单零失误；限时结束，下一班再快一点。",
+        "attr": "S",
+        "stateGrade": "S"
+      }
+    },
+    {
+      "name": "订单记录：24 行；17 行 Expired 渲染为「超时未完成 · 不计件 · 不参与净收入 · 净计件 —（无 ¥）」；7 行已完成保留计件金额",
+      "ok": true,
+      "detail": {
+        "rows": 24,
+        "expired": 17,
+        "completed": 7,
+        "expSample": "护眼智能台灯 PS-2KNK-08 · desk_lamp 超时未完成 — 不计件 · 不参与净收入",
+        "compSample": "天然橡胶瑜伽垫 PS-34LP-01 · yoga_mat TUBE · 圆筒 ¥5.20"
+      }
+    },
+    {
+      "name": "账目明细：7 条计件入账（仅已完成订单）+ event_fail 行「AI 事件未达成 · 限时结束」金额 — + 末尾「实得净收入 ¥46.10」结算行，净收入与 state.net 一致",
+      "ok": true,
+      "detail": {
+        "earnRows": 7,
+        "failRows": [
+          "AI 事件未达成 · 限时结束 PS-2KNK-08 · 限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。 —"
+        ],
+        "settle": "实得净收入 计件 ¥46.10 + 事件奖励 ¥0.00 − 违规扣款 ¥0.00 · 共 0 次扣款 · 1 波事件 ¥46.10",
+        "net": 46.1
+      }
+    },
+    {
+      "name": "Finished 无空图/破图（全部可见 img 已加载且 src 非空；无空 src）",
+      "ok": true,
+      "detail": {
+        "badImgs": []
+      }
+    },
+    {
+      "name": "限时榜结果面板可见（#finishLbPanel 非 hidden），展示 5 分钟榜 · 基础班 名次 或 未上榜",
+      "ok": true,
+      "detail": {
+        "panelHidden": false,
+        "big": "未上榜",
+        "sub": "暂未进入 5 分钟榜 · 基础班 前 10，下一班再来冲榜！"
+      }
+    },
+    {
+      "name": "本局未进 5 分钟榜 · 基础班 top 10（rows.find(sessionId) 未命中，API total=21、第 10 名净收入 ¥159.30 > 本局 ¥46.10）：面板显示「未上榜」+「暂未进入 5 分钟榜 · 基础班 前 10」",
+      "ok": true,
+      "detail": {
+        "big": "未上榜",
+        "sub": "暂未进入 5 分钟榜 · 基础班 前 10，下一班再来冲榜！",
+        "resultCls": "flb-result is-unranked",
+        "total": 21,
+        "tenth": 159.3,
+        "mine": 46.1
+      }
+    },
+    {
+      "name": "限时榜面板 Top 3 行与 API 前 3 名逐项一致（名次/玩家/净收入/完成单/难度标签），共 3 行；带「查看完整榜单」入口（2 处）",
+      "ok": true,
+      "detail": {
+        "topRows": [
+          {
+            "cls": "flb-row is-top1 is-me",
+            "rank": "1",
+            "player": "admin 我",
+            "net": "¥177.60",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          },
+          {
+            "cls": "flb-row is-top2 is-me",
+            "rank": "2",
+            "player": "admin 我",
+            "net": "¥172.10",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          },
+          {
+            "cls": "flb-row is-top3 is-me",
+            "rank": "3",
+            "player": "admin 我",
+            "net": "¥169.30",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          }
+        ],
+        "topWant": [
+          {
+            "rank": 1,
+            "net": 177.6,
+            "orders": "24/24",
+            "d": "基础班",
+            "player": "admin"
+          },
+          {
+            "rank": 2,
+            "net": 172.1,
+            "orders": "24/24",
+            "d": "基础班",
+            "player": "admin"
+          },
+          {
+            "rank": 3,
+            "net": 169.3,
+            "orders": "24/24",
+            "d": "基础班",
+            "player": "admin"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Finished 1440 无横向溢出（docW <= innerWidth + 1）",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1431,
+        "bodyW": 1431,
+        "scrollX": 0
+      }
+    },
+    {
+      "name": "语音播报：超时新产生的 event_fail #41「AI 事件未达成 · 限时结束」被 PS.voice.speakEvent 朗读（__psVoiceLog 记录 ev:9063f30a990e426ea33a3eba86ce028c:41，spoken=true；utter 文本含事件标题/文案）",
+      "ok": true,
+      "detail": {
+        "failLog": {
+          "deduped": false,
+          "spoken": true,
+          "key": "ev:9063f30a990e426ea33a3eba86ce028c:41",
+          "text": "AI 事件未达成 · 限时结束。限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。",
+          "at": 1798710543514
+        },
+        "failUtter": [
+          "AI 事件未达成 · 限时结束。限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。"
+        ],
+        "mode": "wrapped-speak"
+      }
+    },
+    {
+      "name": "超时阶段无旧事件重读：ev: 日志只包含重载之后新到达的事件（seq > 重载基线 40）",
+      "ok": true,
+      "detail": {
+        "evKeys": [
+          "ev:9063f30a990e426ea33a3eba86ce028c:41"
+        ],
+        "baseline": 40
+      }
+    },
+    {
+      "name": "「再来一班」：POST payload 保持 goods / basic / timeLimitMinutes=5（同配置）",
+      "ok": true,
+      "detail": {
+        "sid2": "ea799f84783e4e2da90f336bee9f68de",
+        "payload2": {
+          "difficulty": "basic",
+          "materialMode": "goods",
+          "timeLimitMinutes": 5
+        },
+        "lobby": {
+          "banner": "基础班 · FOUNDATION 仅商品条码 限时 5 分钟 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 限时挑战：限时 5 分钟 · 目标 24 单。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入计入「限时 5 分钟榜」。 仅商品条码模式：显示端只显示每单的商品条码，订单 / 规格 / 标签等其他码均不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值（数字在扫码端九宫格确认）。 AI 调度已就绪：本局计划 2 波突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。",
+          "orderCount": "24",
+          "flow": "仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他码均不在显示端展示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码"
+        }
+      }
+    },
+    {
+      "name": "「再来一班」进入 Lobby：限时 5 分钟 · 目标 24 单 · 连接后才计时；订单目标 24 单（未连接不开始计时）",
+      "ok": true,
+      "detail": {
+        "banner": "基础班 · FOUNDATION 仅商品条码 限时 5 分钟 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 限时挑战：限时 5 分钟 · 目标 24 单。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入计入「限时 5 分钟榜」。 仅商品条码模式：显示端只显示每单的商品条码，订单 / 规格 / 标签等其他码均不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值（数字在扫码端九宫格确认）。 AI 调度已就绪：本局计划 2 波突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。",
+        "orderCount": "24",
+        "flow": "仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他码均不在显示端展示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码"
+      }
+    },
+    {
+      "name": "清理：放弃「再来一班」的 Lobby 测试局（abandon 200）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true
+      }
+    },
+    {
+      "name": "leaderboard [after-timeout · 5min/basic] UI == API (rows=10, total=21, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "回首页榜单（5 分钟榜 · 基础班）：本局 7/24 净收入 ¥46.10 未进入前 10（第 10 名 ¥159.30）→ 榜单不含本局；共 21 人上榜、我的名次 #1（全量最佳）",
+      "ok": true,
+      "detail": {
+        "total": 21,
+        "myRank": 1,
+        "tenth": 159.3,
+        "mine": 46.1
+      }
+    },
+    {
+      "name": "榜单超时行标签：当前 top10 无 timedOut 行（全为提前完成），无「超时」小标误标（UI 与 API 一致）",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "历史战绩 DOM：最新行带「限时 5 分钟」徽章 + 「超时」小标 + 基础班 + 仅商品条码",
+      "ok": true,
+      "detail": [
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:49 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥46.10",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        },
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:45 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥49.00",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        }
+      ]
+    },
+    {
+      "name": "历史战绩 API（overview.recentRounds）：本局行 timeLimitMinutes=5、timedOut=true、completedOrders=7、net 与 state.net 一致（¥46.10）",
+      "ok": true,
+      "detail": {
+        "timeLimitMinutes": 5,
+        "timedOut": true,
+        "completedOrders": 7,
+        "net": 46.1,
+        "difficulty": "basic",
+        "materialMode": "goods"
+      }
+    },
+    {
+      "name": "历史战绩：「超时」小标逐行与 API recentRounds.timedOut 一致（5/8 行超时），「限时 5 分钟」徽章只在限时行；本局为最新一条（rounds[0]）；DOM 显示 8 条 = min(8, API 10 条)；开局前 10 条 → API 上限 10 后 10 条",
+      "ok": true,
+      "detail": {
+        "before": 10,
+        "apiNow": 10,
+        "domNow": 8,
+        "timeouts": 5,
+        "apiTimedFlags": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "domTimed": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "newestSid": "9063f30a990e426ea33a3eba86ce028c"
+      }
+    },
+    {
+      "name": "Landing(after timeout) 1440 无横向溢出（docW <= innerWidth + 1）",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1431,
+        "bodyW": 1431,
+        "scrollX": 0
+      }
+    },
+    {
+      "name": "限时榜上榜态（?session= 打开 top10 内已完成局 1bcb6d6e…）：pill「第 1 名」、面板「5 分钟榜 · 基础班 第 1 名」（is-ranked）、副文案含「共 21 人上榜」/净收入/完成单",
+      "ok": true,
+      "detail": {
+        "pill": "第 1 名",
+        "big": "5 分钟榜 · 基础班 第 1 名",
+        "sub": "共 21 人上榜 · 净收入 ¥177.60 · 完成 24/24 单",
+        "wantBig": "5 分钟榜 · 基础班 第 1 名"
+      }
+    },
+    {
+      "name": "限时榜上榜态：Top 3 行与 API 一致，带「我」高亮行（isMe 行）",
+      "ok": true,
+      "detail": {
+        "rows": [
+          {
+            "cls": "flb-row is-top1 is-me",
+            "rank": "1",
+            "player": "admin 我",
+            "net": "¥177.60",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          },
+          {
+            "cls": "flb-row is-top2 is-me",
+            "rank": "2",
+            "player": "admin 我",
+            "net": "¥172.10",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          },
+          {
+            "cls": "flb-row is-top3 is-me",
+            "rank": "3",
+            "player": "admin 我",
+            "net": "¥169.30",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          }
+        ],
+        "api": [
+          {
+            "rank": 1,
+            "net": 177.6,
+            "isMe": true
+          },
+          {
+            "rank": 2,
+            "net": 172.1,
+            "isMe": true
+          },
+          {
+            "rank": 3,
+            "net": 169.3,
+            "isMe": true
+          }
+        ]
+      }
+    }
+  ],
+  "notes": {},
+  "shots": [
+    "timed-urgent-1440.png",
+    "timed-finished-1440.png",
+    "timed-finished-grade-1440.png",
+    "timed-finished-lb-1440.png",
+    "timed-finished-orders-1440.png",
+    "timed-finished-ledger-1440.png",
+    "landing-leaderboard-after-timeout-1440.png",
+    "landing-history-after-timeout-1440.png",
+    "timed-finished-ranked-1440.png",
+    "timed-finished-ranked-lb-1440.png"
+  ],
+  "context": {
+    "startedAt": "2026-12-31T09:48:30.617Z",
+    "before": {
+      "activeSessionId": "4a58c831fbe9433e8572fc2287a37d07",
+      "activeStatus": "Finished",
+      "historyCount": 10,
+      "totalRounds": 35
+    },
+    "created": {
+      "sid": "9063f30a990e426ea33a3eba86ce028c",
+      "payload": {
+        "difficulty": "basic",
+        "materialMode": "goods",
+        "timeLimitMinutes": 5
+      },
+      "roomLen": 6,
+      "keyLen": 32
+    },
+    "first7": {
+      "doneSeqs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "numOrders": 6,
+      "plainOrders": 1,
+      "completed": 7
+    },
+    "order8": {
+      "activeSeq": 8,
+      "stage": "awaiting_order",
+      "activeOrderId": "o8",
+      "alertSeq": 40,
+      "alertTitle": "AI 事件 · 临时新规",
+      "alertMsg": "AI 调度临时加规：订单 #08「护眼智能台灯」须额外加贴「此面向上」标签，完成本单可获 ¥3.40 事件奖励。",
+      "activeIncident": {
+        "status": "active",
+        "title": "临时新规 · 加贴标签"
+      },
+      "maxSeq": 40
+    },
+    "beforeReload": {
+      "utter": 1,
+      "log": [
+        "ev:9063f30a990e426ea33a3eba86ce028c:40:true:"
+      ],
+      "mode": "wrapped-speak"
+    },
+    "deadline": {
+      "setAtMs": 1798710529275,
+      "pyOut": "updated rows=1 session=9063f30a990e426ea33a3eba86ce028c DeadlineUtc=2026-12-31 09:49:03.255009 (now+14s)",
+      "expectedDeadlineMs": 1798710543275
+    },
+    "afterReload": {
+      "backPlaying": true,
+      "view": "playing",
+      "timer": "00:14",
+      "timerLabel": "限时剩余",
+      "timerCls": "sstat stat-timer is-urgent",
+      "badge": "限时 5 分钟",
+      "badgeCls": "timed-badge is-urgent",
+      "baseVoice": {
+        "wasReload": true,
+        "evLogs": [],
+        "utter": 0,
+        "mode": "wrapped-speak",
+        "info": {
+          "hadSpeech": true,
+          "hadUtter": true
+        }
+      },
+      "alertSeq": 40
+    },
+    "countdownTrace": [
+      {
+        "t": 11426,
+        "timer": "00:03",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 11885,
+        "timer": "00:03",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 12353,
+        "timer": "00:02",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 12820,
+        "timer": "00:02",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 13276,
+        "timer": "00:01",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 13739,
+        "timer": "00:01",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 14206,
+        "timer": "00:01",
+        "fin": false,
+        "play": true,
+        "urgent": true
+      },
+      {
+        "t": 14663,
+        "timer": "00:00",
+        "fin": true,
+        "play": false,
+        "urgent": true
+      }
+    ],
+    "finishTiming": {
+      "finishedSeen": true,
+      "finishDelayMs": 14663,
+      "minTimer": 1,
+      "lastPlayTimer": "00:01",
+      "samples": 8
+    },
+    "stateAfter": {
+      "status": "Finished",
+      "timedOut": true,
+      "completed": 7,
+      "total": 24,
+      "expired": 17,
+      "completedO": 7,
+      "remainingSeconds": 0,
+      "net": 46.1,
+      "earned": 46.1,
+      "eventBonus": 0,
+      "deducted": 0,
+      "grade": "S",
+      "accuracyPct": 100,
+      "failEvents": [
+        {
+          "seq": 41,
+          "type": "event_fail",
+          "title": "AI 事件未达成 · 限时结束",
+          "message": "限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。",
+          "amount": 0
+        }
+      ],
+      "settled": [
+        {
+          "seq": 42,
+          "type": "settled",
+          "title": "限时结束 · 超时结算"
+        }
+      ],
+      "expiredStages": [
+        "expired"
+      ],
+      "failOutcomes": [
+        "error"
+      ],
+      "maxSeq": 42
+    },
+    "finishDom": {
+      "headline": "时间到，本班次收工。",
+      "eyebrow": "TIME UP · 限时收工 · 5 分钟",
+      "sub": "限时挑战结束 · 完成 7 / 24 单，未完成订单不计件",
+      "meta": "本班难度：基础班 · 系统推荐，扫码确认 · 扣款 ×1.00 · 确认码 2 位 · 仅商品条码 · 限时 5 分钟（超时收工） · AI 调度 稳健调度 ×1.00",
+      "timedBadge": "限时 5 分钟 · 超时收工",
+      "badge": "基础班 · FOUNDATION",
+      "kpis": [
+        "耗时 05:00",
+        "准确率 100%",
+        "计件订单 7 / 24",
+        "共计件 +¥46.10",
+        "事件奖励 +¥0.00"
+      ],
+      "money": [
+        "计件收入 7 单 +¥46.10",
+        "事件奖励 1 波 +¥0.00",
+        "违规扣款 0 次 −¥0.00",
+        "",
+        "实得净收入 ¥46.10"
+      ],
+      "grade": {
+        "g": "S",
+        "label": "零失误 · 限时收工",
+        "desc": "已完成的订单零失误；限时结束，下一班再快一点。",
+        "attr": "S"
+      },
+      "buttons": [
+        {
+          "id": "#btnPlayAgain",
+          "hidden": false,
+          "text": "再来一班",
+          "href": null
+        },
+        {
+          "id": "#btnFinishHome",
+          "hidden": false,
+          "text": "返回大厅",
+          "href": null
+        },
+        {
+          "id": "#btnFinishOrderSheet",
+          "hidden": true,
+          "text": "打印订单条码页",
+          "href": "/PackSort/OrderSheet/9063f30a990e426ea33a3eba86ce028c"
+        }
+      ],
+      "orderCount": 24,
+      "expiredRows": 17,
+      "ledger": [
+        {
+          "cls": "ledger-row is-earn",
+          "amt": "+¥5.00",
+          "text": "计件入账 · 折叠旅行电热水壶 PS-YS3B-02 · S 小号 +¥5.00"
+        },
+        {
+          "cls": "ledger-row is-earn",
+          "amt": "+¥6.00",
+          "text": "计件入账 · 复古蓝牙音箱 PS-NR39-03 · M 中号 +¥6.00"
+        },
+        {
+          "cls": "ledger-row is-earn",
+          "amt": "+¥12.00",
+          "text": "计件入账 · 实木多功能婴儿床 PS-QNWA-04 · XXL 超大号 +¥12.00"
+        },
+        {
+          "cls": "ledger-row is-earn",
+          "amt": "+¥5.20",
+          "text": "计件入账 · 超大桌垫卷装 PS-V9CP-05 · TUBE 圆筒 +¥5.20"
+        },
+        {
+          "cls": "ledger-row is-earn",
+          "amt": "+¥7.50",
+          "text": "计件入账 · 玻璃花瓶 PS-RGMD-06 · L 大号 +¥7.50"
+        },
+        {
+          "cls": "ledger-row is-earn",
+          "amt": "+¥5.20",
+          "text": "计件入账 · 限量艺术海报卷 PS-GYJS-07 · TUBE 圆筒 +¥5.20"
+        },
+        {
+          "cls": "ledger-row is-eventfail",
+          "amt": "—",
+          "text": "AI 事件未达成 · 限时结束 PS-2KNK-08 · 限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。 —"
+        },
+        {
+          "cls": "ledger-row is-settle",
+          "amt": "¥46.10",
+          "text": "实得净收入 计件 ¥46.10 + 事件奖励 ¥0.00 − 违规扣款 ¥0.00 · 共 0 次扣款 · 1 波事件 ¥46.10"
+        }
+      ]
+    },
+    "finishLb": {
+      "panelHidden": false,
+      "pill": "未上榜",
+      "resultCls": "flb-result is-unranked",
+      "big": "未上榜",
+      "sub": "暂未进入 5 分钟榜 · 基础班 前 10，下一班再来冲榜！",
+      "topRows": [
+        {
+          "cls": "flb-row is-top1 is-me",
+          "rank": "1",
+          "player": "admin 我",
+          "net": "¥177.60",
+          "orders": "24/24",
+          "tags": "基础班 仅商品条码"
+        },
+        {
+          "cls": "flb-row is-top2 is-me",
+          "rank": "2",
+          "player": "admin 我",
+          "net": "¥172.10",
+          "orders": "24/24",
+          "tags": "基础班 仅商品条码"
+        },
+        {
+          "cls": "flb-row is-top3 is-me",
+          "rank": "3",
+          "player": "admin 我",
+          "net": "¥169.30",
+          "orders": "24/24",
+          "tags": "基础班 仅商品条码"
+        }
+      ],
+      "goLb": 2,
+      "apiTotal": 21,
+      "apiRows": [
+        {
+          "rank": 1,
+          "sid": "1bcb6d",
+          "net": 177.6,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 2,
+          "sid": "71bcfa",
+          "net": 172.1,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 3,
+          "sid": "d6cabe",
+          "net": 169.3,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 4,
+          "sid": "505fc5",
+          "net": 169.1,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 5,
+          "sid": "fc97d7",
+          "net": 167.8,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 6,
+          "sid": "d08d47",
+          "net": 167.3,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 7,
+          "sid": "eb4715",
+          "net": 164.4,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 8,
+          "sid": "b45238",
+          "net": 163.9,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 9,
+          "sid": "a5ab2b",
+          "net": 162.3,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        },
+        {
+          "rank": 10,
+          "sid": "40a0de",
+          "net": 159.3,
+          "o": "24/24",
+          "to": false,
+          "me": true
+        }
+      ],
+      "myRow": null
+    },
+    "voiceAfterTimeout": {
+      "failSeq": 41,
+      "maxSeqF": 42,
+      "log": [
+        {
+          "key": "ev:9063f30a990e426ea33a3eba86ce028c:41",
+          "spoken": true,
+          "deduped": false,
+          "reason": null,
+          "text": "AI 事件未达成 · 限时结束。限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。"
+        }
+      ],
+      "utter": [
+        "AI 事件未达成 · 限时结束。限时结束，订单 #08「护眼智能台灯」的 AI 事件未完成，事件奖励 ¥3.40 作废。"
+      ],
+      "cancels": 1,
+      "info": {
+        "hadSpeech": true,
+        "hadUtter": true
+      },
+      "mode": "wrapped-speak"
+    },
+    "playAgain": {
+      "sid2": "ea799f84783e4e2da90f336bee9f68de",
+      "payload2": {
+        "difficulty": "basic",
+        "materialMode": "goods",
+        "timeLimitMinutes": 5
+      },
+      "lobby": {
+        "banner": "基础班 · FOUNDATION 仅商品条码 限时 5 分钟 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 限时挑战：限时 5 分钟 · 目标 24 单。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入计入「限时 5 分钟榜」。 仅商品条码模式：显示端只显示每单的商品条码，订单 / 规格 / 标签等其他码均不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值（数字在扫码端九宫格确认）。 AI 调度已就绪：本局计划 2 波突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。",
+        "orderCount": "24",
+        "flow": "仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他码均不在显示端展示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码"
+      }
+    },
+    "lbTimeoutRows": [],
+    "history": {
+      "n": 8,
+      "top3": [
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:49 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥46.10",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        },
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:45 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥49.00",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        },
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:43 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥48.80",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        }
+      ],
+      "round": {
+        "timeLimitMinutes": 5,
+        "timedOut": true,
+        "completedOrders": 7,
+        "net": 46.1,
+        "difficulty": "basic",
+        "materialMode": "goods"
+      },
+      "beforeCount": 10
+    },
+    "rankedSample": {
+      "sid": "1bcb6d6e38b94710973e0ef6475a5b23",
+      "rank": 1,
+      "net": 177.6,
+      "orders": "24/24",
+      "timedOut": false,
+      "ui": {
+        "pill": "第 1 名",
+        "big": "5 分钟榜 · 基础班 第 1 名",
+        "sub": "共 21 人上榜 · 净收入 ¥177.60 · 完成 24/24 单",
+        "resultCls": "flb-result is-ranked",
+        "rows": [
+          {
+            "cls": "flb-row is-top1 is-me",
+            "rank": "1",
+            "player": "admin 我",
+            "net": "¥177.60",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          },
+          {
+            "cls": "flb-row is-top2 is-me",
+            "rank": "2",
+            "player": "admin 我",
+            "net": "¥172.10",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          },
+          {
+            "cls": "flb-row is-top3 is-me",
+            "rank": "3",
+            "player": "admin 我",
+            "net": "¥169.30",
+            "orders": "24/24",
+            "tags": "基础班 仅商品条码"
+          }
+        ]
+      }
+    }
+  },
+  "finishedAt": "2026-12-31T09:49:47.638Z",
+  "passed": 42,
+  "failed": 0
+}

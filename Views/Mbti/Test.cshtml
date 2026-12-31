@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/mbti-test.css" />
     <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mbti-generating.css" asp-append-version="true" />
 </head>
 <body class="eidolon-test-body" data-page="test" data-public-id="@ViewBag.PublicId" data-mode="@mode" data-mode-label="@modeLabel" data-target-minutes="@targetMinutes" data-username="@username">
     <div class="test-shell">
@@ -124,28 +125,67 @@
         </div>
     </div>
 
-    <!-- 生成报告过渡 -->
-    <div class="test-generating" id="testGenerating" hidden aria-live="polite">
-        <div class="gen-stage" aria-hidden="true">
-            <div class="gen-orbit gen-orbit--1"></div>
-            <div class="gen-orbit gen-orbit--2"></div>
-            <div class="gen-orbit gen-orbit--3"></div>
-            <div class="gen-core">✦</div>
-            <span class="gen-dot gen-dot--1"></span>
-            <span class="gen-dot gen-dot--2"></span>
-            <span class="gen-dot gen-dot--3"></span>
+    <!-- 生成报告过渡 · EIDOLON 星图合成引擎 -->
+    <div class="test-generating" id="testGenerating" hidden aria-live="polite" aria-label="正在生成人格星图报告">
+        <canvas class="gen-sky" id="genSky" aria-hidden="true"></canvas>
+        <div class="gen-aura gen-aura--a" aria-hidden="true"></div>
+        <div class="gen-aura gen-aura--b" aria-hidden="true"></div>
+        <div class="gen-aura gen-aura--c" aria-hidden="true"></div>
+        <div class="gen-grid" aria-hidden="true"></div>
+
+        <div class="gen-topbar">
+            <span class="gen-brand"><b>✦</b> EIDOLON <small>心象 · 星图合成引擎</small></span>
+            <span class="gen-live"><i></i> SYNTHESIS IN PROGRESS</span>
         </div>
-        <div class="gen-eyebrow">WEAVING YOUR CONSTELLATION</div>
-        <h2 class="gen-title" id="genTitle">正在编织你的星图</h2>
-        <p class="gen-sub" id="genSub">请保持页面开启，很快就好。你的每一次选择都正在被认真对待。</p>
-        <div class="gen-steps" id="genSteps">
-            <div class="gen-step is-active" data-step="0"><i>01</i><span>整理每一次选择</span><em>读取作答轨迹</em></div>
-            <div class="gen-step" data-step="1"><i>02</i><span>校准作答可信度</span><em>用时 · 注意力 · 作答规律</em></div>
-            <div class="gen-step" data-step="2"><i>03</i><span>融合六重人格镜像</span><em>四维 · 多体系交叉推演</em></div>
-            <div class="gen-step" data-step="3"><i>04</i><span>生成专属解读与头衔</span><em>你的星名正在成形</em></div>
+
+        <div class="gen-main">
+            <div class="gen-stage" aria-hidden="true">
+                <div class="gen-halo"></div>
+                <div class="gen-sweep"></div>
+                <div class="gen-orbit gen-orbit--1"></div>
+                <div class="gen-orbit gen-orbit--2"></div>
+                <div class="gen-orbit gen-orbit--3"></div>
+                <div class="gen-orbit gen-orbit--4"></div>
+                <div class="gen-core"><span>✦</span></div>
+                <span class="gen-dot gen-dot--1"></span>
+                <span class="gen-dot gen-dot--2"></span>
+                <span class="gen-dot gen-dot--3"></span>
+                <span class="gen-dot gen-dot--4"></span>
+                <span class="gen-spark gen-spark--1"></span>
+                <span class="gen-spark gen-spark--2"></span>
+                <span class="gen-spark gen-spark--3"></span>
+                <span class="gen-coord gen-coord--a">AXIS · 04</span>
+                <span class="gen-coord gen-coord--b">MIRROR · 06</span>
+            </div>
+
+            <div class="gen-eyebrow"><i></i> WEAVING YOUR CONSTELLATION <i></i></div>
+            <h2 class="gen-title" id="genTitle">正在编织你的星图</h2>
+            <p class="gen-sub" id="genSub">请保持页面开启，很快就好。你的每一次选择都正在被认真对待。</p>
+
+            <div class="gen-steps" id="genSteps">
+                <div class="gen-step is-active" data-step="0"><i>01 <b>READING</b></i><span>整理每一次选择</span><em>读取作答轨迹</em></div>
+                <div class="gen-step" data-step="1"><i>02 <b>WEIGHING</b></i><span>校准作答可信度</span><em>用时 · 注意力 · 作答规律</em></div>
+                <div class="gen-step" data-step="2"><i>03 <b>MIRRORING</b></i><span>融合六重人格镜像</span><em>四维 · 多体系交叉推演</em></div>
+                <div class="gen-step" data-step="3"><i>04 <b>NAMING</b></i><span>生成专属解读与头衔</span><em>你的星名正在成形</em></div>
+            </div>
+
+            <div class="gen-meter">
+                <div class="gen-meter__head">
+                    <span>STAR MAP SYNTHESIS</span>
+                    <span class="gen-meter__value"><b id="genProgressPct">8</b><i>%</i></span>
+                </div>
+                <div class="gen-progress" id="genProgressTrack" role="progressbar" aria-label="星图合成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><i id="genProgressBar"></i></div>
+                <div class="gen-meter__foot"><span id="genMeterStage">读取作答轨迹</span><span>EIDOLON · 星图合成中</span></div>
+            </div>
+
+            <div class="gen-telemetry" aria-hidden="true">
+                <div><span>AXES</span><b>04</b><em>四维主轴</em></div>
+                <div><span>MIRRORS</span><b>06</b><em>人格镜像</em></div>
+                <div><span>WEIGHTING</span><b>100%</b><em>可信度校准</em></div>
+            </div>
+
+            <div class="gen-note">✦ 生成过程中请不要关闭或刷新页面。若实时模型较慢，会自动由本地心象推演引擎兜底。</div>
         </div>
-        <div class="gen-progress"><i id="genProgressBar"></i></div>
-        <div class="gen-note">✦ 生成过程中请不要关闭或刷新页面。若实时模型较慢，会自动由本地心象推演引擎兜底。</div>
     </div>
 
     <div class="test-toast" id="testToast" role="status" aria-live="polite"></div>

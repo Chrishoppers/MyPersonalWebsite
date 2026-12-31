@@ -1,0 +1,1488 @@
+{
+  "startedAt": "2026-12-31T09:59:47.068Z",
+  "base": "http://127.0.0.1:5088",
+  "cases": [
+    {
+      "id": "U-info",
+      "name": "created goods untimed basic session",
+      "pass": null,
+      "detail": {
+        "sid": "1aab9684946940479774be80b90411cf",
+        "room": "YW7N9A",
+        "totalOrders": 6,
+        "materialMode": "goods",
+        "allDigits": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:48.816Z"
+    },
+    {
+      "id": "U0",
+      "name": "page ready",
+      "pass": null,
+      "detail": {
+        "view": "job",
+        "scrollH": 1692,
+        "innerH": 844,
+        "maxScroll": 848,
+        "orders": "1:tablet:num2 2:speaker:num2 3:rice_cooker:num2 4:usb_hub:num2 5:office_chair:num0 6:fitness_band:num2"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.083Z"
+    },
+    {
+      "id": "U01",
+      "name": "goods 扫码页自动加入并进入作业视图（job）",
+      "pass": true,
+      "detail": {
+        "view": "job",
+        "url": "http://127.0.0.1:5088/PackSort/Scan/YW7N9A?k=73a3045d43e3c3b316e6663fa00f4b95",
+        "ex": []
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.085Z"
+    },
+    {
+      "id": "U02",
+      "name": "goods 模式 UI 适配：body.is-goods、非 physical、占位文案与商品条码模式徽标、提示文案",
+      "pass": true,
+      "detail": {
+        "isGoods": true,
+        "isPhysical": false,
+        "chip": "商品条码 · 只显示商品条码",
+        "ph": "输入商品条码 / 商品编号 / 订单号",
+        "hint": "商品条码模式：显示端只显示商品条码；扫描商品条码或输入商品编号（SKU）/ 订单号即可接单，规格与标签由系统自动核对，有数字项时弹出九宫格。"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.085Z"
+    },
+    {
+      "id": "U03",
+      "name": "Step1 goods 文案：扫描商品条码接单 / 商品条码模式徽标 / HUD 商品条码接单中",
+      "pass": true,
+      "detail": {
+        "stage": "awaiting_order",
+        "title": "扫描商品条码接单",
+        "tag": "商品条码",
+        "badge": "商品条码模式",
+        "station": "商品条码接单中"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.086Z"
+    },
+    {
+      "id": "U04",
+      "name": "goods 无条码/无破图/无 raw 泄漏/无 undefined：订单卡无订单条码图、阶段无条码图、商品缩略图正常",
+      "pass": true,
+      "detail": {
+        "hasBarcodeImg": false,
+        "imgs": [
+          {
+            "src": "tablet.jpg",
+            "nw": 960,
+            "vis": true,
+            "cls": ""
+          }
+        ],
+        "broken": [],
+        "rawLeak": false,
+        "hasUndefined": false,
+        "name": "平板电脑",
+        "thumb": [
+          {
+            "src": "/pack-sort/images/products/tablet.jpg",
+            "nw": 960,
+            "complete": true
+          }
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.087Z"
+    },
+    {
+      "id": "U05",
+      "name": "goods state 不依赖条码字段：active barcode/barcodeUrl/requiredSpecBarcode/labelDefs rawCode 为空、allDigits=[]，仅 goodsBarcode",
+      "pass": true,
+      "detail": {
+        "barcode": "",
+        "barcodeUrl": "",
+        "spec": "",
+        "allDigits": 0,
+        "goodsBarcode": "PSSKU:tablet"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.088Z"
+    },
+    {
+      "id": "U06",
+      "name": "未限时沿用已用时显示：限时 HUD 隐藏、hudTime 存在、不出现限时文案",
+      "pass": true,
+      "detail": {
+        "timedHidden": true,
+        "time": "00:06",
+        "station": "商品条码接单中"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.089Z"
+    },
+    {
+      "id": "U07",
+      "name": "首次进入/加入：旧事件不进语音（voiceLog 为空、__spoken 为空）",
+      "pass": true,
+      "detail": {
+        "voiceLog": [],
+        "spoken": []
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.089Z"
+    },
+    {
+      "id": "U08",
+      "name": "初始无 JS 异常 / 无 console error / 无横向溢出",
+      "pass": true,
+      "detail": {
+        "ex": [],
+        "ce": [],
+        "overflowX": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:59:59.090Z"
+    },
+    {
+      "id": "U-S0",
+      "name": "完成前页面已滚动到可滚动位置（scrollY>100）",
+      "pass": true,
+      "detail": {
+        "targetY": 466,
+        "y0": 466,
+        "maxScroll": 848,
+        "scrollH": 1692
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:01.746Z"
+    },
+    {
+      "id": "U10",
+      "name": "订单 1 处于 awaiting_order（goods）",
+      "pass": true,
+      "detail": {
+        "seq": 1,
+        "stage": "awaiting_order",
+        "sku": "tablet"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:01.750Z"
+    },
+    {
+      "id": "U11",
+      "name": "订单 1（完整 PSSKU raw 手动接单）结果",
+      "pass": null,
+      "detail": {
+        "seq": 1,
+        "sku": "tablet",
+        "numeric": 2,
+        "raw": "PSSKU:tablet",
+        "manual": {
+          "typed": "PSSKU:tablet",
+          "fixed": null,
+          "focus": "focused"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o1",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「轻拿轻放」标签已确认，所需 3 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "75"
+          ],
+          "want": [
+            "1",
+            "75"
+          ],
+          "confirmAria": "false"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o2",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-Q4RY-01 · 平板电脑 已通过气泡信封 PADDED 箱型 / 3 项标签 / 数字确认，计件 +¥4.80。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 1,
+          "activeOrderId": "o2",
+          "revision": 4,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 1,
+          "numeric": 2,
+          "yBefore": 466,
+          "yAfterScan": 604,
+          "yModalOpen": 604,
+          "yBeforeConfirm": 604,
+          "yAfterConfirm": 604,
+          "yAfterAdvance": 604,
+          "yLate": 604
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:13.583Z"
+    },
+    {
+      "id": "U12",
+      "name": "订单 1 用完整 `PSSKU:<sku>` 手动输入接单并完成（goods 自动过规格/标签 → 九宫格或直接完成）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 1,
+          "activeOrderId": "o2",
+          "revision": 4,
+          "orderStatus": "Completed"
+        },
+        "typed": "PSSKU:tablet",
+        "raw": "PSSKU:tablet"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:13.584Z"
+    },
+    {
+      "id": "U-S1",
+      "name": "不自动滚动（UI 手动输入完整 PSSKU 接单完成 o1）：完成后 scrollY 保持 ±2px（数字单以确认前为基线，九宫格打开时 roll 入视野允许；非数字单从接单起含扫描后均不动；含进入下一单并等待 1.5s）",
+      "pass": true,
+      "detail": {
+        "before": 466,
+        "afterScan": 604,
+        "modalOpen": 604,
+        "beforeConfirm": 604,
+        "afterConfirm": 604,
+        "afterAdvance": 604,
+        "late": 604,
+        "baseline": 604,
+        "drift": 0,
+        "scanDrift": null
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:13.584Z"
+    },
+    {
+      "id": "U-V1",
+      "name": "扫码端独立在线：新到 AI 事件（event_alert）被朗读，日志含 ev:<sessionId>:<seq>、文本含标题+消息、spoken:true",
+      "pass": true,
+      "detail": {
+        "aiCount": 1,
+        "key": "ev:1aab9684946940479774be80b90411cf:8",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:8",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711211864
+          }
+        ],
+        "spokenCount": 1,
+        "spoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外"
+        ],
+        "evTitle": "AI 事件 · 临时新规"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:13.884Z"
+    },
+    {
+      "id": "U-V2",
+      "name": "语音只读新事件：旧事件（connected / order_ok / order_completed 等）不朗读，AI 日志仅 1 条",
+      "pass": true,
+      "detail": {
+        "aiLogs": 1,
+        "spoken": 1
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:13.885Z"
+    },
+    {
+      "id": "U-D",
+      "name": "display tab opened in same browser profile",
+      "pass": null,
+      "detail": {
+        "url": "http://127.0.0.1:5088/PackSort?session=1aab9684946940479774be80b90411cf",
+        "ready": true,
+        "onSession": true,
+        "filled": "clicked",
+        "text": "AURORAPACKFLOW 智能包装分拣模拟 扫码端入口 物料打印 规则配置 DSH 首页 A admin LIVE 基础班 · FOUNDATION AI 调度 稳健调度 ×1.10 仅商品条码 工位 A-07 · 扫码端在线 已用时 00:30 完成进度 1/6 计件 +¥4.80 事件奖励 +¥0.00 扣款 −¥0.00 净收入 ¥4.80 ORDERS · 自动接单 订单队列 1 / 6 完成 每单只显示商品条码 · 其他条码不显示 SCAN PRODUCT CODE #01 已完成 完成 平板电脑 PS-Q4RY-01 已判箱 商品条码 #02 待扫码 ¥6.00 复古蓝牙音箱 PS-9PKQ-02 已判箱 临时 +1 商品条码 #03 排队中 ¥9.00 智能 IH 电饭煲 PS-3YM3-03 已判箱 商品条码 #04 排队中 ¥4.00 七合一扩展坞 PS-QERV-0"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:20.228Z"
+    },
+    {
+      "id": "U-D1",
+      "name": "显示端标签页在同一浏览器中打开并加载 PS.voice（跨标签去重前提）",
+      "pass": true,
+      "detail": {
+        "url": "http://127.0.0.1:5088/PackSort?session=1aab9684946940479774be80b90411cf",
+        "ready": true,
+        "onSession": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:20.229Z"
+    },
+    {
+      "id": "U20",
+      "name": "订单 2 激活（bulletin 加贴标签；goods 自动确认），仍为 awaiting_order",
+      "pass": true,
+      "detail": {
+        "seq": 2,
+        "stage": "awaiting_order",
+        "labels": [
+          "ELEC",
+          "BATTERY",
+          "FRAGILE",
+          "HEAVY"
+        ],
+        "extra": [
+          "HEAVY"
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:20.232Z"
+    },
+    {
+      "id": "U21",
+      "name": "bulletin 加贴标签体现在订单卡（lchip.is-extra / label-extra-note）",
+      "pass": true,
+      "detail": {
+        "chips": [
+          {
+            "text": "电子产品",
+            "extra": false,
+            "done": false
+          },
+          {
+            "text": "内含电池",
+            "extra": false,
+            "done": false
+          },
+          {
+            "text": "轻拿轻放",
+            "extra": false,
+            "done": false
+          },
+          {
+            "text": "重物加贴",
+            "extra": true,
+            "done": false
+          }
+        ],
+        "extraNote": "临时新规加贴：重物 也需扫描并张贴。"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:20.354Z"
+    },
+    {
+      "id": "U22",
+      "name": "订单 2 结果（含九宫格）",
+      "pass": null,
+      "detail": {
+        "seq": 2,
+        "numeric": 2,
+        "raw": "PSSKU:speaker",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "85"
+          ],
+          "want": [
+            "1",
+            "85"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o2",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「重物」标签已确认，所需 4 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o3",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-9PKQ-02 · 复古蓝牙音箱 已通过中号 M 箱型 / 4 项标签 / 数字确认，计件 +¥6.00。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 2,
+          "activeOrderId": "o3",
+          "revision": 6,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 2,
+          "numeric": 2,
+          "yBefore": 604,
+          "yAfterScan": 604,
+          "yModalOpen": 604,
+          "yBeforeConfirm": 889,
+          "yAfterConfirm": 889,
+          "yAfterAdvance": 889,
+          "yLate": 889
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:36.515Z"
+    },
+    {
+      "id": "U23",
+      "name": "订单 2 完成（手动输入 + 九宫格由 state.numericFields 驱动；如本单免数字则直接完成）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 2,
+          "activeOrderId": "o3",
+          "revision": 6,
+          "orderStatus": "Completed"
+        },
+        "numeric": 2,
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "85"
+          ],
+          "want": [
+            "1",
+            "85"
+          ],
+          "confirmAria": "false"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:36.516Z"
+    },
+    {
+      "id": "U-S2",
+      "name": "不自动滚动（UI 接单完成 o2）：完成后 scrollY 保持 ±2px（与确认前「非数字单=接单前」比较，含进入下一单并等待 1.5s；非数字单扫描完成瞬间也不动）",
+      "pass": true,
+      "detail": {
+        "before": 604,
+        "afterScan": 604,
+        "modalOpen": 604,
+        "beforeConfirm": 889,
+        "afterConfirm": 889,
+        "afterAdvance": 889,
+        "late": 889,
+        "driftAfter": 0,
+        "scanDrift": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:36.516Z"
+    },
+    {
+      "id": "U-S2b",
+      "name": "数字九宫格自动打开：允许把输入区滚入视口（不回到顶部、填格期间不乱跳）——开始填格→填格结束→确认前→确认后 scrollY 稳定 ±2px 且 >0",
+      "pass": true,
+      "detail": {
+        "numeric": 2,
+        "before": 604,
+        "modalOpenedAt": 604,
+        "typingStart": 889,
+        "typingEnd": 889,
+        "beforeConfirm": 889,
+        "afterConfirm": 889,
+        "note": "九宫格打开时 scrollIntoView 允许滚动（如 623→729）；以开始填格为基线，确认前后均稳定"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:36.517Z"
+    },
+    {
+      "id": "U-V3",
+      "name": "跨标签去重（event_bonus）：扫码端与显示端各留 1 条日志，恰好一端 spoken:true、另一端 deduped:true",
+      "pass": true,
+      "detail": {
+        "mode": "display-live",
+        "key": "ev:1aab9684946940479774be80b90411cf:16",
+        "scan": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711234815
+          }
+        ],
+        "display": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711233857
+          }
+        ],
+        "onSession": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:37.737Z"
+    },
+    {
+      "id": "U-V4",
+      "name": "跨标签去重：真实语音 stub 只被调用一次（两端 __spoken 合计命中该事件文本 1 次）且文本含标题+消息",
+      "pass": true,
+      "detail": {
+        "spokenTextCount": 1,
+        "titleHit": 1,
+        "scanSpoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。"
+        ],
+        "dispSpoken": [
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。"
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:37.738Z"
+    },
+    {
+      "id": "U30",
+      "name": "订单 3（API 驱动 scan→numeric）结果",
+      "pass": null,
+      "detail": {
+        "seq": 3,
+        "numeric": 2,
+        "steps": [
+          {
+            "type": "scan",
+            "raw": "PSSKU:rice_cooker",
+            "ok": true,
+            "outcome": "success",
+            "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。",
+            "events": [
+              "order_ok:success",
+              "spec_ok:success",
+              "label_ok:success",
+              "label_ok:success",
+              "label_ok:success"
+            ]
+          },
+          {
+            "type": "numeric",
+            "values": {
+              "qty": "1",
+              "box": "7"
+            },
+            "ok": true,
+            "outcome": "success",
+            "message": "数字确认通过，本单包装完成，计件已入账。",
+            "events": [
+              "order_completed:success"
+            ]
+          }
+        ],
+        "before": {
+          "y": 607,
+          "order": "o3"
+        },
+        "after": {
+          "y": 607,
+          "lateY": 607,
+          "order": "o4"
+        },
+        "api": {
+          "status": "Playing",
+          "completed": 3,
+          "activeSeq": 4
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:45.077Z"
+    },
+    {
+      "id": "U31",
+      "name": "订单 3 由 API 驱动完成，页面仅凭状态更新进入下一单（不依赖本地提交回调）",
+      "pass": true,
+      "detail": {
+        "steps": [
+          {
+            "type": "scan",
+            "raw": "PSSKU:rice_cooker",
+            "ok": true,
+            "outcome": "success",
+            "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。",
+            "events": [
+              "order_ok:success",
+              "spec_ok:success",
+              "label_ok:success",
+              "label_ok:success",
+              "label_ok:success"
+            ]
+          },
+          {
+            "type": "numeric",
+            "values": {
+              "qty": "1",
+              "box": "7"
+            },
+            "ok": true,
+            "outcome": "success",
+            "message": "数字确认通过，本单包装完成，计件已入账。",
+            "events": [
+              "order_completed:success"
+            ]
+          }
+        ],
+        "completed": 3,
+        "pageOrder": "o4",
+        "wantOrder": "o4",
+        "modal": false
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:45.078Z"
+    },
+    {
+      "id": "U-S3",
+      "name": "不自动滚动（API 驱动完成 o3 → 状态刷新换到 o4）：scrollY 保持 ±2px",
+      "pass": true,
+      "detail": {
+        "before": 607,
+        "afterAdvance": 607,
+        "late": 607,
+        "drift": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:45.079Z"
+    },
+    {
+      "id": "U-V5",
+      "name": "o3 完成只产生非 AI 事件（无 event_alert/bonus/fail），语音日志条数不变",
+      "pass": true,
+      "detail": {
+        "before": 2,
+        "after": 2
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:45.079Z"
+    },
+    {
+      "id": "U40",
+      "name": "订单 4 激活（o5 rush 事件尚未触发）；订单 5 的 AI 事件应在 o4 完成时到达",
+      "pass": true,
+      "detail": {
+        "seq": 4,
+        "stage": "awaiting_order"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:45.083Z"
+    },
+    {
+      "id": "U41",
+      "name": "订单 4 结果",
+      "pass": null,
+      "detail": {
+        "seq": 4,
+        "numeric": 2,
+        "raw": "PSSKU:usb_hub",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "25"
+          ],
+          "want": [
+            "1",
+            "25"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o4",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「轻拿轻放」标签已确认，所需 2 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o5",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-QERV-04 · 七合一扩展坞 已通过迷你号 XS 箱型 / 2 项标签 / 数字确认，计件 +¥4.00。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 4,
+          "activeOrderId": "o5",
+          "revision": 10,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 4,
+          "numeric": 2,
+          "yBefore": 607,
+          "yAfterScan": 607,
+          "yModalOpen": 607,
+          "yBeforeConfirm": 607,
+          "yAfterConfirm": 607,
+          "yAfterAdvance": 607,
+          "yLate": 607
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:59.547Z"
+    },
+    {
+      "id": "U42",
+      "name": "订单 4 完成",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 4,
+          "activeOrderId": "o5",
+          "revision": 10,
+          "orderStatus": "Completed"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:59.548Z"
+    },
+    {
+      "id": "U-S4",
+      "name": "不自动滚动（UI 完成 o4）：完成后 scrollY 保持 ±2px",
+      "pass": true,
+      "detail": {
+        "before": 607,
+        "beforeConfirm": 607,
+        "afterAdvance": 607,
+        "late": 607,
+        "drift": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:00:59.549Z"
+    },
+    {
+      "id": "U-V6",
+      "name": "跨标签去重（rush event_alert）：两端各 1 条日志，恰好一端 spoken:true、另一端 deduped:true",
+      "pass": true,
+      "detail": {
+        "mode": "display-live",
+        "key": "ev:1aab9684946940479774be80b90411cf:28",
+        "scan": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257767
+          }
+        ],
+        "display": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257074
+          }
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:00.760Z"
+    },
+    {
+      "id": "U-V7",
+      "name": "rush 事件文本含事件标题（加急件/临时新规）且真实 stub 仅朗读 1 次",
+      "pass": true,
+      "detail": {
+        "titleHit": 1,
+        "spokenTextCount": 1,
+        "title": "AI 事件 · 加急件"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:00.761Z"
+    },
+    {
+      "id": "U-M1",
+      "name": "静音测试前置：订单 5 处于 rush 限时加急中，sound 开关点击后 aria-pressed=false 且 PS.sound 关闭",
+      "pass": true,
+      "detail": {
+        "seq": 5,
+        "before": {
+          "pressed": "true",
+          "label": "关闭音效",
+          "psSoundEnabled": true
+        },
+        "muted": {
+          "pressed": "false",
+          "label": "开启音效",
+          "psSoundEnabled": false
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:02.356Z"
+    },
+    {
+      "id": "U51",
+      "name": "订单 5 结果（静音下完成）",
+      "pass": null,
+      "detail": {
+        "seq": 5,
+        "numeric": 0,
+        "raw": "PSSKU:office_chair",
+        "keypad": null,
+        "afterScan": {
+          "view": "job",
+          "modalOpen": false,
+          "orderId": "o6",
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-6M9E-05 · 人体工学办公椅 已通过超大号 XXL 箱型 / 3 项标签 / 免数字确认，计件 +¥12.00。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o6",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-6M9E-05 · 人体工学办公椅 已通过超大号 XXL 箱型 / 3 项标签 / 免数字确认，计件 +¥12.00。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 5,
+          "activeOrderId": "o6",
+          "revision": 11,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 5,
+          "numeric": 0,
+          "yBefore": 607,
+          "yAfterScan": 833,
+          "yModalOpen": null,
+          "yBeforeConfirm": 833,
+          "yAfterConfirm": 833,
+          "yAfterAdvance": 833,
+          "yLate": 833
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:06.764Z"
+    },
+    {
+      "id": "U52",
+      "name": "订单 5 完成（rush 达成）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 5,
+          "activeOrderId": "o6",
+          "revision": 11,
+          "orderStatus": "Completed"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:06.765Z"
+    },
+    {
+      "id": "U-V8",
+      "name": "静音时不朗读：sound 关闭后新到的 event_bonus 记录 spoken:false、reason:\"muted\"，__spoken 不增加",
+      "pass": true,
+      "detail": {
+        "key": "ev:1aab9684946940479774be80b90411cf:35",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:1aab9684946940479774be80b90411cf:35",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+            "at": 1798711264726
+          }
+        ],
+        "spokenBefore": 1,
+        "spokenAfter": 1,
+        "event": {
+          "seq": 35,
+          "type": "event_bonus",
+          "title": "AI 事件奖励 · 已发放"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:07.455Z"
+    },
+    {
+      "id": "U-M2",
+      "name": "再次点击 sound 开关恢复：aria-pressed=true、PS.sound enabled=true",
+      "pass": true,
+      "detail": {
+        "pressed": "true",
+        "label": "关闭音效",
+        "psSoundEnabled": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:09.700Z"
+    },
+    {
+      "id": "U61",
+      "name": "订单 6（最后一单）结果",
+      "pass": null,
+      "detail": {
+        "seq": 6,
+        "numeric": 2,
+        "raw": "PSSKU:fitness_band",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "44"
+          ],
+          "want": [
+            "1",
+            "44"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o6",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「内含电池」标签已确认，所需 2 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "finish",
+          "orderId": "o6",
+          "modalOpen": false,
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "全部订单完成 · 结算完成",
+          "fbMsg": "6/6 单全部合规完成，计件 ¥39.80 + 事件奖励 ¥4.30 − 扣款 ¥0.00，本局净收入 ¥44.10，评级 S。",
+          "fbTone": "success",
+          "title": "在数字九宫格中填写并确认"
+        },
+        "api": {
+          "status": "Finished",
+          "completedOrders": 6,
+          "activeOrderId": null,
+          "revision": 13,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 6,
+          "numeric": 2,
+          "yBefore": 833,
+          "yAfterScan": 833,
+          "yModalOpen": 833,
+          "yBeforeConfirm": 833,
+          "yAfterConfirm": 833,
+          "yAfterAdvance": 186,
+          "yLate": 0
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:19.450Z"
+    },
+    {
+      "id": "U62",
+      "name": "订单 6 完成、整局进入 Finished（6/6）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Finished",
+          "completedOrders": 6,
+          "activeOrderId": null,
+          "revision": 13,
+          "orderStatus": "Completed"
+        },
+        "after": {
+          "view": "finish",
+          "orderId": "o6",
+          "modalOpen": false,
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "全部订单完成 · 结算完成",
+          "fbMsg": "6/6 单全部合规完成，计件 ¥39.80 + 事件奖励 ¥4.30 − 扣款 ¥0.00，本局净收入 ¥44.10，评级 S。",
+          "fbTone": "success",
+          "title": "在数字九宫格中填写并确认"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:19.451Z"
+    },
+    {
+      "id": "U-S5",
+      "name": "完成最后一单 → 切到结算视图（视图切换按设计回到顶部）：进入 finish，滚动动画落定后 scrollY=0 且不再跳动；不要求保持作业区 scrollY",
+      "pass": true,
+      "detail": {
+        "before": 833,
+        "beforeConfirm": 833,
+        "afterAdvanceMidAnim": 186,
+        "lateSettled": 0,
+        "afterView": "finish",
+        "note": "视图切换 setView(finish) 允许回顶（smooth 动画，采样点 afterAdvance 可能为动画中）；作业区换单不滚动由 U-S1..U-S4 覆盖"
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:19.452Z"
+    },
+    {
+      "id": "U70",
+      "name": "untimed 结算视图：finish 打开、限时块隐藏、标题非限时、eyebrow=SHIFT COMPLETE · 本班次完成",
+      "pass": true,
+      "detail": {
+        "eyebrow": "SHIFT COMPLETE · 本班次完成",
+        "title": "零失误，完美收官。",
+        "sub": "规格、标签与数字确认全部精准命中，整班零失误。这就是 AURORA 的黄金标准。",
+        "badge": "五星工位 · GOLD STANDARD",
+        "timedOpen": false,
+        "timedHidden": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:20.772Z"
+    },
+    {
+      "id": "U71",
+      "name": "untimed 结算数值与 state 一致：净收入 / 计件 / 事件奖励 / 扣款 / 订单数 / 准确率 / 评级",
+      "pass": true,
+      "detail": {
+        "snap": {
+          "net": "¥44.10",
+          "earned": "+¥39.80",
+          "bonus": "+¥4.30",
+          "deducted": "−¥0.00",
+          "orders": "6 / 6",
+          "acc": "100%",
+          "grade": "S",
+          "pen": "0"
+        },
+        "state": {
+          "net": 44.1,
+          "earned": 39.8,
+          "bonus": 4.3,
+          "deducted": 0,
+          "orders": "6/6",
+          "acc": 100,
+          "grade": "S",
+          "pen": 0
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:20.774Z"
+    },
+    {
+      "id": "U72",
+      "name": "untimed 结算事件摘要与 state.incidents 一致（达成 2 / 未达成 0 / 共 2）",
+      "pass": true,
+      "detail": {
+        "got": "达成 2 · 未达成 0（共 2 个事件）",
+        "want": "达成 2 · 未达成 0（共 2 个事件）",
+        "incidents": [
+          "bulletin:success",
+          "rush:success"
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:20.774Z"
+    },
+    {
+      "id": "U73",
+      "name": "untimed 结算页健康：无 undefined/NaN、无 raw 泄漏、无破图、无横向溢出、无 JS 异常/console error",
+      "pass": true,
+      "detail": {
+        "hasUndefined": false,
+        "rawLeak": false,
+        "broken": [],
+        "overflowX": 0,
+        "ex": [],
+        "ce": []
+      },
+      "phase": "U",
+      "at": "2026-12-31T10:01:20.775Z"
+    }
+  ],
+  "metrics": {
+    "scrollPre": {
+      "targetY": 466,
+      "y0": 466,
+      "scrollY": 466,
+      "maxScroll": 848,
+      "scrollH": 1692,
+      "innerH": 844,
+      "attempts": "ok"
+    },
+    "scrollU": {
+      "o1": {
+        "seq": 1,
+        "numeric": 2,
+        "yBefore": 466,
+        "yAfterScan": 604,
+        "yModalOpen": 604,
+        "yBeforeConfirm": 604,
+        "yAfterConfirm": 604,
+        "yAfterAdvance": 604,
+        "yLate": 604
+      },
+      "o2": {
+        "seq": 2,
+        "numeric": 2,
+        "yBefore": 604,
+        "yAfterScan": 604,
+        "yModalOpen": 604,
+        "yBeforeConfirm": 889,
+        "yAfterConfirm": 889,
+        "yAfterAdvance": 889,
+        "yLate": 889
+      },
+      "o3": {
+        "seq": 3,
+        "numeric": 2,
+        "driver": "API",
+        "yBefore": 607,
+        "yAfterAdvance": 607,
+        "yLate": 607,
+        "orderBefore": "o3",
+        "orderAfter": "o4"
+      },
+      "o4": {
+        "seq": 4,
+        "numeric": 2,
+        "yBefore": 607,
+        "yAfterScan": 607,
+        "yModalOpen": 607,
+        "yBeforeConfirm": 607,
+        "yAfterConfirm": 607,
+        "yAfterAdvance": 607,
+        "yLate": 607
+      },
+      "o5": {
+        "seq": 5,
+        "numeric": 0,
+        "yBefore": 607,
+        "yAfterScan": 833,
+        "yModalOpen": null,
+        "yBeforeConfirm": 833,
+        "yAfterConfirm": 833,
+        "yAfterAdvance": 833,
+        "yLate": 833
+      },
+      "o6": {
+        "seq": 6,
+        "numeric": 2,
+        "yBefore": 833,
+        "yAfterScan": 833,
+        "yModalOpen": 833,
+        "yBeforeConfirm": 833,
+        "yAfterConfirm": 833,
+        "yAfterAdvance": 186,
+        "yLate": 0
+      }
+    },
+    "voiceU": {
+      "afterO1": {
+        "key": "ev:1aab9684946940479774be80b90411cf:8",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:8",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711211864
+          }
+        ],
+        "aiEvents": [
+          {
+            "seq": 8,
+            "type": "event_alert",
+            "title": "AI 事件 · 临时新规"
+          }
+        ]
+      },
+      "afterO2": {
+        "key": "ev:1aab9684946940479774be80b90411cf:16",
+        "mode": "display-live",
+        "scanEntries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711234815
+          }
+        ],
+        "dispEntries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711233857
+          }
+        ],
+        "entries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711234815
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711233857
+          }
+        ],
+        "spokenEntries": 1,
+        "dedupedEntries": 1,
+        "titleHit": 1,
+        "spokenTextCount": 1,
+        "scanSpoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。"
+        ],
+        "dispSpoken": [
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。"
+        ]
+      },
+      "afterO4": {
+        "key": "ev:1aab9684946940479774be80b90411cf:28",
+        "mode": "display-live",
+        "scanEntries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257767
+          }
+        ],
+        "dispEntries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257074
+          }
+        ],
+        "entries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257767
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257074
+          }
+        ],
+        "spokenEntries": 1,
+        "dedupedEntries": 1,
+        "titleHit": 1,
+        "spokenTextCount": 1,
+        "scanSpoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。"
+        ],
+        "dispSpoken": [
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+          "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。"
+        ]
+      },
+      "afterO5Muted": {
+        "key": "ev:1aab9684946940479774be80b90411cf:35",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:1aab9684946940479774be80b90411cf:35",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+            "at": 1798711264726
+          }
+        ],
+        "spokenBeforeMute": 1,
+        "spokenAfterMute": 1
+      },
+      "final": {
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:1aab9684946940479774be80b90411cf:8",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711211864
+          },
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:16",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711234815
+          },
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:1aab9684946940479774be80b90411cf:28",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711257767
+          },
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:1aab9684946940479774be80b90411cf:35",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+            "at": 1798711264726
+          }
+        ],
+        "spoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。"
+        ]
+      }
+    },
+    "display": {
+      "url": "http://127.0.0.1:5088/PackSort?session=1aab9684946940479774be80b90411cf",
+      "ready": true,
+      "onSession": true,
+      "filled": "clicked",
+      "text": "AURORAPACKFLOW 智能包装分拣模拟 扫码端入口 物料打印 规则配置 DSH 首页 A admin LIVE 基础班 · FOUNDATION AI 调度 稳健调度 ×1.10 仅商品条码 工位 A-07 · 扫码端在线 已用时 00:30 完成进度 1/6 计件 +¥4.80 事件奖励 +¥0.00 扣款 −¥0.00 净收入 ¥4.80 ORDERS · 自动接单 订单队列 1 / 6 完成 每单只显示商品条码 · 其他条码不显示 SCAN PRODUCT CODE #01 已完成 完成 平板电脑 PS-Q4RY-01 已判箱 商品条码 #02 待扫码 ¥6.00 复古蓝牙音箱 PS-9PKQ-02 已判箱 临时 +1 商品条码 #03 排队中 ¥9.00 智能 IH 电饭煲 PS-3YM3-03 已判箱 商品条码 #04 排队中 ¥4.00 七合一扩展坞 PS-QERV-0"
+    },
+    "untimedFinish": {
+      "state": {
+        "status": "Finished",
+        "net": 44.1,
+        "earned": 39.8,
+        "eventBonus": 4.3,
+        "deducted": 0,
+        "completedOrders": 6,
+        "totalOrders": 6,
+        "accuracyPct": 100,
+        "grade": "S",
+        "penaltyCount": 0
+      },
+      "snap": {
+        "open": true,
+        "eyebrow": "SHIFT COMPLETE · 本班次完成",
+        "timedOpen": false,
+        "timedHidden": true,
+        "timedState": "done",
+        "timedText": "限时挑战 限时 5 分钟 · 完成 0 / 0 单 未完成订单不计件",
+        "pill": "限时挑战",
+        "line": "限时 5 分钟 · 完成 0 / 0 单",
+        "note": "未完成订单不计件",
+        "grade": "S",
+        "badge": "五星工位 · GOLD STANDARD",
+        "title": "零失误，完美收官。",
+        "sub": "规格、标签与数字确认全部精准命中，整班零失误。这就是 AURORA 的黄金标准。",
+        "net": "¥44.10",
+        "earned": "+¥39.80",
+        "bonus": "+¥4.30",
+        "bonusZero": false,
+        "deducted": "−¥0.00",
+        "orders": "6 / 6",
+        "accuracy": "100%",
+        "penalties": "0",
+        "time": "01:28",
+        "eventsOpen": true,
+        "eventsSummary": "达成 2 · 未达成 0（共 2 个事件）"
+      },
+      "voiceLog": [
+        {
+          "deduped": false,
+          "spoken": true,
+          "key": "ev:1aab9684946940479774be80b90411cf:8",
+          "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「复古蓝牙音箱」须额外加贴「重物」标签，完成本单可获 ¥2.20 事件奖励。",
+          "at": 1798711211864
+        },
+        {
+          "deduped": true,
+          "spoken": false,
+          "key": "ev:1aab9684946940479774be80b90411cf:16",
+          "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「重物」标签并完成包装，事件奖励 ¥2.20 已发放。",
+          "at": 1798711234815
+        },
+        {
+          "deduped": true,
+          "spoken": false,
+          "key": "ev:1aab9684946940479774be80b90411cf:28",
+          "text": "AI 事件 · 加急件。AI 调度把订单 #05「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+          "at": 1798711257767
+        },
+        {
+          "deduped": false,
+          "spoken": false,
+          "reason": "muted",
+          "key": "ev:1aab9684946940479774be80b90411cf:35",
+          "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+          "at": 1798711264726
+        }
+      ]
+    }
+  },
+  "phases": [
+    {
+      "key": "U",
+      "name": "goods 非限时：接单/数字九宫格/语音/不自动滚动/完成",
+      "startedAt": "2026-12-31T09:59:48.325Z"
+    }
+  ],
+  "env": {
+    "admin": "admin (cookie login via /Auth/Login antiforgery)",
+    "U": {
+      "sessionId": "1aab9684946940479774be80b90411cf",
+      "roomCode": "YW7N9A"
+    }
+  },
+  "finishedAt": "2026-12-31T10:01:22.169Z",
+  "summary": {
+    "pass": 40,
+    "fail": 0,
+    "notes": 9,
+    "total": 40
+  }
+}

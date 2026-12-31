@@ -10,9 +10,10 @@
     var mode = body.getAttribute('data-mode') || 'standard';
     var modeLabel = body.getAttribute('data-mode-label') || '人格星图';
     var targetMinutes = Number(body.getAttribute('data-target-minutes') || 0) || 0;
-    // AI 智能体版：无论下一题来自模型、追问还是注意力校验池，都保留一段稳定的「思考」过渡，
-    // 既让体验更接近真实对话，也避免注意力题因响应过快而被一眼识破。
-    var AI_MIN_THINK_MS = 900;
+    // AI 智能体版会预加载后续 2–3 题；预加载命中时几乎即时返回，只留一小段自然的视觉节拍。
+    // 未命中时仍由卡片加载遮罩承接真实等待，两种来源不再因速度差而被一眼识破。
+    var AI_MIN_THINK_MS = 160;
+    var MIN_GEN_SHOW_MS = 2400;
     var reducedMotion = false;
     try { reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
 
@@ -45,6 +46,8 @@
         genSub: document.getElementById('genSub'),
         genSteps: document.getElementById('genSteps'),
         genProgressBar: document.getElementById('genProgressBar'),
+        genProgressPct: document.getElementById('genProgressPct'),
+        genMeterStage: document.getElementById('genMeterStage'),
         toast: document.getElementById('testToast'),
         aiStatusText: document.getElementById('testAiStatusText')
     };
@@ -70,6 +73,7 @@
         autoFinishing: false,
         toastTimer: null,
         genTimer: null,
+        genPctRaf: 0,
         genShownAt: 0,
         cardLoadingTimer: null,
         exitLastFocus: null
@@ -88,6 +92,8 @@
         lastTick: 0,
         raf: 0
     };
+
+    var genProgressState = { shown: 8, target: 8, last: 0, raf: 0 };
 
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
@@ -364,6 +370,164 @@
         el.card.setAttribute('aria-busy', show ? 'true' : 'false');
     }
 
+    // ---------------- generating sky (constellation loom) ----------------
+    var genSkyCtl = null;
+    function initGenSky() {
+        var canvas = document.getElementById('genSky');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var w = 0, h = 0, dpr = 1, raf = 0, last = 0, active = false, resizeTimer = 0;
+        var stars = [], nodes = [], edges = [], dust = [];
+        var palettes = ['242,207,141', '169,155,255', '128,227,233'];
+        function rnd(a, b) { return a + Math.random() * (b - a); }
+        function build() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = window.innerWidth; h = window.innerHeight;
+            canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            stars = [];
+            var starCount = Math.max(48, Math.min(130, Math.round((w * h) / 12000)));
+            for (var i = 0; i < starCount; i++) {
+                stars.push({ x: rnd(0, w), y: rnd(0, h), r: rnd(0.5, 1.7), a: rnd(0.16, 0.62), ph: rnd(0, 6.28), sp: rnd(0.4, 1.25), c: i % 7 === 0 ? palettes[1] : (i % 11 === 0 ? palettes[2] : '232,228,244') });
+            }
+            nodes = [];
+            var nodeCount = w < 640 ? 10 : 16;
+            for (var j = 0; j < nodeCount; j++) {
+                nodes.push({ x: rnd(w * 0.06, w * 0.94), y: rnd(h * 0.08, h * 0.9), r: rnd(1.1, 2.2), ph: rnd(0, 6.28), dx: rnd(-10, 10), dy: rnd(-8, 8), c: j % 3 === 0 ? palettes[1] : palettes[0] });
+            }
+            edges = [];
+            for (var a = 0; a < nodes.length; a++) {
+                var best = -1, bd = 9999;
+                for (var b = 0; b < nodes.length; b++) {
+                    if (a === b) continue;
+                    var dd = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y);
+                    if (dd < bd) { bd = dd; best = b; }
+                }
+                if (best >= 0 && bd < (w < 640 ? 180 : 280)) edges.push([a, best]);
+            }
+            dust = [];
+            for (var k = 0; k < 42; k++) {
+                dust.push({ a: rnd(0, 6.28), r: rnd(0.7, 1.35), sp: rnd(0.10, 0.26) * (k % 2 ? 1 : -1), s: rnd(0.7, 2.0), ph: rnd(0, 6.28), c: k % 3 === 0 ? palettes[2] : (k % 2 ? palettes[0] : palettes[1]) });
+            }
+        }
+        function draw(now) {
+            if (!w || !h) return;
+            var t = reducedMotion ? 0 : now * 0.001;
+            ctx.clearRect(0, 0, w, h);
+            var f = { x: w * 0.5, y: h * 0.34 };
+            var maxDim = Math.max(w, h);
+            var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, maxDim * 0.62);
+            g.addColorStop(0, 'rgba(76, 63, 162, 0.25)');
+            g.addColorStop(0.45, 'rgba(32, 34, 84, 0.12)');
+            g.addColorStop(1, 'rgba(3, 4, 11, 0)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            for (var i = 0; i < stars.length; i++) {
+                var s = stars[i];
+                var tw = 0.55 + 0.45 * Math.sin(t * s.sp + s.ph);
+                ctx.fillStyle = 'rgba(' + s.c + ',' + (s.a * tw).toFixed(3) + ')';
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+            }
+            var pts = [];
+            for (var j = 0; j < nodes.length; j++) {
+                var n = nodes[j];
+                pts.push({ x: n.x + Math.sin(t * 0.17 + n.ph) * n.dx, y: n.y + Math.cos(t * 0.13 + n.ph) * n.dy, c: n.c, r: n.r, ph: n.ph });
+            }
+            edges.forEach(function (e) {
+                var a = pts[e[0]], b = pts[e[1]];
+                var dd = Math.hypot(a.x - b.x, a.y - b.y);
+                if (dd > 300) return;
+                var al = (0.09 + 0.05 * Math.sin(t * 0.55 + a.ph)) * Math.max(0.15, 1 - dd / 300);
+                var lg = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+                lg.addColorStop(0, 'rgba(242,207,141,' + al.toFixed(3) + ')');
+                lg.addColorStop(1, 'rgba(169,155,255,' + (al * 0.85).toFixed(3) + ')');
+                ctx.strokeStyle = lg; ctx.lineWidth = 0.7;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            });
+            pts.forEach(function (p) {
+                var pv = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.9 + p.ph));
+                ctx.fillStyle = 'rgba(' + p.c + ',' + (0.38 + 0.42 * pv).toFixed(3) + ')';
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r + pv * 0.7, 0, 6.2832); ctx.fill();
+                ctx.fillStyle = 'rgba(' + p.c + ',0.08)';
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4.2, 0, 6.2832); ctx.fill();
+            });
+            if (!reducedMotion) {
+                for (var q = 0; q < 2; q++) {
+                    var cyc = ((t * 0.17 + q * 0.5) % 1);
+                    ctx.strokeStyle = 'rgba(242,207,141,' + ((1 - cyc) * 0.10).toFixed(3) + ')';
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath(); ctx.arc(f.x, f.y, 120 + cyc * maxDim * 0.3, 0, 6.2832); ctx.stroke();
+                }
+            }
+            var base = Math.min(w, h) * 0.19;
+            for (var k = 0; k < dust.length; k++) {
+                var d0 = dust[k];
+                var ang = d0.a + (reducedMotion ? 0 : t * d0.sp);
+                var rad = base * d0.r + Math.sin(t * 0.4 + d0.ph) * 12;
+                var px = f.x + Math.cos(ang) * rad * 1.45;
+                var py = f.y + Math.sin(ang) * rad * 0.82;
+                ctx.fillStyle = 'rgba(' + d0.c + ',' + (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.7 + d0.ph))).toFixed(3) + ')';
+                ctx.beginPath(); ctx.arc(px, py, d0.s, 0, 6.2832); ctx.fill();
+            }
+        }
+        function loop(now) {
+            raf = 0;
+            if (!active) return;
+            if (now - last >= 31) { last = now; draw(now); }
+            raf = requestAnimationFrame(loop);
+        }
+        function start() {
+            active = true; build(); last = 0;
+            if (reducedMotion) { draw(0); return; }
+            if (!raf) raf = requestAnimationFrame(loop);
+        }
+        function stop() {
+            active = false;
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            clearTimeout(resizeTimer);
+        }
+        window.addEventListener('resize', function () {
+            if (!active) return;
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () { if (active) { build(); if (reducedMotion) draw(0); } }, 160);
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+            else if (active && !reducedMotion && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+        });
+        genSkyCtl = { start: start, stop: stop };
+    }
+
+    // ---------------- generating progress (slow, non-linear glide) ----------------
+    function paintGenProgress(v) {
+        var shown = Math.max(0, Math.min(100, v));
+        if (el.genProgressBar) el.genProgressBar.style.width = shown.toFixed(1) + '%';
+        if (el.genProgressPct) el.genProgressPct.textContent = String(Math.round(shown));
+        var track = document.getElementById('genProgressTrack');
+        if (track) track.setAttribute('aria-valuenow', String(Math.round(shown)));
+    }
+    function genPctTick(ts) {
+        genProgressState.raf = 0;
+        if (!state.generating) return;
+        var prev = genProgressState.last || ts - 16;
+        var dt = Math.min(80, Math.max(8, ts - prev));
+        genProgressState.last = ts;
+        var k = reducedMotion ? 1 : (1 - Math.exp(-dt / 520));
+        genProgressState.shown += (genProgressState.target - genProgressState.shown) * k;
+        if (Math.abs(genProgressState.target - genProgressState.shown) < 0.08) genProgressState.shown = genProgressState.target;
+        paintGenProgress(genProgressState.shown);
+        if (genProgressState.shown < genProgressState.target - 0.05) genProgressState.raf = requestAnimationFrame(genPctTick);
+    }
+    function setGenProgressTarget(v, instant) {
+        v = Math.max(0, Math.min(96, Number(v) || 0));
+        genProgressState.target = v;
+        if (instant || reducedMotion) {
+            if (genProgressState.raf) { cancelAnimationFrame(genProgressState.raf); genProgressState.raf = 0; }
+            genProgressState.shown = v; genProgressState.last = 0; paintGenProgress(v); return;
+        }
+        if (!genProgressState.raf) { genProgressState.last = 0; genProgressState.raf = requestAnimationFrame(genPctTick); }
+    }
+
     function showGenerating(early) {
         if (state.generating) return;
         state.generating = true;
@@ -373,6 +537,8 @@
         if (el.early) el.early.hidden = true;
         if (el.card) el.card.classList.remove('is-loading');
         if (el.aiStatusText) el.aiStatusText.textContent = '';
+        setGenProgressTarget(8, true);
+        if (genSkyCtl) genSkyCtl.start();
         // steps animation
         if (el.genSteps) {
             var steps = el.genSteps.querySelectorAll('.gen-step');
@@ -384,8 +550,11 @@
                 ['正在融合六重人格镜像', '四维偏好与多体系交叉推演正在交汇，属于你的轮廓逐渐清晰。'],
                 ['正在为你点亮星名', '专属头衔、解读与成长航线即将落笔。此刻，请再等一小会儿。']
             ];
-            if (el.genProgressBar) el.genProgressBar.style.width = '14%';
+            var meterStages = ['读取作答轨迹', '校准可信度与权重', '融合六维镜像', '点亮星名与解读'];
+            var targets = [14, 40, 66, 92];
             clearInterval(state.genTimer);
+            setGenProgressTarget(targets[0]);
+            if (el.genMeterStage) el.genMeterStage.textContent = meterStages[0];
             state.genTimer = setInterval(function () {
                 if (!state.generating) return;
                 if (stepIndex < 3) {
@@ -396,11 +565,10 @@
                     });
                     if (el.genTitle) el.genTitle.textContent = texts[stepIndex][0];
                     if (el.genSub) el.genSub.textContent = texts[stepIndex][1];
-                    if (el.genProgressBar) el.genProgressBar.style.width = (14 + stepIndex * 26) + '%';
-                } else {
-                    if (el.genProgressBar) el.genProgressBar.style.width = '92%';
+                    if (el.genMeterStage) el.genMeterStage.textContent = meterStages[stepIndex];
+                    setGenProgressTarget(targets[stepIndex]);
                 }
-            }, 1700);
+            }, 1500);
             // initial state
             var idx0 = 0;
             if (el.genTitle) el.genTitle.textContent = texts[idx0][0];
@@ -412,13 +580,16 @@
         state.generating = false;
         state.earlyShownFor = null;
         clearInterval(state.genTimer);
+        if (genProgressState.raf) { cancelAnimationFrame(genProgressState.raf); genProgressState.raf = 0; }
+        if (genSkyCtl) genSkyCtl.stop();
         if (el.generating) { el.generating.hidden = true; document.body.style.overflow = ''; }
-        if (el.genProgressBar) el.genProgressBar.style.width = '8%';
+        genProgressState.shown = 8; genProgressState.target = 8; genProgressState.last = 0;
+        paintGenProgress(8);
     }
 
     function navigateToReport(reportUrl) {
         if (!reportUrl) { hideGenerating(); state.generating = false; showToast('报告生成完成，但链接丢失了，请前往「我的星图」查看。', 'error'); return; }
-        var wait = Math.max(0, 950 - (Date.now() - state.genShownAt));
+        var wait = Math.max(0, MIN_GEN_SHOW_MS - (Date.now() - state.genShownAt));
         setTimeout(function () { location.href = reportUrl; }, wait);
     }
 
@@ -687,6 +858,7 @@
 
     // ---------------- boot ----------------
     function boot() {
+        initGenSky();
         initStars();
         // Kicker per mode
         if (el.progressKicker) el.progressKicker.textContent = mode === 'full' ? 'DEEP EXPLORATION · FULL JOURNEY' : (mode === 'ai' ? 'AI CO-CREATION · SUPER AGENT' : 'STANDARD JOURNEY · STAR TRACK');

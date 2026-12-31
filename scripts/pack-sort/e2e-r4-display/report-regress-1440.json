@@ -1,0 +1,858 @@
+{
+  "tag": "regress-1440",
+  "startedAt": "2026-12-31T09:55:58.008Z",
+  "checks": [
+    {
+      "name": "digital：UI 创建 payload 含 materialMode=\"digital\"、timeLimitMinutes=0、difficulty=\"basic\"，捕获 POST /api/sessions 响应",
+      "ok": true,
+      "detail": {
+        "payload": {
+          "difficulty": "basic",
+          "materialMode": "digital",
+          "timeLimitMinutes": 0
+        },
+        "sid": "27936d92ca8640f5a860cc597783dc90"
+      }
+    },
+    {
+      "name": "digital 创建后 state：Lobby、timeLimitMinutes=0、isTimed=false、timedOut=false、deadlineUtc=null、totalOrders=6",
+      "ok": true,
+      "detail": {
+        "status": "Lobby",
+        "tl": 0,
+        "isTimed": false,
+        "deadlineUtc": null,
+        "total": 6
+      }
+    },
+    {
+      "name": "digital Lobby：无限时徽标（#shiftTimedBadge 不可见 / 文案不含限时 5|10 分钟）、OrderSheet 入口可见（physical-only 规则不误伤 digital 之外的 R3 行为——此处为 digital 应隐藏，physical 流程再验证可见）",
+      "ok": true,
+      "detail": {
+        "view": "lobby",
+        "banner": "基础班 · FOUNDATION 数字物料 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 每局 6 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 系",
+        "orderSheet": {
+          "hidden": true,
+          "href": "/PackSort/OrderSheet/27936d92ca8640f5a860cc597783dc90",
+          "text": "打印订单条码页"
+        }
+      }
+    },
+    {
+      "name": "digital join 后进入 Playing（state.status=Playing，totalOrders=6，timeLimitMinutes=0，isTimed=false，无 deadlineUtc）",
+      "ok": true,
+      "detail": {
+        "join": 200,
+        "status": "Playing",
+        "total": 6,
+        "isTimed": false,
+        "deadlineUtc": null
+      }
+    },
+    {
+      "name": "digital 顶栏计时：标签为「已用时」（非限时剩余）、无紧迫样式、无限时徽标；计时在走且为正向累加（00:01 → 00:03）",
+      "ok": true,
+      "detail": {
+        "t1": {
+          "label": "已用时",
+          "timer": "00:01",
+          "cls": "mono",
+          "badgeVisible": false,
+          "badgeText": "",
+          "timed": null
+        },
+        "t2": {
+          "label": "已用时",
+          "timer": "00:03",
+          "cls": "mono",
+          "badgeVisible": false,
+          "badgeText": "",
+          "timed": null
+        }
+      }
+    },
+    {
+      "name": "digital 回归 Step1（订单条码）：workspace 仍渲染订单条码图（PSORD/PSSORD），文案含「订单条码」/ORDER CODE；无空图/破图",
+      "ok": true,
+      "detail": {
+        "o": {
+          "seq": 2,
+          "sku": "coffee_machine",
+          "barcode": "PSORD:PS-G4S9-02"
+        },
+        "a": {
+          "barcodeImgs": 7,
+          "nonGoodsBarcodeImgs": 7,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 7,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 0,
+          "innerLeak": [],
+          "visBarcodeSrcs": [
+            "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+          ]
+        },
+        "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 扫码接单 PS-G4S9-02 #02 1 扫码接单 2 判定箱型 3 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 01 · SCAN TO ACCEPT 先扫订单条码，接住这一单。 用扫码端读取下方订单条码，或输入订单号；识别成功后，系统会带你核对包装规格与标签。 等待扫码 扫描订单条码，把这单接进工位。 条码在下方白色卡面与左侧订单列表里。扫码端识别后，这里会自动切换到包装规格判断。 ORDER BARCODE · 订单条码 PS-G4S9-02 物品 半自动意式咖啡机 · 36 × 28 × 18 cm 标签要求 电子产品 / 轻拿轻放 / 贵重物品（临时） 数字确认 数量 / 确认码"
+      }
+    },
+    {
+      "name": "digital 回归 Step2（规格条码）：仍渲染 8 个可选箱型 + 规格条码图（PSSPEC），文案含「包装规格」/「规格条码」；无空图/破图",
+      "ok": true,
+      "detail": {
+        "a": {
+          "barcodeImgs": 7,
+          "nonGoodsBarcodeImgs": 7,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 7,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 0,
+          "innerLeak": [],
+          "visBarcodeSrcs": [
+            "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+          ]
+        },
+        "specOpts": 8,
+        "specCodes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 判定箱型 PS-G4S9-02 #02 扫码接单 2 判定箱型 3 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 02 · CHOOSE CARTON 看物品，选对箱子。 系统已根据物品的尺寸与重量给出推荐。请扫描对应包装规格条码，或对照下方 8 种箱型判断。 系统推荐 L 大号 L L · 大号 推荐箱型 大号LARGE 40 × 30 × 20 cm · 最大承重 8 kg 五层加强瓦楞 大件稳固 · 加强承重 物品三边 36 × 28 × 18 cm 各留 1 cm 缓冲，大号（L · 40 × 30 × 20 cm）是能装下它的最小标准箱型；重量 4.80 kg ≤ 限重 8 kg。 SPEC BARCODE · 规格条码 扫描此条码确认箱型 XS 迷你号 S 小号 PADDED 气泡信封 TUBE 圆筒 M 中号 L 大号 XL 加大号 XXL 超大号 扫错规格将扣款 ¥2.00 ；请核对物品尺寸与承重后再扫描。"
+      }
+    },
+    {
+      "name": "digital 回归 Step3（标签条码）：仍渲染标签条码（PSLABEL），文案含「标签条码」；无空图/破图",
+      "ok": true,
+      "detail": {
+        "a": {
+          "barcodeImgs": 9,
+          "nonGoodsBarcodeImgs": 9,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 9,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 0,
+          "innerLeak": [],
+          "visBarcodeSrcs": [
+            "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+          ]
+        },
+        "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 核对标签 PS-G4S9-02 #02 扫码接单 判定箱型 3 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 03 · APPLY LABELS 按单核对标签，贴对每一张。 扫描所需标签条码。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。 已贴 0 / 3 电子产品 ELECTRONICS 防潮防静电 · 请勿重压 轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 贵重物品 临时新规 VALUABLE — HIGH VALUE 高值货品 · 专人签收 还需 3 张标签；请按订单要求逐一扫描确认。 错贴标签扣款 −¥1.50"
+      }
+    },
+    {
+      "name": "digital 回归 Step4（数字确认）：只读要求值 + 无输入框/表单；数字/条码图仍可见（PSNUM / 规格/标签条码）；无空图/破图",
+      "ok": true,
+      "detail": {
+        "a": {
+          "barcodeImgs": 6,
+          "nonGoodsBarcodeImgs": 6,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 6,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 0,
+          "innerLeak": [],
+          "visBarcodeSrcs": [
+            "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+            "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+          ]
+        },
+        "numItems": [
+          "qty=1",
+          "confirm=34"
+        ],
+        "hasReadonly": true,
+        "numForm": false
+      }
+    },
+    {
+      "name": "digital 完成 2 单：completedOrders=2、net>0、无扣款、无事件失败；active 切到 #3 awaiting_order（未自动跳过）",
+      "ok": true,
+      "detail": {
+        "completed": 2,
+        "net": 14.7,
+        "deducted": 0,
+        "wrongScans": 0,
+        "active": 3
+      }
+    },
+    {
+      "name": "digital AI 事件照常触发：#2 激活时产生 event_alert（#7 AI 事件 · 临时新规）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "digital AI 事件语音：event_alert 被 PS.voice.speakEvent 朗读（__psVoiceLog 有 ev:<sid>:<seq> 且 spoken=true；utter 文本含事件标题）",
+      "ok": true,
+      "detail": {
+        "alert": {
+          "seq": 7,
+          "title": "AI 事件 · 临时新规"
+        },
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:27936d92ca8640f5a860cc597783dc90:7",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「半自动意式咖啡机」须额外加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798710993398
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:27936d92ca8640f5a860cc597783dc90:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「贵重物品」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711011259
+          }
+        ],
+        "utter": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「半自动意式咖啡机」须额外加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。",
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「贵重物品」标签并完成包装，事件奖励 ¥2.20 已发放。"
+        ]
+      }
+    },
+    {
+      "name": "digital Playing 末态：订单条码仍在（队列 + workspace 共 7 张条码图）、无空图/破图、无敏感明码文本泄漏",
+      "ok": true,
+      "detail": {
+        "barcodeImgs": 7,
+        "nonGoodsBarcodeImgs": 7,
+        "goodsBarcodeImgs": 0,
+        "barcodeUrlInHtml": 7,
+        "emptySrcImgs": 0,
+        "noSrcImgs": 0,
+        "badImgs": 0,
+        "orderSheetVisible": 0,
+        "innerLeak": [],
+        "visBarcodeSrcs": [
+          "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+          "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+          "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+          "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+          "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+          "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+        ]
+      }
+    },
+    {
+      "name": "digital 结束后 abandon 测试局（不残留 active）",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "physical：UI 创建 payload 含 materialMode=\"physical\"、timeLimitMinutes=0、difficulty=\"basic\"",
+      "ok": true,
+      "detail": {
+        "payload": {
+          "difficulty": "basic",
+          "materialMode": "physical",
+          "timeLimitMinutes": 0
+        },
+        "sid": "f02c1866ce414aae873eb7174d0486f8"
+      }
+    },
+    {
+      "name": "physical 创建后 state：Lobby、isTimed=false、deadlineUtc=null、totalOrders=6",
+      "ok": true,
+      "detail": {
+        "status": "Lobby",
+        "isTimed": false,
+        "total": 6
+      }
+    },
+    {
+      "name": "physical Lobby：无限时徽标、物料为实体物料（文案含「实体」）、OrderSheet 入口可见（#btnLobbyOrderSheet）",
+      "ok": true,
+      "detail": {
+        "view": "lobby",
+        "materials": "54 张",
+        "materialSub": "规格 8 · 标签 10 · 商品 36 种",
+        "orderSheetVisible": 2,
+        "allBarcodeSrcs": []
+      }
+    },
+    {
+      "name": "physical join 后进入 Playing（无 deadlineUtc，isTimed=false，totalOrders=6）",
+      "ok": true,
+      "detail": {
+        "join": 200,
+        "status": "Playing",
+        "isTimed": false,
+        "total": 6
+      }
+    },
+    {
+      "name": "physical 顶栏计时：「已用时」正向计时（00:01 → 00:02）、无紧迫样式、无限时徽标",
+      "ok": true,
+      "detail": {
+        "tp1": {
+          "label": "已用时",
+          "timer": "00:01",
+          "cls": "mono",
+          "badgeVisible": false,
+          "badgeText": "",
+          "timed": null
+        },
+        "tp2": {
+          "label": "已用时",
+          "timer": "00:02",
+          "cls": "mono",
+          "badgeVisible": false,
+          "badgeText": "",
+          "timed": null
+        }
+      }
+    },
+    {
+      "name": "physical 回归 Step1：零条码图/条码 URL（barcodeImgs=0、barcodeUrlInHtml=0）、无空图/破图、文案含实体订单条码/实体物料卡提示；OrderSheet 入口可见（#railOrderSheet）",
+      "ok": true,
+      "detail": {
+        "a": {
+          "barcodeImgs": 0,
+          "nonGoodsBarcodeImgs": 0,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 0,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 3,
+          "innerLeak": [],
+          "visBarcodeSrcs": []
+        },
+        "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「人体工学办公椅」须加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 人体工学办公椅 需加贴：避光防晒 临时新规：本单须在原有标签之外加贴「避光防晒」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 扫码接单 PS-SPWP-02 #02 打印订单条码页 1 扫码接单 2 判定箱型 3 贴标 4 数字确认 OFFICE_CHAIR PS-SPWP-02 · 工位 A-07 人体工学办公椅Ergonomic Office Chair 72 × 58 × 42 cm · 19.80 kg · 推荐 XXL 超大号 XXL · 超大号 4 张标签 临时新规 +1 免数字确认 计件 ¥12.00 合规完成即入账 STEP 01 · PRINT & SCAN 先扫纸质订单条码，接住这一单。 实体物料模式下，显示端不显示任何条码。请打开打印好的订单条码页，用扫码端扫描纸质订单条码接入工位。 纸质条码 · 扫码接单 请打印本局订单条码页，用扫码端扫描纸质订单条码。 订单条码页包含本局全部订单条码；显示端全程不显示订单、规格、标签条码，订单与规格请用纸质物料、标签请用实体卡完成校验。 打印订单条码页 新窗口打开 · 可直接打印 订单条码页 · ORDER SHEET 本局 6 张订单 · 按需打印 实体物料 物品 人体工学办公椅 · 72 × 58 × 42 cm 标签要求 重物 / 轻拿轻放 / 此面向上 / 避光防晒（临时） 数字确认 无需输入",
+        "physNotes": [
+          "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+          "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+          "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+          "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+          "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+          "实体物料 · 见打印订单条码页 显示端不显示任何条码"
+        ],
+        "railSheetVisible": true,
+        "sheet": {
+          "hidden": false,
+          "href": "/PackSort/OrderSheet/f02c1866ce414aae873eb7174d0486f8"
+        }
+      }
+    },
+    {
+      "name": "physical 回归 Step2：仍无任何条码图/URL（规格条码被隐藏）、无空图/破图、文案含实体规格卡提示",
+      "ok": true,
+      "detail": {
+        "a": {
+          "barcodeImgs": 0,
+          "nonGoodsBarcodeImgs": 0,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 0,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 2,
+          "innerLeak": [],
+          "visBarcodeSrcs": []
+        },
+        "ws": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「人体工学办公椅」须加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 人体工学办公椅 需加贴：避光防晒 临时新规：本单须在原有标签之外加贴「避光防晒」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-"
+      }
+    },
+    {
+      "name": "physical 回归 Step3：标签阶段仍无任何条码图/URL、无空图/破图、文案含实体标签提示",
+      "ok": true,
+      "detail": {
+        "a": {
+          "barcodeImgs": 0,
+          "nonGoodsBarcodeImgs": 0,
+          "goodsBarcodeImgs": 0,
+          "barcodeUrlInHtml": 0,
+          "emptySrcImgs": 0,
+          "noSrcImgs": 0,
+          "badImgs": 0,
+          "orderSheetVisible": 2,
+          "innerLeak": [],
+          "visBarcodeSrcs": []
+        },
+        "ws": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「人体工学办公椅」须加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 人体工学办公椅 需加贴：避光防晒 临时新规：本单须在原有标签之外加贴「避光防晒」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-"
+      }
+    },
+    {
+      "name": "physical 完成 2 单：completedOrders=2、net>0、active 切到 #3 awaiting_order；AI 事件仍触发（event_alert ≥1）且语音朗读（__psVoiceLog spoken=true）",
+      "ok": true,
+      "detail": {
+        "completed": 2,
+        "net": 19.2,
+        "active": 3,
+        "alerts": [
+          7
+        ],
+        "voice": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:f02c1866ce414aae873eb7174d0486f8:7",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「人体工学办公椅」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711036766
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:f02c1866ce414aae873eb7174d0486f8:15",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711053068
+          }
+        ]
+      }
+    },
+    {
+      "name": "physical Playing 末态：全页零条码图（barcodeImgs=0、allBarcodeSrcs=0）、无空图/破图",
+      "ok": true,
+      "detail": {
+        "barcodeImgs": 0,
+        "nonGoodsBarcodeImgs": 0,
+        "goodsBarcodeImgs": 0,
+        "barcodeUrlInHtml": 0,
+        "emptySrcImgs": 0,
+        "noSrcImgs": 0,
+        "badImgs": 0,
+        "orderSheetVisible": 3,
+        "innerLeak": [],
+        "visBarcodeSrcs": []
+      }
+    },
+    {
+      "name": "physical 结束后 abandon 测试局",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    }
+  ],
+  "notes": {},
+  "shots": [
+    "regress-digital-lobby-1440.png",
+    "regress-digital-step1-1440.png",
+    "regress-digital-step2-1440.png",
+    "regress-digital-step3-1440.png",
+    "regress-digital-step4-1440.png",
+    "regress-digital-step1-1440.png",
+    "regress-digital-step2-1440.png",
+    "regress-digital-step3-1440.png",
+    "regress-digital-step4-1440.png",
+    "regress-physical-lobby-1440.png",
+    "regress-physical-step1-1440.png",
+    "regress-physical-step2-1440.png",
+    "regress-physical-step3-1440.png",
+    "regress-physical-step1-1440.png",
+    "regress-physical-step2-1440.png",
+    "regress-physical-step3-1440.png"
+  ],
+  "context": {
+    "startedAt": "2026-12-31T09:55:58.009Z",
+    "flows": {
+      "digital": {
+        "sid": "27936d92ca8640f5a860cc597783dc90",
+        "payload": {
+          "difficulty": "basic",
+          "materialMode": "digital",
+          "timeLimitMinutes": 0
+        },
+        "stages": {
+          "step1": {
+            "o": {
+              "seq": 2,
+              "sku": "coffee_machine",
+              "barcode": "PSORD:PS-G4S9-02"
+            },
+            "a": {
+              "barcodeImgs": 7,
+              "nonGoodsBarcodeImgs": 7,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 7,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 0,
+              "innerLeak": [],
+              "visBarcodeSrcs": [
+                "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+              ]
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 扫码接单 PS-G4S9-02 #02 1 扫码接单 2 判定箱型 3 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 01 · SCAN TO ACCEPT 先扫订单条码，接住这一单。 用扫码端读取下方订单条码，或输入订单号；识别成功后，系统会带你核对包装规格与标签。 等待扫码 扫描订单条码，把这单接进工位。 条码在下方白色卡面与左侧订单列表里。扫码端识别后，这里会自动切换到包装规格判断。 ORDER BARCODE · 订单条码 PS-G4S9-02 物品 半自动意式咖啡机 · 36 × 28 × 18 cm 标签要求 电子产品 / 轻拿轻放 / 贵重物品（临时） 数字确认 数量 / 确认码"
+          },
+          "step2": {
+            "a": {
+              "barcodeImgs": 7,
+              "nonGoodsBarcodeImgs": 7,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 7,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 0,
+              "innerLeak": [],
+              "visBarcodeSrcs": [
+                "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+              ]
+            },
+            "specOpts": 8,
+            "specCodes": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 判定箱型 PS-G4S9-02 #02 扫码接单 2 判定箱型 3 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 02 · CHOOSE CARTON 看物品，选对箱子。 系统已根据物品的尺寸与重量给出推荐。请扫描对应包装规格条码，或对照下方 8 种箱型判断。 系统推荐 L 大号 L L · 大号 推荐箱型 大号LARGE 40 × 30 × 20 cm · 最大承重 8 kg 五层加强瓦楞 大件稳固 · 加强承重 物品三边 36 × 28 × 18 cm 各留 1 cm 缓冲，大号（L · 40 × 30 × 20 cm）是能装下它的最小标准箱型；重量 4.80 kg ≤ 限重 8 kg。 SPEC BARCODE · 规格条码 扫描此条码确认箱型 XS 迷你号 S 小号 PADDED 气泡信封 TUBE 圆筒 M 中号 L 大号 XL 加大号 XXL 超大号 扫错规格将扣款 ¥2.00 ；请核对物品尺寸与承重后再扫描。"
+          },
+          "step3": {
+            "a": {
+              "barcodeImgs": 9,
+              "nonGoodsBarcodeImgs": 9,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 9,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 0,
+              "innerLeak": [],
+              "visBarcodeSrcs": [
+                "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+              ]
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 核对标签 PS-G4S9-02 #02 扫码接单 判定箱型 3 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 03 · APPLY LABELS 按单核对标签，贴对每一张。 扫描所需标签条码。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。 已贴 0 / 3 电子产品 ELECTRONICS 防潮防静电 · 请勿重压 轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 贵重物品 临时新规 VALUABLE — HIGH VALUE 高值货品 · 专人签收 还需 3 张标签；请按订单要求逐一扫描确认。 错贴标签扣款 −¥1.50"
+          },
+          "step4": {
+            "a": {
+              "barcodeImgs": 6,
+              "nonGoodsBarcodeImgs": 6,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 6,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 0,
+              "innerLeak": [],
+              "visBarcodeSrcs": [
+                "/PackSort/Barcode?text=PSORD%3APS-3DEK-01&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-G4S9-02&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-H5J7-03&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-4DB5-04&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-YBW5-05&mw=3&h=160",
+                "/PackSort/Barcode?text=PSORD%3APS-QC89-06&mw=3&h=160"
+              ]
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「半自动意式咖啡机」须加贴「贵重物品」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 半自动意式咖啡机 需加贴：贵重物品 临时新规：本单须在原有标签之外加贴「贵重物品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 扫码端数字确认 PS-G4S9-02 #02 扫码接单 判定箱型 贴标 4 数字确认 COFFEE_MACHINE PS-G4S9-02 · 工位 A-07 半自动意式咖啡机Espresso Coffee Machine 36 × 28 × 18 cm · 4.80 kg · 推荐 L 大号 L · 大号 3 张标签 临时新规 +1 数量 / 确认码 计件 ¥7.50 合规完成即入账 STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码 WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 2 项要求值 ORDER REQUIREMENTS · 订单要求值 按这些数字在扫码端确认 共 2 项 01 包装数量 本单合计几件商品 要求值 1 02 订单确认码 订单确认码（两位数） 要求值 34 扫码端提交正确：自动完成本单并计件入账 +¥7.50 扫码端提交错误会触发扣款 −¥1.00，请核对要求值后再输入。 正在等待扫码端提交…",
+            "numItems": [
+              "qty=1",
+              "confirm=34"
+            ],
+            "hasReadonly": true,
+            "numForm": false
+          },
+          "voc": null
+        },
+        "events": [
+          {
+            "seq": 1,
+            "type": "connected",
+            "title": "扫码端已连接"
+          },
+          {
+            "seq": 2,
+            "type": "order_ok",
+            "title": "订单条码已识别"
+          },
+          {
+            "seq": 3,
+            "type": "spec_ok",
+            "title": "包装规格确认"
+          },
+          {
+            "seq": 4,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 5,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 6,
+            "type": "order_completed",
+            "title": "包装完成 · 计件入账"
+          },
+          {
+            "seq": 7,
+            "type": "event_alert",
+            "title": "AI 事件 · 临时新规"
+          },
+          {
+            "seq": 8,
+            "type": "order_ok",
+            "title": "订单条码已识别"
+          },
+          {
+            "seq": 9,
+            "type": "spec_ok",
+            "title": "包装规格确认"
+          },
+          {
+            "seq": 10,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 11,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 12,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 13,
+            "type": "order_completed",
+            "title": "包装完成 · 计件入账"
+          },
+          {
+            "seq": 14,
+            "type": "event_bonus",
+            "title": "AI 事件奖励 · 已发放"
+          }
+        ]
+      },
+      "physical": {
+        "sid": "f02c1866ce414aae873eb7174d0486f8",
+        "payload": {
+          "difficulty": "basic",
+          "materialMode": "physical",
+          "timeLimitMinutes": 0
+        },
+        "stages": {
+          "step1": {
+            "a": {
+              "barcodeImgs": 0,
+              "nonGoodsBarcodeImgs": 0,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 0,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 3,
+              "innerLeak": [],
+              "visBarcodeSrcs": []
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「人体工学办公椅」须加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 人体工学办公椅 需加贴：避光防晒 临时新规：本单须在原有标签之外加贴「避光防晒」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 扫码接单 PS-SPWP-02 #02 打印订单条码页 1 扫码接单 2 判定箱型 3 贴标 4 数字确认 OFFICE_CHAIR PS-SPWP-02 · 工位 A-07 人体工学办公椅Ergonomic Office Chair 72 × 58 × 42 cm · 19.80 kg · 推荐 XXL 超大号 XXL · 超大号 4 张标签 临时新规 +1 免数字确认 计件 ¥12.00 合规完成即入账 STEP 01 · PRINT & SCAN 先扫纸质订单条码，接住这一单。 实体物料模式下，显示端不显示任何条码。请打开打印好的订单条码页，用扫码端扫描纸质订单条码接入工位。 纸质条码 · 扫码接单 请打印本局订单条码页，用扫码端扫描纸质订单条码。 订单条码页包含本局全部订单条码；显示端全程不显示订单、规格、标签条码，订单与规格请用纸质物料、标签请用实体卡完成校验。 打印订单条码页 新窗口打开 · 可直接打印 订单条码页 · ORDER SHEET 本局 6 张订单 · 按需打印 实体物料 物品 人体工学办公椅 · 72 × 58 × 42 cm 标签要求 重物 / 轻拿轻放 / 此面向上 / 避光防晒（临时） 数字确认 无需输入",
+            "physNotes": [
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码"
+            ],
+            "railSheetVisible": true,
+            "sheet": {
+              "hidden": false,
+              "href": "/PackSort/OrderSheet/f02c1866ce414aae873eb7174d0486f8"
+            }
+          },
+          "step2": {
+            "a": {
+              "barcodeImgs": 0,
+              "nonGoodsBarcodeImgs": 0,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 0,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 2,
+              "innerLeak": [],
+              "visBarcodeSrcs": []
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「人体工学办公椅」须加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 人体工学办公椅 需加贴：避光防晒 临时新规：本单须在原有标签之外加贴「避光防晒」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 判定箱型 PS-SPWP-02 #02 打印订单条码页 扫码接单 2 判定箱型 3 贴标 4 数字确认 OFFICE_CHAIR PS-SPWP-02 · 工位 A-07 人体工学办公椅Ergonomic Office Chair 72 × 58 × 42 cm · 19.80 kg · 推荐 XXL 超大号 XXL · 超大号 4 张标签 临时新规 +1 免数字确认 计件 ¥12.00 合规完成即入账 STEP 02 · CHOOSE CARTON 看物品，选对箱子。 系统已根据物品的尺寸与重量给出推荐。请用扫码端扫描实体箱体或规格卡上的包装规格条码（显示端不显示规格条码），或对照下方 8 种箱型判断。 系统推荐 XXL 超大号 XXL XXL · 超大号 推荐箱型 超大号JUMBO 80 × 60 × 50 cm · 最大承重 25 kg 五层加强瓦楞 + 护角 + 打包带 巨件重货 · 全面加固 物品三边 72 × 58 × 42 cm 各留 1 cm 缓冲，超大号（XXL · 80 × 60 × 50 cm）是能装下它的最小标准箱型；重量 19.80 kg ≤ 限重 25 kg。 实体物料 · 规格条码不显示 请扫描实体箱体或规格卡上的包装规格条码；显示端仅保留推荐与箱型信息。 XS 迷你号 S 小号 PADDED 气泡信封 TUBE 圆筒 M 中号 L 大号 XL 加大号 XXL 超大号 扫错规格将扣款 ¥2.00 ；请核对物品尺寸与承重后再扫描。",
+            "physNotes": [
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码"
+            ],
+            "specOpts": 8
+          },
+          "step3": {
+            "a": {
+              "barcodeImgs": 0,
+              "nonGoodsBarcodeImgs": 0,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 0,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 2,
+              "innerLeak": [],
+              "visBarcodeSrcs": []
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.10 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥2.20 临时新规 · 加贴标签 AI 调度临时加规：订单 #02「人体工学办公椅」须加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。 订单 #02 · 人体工学办公椅 需加贴：避光防晒 临时新规：本单须在原有标签之外加贴「避光防晒」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。 WORKSTATION A-07 / 核对标签 PS-SPWP-02 #02 打印订单条码页 扫码接单 判定箱型 3 贴标 4 数字确认 OFFICE_CHAIR PS-SPWP-02 · 工位 A-07 人体工学办公椅Ergonomic Office Chair 72 × 58 × 42 cm · 19.80 kg · 推荐 XXL 超大号 XXL · 超大号 4 张标签 临时新规 +1 免数字确认 计件 ¥12.00 合规完成即入账 STEP 03 · APPLY LABELS 按单核对标签，贴对每一张。 扫描实体标签卡上的标签条码（显示端不显示条码）。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。 已贴 0 / 4 重物 HEAVY — TEAM LIFT 重物搬运 · 小心承托 实体标签 · 不显示条码 请扫描实体标签卡上的「重物」条码 轻拿轻放 HANDLE WITH CARE 易碎物品 · 小心轻放 实体标签 · 不显示条码 请扫描实体标签卡上的「轻拿轻放」条码 此面向上 THIS SIDE UP 此面向上 · 请勿倒置 实体标签 · 不显示条码 请扫描实体标签卡上的「此面向上」条码 避光防晒 临时新规 SUN PROTECTION 避光保存 · 防晒防褪色 实体标签 · 不显示条码 请扫描实体标签卡上的「避光防晒」条码 还需 4 张标签；请按订单要求逐一扫描确认。 错贴标签扣款 −¥1.50",
+            "physNotes": [
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码",
+              "实体物料 · 见打印订单条码页 显示端不显示任何条码"
+            ]
+          },
+          "step4": {
+            "a": {
+              "barcodeImgs": 0,
+              "nonGoodsBarcodeImgs": 0,
+              "goodsBarcodeImgs": 0,
+              "barcodeUrlInHtml": 0,
+              "emptySrcImgs": 0,
+              "noSrcImgs": 0,
+              "badImgs": 0,
+              "orderSheetVisible": 2,
+              "innerLeak": [],
+              "visBarcodeSrcs": []
+            },
+            "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.00 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 2 波突发任务 · 预计第 2 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。实体物料同样会触发 AI 事件，奖励照常计入。 WORKSTATION A-07 / 扫码端数字确认 PS-7EU6-01 #01 打印订单条码页 扫码接单 判定箱型 贴标 4 数字确认 TRAVEL_KETTLE PS-7EU6-01 · 工位 A-07 折叠旅行电热水壶Foldable Travel Kettle 19 × 13 × 8 cm · 0.95 kg · 推荐 S 小号 S · 小号 2 张标签 数量 / 确认码 计件 ¥5.00 合规完成即入账 STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格弹窗，显示端仅展示要求值。请拿起扫码端，按下方要求值逐项输入并确认。 九宫格 · 2 位确认码 WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做任何输入。 九宫格弹窗 确认码 2 位 共 2 项要求值 ORDER REQUIREMENTS · 订单要求值 按这些数字在扫码端确认 共 2 项 01 包装数量 本单合计几件商品 要求值 1 02 订单确认码 订单确认码（两位数） 要求值 82 扫码端提交正确：自动完成本单并计件入账 +¥5.00 扫码端提交错误会触发扣款 −¥1.00，请核对要求值后再输入。 正在等待扫码端提交…"
+          }
+        },
+        "events": [
+          {
+            "seq": 1,
+            "type": "connected",
+            "title": "扫码端已连接"
+          },
+          {
+            "seq": 2,
+            "type": "order_ok",
+            "title": "订单条码已识别"
+          },
+          {
+            "seq": 3,
+            "type": "spec_ok",
+            "title": "包装规格确认"
+          },
+          {
+            "seq": 4,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 5,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 6,
+            "type": "order_completed",
+            "title": "包装完成 · 计件入账"
+          },
+          {
+            "seq": 7,
+            "type": "event_alert",
+            "title": "AI 事件 · 临时新规"
+          },
+          {
+            "seq": 8,
+            "type": "order_ok",
+            "title": "订单条码已识别"
+          },
+          {
+            "seq": 9,
+            "type": "spec_ok",
+            "title": "包装规格确认"
+          },
+          {
+            "seq": 10,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 11,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 12,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 13,
+            "type": "label_ok",
+            "title": "标签已确认"
+          },
+          {
+            "seq": 14,
+            "type": "order_completed",
+            "title": "包装完成 · 计件入账"
+          },
+          {
+            "seq": 15,
+            "type": "event_bonus",
+            "title": "AI 事件奖励 · 已发放"
+          }
+        ]
+      }
+    }
+  },
+  "finishedAt": "2026-12-31T09:57:34.651Z",
+  "passed": 25,
+  "failed": 0
+}

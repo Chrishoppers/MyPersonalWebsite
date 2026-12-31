@@ -116,13 +116,21 @@ public class PackSortSessionEntity
     /// <summary>basic / advanced / master</summary>
     [MaxLength(16)]
     public string Difficulty { get; set; } = "basic";
-    /// <summary>digital（屏幕扫码）/ physical（实体物料 · 显示端隐藏条码）</summary>
+    /// <summary>digital（屏幕扫码）/ physical（实体物料 · 显示端隐藏条码）/ goods（只显示商品条码 PSSKU）</summary>
     [MaxLength(16)]
     public string MaterialMode { get; set; } = "digital";
 
     public DateTime CreatedAtUtc { get; set; }
     public DateTime? ConnectedAtUtc { get; set; }
     public DateTime? FinishedAtUtc { get; set; }
+
+    // —— R4 限时模式 ——
+    /// <summary>0=不限时；5 / 10=限时分钟数</summary>
+    public int TimeLimitMinutes { get; set; }
+    /// <summary>是否因限时到期而结算</summary>
+    public bool TimedOut { get; set; }
+    /// <summary>限时对局的截止时刻（UTC）；不限时 / Lobby 为 null</summary>
+    public DateTime? DeadlineUtc { get; set; }
 
     public int TotalOrders { get; set; }
     public int CompletedOrders { get; set; }
@@ -318,7 +326,7 @@ public record PackSortDifficultyDef(
     string[] ItemSkus,
     string[][] Buckets);
 
-public static class PackSortCatalog
+public static partial class PackSortCatalog
 {
     public static readonly IReadOnlyList<PackSortSpecDef> Specs = new[]
     {
@@ -370,7 +378,7 @@ public static class PackSortCatalog
         new PackSortLabelDef("HAZMAT", "危险品", "HAZARDOUS GOODS", "PSLABEL:HAZMAT", "PSLABEL:HAZMAT", "bi-exclamation-octagon", "red", "危险品类 · 隔离警示"),
     };
 
-    public static readonly IReadOnlyList<PackSortItemDef> Items = new[]
+    internal static readonly PackSortItemDef[] BaseItems = new[]
     {
         new PackSortItemDef("earbuds", "无线降噪耳机", "Wireless ANC Earbuds", "/pack-sort/images/products/earbuds.jpg", new[] { 18, 15, 8 }, 0.42, 2, "qty_box", new[] { "ELEC", "BATTERY" }, "主动降噪 · 随行充电仓"),
         new PackSortItemDef("smartwatch", "智能手表", "Smart Watch", "/pack-sort/images/products/smartwatch.jpg", new[] { 12, 12, 8 }, 0.28, 1, "qty_confirm", new[] { "ELEC", "BATTERY", "VALUABLE" }, "全天候健康监测 · 运动表带"),
@@ -402,76 +410,6 @@ public static class PackSortCatalog
         new PackSortItemDef("powerstation", "户外储能电源", "Portable Power Station", "/pack-sort/images/products/powerstation.jpg", new[] { 38, 30, 28 }, 8.80, 1, "qty_serial", new[] { "BATTERY", "FLAMMABLE", "HAZMAT", "HEAVY" }, "2000Wh 大容量 · 磷酸铁锂电芯", "HAZ"),
     };
 
-    public static readonly IReadOnlyList<PackSortDifficultyDef> Difficulties = new[]
-    {
-        new PackSortDifficultyDef(
-            "basic", "基础班", "FOUNDATION", "入门带教 · 系统推荐箱型",
-            "系统会标出推荐箱型与理由；新增气泡信封与圆筒，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。",
-            "mint", 0, true, 1.00m, 2, 0,
-            new[] { "XS", "S", "PADDED", "TUBE", "M", "L", "XL", "XXL" },
-            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "SUN", "GIFT" },
-            new[] { "smartwatch", "earbuds", "tablet", "poster_roll", "speaker", "aroma", "gas", "keyboard", "stove", "vase", "purifier", "table" },
-            new[]
-            {
-                new[] { "smartwatch" },
-                new[] { "earbuds" },
-                new[] { "tablet" },
-                new[] { "poster_roll" },
-                new[] { "speaker", "aroma", "gas" },
-                new[] { "keyboard", "stove", "vase" },
-                new[] { "purifier" },
-                new[] { "table" },
-            }),
-        new PackSortDifficultyDef(
-            "advanced", "进阶班", "ADVANCED", "自主判箱 · 更多物料",
-            "推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；新增软包、文件封、冷链箱与巨无霸，10 类新标签、更多数字项，并触发 4 次 AI 突发事件。",
-            "amber", 2, false, 1.25m, 2, 1,
-            new[] { "XS", "S", "PADDED", "TUBE", "BAG", "DOC", "M", "L", "XL", "XXL", "COOL", "MEGA" },
-            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "SUN", "GIFT", "COLD", "DRY", "NOSTACK", "PRIORITY", "STATIC", "FOOD" },
-            new[] { "smartwatch", "earbuds", "ssd", "poster_roll", "jacket", "coffee", "certificates", "speaker", "aroma", "gas", "skincare", "keyboard", "stove", "vase", "purifier", "seafood", "table", "mattress", "tablet" },
-            new[]
-            {
-                new[] { "smartwatch" },
-                new[] { "earbuds" },
-                new[] { "ssd" },
-                new[] { "poster_roll" },
-                new[] { "jacket", "coffee" },
-                new[] { "certificates" },
-                new[] { "speaker", "aroma", "gas", "skincare" },
-                new[] { "keyboard", "stove", "vase" },
-                new[] { "purifier" },
-                new[] { "seafood" },
-                new[] { "table" },
-                new[] { "mattress" },
-            }),
-        new PackSortDifficultyDef(
-            "master", "大师班", "MASTER", "盲判多码 · 突发连环",
-            "在自主判箱之上再加加固木箱、危品专用箱、礼品礼盒与贵重品保险箱；16 种箱型、24 类标签、最多四项数字与三位确认码，一局十单、5 次 AI 突发事件。",
-            "violet", 4, false, 1.50m, 3, 2,
-            new[] { "XS", "S", "PADDED", "TUBE", "BAG", "DOC", "M", "L", "XL", "XXL", "COOL", "CRATE", "HAZ", "GIFT", "LUX", "MEGA" },
-            new[] { "ELEC", "FRAGILE", "FLAMMABLE", "BATTERY", "LIQUID", "VALUABLE", "HEAVY", "ORIENT", "SUN", "GIFT", "COLD", "DRY", "NOSTACK", "PRIORITY", "STATIC", "FOOD", "SIGN", "SECURITY", "SHOCK", "INSURE", "PERISH", "RETURN", "IDCHECK", "HAZMAT" },
-            new[] { "smartwatch", "earbuds", "ssd", "poster", "jacket", "coffee", "documents", "certificates", "speaker", "aroma", "gas", "skincare", "keyboard", "stove", "vase", "camera", "ring", "purifier", "seafood", "icecream", "table", "server", "figure", "powerstation", "mattress", "poster_roll", "tablet" },
-            new[]
-            {
-                new[] { "smartwatch" },
-                new[] { "earbuds" },
-                new[] { "ssd" },
-                new[] { "poster" },
-                new[] { "jacket", "coffee" },
-                new[] { "documents", "certificates" },
-                new[] { "speaker", "aroma", "gas", "skincare" },
-                new[] { "keyboard", "stove", "vase", "camera" },
-                new[] { "ring" },
-                new[] { "purifier" },
-                new[] { "seafood", "icecream" },
-                new[] { "table" },
-                new[] { "server" },
-                new[] { "figure" },
-                new[] { "powerstation" },
-                new[] { "mattress" },
-            }),
-    };
-
     public static bool IsKnownDifficulty(string? code)
         => (code ?? "").Trim().ToLowerInvariant() is "" or "basic" or "advanced" or "master";
 
@@ -486,11 +424,16 @@ public static class PackSortCatalog
     public static bool IsKnownMaterialMode(string? mode)
     {
         var normalized = (mode ?? "").Trim().ToLowerInvariant();
-        return normalized is "" or "digital" or "physical";
+        return normalized is "" or "digital" or "physical" or "goods";
     }
 
     public static string NormalizeMaterialMode(string? mode)
-        => (mode ?? "").Trim().ToLowerInvariant() == "physical" ? "physical" : "digital";
+        => (mode ?? "").Trim().ToLowerInvariant() switch
+        {
+            "physical" => "physical",
+            "goods" => "goods",
+            _ => "digital"
+        };
 
     public static PackSortDifficultyDef Difficulty(string? code)
     {
@@ -582,6 +525,10 @@ public class PackSortOrderDto
     public string OrderNo { get; set; } = "";
     public string Barcode { get; set; } = "";
     public string BarcodeUrl { get; set; } = "";
+    /// <summary>R4 物料模式 goods：商品条码原文 PSSKU:&lt;sku&gt;（仅 goods 有值，其余模式为空串）。</summary>
+    public string GoodsBarcode { get; set; } = "";
+    /// <summary>R4 物料模式 goods：商品条码图片地址；其余模式为 null。</summary>
+    public string? GoodsBarcodeUrl { get; set; }
     public string Sku { get; set; } = "";
     public string Name { get; set; } = "";
     public string NameEn { get; set; } = "";
@@ -655,6 +602,14 @@ public class PackSortStateDto
     public string ServerNowUtc { get; set; } = "";
     public int TotalOrders { get; set; }
     public int CompletedOrders { get; set; }
+    // —— R4 限时模式 ——
+    public int TimeLimitMinutes { get; set; }
+    public bool IsTimed { get; set; }
+    public bool TimedOut { get; set; }
+    /// <summary>限时截止时刻（ISO UTC）；仅 Playing 且限时对局有值，Lobby / 不限时为 null。</summary>
+    public string? DeadlineUtc { get; set; }
+    /// <summary>剩余秒数：Playing 且有 deadline 时为 max(0, ceil((deadline-now).TotalSeconds))，否则 0。</summary>
+    public int RemainingSeconds { get; set; }
     public decimal Earned { get; set; }
     public decimal Deducted { get; set; }
     public decimal EventBonus { get; set; }
@@ -673,8 +628,11 @@ public class PackSortStateDto
     /// <summary>basic / advanced / master</summary>
     public string Difficulty { get; set; } = "basic";
     public PackSortDifficultyDto DifficultyInfo { get; set; } = new();
-    /// <summary>digital / physical</summary>
+    /// <summary>digital / physical / goods</summary>
     public string MaterialMode { get; set; } = "digital";
+    // —— R4 物料模式 goods：当前工位（active order）的商品条码；非 goods 模式为空串 / null ——
+    public string GoodsBarcode { get; set; } = "";
+    public string? GoodsBarcodeUrl { get; set; }
     // —— AI 调度 · 突发事件 ——
     public int CleanStreak { get; set; }
     public decimal AiIntensity { get; set; } = 1m;
@@ -746,6 +704,9 @@ public class PackSortHistoryRoundDto
     public int PenaltyCount { get; set; }
     public int DurationSeconds { get; set; }
     public string Grade { get; set; } = "";
+    // —— R4 限时模式 ——
+    public int TimeLimitMinutes { get; set; }
+    public bool TimedOut { get; set; }
 }
 
 public class PackSortDeviceDto
@@ -768,6 +729,8 @@ public class PackSortDifficultyDto
     public string Tone { get; set; } = "mint";
     public int OrderOffset { get; set; }
     public int OrderCount { get; set; }
+    /// <summary>R4 限时模式目标单数：basic 24 / advanced 30 / master 36（不计时单数仍看 OrderCount）。</summary>
+    public int TimedOrderTarget { get; set; }
     public int SpecCount { get; set; }
     public int LabelCount { get; set; }
     public int ItemCount { get; set; }
@@ -789,6 +752,8 @@ public class PackSortOverviewDto
     public string? ActiveSessionStatus { get; set; }
     public string? ActiveSessionDifficulty { get; set; }
     public string? ActiveSessionMaterialMode { get; set; }
+    /// <summary>R4：活跃/最近对局的限时时长（分钟，0=不限时）；无活跃对局为 0。</summary>
+    public int ActiveSessionTimeLimitMinutes { get; set; }
     public PackSortSettings Settings { get; set; } = new();
     public int TotalRounds { get; set; }
     public int TotalPieces { get; set; }
@@ -805,6 +770,46 @@ public class PackSortOverviewDto
     public List<PackSortDifficultyDto> Difficulties { get; set; } = new();
     public List<PackSortHistoryRoundDto> RecentRounds { get; set; } = new();
     public List<PackSortDeviceDto> Devices { get; set; } = new();
+}
+
+// ---------- R4 限时排行榜 ----------
+public class PackSortLeaderboardRowDto
+{
+    public int Rank { get; set; }
+    public string SessionId { get; set; } = "";
+    public string Player { get; set; } = "";
+    public bool IsMe { get; set; }
+    public string Difficulty { get; set; } = "basic";
+    public string DifficultyName { get; set; } = "基础班";
+    public string MaterialMode { get; set; } = "digital";
+    public int TimeLimitMinutes { get; set; }
+    public int CompletedOrders { get; set; }
+    public int TotalOrders { get; set; }
+    public decimal Net { get; set; }
+    public decimal Earned { get; set; }
+    public decimal EventBonus { get; set; }
+    public decimal Deducted { get; set; }
+    public int WrongScans { get; set; }
+    public int AccuracyPct { get; set; }
+    public string Grade { get; set; } = "";
+    public int DurationSeconds { get; set; }
+    public bool TimedOut { get; set; }
+    public string FinishedAtUtc { get; set; } = "";
+}
+
+public class PackSortLeaderboardDto
+{
+    public int TimeLimit { get; set; }
+    public string Difficulty { get; set; } = "all";
+    public int Total { get; set; }
+    public int MyRank { get; set; }
+    public string Rule { get; set; } = PackSortLeaderboardRule.Text;
+    public List<PackSortLeaderboardRowDto> Rows { get; set; } = new();
+}
+
+public static class PackSortLeaderboardRule
+{
+    public const string Text = "按实得净收入排序；同分依次比完成单数、违规次数、完成时间";
 }
 
 public class PackSortSettingsUpdateRequest

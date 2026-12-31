@@ -1,0 +1,143 @@
+AURORA PACKFLOW R4 · backend-r4 (task-21) · READY
+generated: 2026-12-31 17:27 (Asia/Shanghai)
+================================================================
+
+[ verdict ]
+READY — 后端契约 A/B/C/D 全部实现；5088 在线；接口自动化 314 PASS / 0 FAIL；页面只读补验 71/71 PASS。
+
+[ server ]
+url            : http://127.0.0.1:5088
+pid            : 30184  (scripts/pack-sort/_r4-server.pid)
+env            : ASPNETCORE_ENVIRONMENT=Development
+started        : 2026-12-31 17:20:06 +08:00
+build dir      : .build-r4\MyPersonalWebsite.dll  (mtime 17:18:56, 9,053,696 bytes)
+logs           : scripts/pack-sort/_r4-server.out.log / _r4-server.err.log (empty)
+health         : GET /PackSort/api/overview -> 401 unauthenticated, 200 after admin login (username=admin, difficulties=3)
+                 GET /Auth/Login -> 200; GET /PackSort/Print & /PackSort/Admin -> 200 after login
+run command    : workdir C:\Users\CSH\Desktop\1
+                 $env:ASPNETCORE_ENVIRONMENT='Development'
+                 dotnet .build-r4\MyPersonalWebsite.dll --urls http://127.0.0.1:5088
+state at ready  : 5088 listening PID 30184; DB App_Data/packsort.db; no more backend-r4-created sessions after 17:20
+                 (17:24+ display-r4/scan-r4 browser E2E is creating its own sessions; e.g. d08d47e2... 5min basic goods 24/24 Finished, 5d8780... in progress)
+                 -> DB/leaderboard live numbers will grow with E2E. Do NOT reset DB / kill server.
+
+[ build ]
+final build    : dotnet build MyPersonalWebsite.csproj --no-restore -o .build-r4 -v:q
+result         : 0 warnings / 0 errors (incremental up-to-date, 1.56s; log scripts/pack-sort/_r4-build.log)
+baseline full  : 39 pre-existing warnings / 0 errors (HxdaDb.cs, TesseractOcrService.cs, LocalSchemaUpgrader.cs, etc.; none from PackSort changes)
+binary content : includes pages-r4 17:09 Print.cshtml ("三档货池 36 / 73 / 108", "36 / 73 / 108") & Admin.cshtml ("R4 补充", "不受此值影响")
+                 verified live on the rebuilt 5088 (pages-r4 re-verified 71/71 read-only after restart)
+changed files  : PackSort/Models/PackSortModels.cs (16:49), PackSort/Services/PackSortService.cs (17:01),
+                 PackSort/Controllers/PackSortController.cs (16:52), PackSort/Controllers/PackSortApiController.cs (16:54)
+                 (only these 4 .cs; no Views/JS/CSS/catalog/common.js changes by backend-r4)
+no rebuild     : current .build-r4 is up-to-date and running; no further rebuild/restart needed.
+
+[ tests ]
+command        : powershell -NoProfile -ExecutionPolicy Bypass -File scripts\pack-sort\_r4-api-test.ps1
+last run       : 2026-12-31 17:20:33–17:20:53 on rebuilt PID 30184
+result         : PASS 314 / FAIL 0 (20.1s), exit code 0
+output         : scripts/pack-sort/_r4-api-test.out.txt   (61,006 bytes; 314 PASS lines)
+evidence       : scripts/pack-sort/_r4-api-evidence.json  (30,987 bytes; 5 samples + leaderboard5/10 + results)
+run log        : scripts/pack-sort/_r4-api-test.run.log
+other tests    : pages-r4 browser re-verify 71/71 PASS on rebuilt 5088 (scripts/pack-sort/e2e-r4-pages/REPORT.md)
+                 display-r4/scan-r4 E2E: in progress (see their own reports)
+note           : _r4-api-test.ps1 is UTF-8 WITH BOM (Windows PowerShell 5.1). If edited via apply_patch, re-add BOM before running.
+                 Re-running the script creates 8 new sessions (T03–T08) and changes leaderboard totals; assertions are dynamic.
+
+[ test coverage (all PASS) ]
+T01 overview: 3 difficulties; basic 36 items / 8 specs / 10 labels / orderCount 6 / timedOrderTarget 24;
+    advanced 73 / 12 / 16 / orderCount 8 / timedOrderTarget 30; master 108 / 16 / 24 / orderCount 10 / timedOrderTarget 36;
+    total goods 108; GET /PackSort/api/settings 200 and matches overview.settings.
+T02 create validation: timeLimitMinutes 3 / 7 / 15 / abc / 5.5 (query or body) -> 400 "限时时长仅支持 5 分钟或 10 分钟", no session created;
+    materialMode=foo -> 400 "未知的物料模式..."; difficulty=foo -> 400 "未知的班次难度...".
+T03 untimed basic digital full (3945f42274434ea9acc4a011cc506622): 6 orders, deadline null, original flow order->spec->labels->numeric OK;
+    OrderSheet digital 200 (PSORD%3A barcode image URL); 6/6; net 45.65 = 42.7 + 3.95 - 1.0; A.
+T04 untimed basic goods full (037502e43b664c25a19c92654642082b): state goodsBarcode=="PSSKU:<sku>", goodsBarcodeUrl set;
+    allDigits==[], order barcode/requiredSpecBarcode empty, labelDefs[].rawCode empty; JSON has NO raw PSORD:/PSSPEC:/PSLABEL:/PSNUM:;
+    scan PSSKU correct/wrong/other-order/duplicate; plain orderNo & plain sku (lowercase) accepted; PSORD still works;
+    spec & labels auto-passed on accept; numeric right/wrong; bulletin extra label auto-accepted + event_bonus paid;
+    OrderSheet goods -> 302 /PackSort?orderSheet=unsupported; Barcode?text=PSSKU:gas -> 200 image/png, HACK:123 -> 400;
+    6/6; net 43.65 = 44.7 + 3.95 - 5.0 (3 violations); A.
+T05 timed 5min basic goods full (1bcb6d6e38b94710973e0ef6475a5b23): join -> 24 unique orders (24/24), deadline set, remainingSeconds ~300 (decreasing on poll),
+    serverNowUtc fresh; full 24 orders auto-driven; finishes early: timedOut=false, durationSeconds=3 (<300); net 177.6 = 170.3 + 7.3 - 0; S;
+    events: order_ok 24, spec_ok 24, label_ok 55 == sum(labels), order_completed 24, event_alert 2, event_bonus 2, event_fail 0, settled 1; incidents 2 success.
+T06 timed 5min basic goods timeout (53457872870b42eaa246979c1f227a30): after 7 completed orders, DB DeadlineUtc forced into past (scripts/pack-sort/_r4_db.py expire);
+    GET state / overview triggers sweep -> status=Finished, timedOut=true, durationSeconds=300, remainingSeconds=0;
+    unfinished orders status=Expired / stage=expired (17 of 24); active incident status=failed, awarded=0, message contains 限时结束/事件未完成;
+    one event_fail seq 41 (after alert seq 40) title="AI 事件未达成 · 限时结束", amount=0, orderId=o8; settled event seq 42 title="限时结束 · 超时结算";
+    net 39.2 = earned(39.2) + eventBonus(0) - deducted(0); wrongScans 0; accuracyPct 100; grade S;
+    DB: Status=Finished, TimedOut=1, DeadlineUtc==FinishedAtUtc, DurationSeconds=300, CompletedOrders=7, TimeLimitMinutes=5, Net=39.2;
+    idempotent on repeated GET; late scan / late numeric -> ok:true outcome=ignored, no deduction/points, state unchanged; appears in 5min leaderboard (rank 11 at 17:20).
+T07 timed 10min basic goods full (b3296b53b3a347f4a626e93c7154f5ca): 24 unique orders, deadline ~600s, full run; timedOut=false, durationSeconds=4; net 165.6 = 158.3 + 7.3 - 0; S.
+T08 timed 10min advanced (30 orders) & master (36 orders): created, joined -> order count 30/36, all SKUs unique, deadline ~600s, remainingSeconds ~600;
+    then abandon -> Abandoned, not in leaderboard, no deadline expiry; ids 8fb3acea25494125b7a27c8c2dfa433d / 4991c16917a64cfe910cd6b48107d54c.
+T09 leaderboard: 5min all total=12 at 17:20 (rank 1..12 contiguous; sort Net desc -> CompletedOrders desc -> WrongScans asc -> FinishedAtUtc asc -> Id asc);
+    all 20 row fields present; isMe == (player ieq admin); myRank=1 == best rank of admin across matching rows;
+    contains T05/T06/b87; excludes untimed T03/T04, abandoned T08a/T08m, 10min T07; 5min basic total=11; advanced=0; master=1;
+    10min all total=4 (a39d 179.6, 0e3e 171.3, 2ef8 170.3, b329 T07 165.6); 10min basic contains T07; 10min advanced=0;
+    limit=1 -> 1 row, total still 12, myRank still 1; default limit -> 10 rows, total 12;
+    invalid: missing/3/abc/10.5 timeLimit -> 400 "限时排行榜仅支持 5 分钟或 10 分钟（timeLimit=5 或 10）。";
+    difficulty=foo -> 400 "难度筛选仅支持 all、basic、advanced、master。";
+    limit=0/51/abc -> 400 "limit 需为 1–50 之间的整数。"; unauthenticated -> 401 "请先登录 DSH 账号后再查看限时排行榜。".
+T10 overview.recentRounds (HistoryRoundDto) contains T03–T07 with timeLimitMinutes/timedOut/completedOrders/durationSeconds/net etc.;
+    DB rows cross-checked (TimeLimitMinutes, TimedOut, DeadlineUtc, FinishedAtUtc, DurationSeconds, CompletedOrders, Net, ...).
+Leak scan: 250 goods responses checked, 0 raw PSORD:/PSSPEC:/PSLABEL:/PSNUM:.
+
+[ final samples in DB ]  (all Finished/Abandoned; reads via GET /PackSort/api/sessions/{id}/state with admin cookie)
+5min full   : 1bcb6d6e38b94710973e0ef6475a5b23  room DA676A  scanKey 31a449df7e44444c19eaef87856a5ee5  basic goods 24/24 net 177.6 dur 3  (leaderboard #2)
+5min timeout: 53457872870b42eaa246979c1f227a30  room 3GMAWF  scanKey 830ba6fd69e0e661f70d75cffd901d17  basic goods 7/24 net 39.2 dur 300 timedOut=true  (leaderboard #11)
+10min full  : b3296b53b3a347f4a626e93c7154f5ca  room T6MGDX  scanKey cae10fdaa53108c7fe35bf732cf986d2  basic goods 24/24 net 165.6 dur 4  (10min leaderboard #4)
+untimed goods: 037502e43b664c25a19c92654642082b  room RN574V  scanKey 3896b757f37774ec626b4c4c3d7199a5  basic goods 6/6 net 43.65
+untimed digital: 3945f42274434ea9acc4a011cc506622 room L7UWK6  scanKey 9b21461089004bce1e1d24c62dd1b754  basic digital 6/6 net 45.65
+5min master full (rank 1): 509c7f71d63d47cc9b70b58f06013c2b  room 462UYE  net 345.25  36/36
+5min timeout 1 order (rank 12): b87a0ce273eb475598af47a38a0fc9ed  room 3PHZ9S  net 6.0  1/24  dur 300  timedOut=true  (historical strong-timeout sample)
+5min timeout 0 orders (NOT ranked): 981318aaffde4962930489fe157ea626  room HEUKCT  net 0  0/24  dur 300
+10min full (rank 1/2/3): a39db8f174b348bda2f40cd7d4679a83 (179.6) / 0e3ec584b7a54e62b6b10c04164fc1c2 (171.3) / 2ef89a413dc14db7a3134e75bce9a327 (170.3)
+10min abandoned (not ranked): 8fb3acea25494125b7a27c8c2dfa433d (advanced 30) / 4991c16917a64cfe910cd6b48107d54c (master 36)
+E2E-created (not backend test): d08d47e22dea4bfab70e70131ab58065 room QC8USN basic goods 5min 24/24 Finished (5min leaderboard total now 13 at 17:27)
+sample state JSON: scripts/pack-sort/_r4_sample_states/{T03-untimed-basic-digital,T04-untimed-basic-goods,T05-timed5-basic-goods-full,T06-timed5-basic-goods-timeout,T07-timed10-basic-goods-full}.json + leaderboard-5min-all.json / leaderboard-10min-all.json
+
+[ key contract summary ]
+A. goods: materialMode digital|physical|goods; state new goodsBarcode="PSSKU:"+sku (active order; "" when none), goodsBarcodeUrl=/PackSort/Barcode?text=PSSKU%3A<sku>&mw=3&h=160 (order-level always);
+   strip all other codes: order.barcode="", barcodeUrl="", requiredSpecBarcode="", requiredSpecBarcodeUrl=null, labelDefs[].rawCode/barcodeUrl="",
+   state.allLabels[].rawCode/barcodeUrl="", allDigits=[]; numericFields[].value kept; specs[] kept without codes.
+   scan action type:"scan", rawCode:"PSSKU:<sku>" accepts queued order; same SKU while active -> ignored; different SKU while active -> wrong_order penalty;
+   no active + unknown PSSKU -> wrong_code penalty; plain rawCode matched case-insensitively against orderNo or (goods only) sku; "PSORD:" still works;
+   PSSPEC:/PSLABEL:/PSNUM: still handled as before. Correct accept auto-passes spec + all labels (incl. bulletin extra label); numeric orders -> awaiting_numeric; non-numeric -> Completed.
+B. timed: POST /PackSort/api/sessions timeLimitMinutes 0|5|10 only (else 400 "限时时长仅支持 5 分钟或 10 分钟"); Session cols TimeLimitMinutes/TimedOut/DeadlineUtc (ALTER TABLE ensured);
+   TimedOrderTarget basic 24 / advanced 30 / master 36 (DifficultyDto.timedOrderTarget; orderCount stays 6/8/10); timed orders = shuffled full pool first N, unique, generated at join (Lobby orders=[]);
+   state new: timeLimitMinutes, isTimed, timedOut, deadlineUtc (ISO UTC|null), remainingSeconds (Playing&&deadline ? max(0,ceil((deadline-now).TotalSeconds)) : 0); serverNowUtc fresh each GET;
+   lazy settlement EnsureTimedDeadlinesLocked / SettleTimedOutLocked on all state-serving entries (GET state, action, join, overview, leaderboard, abandon);
+   unfinished orders Status="Expired", Stage="expired"; active incidents status="failed", awarded=0, ResolvedAtUtc=now, message "限时结束，事件未完成：..."; one event_fail per incident:
+   {type:"event_fail", amount:0, title:"AI 事件未达成 · 限时结束", message:"限时结束，订单 #08「磁吸防摔手机壳」的 AI 事件未完成，事件奖励 ¥3.40 作废。", seq, orderId};
+   session Status="Finished", TimedOut=true, FinishedAtUtc=DeadlineUtc.Value, DurationSeconds=TimeLimitMinutes*60; recompute totals; settled event title "限时结束 · 超时结算"; persist + broadcast StateUpdated; idempotent;
+   late actions -> ok:true, outcome:"ignored", message "本局已到时限并完成结算，迟到操作不再计分或扣款。"; early completion -> TimedOut=false, FinishedAtUtc=now, DurationSeconds=actual.
+C. GET /PackSort/api/leaderboard?timeLimit=5|10&difficulty=all|basic|advanced|master&limit=10 (default 10, 1..50; timeLimit required; difficulty default all);
+   rows: {rank, sessionId, player, isMe, difficulty, difficultyName, materialMode, timeLimitMinutes, completedOrders, totalOrders, net, earned, eventBonus, deducted, wrongScans, accuracyPct, grade, durationSeconds, timedOut, finishedAtUtc};
+   response: {timeLimit, difficulty, total, myRank, rule:"按实得净收入排序；同分依次比完成单数、违规次数、完成时间", rows};
+   eligibility: Status=="Finished" && TimeLimitMinutes==timeLimit && CompletedOrders>=1 (+ difficulty filter); sort Net desc, CompletedOrders desc, WrongScans asc, FinishedAtUtc asc, Id asc; rank 1..n; total=all matching; myRank=best rank of current user (player ieq username, 0 if none); isMe marks all rows of current user.
+D. events unchanged shape {seq, atUtc, type, outcome, kind, title, message, amount, orderId}; event_alert/event_bonus/event_fail all present for voice; backend does no TTS; common.js untouched.
+   OrderSheet: goods -> 302 /PackSort?orderSheet=unsupported; physical/digital unchanged; /PackSort/Print global untouched.
+   GET /PackSort/api/settings added (was 405) -> 200 {ok:true, settings:{...}}; Admin/settings validation unchanged.
+
+[ known caveats / deviations ]
+1. NO /PackSort/api/history endpoint (never existed in R4/R3). History = overview.recentRounds (HistoryRoundDto items now include timeLimitMinutes & timedOut; T05/T06/T07 all present). Backend tests assert via recentRounds + DB.
+2. overview.activeSessionId is "most recently joined session", not "in progress"; an ended session may remain (it was b329... then E2E ids). Use activeSessionStatus / state.status.
+3. Timed-out sessions' grade/accuracyPct follow existing accuracy/penalty rule, not completion ratio: T06 (7/24, 0 violations) => accuracyPct 100, grade "S". Use completedOrders/totalOrders + timedOut for completion display.
+4. state.goodsBarcode/goodsBarcodeUrl reflect the current ACTIVE order only (empty/null in Lobby/Finished); each orders[].goodsBarcode always present. goodsBarcodeUrl is URL-encoded "PSSKU%3A...". Barcode endpoint whitelist now allows PSSKU: prefix (needed to render goods barcode PNG); HACK:123 still 400.
+5. Timeout settlement is lazy (no background timer): requires any request after deadline (GET state/overview/leaderboard/action). Frontend should GET state once countdown reaches 0 to get timedOut=true.
+6. Timed orders are generated at join/StartRound, not at create: Lobby state orders=[], activeOrderId=null, goodsBarcode="", totalOrders already 24/30/36.
+7. T06 sample has eventBonus=0 & deducted=0 (no single sample combining timeout with paid bonus and deduction); formula shared with normal settlement: net = earned(completed) + eventBonus(awarded) - deducted. T04 (deducted 5.0 + bonus 3.95) and T05/T07 (bonus 7.3) validate the mixed arithmetic.
+8. Leaderboard includes historical R4 timed samples created before the final run (5min total 12 at 17:20, 10min 4; + E2E additions afterwards). Use total/myRank/rows as-is.
+9. _r4-api-test.ps1 must stay UTF-8 with BOM for Windows PowerShell 5.1. Re-running it adds 8 sessions & changes leaderboard totals.
+10. Server PID 30184 running current .build-r4; sessions are persisted in DB; no more rebuild/restart planned by backend-r4.
+
+[ notes / artifacts ]
+notes          : scripts/pack-sort/_r4_backend_notes.md   (full contract, examples, DB timeout how-to, demo sessions, caveats)
+flag           : scripts/pack-sort/_r4_backend_ready.flag
+test script    : scripts/pack-sort/_r4-api-test.ps1
+test output    : scripts/pack-sort/_r4-api-test.out.txt
+evidence json  : scripts/pack-sort/_r4-api-evidence.json
+db helper      : scripts/pack-sort/_r4_db.py  (list | get <sid> | history | expire <sid> [secondsAgo] | schema)
+sample states  : scripts/pack-sort/_r4_sample_states/
+build/server   : scripts/pack-sort/_r4-build.log, _r4-server.out.log, _r4-server.err.log, _r4-server.pid

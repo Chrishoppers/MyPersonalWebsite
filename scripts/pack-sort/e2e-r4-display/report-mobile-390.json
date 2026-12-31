@@ -1,0 +1,201 @@
+{
+  "tag": "mobile-390",
+  "startedAt": "2026-12-31T09:59:12.844Z",
+  "checks": [
+    {
+      "name": "移动端 390：Landing 无横向滚动（scrollWidth=390 <= innerWidth+1=391）",
+      "ok": true,
+      "detail": {
+        "iw": 390,
+        "ih": 844,
+        "docW": 390,
+        "bodyW": 415,
+        "sx": 0
+      }
+    },
+    {
+      "name": "移动端 390：三物料 + 三时长 + 三档卡渲染，主按钮可见且在视口内",
+      "ok": true,
+      "detail": {
+        "modeOpts": 3,
+        "timeOpts": 3,
+        "diffCards": [
+          {
+            "d": "basic",
+            "t": "已通关 可挑战 基础班 FOUNDATION 入门带教 · 系统推荐箱型 系统会标出推荐箱型与理由；36 件精选货品、8 种箱型与 10 类标签，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件"
+          },
+          {
+            "d": "advanced",
+            "t": "可挑战 进阶班 ADVANCED 自主判箱 · 更多物料 推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；73 件货品、12 种箱型、16 类标签与更多数字项，并触发 4 次 AI 突发事件。 每局 8 单 货品 73"
+          },
+          {
+            "d": "master",
+            "t": "已通关 可挑战 大师班 MASTER 盲判多码 · 突发连环 在自主判箱之上再加加固木箱、危品专用箱、礼品礼盒与贵重品保险箱；108 件全量货品、16 种箱型、24 类标签、最多四项数字与三位确认码，一局十单、5 次 A"
+          }
+        ],
+        "primaryBtn": "开始游戏 · 基础班",
+        "btnRect": {
+          "l": 14,
+          "r": 191,
+          "w": 177,
+          "vw": 390
+        }
+      }
+    },
+    {
+      "name": "移动端 390：点选 goods + 5 分钟 + basic，选中态正确，主按钮文案为「基础班 · 限时 5 分钟」（物料选择由选中态/引导 chip 体现）",
+      "ok": true,
+      "detail": {
+        "mode": [
+          "goods"
+        ],
+        "tl": [
+          "5"
+        ],
+        "diff": [
+          "basic"
+        ],
+        "btn": "开始游戏 · 基础班 · 限时 5 分钟"
+      }
+    },
+    {
+      "name": "移动端 390：选区（物料/时长/档位卡）无横向滚动",
+      "ok": true,
+      "detail": {
+        "iw": 390,
+        "ih": 844,
+        "docW": 390,
+        "bodyW": 440,
+        "sx": 0
+      }
+    },
+    {
+      "name": "移动端 390：限时榜渲染（tab 2 个 / 难度 chips 4 个 / 有数据行=10 / 无行超出视口=0）且无横向滚动",
+      "ok": true,
+      "detail": {
+        "ov": {
+          "iw": 390,
+          "ih": 844,
+          "docW": 390,
+          "bodyW": 415,
+          "sx": 0
+        },
+        "tabs": [
+          {
+            "t": "5",
+            "on": true
+          },
+          {
+            "t": "10",
+            "on": false
+          }
+        ],
+        "chips": [
+          "all",
+          "basic",
+          "advanced",
+          "master"
+        ],
+        "rows": 10,
+        "summary": "5 分钟榜 · 全部难度 · 共 25 人上榜 我的名次： #1 / 共 25 人",
+        "bodyW": 336,
+        "rowOverflow": 0
+      }
+    },
+    {
+      "name": "移动端 390：goods Playing 可见、倒计时在走（04:58，限时剩余）、限时徽标可见、无横向滚动（docW=390）",
+      "ok": true,
+      "detail": {
+        "ov": {
+          "iw": 390,
+          "ih": 844,
+          "docW": 390,
+          "bodyW": 474,
+          "sx": 0
+        },
+        "st": {
+          "status": "Playing",
+          "total": 24
+        },
+        "timer": "04:58",
+        "timerLabel": "限时剩余",
+        "timerCls": "mono",
+        "badge": "限时 5 分钟",
+        "badgeCls": "timed-badge",
+        "topbar": null,
+        "wideVisible": [
+          "SPAN.seg:398",
+          "SPAN.seg:417",
+          "SPAN.seg:436",
+          "SPAN.seg:455",
+          "SPAN.seg:474"
+        ],
+        "cardGeomOk": true
+      }
+    },
+    {
+      "name": "移动端 390：goods Playing 条码审计——仅商品条码（nonGoodsBarcodeImgs=0、goodsBarcodeImgs=25）、无空图/破图、无敏感文本泄漏",
+      "ok": true,
+      "detail": {
+        "nonGoods": 0,
+        "goods": 25,
+        "empty": 0,
+        "noSrc": 0,
+        "bad": 0,
+        "leak": []
+      }
+    },
+    {
+      "name": "移动端测试局已 abandon（不残留 active）",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "移动端 390：超时 Finished 呈现（徽章「限时 5 分钟 · 超时收工」、Expired 行 17/24、限时榜区 显示）、无横向滚动（docW=390）",
+      "ok": true,
+      "detail": {
+        "ov": {
+          "iw": 390,
+          "ih": 844,
+          "docW": 390,
+          "bodyW": 390,
+          "sx": 0
+        },
+        "head": "时间到，本班次收工。",
+        "badge": "限时 5 分钟 · 超时收工",
+        "expiredRows": 17,
+        "rows": 24,
+        "lb": "本班限时榜名次 未上榜 暂未进入 5 分钟榜 · 基础班 前 10，下一班再来冲榜！ 5 分钟榜 · 基础班 Top 3 查看完整榜单 1 admin 我 基础班 仅商品条码 ¥177.70 2 admin 我 基础班 仅商品条码 ¥177.60 3 admin 我 基础班 仅商品条码 ¥172.10 榜单按净收入从高到低排名，完成 0 单不入榜；完整榜单见大厅「限时榜」。 查看完整榜单",
+        "lbHidden": false
+      }
+    },
+    {
+      "name": "移动端 390：Finished 限时榜区域无横向滚动（docW=390）",
+      "ok": true,
+      "detail": {
+        "iw": 390,
+        "ih": 844,
+        "docW": 390,
+        "bodyW": 390,
+        "sx": 0
+      }
+    }
+  ],
+  "notes": {},
+  "shots": [
+    "mobile-landing-390.png",
+    "mobile-landing-options-390.png",
+    "mobile-leaderboard-390.png",
+    "mobile-goods-playing-390.png",
+    "mobile-timed-finished-390.png",
+    "mobile-timed-finished-lb-390.png"
+  ],
+  "context": {
+    "startedAt": "2026-12-31T09:59:12.844Z"
+  },
+  "finishedAt": "2026-12-31T09:59:50.523Z",
+  "passed": 10,
+  "failed": 0
+}

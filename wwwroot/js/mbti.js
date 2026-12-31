@@ -225,7 +225,7 @@
         var root = $('#eidolonLanding');
         if (!root) return;
         var modal = $('#startModal');
-        var state = { overview: null, mode: 'standard', minutes: 10, starting: false, lastFocus: null };
+        var state = { overview: null, mode: 'standard', minutes: 40, starting: false, lastFocus: null };
 
         // ----- starfield + reveal -----
         $$('.e-stars', root).forEach(initStars);
@@ -381,7 +381,7 @@
             var heroBtn = $('#heroStartBtn');
             if (heroBtn) {
                 var heroSpan = heroBtn.querySelector('span');
-                if (heroSpan) heroSpan.textContent = active ? '继续我的星图' : (loggedIn ? '开启我的星图' : '登录并开启星图');
+                if (heroSpan) heroSpan.textContent = active ? '继续我的星图' : '开启我的星图';
             }
         }
 
@@ -407,7 +407,7 @@
                 (settings.aiDurations || []).forEach(function (d) { if (Number(d.minutes) === state.minutes) meta = d; });
                 var minutesLabel = meta ? meta.label : (state.minutes + ' 分钟');
                 var questions = meta ? meta.questions : '';
-                var fallbackQuestions = state.minutes === 5 ? 44 : (state.minutes === 15 ? 76 : 60);
+                var fallbackQuestions = state.minutes === 30 ? 44 : (state.minutes === 50 ? 76 : 60);
         summary = '<b>AI 智能体 · ' + esc(minutesLabel) + '</b> · 约 ' + esc(questions || fallbackQuestions) + ' 题 · 含 4 道注意力校验与最多 ' + esc(settings.maxFollowUps == null ? 2 : settings.maxFollowUps) + ' 道边界追问。' +
                     '<br>输出报告：MBTI 四维 + 大五交叉映射 + DISC + 九型倾向 + 霍兰德兴趣 + 依恋风格。' +
                     '<br>' + (unlimited ? '<span class="hl">管理员 · 不占用基础次数，也无需星钥。</span>' : (ov.unlock && ov.unlock.expiresAt ? '<span class="hl">本次使用 1 枚 AI 星钥（有效期至 ' + esc(fmtDate(ov.unlock.expiresAt)) + '），正常完成不占用每周基础次数；若被 AI 风控异常终止，仍会扣除本次次数。</span>' : '<span class="hl">本次使用 1 枚 AI 星钥，正常完成不占用每周基础次数。</span>'));
@@ -428,9 +428,9 @@
 
         function openStartModal(mode) {
             state.mode = mode;
-            state.minutes = 10;
+            state.minutes = 40;
             state.lastFocus = document.activeElement;
-            $$('.e-duration-opt').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-minutes')) === 10); });
+            $$('.e-duration-opt').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-minutes')) === 40); });
             var consent = $('#startConsent');
             if (consent) consent.checked = false;
             updateModalSummary();
@@ -520,6 +520,11 @@
         }
 
         // ----- events -----
+        function scrollToModes() {
+            var modesEl = $('#modes');
+            if (modesEl) modesEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+
         document.addEventListener('click', function (e) {
             var startBtn = e.target.closest('[data-start-mode]');
             if (startBtn && root.contains(startBtn)) {
@@ -533,8 +538,7 @@
             var scrollModes = e.target.closest('[data-scroll-modes]');
             if (scrollModes && root.contains(scrollModes)) {
                 e.preventDefault();
-                var modesEl = $('#modes');
-                if (modesEl) modesEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+                scrollToModes();
                 return;
             }
         });
@@ -543,17 +547,9 @@
         if (heroBtn) {
             heroBtn.addEventListener('click', function () {
                 var ov = state.overview;
-                if (!ov) return;
-                if (!ov.loggedIn) { location.href = '/Auth/Login?returnUrl=' + encodeURIComponent('/Mbti'); return; }
-                if (ov.activeSession) { location.href = '/Mbti/Test/' + encodeURIComponent(ov.activeSession.publicId); return; }
-                var q = ov.quota || {};
-                if (!q.unlimited && (Number(q.remaining) || 0) <= 0) {
-                    var statusEl = $('#eidolonStatus');
-                    if (statusEl) statusEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
-                    toast('本周基础机会已用完。可以查看已解锁的 AI 星钥，或下周再来。', 'info');
-                    return;
-                }
-                openStart('standard');
+                if (ov && ov.activeSession) { location.href = '/Mbti/Test/' + encodeURIComponent(ov.activeSession.publicId); return; }
+                // 探索入口先带用户看清三种版本与各自时长，不替用户默认开始标准版。
+                scrollToModes();
             });
         }
 
@@ -561,7 +557,7 @@
             $$('[data-close-modal]', modal).forEach(function (el) { el.addEventListener('click', closeStartModal); });
             $$('.e-duration-opt', modal).forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    state.minutes = Number(btn.getAttribute('data-minutes')) || 10;
+                    state.minutes = Number(btn.getAttribute('data-minutes')) || 40;
                     $$('.e-duration-opt', modal).forEach(function (b) { b.classList.toggle('is-active', b === btn); });
                     updateModalSummary();
                 });

@@ -1,0 +1,1871 @@
+{
+ "total": 108,
+ "new": [
+  {
+   "tier": "basic",
+   "targetSpec": "XS",
+   "packCode": "",
+   "sku": "wireless_mouse",
+   "name": "无线静音鼠标",
+   "nameEn": "Wireless Silent Mouse",
+   "image": "/pack-sort/images/products/wireless_mouse.jpg",
+   "dims": [
+    11,
+    7,
+    4
+   ],
+   "weightKg": 0.1,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "BATTERY"
+   ],
+   "blurb": "2.4G 无线连接 · 静音微动"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XS",
+   "packCode": "",
+   "sku": "usb_hub",
+   "name": "七合一扩展坞",
+   "nameEn": "7-in-1 USB-C Hub",
+   "image": "/pack-sort/images/products/usb_hub.jpg",
+   "dims": [
+    13,
+    5,
+    2
+   ],
+   "weightKg": 0.09,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "铝合金机身 · 七口扩展"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XS",
+   "packCode": "",
+   "sku": "fitness_band",
+   "name": "智能运动手环",
+   "nameEn": "Smart Fitness Band",
+   "image": "/pack-sort/images/products/fitness_band.jpg",
+   "dims": [
+    10,
+    4,
+    3
+   ],
+   "weightKg": 0.08,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY"
+   ],
+   "blurb": "全天心率监测 · 轻量腕带"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "S",
+   "packCode": "",
+   "sku": "game_controller",
+   "name": "无线游戏手柄",
+   "nameEn": "Wireless Game Controller",
+   "image": "/pack-sort/images/products/game_controller.jpg",
+   "dims": [
+    19,
+    14,
+    8
+   ],
+   "weightKg": 0.62,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY"
+   ],
+   "blurb": "双模连接 · 霍尔摇杆"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "S",
+   "packCode": "",
+   "sku": "hair_dryer",
+   "name": "负离子吹风机",
+   "nameEn": "Ionic Hair Dryer",
+   "image": "/pack-sort/images/products/hair_dryer.jpg",
+   "dims": [
+    20,
+    13,
+    9
+   ],
+   "weightKg": 0.85,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "大风力速干 · 恒温护发"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "S",
+   "packCode": "",
+   "sku": "travel_kettle",
+   "name": "折叠旅行电热水壶",
+   "nameEn": "Foldable Travel Kettle",
+   "image": "/pack-sort/images/products/travel_kettle.jpg",
+   "dims": [
+    19,
+    13,
+    8
+   ],
+   "weightKg": 0.95,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "ORIENT"
+   ],
+   "blurb": "食品级硅胶 · 全球电压"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "PADDED",
+   "packCode": "PADDED",
+   "sku": "art_book",
+   "name": "精装艺术画册",
+   "nameEn": "Hardcover Art Book",
+   "image": "/pack-sort/images/products/art_book.jpg",
+   "dims": [
+    24,
+    17,
+    3
+   ],
+   "weightKg": 0.55,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "FRAGILE",
+    "VALUABLE"
+   ],
+   "blurb": "铜版纸彩印 · 典藏装帧"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "PADDED",
+   "packCode": "PADDED",
+   "sku": "phone_case",
+   "name": "磁吸防摔手机壳",
+   "nameEn": "Magnetic Phone Case",
+   "image": "/pack-sort/images/products/phone_case.jpg",
+   "dims": [
+    18,
+    10,
+    2
+   ],
+   "weightKg": 0.12,
+   "qty": 2,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "FRAGILE",
+    "ORIENT"
+   ],
+   "blurb": "军工防摔 · 磁吸充电"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "PADDED",
+   "packCode": "PADDED",
+   "sku": "silk_scarf",
+   "name": "真丝丝巾礼盒",
+   "nameEn": "Silk Scarf Gift Set",
+   "image": "/pack-sort/images/products/silk_scarf.jpg",
+   "dims": [
+    26,
+    18,
+    5
+   ],
+   "weightKg": 0.32,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "GIFT"
+   ],
+   "blurb": "桑蚕丝 · 礼盒包装"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "TUBE",
+   "packCode": "TUBE",
+   "sku": "calligraphy_scroll",
+   "name": "书法卷轴",
+   "nameEn": "Calligraphy Scroll",
+   "image": "/pack-sort/images/products/calligraphy_scroll.jpg",
+   "dims": [
+    58,
+    9,
+    8
+   ],
+   "weightKg": 0.35,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "FRAGILE",
+    "SUN"
+   ],
+   "blurb": "名家手书 · 锦绫装裱"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "TUBE",
+   "packCode": "TUBE",
+   "sku": "yoga_mat",
+   "name": "天然橡胶瑜伽垫",
+   "nameEn": "Natural Rubber Yoga Mat",
+   "image": "/pack-sort/images/products/yoga_mat.jpg",
+   "dims": [
+    62,
+    13,
+    12
+   ],
+   "weightKg": 1.15,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "HEAVY",
+    "ORIENT"
+   ],
+   "blurb": "加厚防滑 · 卷装收纳"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "TUBE",
+   "packCode": "TUBE",
+   "sku": "desk_mat_roll",
+   "name": "超大桌垫卷装",
+   "nameEn": "Extended Desk Mat Roll",
+   "image": "/pack-sort/images/products/desk_mat_roll.jpg",
+   "dims": [
+    60,
+    12,
+    12
+   ],
+   "weightKg": 0.72,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ORIENT",
+    "FRAGILE"
+   ],
+   "blurb": "精密锁边 · 卷装发货"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "M",
+   "packCode": "",
+   "sku": "electric_kettle",
+   "name": "恒温电水壶",
+   "nameEn": "Temperature Control Kettle",
+   "image": "/pack-sort/images/products/electric_kettle.jpg",
+   "dims": [
+    27,
+    19,
+    13
+   ],
+   "weightKg": 1.6,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "LIQUID"
+   ],
+   "blurb": "1.7L 大容量 · 五段控温"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "M",
+   "packCode": "",
+   "sku": "cookware_set",
+   "name": "不粘锅具三件套",
+   "nameEn": "Non-stick Cookware Set",
+   "image": "/pack-sort/images/products/cookware_set.jpg",
+   "dims": [
+    28,
+    19,
+    13
+   ],
+   "weightKg": 3.2,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "ORIENT"
+   ],
+   "blurb": "麦饭石不粘 · 电磁炉通用"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "M",
+   "packCode": "",
+   "sku": "skincare_mens",
+   "name": "男士控油护肤套装",
+   "nameEn": "Men's Oil Control Skincare Set",
+   "image": "/pack-sort/images/products/skincare_mens.jpg",
+   "dims": [
+    26,
+    18,
+    12
+   ],
+   "weightKg": 1.1,
+   "qty": 2,
+   "numericKind": "qty_box",
+   "labels": [
+    "LIQUID",
+    "FRAGILE",
+    "GIFT"
+   ],
+   "blurb": "洁面 + 爽肤水 + 保湿乳"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "L",
+   "packCode": "",
+   "sku": "air_fryer",
+   "name": "可视化空气炸锅",
+   "nameEn": "Visible Air Fryer",
+   "image": "/pack-sort/images/products/air_fryer.jpg",
+   "dims": [
+    38,
+    28,
+    19
+   ],
+   "weightKg": 5.2,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "HEAVY",
+    "ORIENT"
+   ],
+   "blurb": "5.5L 大容量 · 无油低脂"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "L",
+   "packCode": "",
+   "sku": "coffee_machine",
+   "name": "半自动意式咖啡机",
+   "nameEn": "Espresso Coffee Machine",
+   "image": "/pack-sort/images/products/coffee_machine.jpg",
+   "dims": [
+    36,
+    28,
+    18
+   ],
+   "weightKg": 4.8,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "20Bar 高压萃取 · 奶泡一体"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "L",
+   "packCode": "",
+   "sku": "desk_lamp",
+   "name": "护眼智能台灯",
+   "nameEn": "Smart Eye-Care Desk Lamp",
+   "image": "/pack-sort/images/products/desk_lamp.jpg",
+   "dims": [
+    39,
+    26,
+    18
+   ],
+   "weightKg": 3.4,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "全光谱护眼 · 无极调光"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XL",
+   "packCode": "",
+   "sku": "rice_cooker",
+   "name": "智能 IH 电饭煲",
+   "nameEn": "Smart IH Rice Cooker",
+   "image": "/pack-sort/images/products/rice_cooker.jpg",
+   "dims": [
+    42,
+    34,
+    28
+   ],
+   "weightKg": 5.8,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "FRAGILE",
+    "ORIENT"
+   ],
+   "blurb": "4L 球釜内胆 · 柴火饭"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XL",
+   "packCode": "",
+   "sku": "standing_lamp",
+   "name": "落地阅读灯",
+   "nameEn": "Floor Reading Lamp",
+   "image": "/pack-sort/images/products/standing_lamp.jpg",
+   "dims": [
+    58,
+    26,
+    24
+   ],
+   "weightKg": 7.6,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "极简落地灯 · 三档色温"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XL",
+   "packCode": "",
+   "sku": "pet_carrier",
+   "name": "透气宠物出行背包",
+   "nameEn": "Breathable Pet Carrier Backpack",
+   "image": "/pack-sort/images/products/pet_carrier.jpg",
+   "dims": [
+    48,
+    34,
+    28
+   ],
+   "weightKg": 3.2,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ORIENT"
+   ],
+   "blurb": "太空舱透气窗 · 可拓展"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XXL",
+   "packCode": "",
+   "sku": "camping_tent",
+   "name": "自动速开露营帐篷",
+   "nameEn": "Pop-up Camping Tent",
+   "image": "/pack-sort/images/products/camping_tent.jpg",
+   "dims": [
+    78,
+    56,
+    44
+   ],
+   "weightKg": 8.6,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "ORIENT"
+   ],
+   "blurb": "3-4 人自动速开 · 防雨防晒"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XXL",
+   "packCode": "",
+   "sku": "office_chair",
+   "name": "人体工学办公椅",
+   "nameEn": "Ergonomic Office Chair",
+   "image": "/pack-sort/images/products/office_chair.jpg",
+   "dims": [
+    72,
+    58,
+    42
+   ],
+   "weightKg": 19.8,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "FRAGILE",
+    "ORIENT"
+   ],
+   "blurb": "全网布透气 · 腰托可调"
+  },
+  {
+   "tier": "basic",
+   "targetSpec": "XXL",
+   "packCode": "",
+   "sku": "baby_crib",
+   "name": "实木多功能婴儿床",
+   "nameEn": "Solid Wood Convertible Crib",
+   "image": "/pack-sort/images/products/baby_crib.jpg",
+   "dims": [
+    76,
+    58,
+    46
+   ],
+   "weightKg": 23.5,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "ORIENT"
+   ],
+   "blurb": "榉木实木 · 可改书桌"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "tshirt",
+   "name": "纯棉印花 T 恤",
+   "nameEn": "Cotton Graphic Tee",
+   "image": "/pack-sort/images/products/tshirt.jpg",
+   "dims": [
+    30,
+    22,
+    4
+   ],
+   "weightKg": 0.5,
+   "qty": 2,
+   "numericKind": "qty_box",
+   "labels": [
+    "DRY",
+    "GIFT"
+   ],
+   "blurb": "精梳棉 · 环保印花"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "hoodie",
+   "name": "城市机能连帽卫衣",
+   "nameEn": "Utility Hoodie",
+   "image": "/pack-sort/images/products/hoodie.jpg",
+   "dims": [
+    33,
+    25,
+    5
+   ],
+   "weightKg": 0.95,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "DRY",
+    "ORIENT"
+   ],
+   "blurb": "重磅毛圈 · 宽松剪裁"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "leggings",
+   "name": "高弹运动瑜伽裤",
+   "nameEn": "High-Stretch Yoga Leggings",
+   "image": "/pack-sort/images/products/leggings.jpg",
+   "dims": [
+    28,
+    20,
+    3
+   ],
+   "weightKg": 0.28,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "DRY",
+    "GIFT"
+   ],
+   "blurb": "裸感面料 · 高腰收腹"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "linen_set",
+   "name": "水洗亚麻家居服",
+   "nameEn": "Washed Linen Loungewear",
+   "image": "/pack-sort/images/products/linen_set.jpg",
+   "dims": [
+    32,
+    26,
+    5
+   ],
+   "weightKg": 0.85,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "DRY",
+    "GIFT"
+   ],
+   "blurb": "亚麻混纺 · 透气亲肤"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "phone_lens",
+   "name": "手机磁吸补光镜头",
+   "nameEn": "Magnetic Phone Camera Lens",
+   "image": "/pack-sort/images/products/phone_lens.jpg",
+   "dims": [
+    24,
+    18,
+    5
+   ],
+   "weightKg": 0.3,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "FRAGILE",
+    "GIFT"
+   ],
+   "blurb": "广角微距二合一 · 磁吸快装"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "DOC",
+   "packCode": "DOC",
+   "sku": "insurance_policy",
+   "name": "保险单证原件",
+   "nameEn": "Insurance Policy Documents",
+   "image": "/pack-sort/images/products/insurance_policy.jpg",
+   "dims": [
+    33,
+    24,
+    2
+   ],
+   "weightKg": 0.28,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "DRY",
+    "PRIORITY"
+   ],
+   "blurb": "纸质保单 · 需签收归档"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "DOC",
+   "packCode": "DOC",
+   "sku": "tax_invoice",
+   "name": "增值税发票专递",
+   "nameEn": "Tax Invoice Envelope",
+   "image": "/pack-sort/images/products/tax_invoice.jpg",
+   "dims": [
+    32,
+    22,
+    2
+   ],
+   "weightKg": 0.2,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "DRY",
+    "PRIORITY"
+   ],
+   "blurb": "发票原件 · 防折防潮专递"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "DOC",
+   "packCode": "DOC",
+   "sku": "notarized_deed",
+   "name": "公证房产契约",
+   "nameEn": "Notarized Property Deed",
+   "image": "/pack-sort/images/products/notarized_deed.jpg",
+   "dims": [
+    36,
+    26,
+    3
+   ],
+   "weightKg": 0.42,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "DRY",
+    "PRIORITY"
+   ],
+   "blurb": "公证契约 · 专人签收"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "DOC",
+   "packCode": "DOC",
+   "sku": "diploma",
+   "name": "学位证书原件",
+   "nameEn": "Diploma Certificate",
+   "image": "/pack-sort/images/products/diploma.jpg",
+   "dims": [
+    34,
+    25,
+    2
+   ],
+   "weightKg": 0.25,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "DRY",
+    "GIFT"
+   ],
+   "blurb": "学位证书 · 防潮护封"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "COOL",
+   "packCode": "COOL",
+   "sku": "fresh_berries",
+   "name": "空运鲜莓礼盒",
+   "nameEn": "Air-Freighted Berry Box",
+   "image": "/pack-sort/images/products/fresh_berries.jpg",
+   "dims": [
+    30,
+    24,
+    14
+   ],
+   "weightKg": 1.6,
+   "qty": 2,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "COLD",
+    "FOOD",
+    "FRAGILE",
+    "PRIORITY"
+   ],
+   "blurb": "凌晨采摘 · 全程冷链"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "COOL",
+   "packCode": "COOL",
+   "sku": "cheese_plate",
+   "name": "进口手工奶酪拼盘",
+   "nameEn": "Artisan Cheese Selection",
+   "image": "/pack-sort/images/products/cheese_plate.jpg",
+   "dims": [
+    32,
+    26,
+    12
+   ],
+   "weightKg": 1.9,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "COLD",
+    "FOOD",
+    "ORIENT"
+   ],
+   "blurb": "六种风味 · 即食拼盘"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "COOL",
+   "packCode": "COOL",
+   "sku": "sashimi_set",
+   "name": "冰鲜刺身拼盘",
+   "nameEn": "Chilled Sashimi Platter",
+   "image": "/pack-sort/images/products/sashimi_set.jpg",
+   "dims": [
+    38,
+    28,
+    16
+   ],
+   "weightKg": 2.4,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "COLD",
+    "FOOD",
+    "ORIENT",
+    "PRIORITY"
+   ],
+   "blurb": "深海直采 · 冰温锁鲜"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "COOL",
+   "packCode": "COOL",
+   "sku": "mooncake_gelato",
+   "name": "冰淇淋月饼礼盒",
+   "nameEn": "Gelato Mooncake Gift Box",
+   "image": "/pack-sort/images/products/mooncake_gelato.jpg",
+   "dims": [
+    36,
+    28,
+    18
+   ],
+   "weightKg": 2.6,
+   "qty": 2,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "COLD",
+    "FOOD",
+    "GIFT",
+    "FRAGILE"
+   ],
+   "blurb": "低糖冰淇淋内馅 · 节日礼赠"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "MEGA",
+   "packCode": "",
+   "sku": "electric_bike",
+   "name": "折叠锂电助力车",
+   "nameEn": "Folding Electric Assist Bike",
+   "image": "/pack-sort/images/products/electric_bike.jpg",
+   "dims": [
+    96,
+    68,
+    58
+   ],
+   "weightKg": 24.5,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "BATTERY",
+    "HEAVY",
+    "NOSTACK",
+    "ORIENT"
+   ],
+   "blurb": "48V 锂电 · 折叠便携"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "MEGA",
+   "packCode": "",
+   "sku": "tool_cabinet",
+   "name": "工业级移动工具柜",
+   "nameEn": "Industrial Rolling Tool Cabinet",
+   "image": "/pack-sort/images/products/tool_cabinet.jpg",
+   "dims": [
+    92,
+    64,
+    58
+   ],
+   "weightKg": 34.0,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "NOSTACK"
+   ],
+   "blurb": "加厚冷轧钢 · 七层抽屉"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "XS",
+   "packCode": "",
+   "sku": "earbuds_sport",
+   "name": "运动骨传导耳机",
+   "nameEn": "Bone Conduction Sports Headphones",
+   "image": "/pack-sort/images/products/earbuds_sport.jpg",
+   "dims": [
+    14,
+    11,
+    6
+   ],
+   "weightKg": 0.12,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY",
+    "STATIC"
+   ],
+   "blurb": "开放式不入耳 · IP68 防水"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "XS",
+   "packCode": "",
+   "sku": "ring_light",
+   "name": "便携磁吸补光灯",
+   "nameEn": "Pocket Magnetic Fill Light",
+   "image": "/pack-sort/images/products/ring_light.jpg",
+   "dims": [
+    11,
+    9,
+    3
+   ],
+   "weightKg": 0.14,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "BATTERY",
+    "FRAGILE"
+   ],
+   "blurb": "三档色温 · 口袋补光"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "S",
+   "packCode": "",
+   "sku": "bluetooth_mic",
+   "name": "无线领夹麦克风",
+   "nameEn": "Wireless Lavalier Microphone",
+   "image": "/pack-sort/images/products/bluetooth_mic.jpg",
+   "dims": [
+    19,
+    13,
+    7
+   ],
+   "weightKg": 0.36,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY",
+    "STATIC"
+   ],
+   "blurb": "一拖二降噪 · 充电盒套装"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "S",
+   "packCode": "",
+   "sku": "handheld_fan",
+   "name": "便携涡轮小风扇",
+   "nameEn": "Portable Turbo Fan",
+   "image": "/pack-sort/images/products/handheld_fan.jpg",
+   "dims": [
+    20,
+    13,
+    8
+   ],
+   "weightKg": 0.42,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY"
+   ],
+   "blurb": "100 档风力 · 桌面手持两用"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "PADDED",
+   "packCode": "PADDED",
+   "sku": "jewelry_pouch",
+   "name": "珠宝绒布收纳包",
+   "nameEn": "Velvet Jewelry Travel Pouch",
+   "image": "/pack-sort/images/products/jewelry_pouch.jpg",
+   "dims": [
+    22,
+    15,
+    4
+   ],
+   "weightKg": 0.25,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "GIFT"
+   ],
+   "blurb": "分区收纳 · 防刮绒布"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "PADDED",
+   "packCode": "PADDED",
+   "sku": "ebook_reader",
+   "name": "墨水屏电子书阅读器",
+   "nameEn": "E-Ink eBook Reader",
+   "image": "/pack-sort/images/products/ebook_reader.jpg",
+   "dims": [
+    19,
+    14,
+    3
+   ],
+   "weightKg": 0.22,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY",
+    "FRAGILE",
+    "STATIC"
+   ],
+   "blurb": "6 英寸墨水屏 · 32G 存储"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "TUBE",
+   "packCode": "TUBE",
+   "sku": "gift_wrap_roll",
+   "name": "节庆包装纸卷",
+   "nameEn": "Festive Wrapping Paper Rolls",
+   "image": "/pack-sort/images/products/gift_wrap_roll.jpg",
+   "dims": [
+    60,
+    10,
+    10
+   ],
+   "weightKg": 0.7,
+   "qty": 2,
+   "numericKind": "qty_box",
+   "labels": [
+    "GIFT",
+    "SUN",
+    "FRAGILE"
+   ],
+   "blurb": "五卷装 · 烫金节日图案"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "TUBE",
+   "packCode": "TUBE",
+   "sku": "trekking_poles",
+   "name": "碳纤维登山杖",
+   "nameEn": "Carbon Trekking Poles",
+   "image": "/pack-sort/images/products/trekking_poles.jpg",
+   "dims": [
+    64,
+    12,
+    8
+   ],
+   "weightKg": 0.68,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ORIENT",
+    "FRAGILE"
+   ],
+   "blurb": "三节折叠 · 碳纤维轻量"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "M",
+   "packCode": "",
+   "sku": "mini_projector",
+   "name": "便携智能投影仪",
+   "nameEn": "Portable Smart Projector",
+   "image": "/pack-sort/images/products/mini_projector.jpg",
+   "dims": [
+    24,
+    19,
+    13
+   ],
+   "weightKg": 1.25,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "1080P 云台投影 · 自动对焦"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "M",
+   "packCode": "",
+   "sku": "bread_maker",
+   "name": "全自动面包机",
+   "nameEn": "Automatic Bread Maker",
+   "image": "/pack-sort/images/products/bread_maker.jpg",
+   "dims": [
+    29,
+    19,
+    14
+   ],
+   "weightKg": 2.8,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "ORIENT"
+   ],
+   "blurb": "12 种程序 · 智能预约"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "L",
+   "packCode": "",
+   "sku": "espresso_grinder",
+   "name": "电动磨豆机",
+   "nameEn": "Electric Coffee Grinder",
+   "image": "/pack-sort/images/products/espresso_grinder.jpg",
+   "dims": [
+    34,
+    22,
+    18
+   ],
+   "weightKg": 3.6,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "FRAGILE"
+   ],
+   "blurb": "40 档研磨 · 意式手冲通用"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "L",
+   "packCode": "",
+   "sku": "steam_iron",
+   "name": "增压蒸汽挂烫机",
+   "nameEn": "Pressurized Garment Steamer",
+   "image": "/pack-sort/images/products/steam_iron.jpg",
+   "dims": [
+    38,
+    28,
+    19
+   ],
+   "weightKg": 4.2,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "LIQUID",
+    "ORIENT"
+   ],
+   "blurb": "双杆立式 · 110g 蒸汽"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "XL",
+   "packCode": "",
+   "sku": "robot_vacuum",
+   "name": "扫拖一体机器人",
+   "nameEn": "Robot Vacuum & Mop",
+   "image": "/pack-sort/images/products/robot_vacuum.jpg",
+   "dims": [
+    48,
+    38,
+    24
+   ],
+   "weightKg": 7.2,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "ELEC",
+    "BATTERY",
+    "FRAGILE"
+   ],
+   "blurb": "全能基站 · 自动集尘"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "XL",
+   "packCode": "",
+   "sku": "dehumidifier",
+   "name": "家用除湿机",
+   "nameEn": "Home Dehumidifier",
+   "image": "/pack-sort/images/products/dehumidifier.jpg",
+   "dims": [
+    54,
+    32,
+    26
+   ],
+   "weightKg": 11.2,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "ELEC",
+    "FRAGILE",
+    "HEAVY"
+   ],
+   "blurb": "日除湿 20L · 静音干衣"
+  },
+  {
+   "tier": "advanced",
+   "targetSpec": "XXL",
+   "packCode": "",
+   "sku": "recliner",
+   "name": "电动单人功能沙发",
+   "nameEn": "Electric Recliner Armchair",
+   "image": "/pack-sort/images/products/recliner.jpg",
+   "dims": [
+    74,
+    58,
+    46
+   ],
+   "weightKg": 21.5,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "ORIENT",
+    "NOSTACK"
+   ],
+   "blurb": "头层牛皮 · 电动可躺"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "CRATE",
+   "packCode": "CRATE",
+   "sku": "ceramic_vase_set",
+   "name": "景德镇手工瓷瓶",
+   "nameEn": "Jingdezhen Porcelain Vase Set",
+   "image": "/pack-sort/images/products/ceramic_vase_set.jpg",
+   "dims": [
+    46,
+    36,
+    34
+   ],
+   "weightKg": 6.5,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "FRAGILE",
+    "VALUABLE",
+    "SHOCK",
+    "INSURE"
+   ],
+   "blurb": "手工拉坯 · 青花釉里红"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "CRATE",
+   "packCode": "CRATE",
+   "sku": "violin",
+   "name": "手工实木小提琴",
+   "nameEn": "Handcrafted Wooden Violin",
+   "image": "/pack-sort/images/products/violin.jpg",
+   "dims": [
+    64,
+    24,
+    12
+   ],
+   "weightKg": 1.8,
+   "qty": 1,
+   "numericKind": "qty_serial",
+   "labels": [
+    "FRAGILE",
+    "VALUABLE",
+    "SHOCK",
+    "INSURE",
+    "ORIENT"
+   ],
+   "blurb": "云杉面板 · 手工擦漆"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "CRATE",
+   "packCode": "CRATE",
+   "sku": "sculpture",
+   "name": "青铜艺术摆件",
+   "nameEn": "Bronze Art Sculpture",
+   "image": "/pack-sort/images/products/sculpture.jpg",
+   "dims": [
+    42,
+    30,
+    36
+   ],
+   "weightKg": 9.2,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "FRAGILE",
+    "SHOCK",
+    "INSURE",
+    "SIGN"
+   ],
+   "blurb": "失蜡铸造 · 限量签名"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "CRATE",
+   "packCode": "CRATE",
+   "sku": "glass_lamp",
+   "name": "手工玻璃艺术台灯",
+   "nameEn": "Hand-Blown Glass Table Lamp",
+   "image": "/pack-sort/images/products/glass_lamp.jpg",
+   "dims": [
+    44,
+    36,
+    38
+   ],
+   "weightKg": 4.8,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "FRAGILE",
+    "VALUABLE",
+    "SHOCK",
+    "ORIENT",
+    "INSURE"
+   ],
+   "blurb": "手工吹制玻璃 · 暖光氛围"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "CRATE",
+   "packCode": "CRATE",
+   "sku": "science_kit",
+   "name": "精密光学实验仪器",
+   "nameEn": "Precision Optical Lab Instrument",
+   "image": "/pack-sort/images/products/science_kit.jpg",
+   "dims": [
+    58,
+    42,
+    32
+   ],
+   "weightKg": 12.6,
+   "qty": 1,
+   "numericKind": "qty_serial",
+   "labels": [
+    "FRAGILE",
+    "SHOCK",
+    "INSURE",
+    "NOSTACK",
+    "HEAVY"
+   ],
+   "blurb": "科研级镜组 · 防震校准"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "HAZ",
+   "packCode": "HAZ",
+   "sku": "aerosol_paint",
+   "name": "专业涂鸦喷漆套装",
+   "nameEn": "Graffiti Spray Paint Set",
+   "image": "/pack-sort/images/products/aerosol_paint.jpg",
+   "dims": [
+    28,
+    20,
+    16
+   ],
+   "weightKg": 2.8,
+   "qty": 2,
+   "numericKind": "qty_box",
+   "labels": [
+    "FLAMMABLE",
+    "HAZMAT",
+    "LIQUID"
+   ],
+   "blurb": "12 色快干丙烯喷漆"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "HAZ",
+   "packCode": "HAZ",
+   "sku": "lithium_battery_pack",
+   "name": "航模锂电池组",
+   "nameEn": "RC Lithium Battery Pack",
+   "image": "/pack-sort/images/products/lithium_battery_pack.jpg",
+   "dims": [
+    18,
+    12,
+    8
+   ],
+   "weightKg": 1.2,
+   "qty": 2,
+   "numericKind": "qty_serial",
+   "labels": [
+    "BATTERY",
+    "FLAMMABLE",
+    "HAZMAT"
+   ],
+   "blurb": "6S 高倍率 · 防爆外壳"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "HAZ",
+   "packCode": "HAZ",
+   "sku": "resin_solvent",
+   "name": "工业环氧树脂溶剂",
+   "nameEn": "Industrial Epoxy Resin Solvent",
+   "image": "/pack-sort/images/products/resin_solvent.jpg",
+   "dims": [
+    32,
+    24,
+    22
+   ],
+   "weightKg": 4.6,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "FLAMMABLE",
+    "LIQUID",
+    "HAZMAT"
+   ],
+   "blurb": "高纯度固化剂 · 密封钢罐"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "HAZ",
+   "packCode": "HAZ",
+   "sku": "signal_flare",
+   "name": "户外求救信号弹套装",
+   "nameEn": "Emergency Signal Flare Kit",
+   "image": "/pack-sort/images/products/signal_flare.jpg",
+   "dims": [
+    24,
+    18,
+    12
+   ],
+   "weightKg": 1.4,
+   "qty": 2,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "FLAMMABLE",
+    "HAZMAT",
+    "ORIENT"
+   ],
+   "blurb": "海上救援 · 防水密封罐"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "GIFT",
+   "packCode": "GIFT",
+   "sku": "perfume_set",
+   "name": "法式沙龙香水礼盒",
+   "nameEn": "French Niche Perfume Gift Set",
+   "image": "/pack-sort/images/products/perfume_set.jpg",
+   "dims": [
+    30,
+    22,
+    14
+   ],
+   "weightKg": 1.3,
+   "qty": 2,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "LIQUID",
+    "FRAGILE",
+    "GIFT",
+    "VALUABLE"
+   ],
+   "blurb": "三支装淡香精 · 丝绒礼盒"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "GIFT",
+   "packCode": "GIFT",
+   "sku": "gold_bracelet",
+   "name": "古法黄金手链",
+   "nameEn": "Heritage Gold Bracelet",
+   "image": "/pack-sort/images/products/gold_bracelet.jpg",
+   "dims": [
+    18,
+    14,
+    8
+   ],
+   "weightKg": 0.18,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "INSURE",
+    "SIGN",
+    "IDCHECK",
+    "SECURITY"
+   ],
+   "blurb": "足金 999 · 古法錾刻"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "GIFT",
+   "packCode": "GIFT",
+   "sku": "pearl_necklace",
+   "name": "淡水珍珠项链礼盒",
+   "nameEn": "Freshwater Pearl Necklace",
+   "image": "/pack-sort/images/products/pearl_necklace.jpg",
+   "dims": [
+    22,
+    18,
+    10
+   ],
+   "weightKg": 0.35,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "FRAGILE",
+    "GIFT",
+    "INSURE",
+    "IDCHECK"
+   ],
+   "blurb": "强光近圆珠 · 18K 金扣"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "GIFT",
+   "packCode": "GIFT",
+   "sku": "luxury_pen",
+   "name": "限量鎏金钢笔礼盒",
+   "nameEn": "Limited Gilded Fountain Pen Set",
+   "image": "/pack-sort/images/products/luxury_pen.jpg",
+   "dims": [
+    26,
+    18,
+    10
+   ],
+   "weightKg": 0.48,
+   "qty": 1,
+   "numericKind": "qty_serial",
+   "labels": [
+    "VALUABLE",
+    "GIFT",
+    "SIGN",
+    "INSURE"
+   ],
+   "blurb": "手工雕花笔尖 · 胡桃木礼匣"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "GIFT",
+   "packCode": "GIFT",
+   "sku": "cashmere_scarf",
+   "name": "羊绒披肩礼盒",
+   "nameEn": "Cashmere Shawl Gift Box",
+   "image": "/pack-sort/images/products/cashmere_scarf.jpg",
+   "dims": [
+    34,
+    26,
+    12
+   ],
+   "weightKg": 1.1,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "GIFT",
+    "DRY",
+    "SIGN"
+   ],
+   "blurb": "内蒙古山羊绒 · 手工刺绣"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "GIFT",
+   "packCode": "GIFT",
+   "sku": "tea_set",
+   "name": "大师手作茶具礼盒",
+   "nameEn": "Master Ceramic Tea Set",
+   "image": "/pack-sort/images/products/tea_set.jpg",
+   "dims": [
+    36,
+    26,
+    16
+   ],
+   "weightKg": 2.8,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "FRAGILE",
+    "GIFT",
+    "VALUABLE",
+    "ORIENT"
+   ],
+   "blurb": "汝窑天青釉 · 一壶四杯"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "LUX",
+   "packCode": "LUX",
+   "sku": "jade_pendant",
+   "name": "和田玉平安扣吊坠",
+   "nameEn": "Hetian Jade Pendant",
+   "image": "/pack-sort/images/products/jade_pendant.jpg",
+   "dims": [
+    14,
+    12,
+    8
+   ],
+   "weightKg": 0.12,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "INSURE",
+    "IDCHECK",
+    "SECURITY",
+    "SIGN"
+   ],
+   "blurb": "羊脂级白玉 · 附国检证书"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "LUX",
+   "packCode": "LUX",
+   "sku": "diamond_earrings",
+   "name": "天然钻石耳钉",
+   "nameEn": "Natural Diamond Stud Earrings",
+   "image": "/pack-sort/images/products/diamond_earrings.jpg",
+   "dims": [
+    12,
+    12,
+    8
+   ],
+   "weightKg": 0.06,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "INSURE",
+    "IDCHECK",
+    "SECURITY",
+    "SIGN"
+   ],
+   "blurb": "18K 白金 · 单颗 0.5 克拉"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "LUX",
+   "packCode": "LUX",
+   "sku": "gold_ingot",
+   "name": "投资金条 100g",
+   "nameEn": "100g Investment Gold Bar",
+   "image": "/pack-sort/images/products/gold_ingot.jpg",
+   "dims": [
+    16,
+    10,
+    6
+   ],
+   "weightKg": 0.16,
+   "qty": 1,
+   "numericKind": "qty_serial",
+   "labels": [
+    "VALUABLE",
+    "INSURE",
+    "IDCHECK",
+    "SECURITY",
+    "SIGN"
+   ],
+   "blurb": "足金 9999 · 编号收藏证书"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "LUX",
+   "packCode": "LUX",
+   "sku": "luxury_watch",
+   "name": "瑞士机械腕表",
+   "nameEn": "Swiss Mechanical Timepiece",
+   "image": "/pack-sort/images/products/luxury_watch.jpg",
+   "dims": [
+    16,
+    14,
+    10
+   ],
+   "weightKg": 0.42,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "FRAGILE",
+    "INSURE",
+    "IDCHECK",
+    "SECURITY"
+   ],
+   "blurb": "蓝宝石镜面 · 自动上链"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "LUX",
+   "packCode": "LUX",
+   "sku": "ancient_coin",
+   "name": "古钱币收藏册",
+   "nameEn": "Ancient Coin Collector Album",
+   "image": "/pack-sort/images/products/ancient_coin.jpg",
+   "dims": [
+    26,
+    20,
+    8
+   ],
+   "weightKg": 0.65,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "VALUABLE",
+    "INSURE",
+    "IDCHECK",
+    "SIGN",
+    "SECURITY"
+   ],
+   "blurb": "评级封装 · 十枚典藏版"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "MEGA",
+   "packCode": "",
+   "sku": "gym_equipment",
+   "name": "综合深蹲训练架",
+   "nameEn": "Multi-Function Squat Rack",
+   "image": "/pack-sort/images/products/gym_equipment.jpg",
+   "dims": [
+    98,
+    72,
+    64
+   ],
+   "weightKg": 38.0,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "NOSTACK",
+    "ORIENT"
+   ],
+   "blurb": "加厚钢材 · 家用力量站"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "MEGA",
+   "packCode": "",
+   "sku": "solid_sofa",
+   "name": "意式模块沙发",
+   "nameEn": "Italian Modular Sofa",
+   "image": "/pack-sort/images/products/solid_sofa.jpg",
+   "dims": [
+    99,
+    78,
+    66
+   ],
+   "weightKg": 39.0,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "HEAVY",
+    "NOSTACK",
+    "ORIENT"
+   ],
+   "blurb": "头层磨砂皮 · 双人位模块"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "MEGA",
+   "packCode": "",
+   "sku": "piano_digital",
+   "name": "便携数码电钢琴",
+   "nameEn": "Portable Digital Piano",
+   "image": "/pack-sort/images/products/piano_digital.jpg",
+   "dims": [
+    94,
+    46,
+    40
+   ],
+   "weightKg": 16.5,
+   "qty": 1,
+   "numericKind": "none",
+   "labels": [
+    "ELEC",
+    "FRAGILE",
+    "HEAVY",
+    "NOSTACK",
+    "ORIENT"
+   ],
+   "blurb": "88 键重锤手感 · 蓝牙 MIDI"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "COOL",
+   "packCode": "COOL",
+   "sku": "fresh_oysters",
+   "name": "冰镇生蚝礼盒",
+   "nameEn": "Chilled Oyster Gift Box",
+   "image": "/pack-sort/images/products/fresh_oysters.jpg",
+   "dims": [
+    40,
+    30,
+    20
+   ],
+   "weightKg": 3.2,
+   "qty": 2,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "COLD",
+    "PERISH",
+    "FOOD",
+    "ORIENT"
+   ],
+   "blurb": "乳山生蚝 · 冰袋直发"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "COOL",
+   "packCode": "COOL",
+   "sku": "mango_crate",
+   "name": "树上熟贵妃芒礼箱",
+   "nameEn": "Tree-Ripened Mango Gift Crate",
+   "image": "/pack-sort/images/products/mango_crate.jpg",
+   "dims": [
+    42,
+    32,
+    24
+   ],
+   "weightKg": 4.5,
+   "qty": 2,
+   "numericKind": "qty_box",
+   "labels": [
+    "COLD",
+    "PERISH",
+    "FOOD",
+    "ORIENT"
+   ],
+   "blurb": "树上熟采摘 · 航空冷链"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "designer_hoodie",
+   "name": "重磅刺绣限定卫衣",
+   "nameEn": "Heavyweight Embroidered Hoodie",
+   "image": "/pack-sort/images/products/designer_hoodie.jpg",
+   "dims": [
+    33,
+    25,
+    5
+   ],
+   "weightKg": 1.0,
+   "qty": 1,
+   "numericKind": "qty_confirm",
+   "labels": [
+    "GIFT",
+    "DRY",
+    "RETURN"
+   ],
+   "blurb": "460g 重磅棉 · 限量刺绣"
+  },
+  {
+   "tier": "master",
+   "targetSpec": "BAG",
+   "packCode": "",
+   "sku": "vintage_denim",
+   "name": "复古水洗牛仔夹克",
+   "nameEn": "Vintage Washed Denim Jacket",
+   "image": "/pack-sort/images/products/vintage_denim.jpg",
+   "dims": [
+    32,
+    24,
+    5
+   ],
+   "weightKg": 0.9,
+   "qty": 1,
+   "numericKind": "qty_box",
+   "labels": [
+    "DRY",
+    "GIFT",
+    "ORIENT"
+   ],
+   "blurb": "13oz 丹宁 · 做旧水洗"
+  }
+ ]
+}

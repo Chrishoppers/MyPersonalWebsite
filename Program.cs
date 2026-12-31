@@ -183,6 +183,8 @@ builder.Services.AddScoped<MbtiScoringService>();
 builder.Services.AddScoped<MbtiReportBuilder>();
 builder.Services.AddScoped<MbtiLocalAuthService>();
 builder.Services.AddScoped<MbtiBootstrapService>();
+        builder.Services.AddSingleton<MbtiQuestionPrefetchQueue>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<MbtiQuestionPrefetchQueue>());
         builder.Services.AddScoped<MbtiService>();
         builder.Services.AddScoped<MbtiAdminService>();
         builder.Services.AddHostedService<MbtiSessionTimeoutService>();

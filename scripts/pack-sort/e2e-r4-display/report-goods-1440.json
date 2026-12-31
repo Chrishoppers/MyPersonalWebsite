@@ -1,0 +1,3065 @@
+{
+  "tag": "goods-1440",
+  "startedAt": "2026-12-31T09:33:58.055Z",
+  "checks": [
+    {
+      "name": "Landing 选择：仅商品条码(goods) + 5 分钟 + 基础班 选中态",
+      "ok": true,
+      "detail": {
+        "mode": [
+          "goods"
+        ],
+        "tl": [
+          "5"
+        ],
+        "diff": [
+          "basic"
+        ]
+      }
+    },
+    {
+      "name": "Landing 提示：基础班限时目标 24 单（限时 5 分钟 · 目标 24 单）",
+      "ok": true,
+      "detail": {
+        "heroTimedBadge": "限时 5 分钟 · 目标 24 单",
+        "summary": "当前选择 基础班 · FOUNDATION 限时 5 分钟 限时 5 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 仅商品条码（仅商品条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL"
+      }
+    },
+    {
+      "name": "Landing：1440 无横向溢出（docW <= innerWidth + 1）",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1431,
+        "bodyW": 1431,
+        "scrollX": 0
+      }
+    },
+    {
+      "name": "点击「开始游戏」发起 POST /PackSort/api/sessions 并收到响应",
+      "ok": true,
+      "detail": "captured"
+    },
+    {
+      "name": "创建 payload：materialMode=\"goods\" / timeLimitMinutes=5 / difficulty=\"basic\"",
+      "ok": true,
+      "detail": {
+        "difficulty": "basic",
+        "materialMode": "goods",
+        "timeLimitMinutes": 5
+      }
+    },
+    {
+      "name": "创建返回：含 sessionId / roomCode / scannerKey",
+      "ok": true,
+      "detail": {
+        "sid": "505fc5e33b124bbdb5b867c11be7b991",
+        "roomLen": 6,
+        "keyLen": 32
+      }
+    },
+    {
+      "name": "创建后 state：status=Lobby、materialMode=goods、timeLimitMinutes=5、totalOrders=24、isTimed=true、deadlineUtc=null",
+      "ok": true,
+      "detail": {
+        "status": "Lobby",
+        "mode": "goods",
+        "tl": 5,
+        "total": 24,
+        "isTimed": true,
+        "deadlineUtc": null,
+        "remaining": 0
+      }
+    },
+    {
+      "name": "Lobby 可见且订单目标=24（lobbyOrderCount / lobbyOrderCount2）",
+      "ok": true,
+      "detail": {
+        "view": "lobby",
+        "orderCount": "24",
+        "orderCount2": "24"
+      }
+    },
+    {
+      "name": "Lobby 限时说明（#lobbyDiffBanner）：限时 5 分钟 · 目标 24 单 · 扫码端连接成功后才开始计时 · 时间到自动收工结算",
+      "ok": true,
+      "detail": {
+        "banner": "基础班 · FOUNDATION 仅商品条码 限时 5 分钟 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 限时挑战：限时 5 分钟 · 目标 24 单。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入计入「限时 5 分钟榜」。 仅商品条码模式：显示端只显示每单的商品条码，订单 /",
+        "hint": "扫码端连接成功后才开始 5 分钟 倒计时，显示端会自动接取 24 单目标订单；时间到自动收工结算。"
+      }
+    },
+    {
+      "name": "Lobby 物料说明：仅商品条码（只显示每单商品条码，其他码不显示；自动核对规格/标签）",
+      "ok": true,
+      "detail": {
+        "materials": "54 张",
+        "materialSub": "规格 8 · 标签 10 · 商品 36 种"
+      }
+    },
+    {
+      "name": "Lobby goods：无任何条码图（allBarcodeSrcs=0）、无空/破图、无可见 OrderSheet 入口（#btnLobbyOrderSheet 隐藏）、无敏感文本",
+      "ok": true,
+      "detail": {
+        "barcodes": 0,
+        "badImgs": [],
+        "visibleLinks": 0,
+        "sheet": {
+          "hidden": true,
+          "href": "/PackSort/OrderSheet/505fc5e33b124bbdb5b867c11be7b991",
+          "text": "打印订单条码页"
+        },
+        "leak": []
+      }
+    },
+    {
+      "name": "Lobby 连接二维码图（data:image/png;base64）已加载、无破图",
+      "ok": true,
+      "detail": {
+        "imgs": [
+          {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSU",
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Lobby：1440 无横向溢出（docW <= innerWidth + 1）",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1431,
+        "bodyW": 1431,
+        "scrollX": 0
+      }
+    },
+    {
+      "name": "扫码端 join（POST /PackSort/api/scan/join）成功",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true
+      }
+    },
+    {
+      "name": "join 后进入 Playing；state.status=Playing、deadlineUtc 已生成（UTC ISO）、remainingSeconds≈300",
+      "ok": true,
+      "detail": {
+        "enteredPlaying": true,
+        "status": "Playing",
+        "deadlineUtc": "2026-12-31T09:39:32.2771781Z",
+        "remainingSeconds": 300,
+        "serverNowUtc": "2026-12-31T09:34:32.5320962Z"
+      }
+    },
+    {
+      "name": "state：totalOrders=24、timeLimitMinutes=5、isTimed=true、timedOut=false、completedOrders=0",
+      "ok": true,
+      "detail": {
+        "total": 24,
+        "tl": 5,
+        "isTimed": true,
+        "timedOut": false,
+        "completed": 0
+      }
+    },
+    {
+      "name": "开局 active 订单处于 awaiting_order（#1）",
+      "ok": true,
+      "detail": {
+        "seq": 1,
+        "stage": "awaiting_order",
+        "sku": "speaker",
+        "goodsBarcode": "PSSKU:speaker"
+      }
+    },
+    {
+      "name": "Step1 主区：显示商品条码图（goodsBarcodeUrl → /PackSort/Barcode?text=PSSKU…），文案含「商品条码 · PRODUCT CODE」「先扫商品条码」「请用扫码端扫描下方商品条码接单」",
+      "ok": true,
+      "detail": {
+        "wsBc": {
+          "imgs": 1,
+          "urls": 1
+        },
+        "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.00 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 2 波突发任务 · 预计第 8 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。仅商品条码模式同样会触发 AI 事件，奖励照常计入。 WORKSTATION A-07 / 扫码接单 PS-WE3F-01 #01 1 扫码接单 2 判定箱型 3 贴标 4 数字确认 SPEAKER PS-WE3F-01 · 工位 A-07 复古蓝牙音箱Retro Bluetooth Speaker 26 × 14 × 12 cm · 1.10 kg · 推荐箱型已确认 已判箱 3 张标签 数量 / 确认码 计件 ¥6.00 合规完成即入账 STEP 01 · SCAN PRODUCT CODE 先扫商品条码，接住这一单。 仅商品条码模式下，显示端",
+        "goodsBarcode": "PSSKU:speaker",
+        "goodsBarcodeUrl": "/PackSort/Barcode?text=PSSKU%3Aspeaker&mw=3&h=160"
+      }
+    },
+    {
+      "name": "Step1 DOM 全部条码图：仅商品条码 PSSKU（无 PSORD / PSSPEC / PSLABEL / PSNUM；无空 src / 无破图 / 无空图）",
+      "ok": true,
+      "detail": {
+        "barcodeImgs": 25,
+        "goodsImgs": 25,
+        "nonGoods": [],
+        "badImgs": [],
+        "emptySrcImgs": 0,
+        "noSrcImgs": 0,
+        "imgs": 26
+      }
+    },
+    {
+      "name": "Step1 innerText/HTML 无其他码明文（PSORD/PSPEC/PSLABEL/PSNUM）且无敏感数字码泄漏",
+      "ok": true,
+      "detail": {
+        "innerLeak": [],
+        "htmlLeak": []
+      }
+    },
+    {
+      "name": "Step1 订单队列 24 张卡片条码全部为商品条码（无订单条码，无空 src；滚过列表后 24 张全部加载成功 ok=true、无破图）",
+      "ok": true,
+      "detail": {
+        "cards": 24,
+        "imgs": 24,
+        "bad": [],
+        "lazy": {
+          "steps": 8,
+          "lazyOk": true
+        }
+      }
+    },
+    {
+      "name": "Step1 无可见 OrderSheet 打印条码页入口（#railOrderSheet 隐藏）、无规格条码/标签条码占位卡（主区仅商品条码，队列仅商品条码卡）",
+      "ok": true,
+      "detail": {
+        "sheet": {
+          "hidden": true,
+          "href": "/PackSort/OrderSheet/505fc5e33b124bbdb5b867c11be7b991"
+        },
+        "visibleLinks": 0,
+        "barcodeCards": [],
+        "goodsCardImgs": 24
+      }
+    },
+    {
+      "name": "订单队列布局（P0 修复）：24 张卡每张完整高度 >100px、相邻卡不重叠、卡片不压缩（flex-shrink=0）、#ordersList 可纵向滚动",
+      "ok": true,
+      "detail": {
+        "n": 24,
+        "row": false,
+        "minH": 186,
+        "maxH": 186,
+        "heights": [
+          186,
+          186,
+          186,
+          186,
+          186
+        ],
+        "overlaps": 0,
+        "scrollH": 4669,
+        "clientH": 677,
+        "scrollW": 259,
+        "clientW": 259,
+        "overflowY": "auto",
+        "overflowX": "auto",
+        "canScrollY": true,
+        "canScrollX": false,
+        "flexShrink": "0",
+        "flexBasis": "auto",
+        "listBottom": 969,
+        "panelBottom": 970,
+        "wsTop": 314
+      }
+    },
+    {
+      "name": "订单队列可滚到底：滚动位置覆盖 0..scrollHeight，每个位置均有完整卡片可见（不重叠、不被裁切在 panel 外）",
+      "ok": true,
+      "detail": [
+        {
+          "y": 0,
+          "cards": 4
+        },
+        {
+          "y": 597,
+          "cards": 4
+        },
+        {
+          "y": 1194,
+          "cards": 4
+        },
+        {
+          "y": 1791,
+          "cards": 4
+        },
+        {
+          "y": 2388,
+          "cards": 4
+        },
+        {
+          "y": 2985,
+          "cards": 4
+        },
+        {
+          "y": 3582,
+          "cards": 4
+        },
+        {
+          "y": 3992.5,
+          "cards": 4
+        }
+      ]
+    },
+    {
+      "name": "Playing 顶栏：物料徽标=仅商品条码、限时 5 分钟徽标、倒计时标签=限时剩余",
+      "ok": true,
+      "detail": {
+        "mode": "仅商品条码",
+        "timedBadge": "限时 5 分钟",
+        "timerLabel": "限时剩余",
+        "stats": [
+          "04:56",
+          "0/24",
+          "+¥0.00",
+          "−¥0.00",
+          "+¥0.00",
+          "¥0.00"
+        ]
+      }
+    },
+    {
+      "name": "Playing 顶栏统计六项齐全（倒计时/进度/计件/扣款/事件奖励/净收入）",
+      "ok": true,
+      "detail": [
+        "04:56",
+        "0/24",
+        "+¥0.00",
+        "−¥0.00",
+        "+¥0.00",
+        "¥0.00"
+      ]
+    },
+    {
+      "name": "Playing 顶栏 1440 不溢出（shift-strip scrollWidth <= clientWidth）、页面无横向滚动",
+      "ok": true,
+      "detail": {
+        "strip": {
+          "sw": 1361,
+          "cw": 1361,
+          "h": 68
+        },
+        "doc": {
+          "vw": 1440,
+          "docW": 1431,
+          "bodyW": 1431,
+          "scrollX": 0
+        }
+      }
+    },
+    {
+      "name": "AI 面板/声音按钮「语音播报」可感知提示：AI 面板含语音播报标识，sound 按钮 title/aria 含「音效与语音」",
+      "ok": true,
+      "detail": {
+        "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.00 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 2 波突发任务 · 预计第 8 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位",
+        "soundTitle": "音效与语音已开启 / 音效与语音已开启"
+      }
+    },
+    {
+      "name": "倒计时格式 mm:ss、初始 < 05:00 且 > 00:00、约 2 秒后在走（tick 间隔 1–4 秒）",
+      "ok": true,
+      "detail": {
+        "first": "04:56",
+        "atShot": 296,
+        "t0": 295,
+        "after2s": "04:53",
+        "tB": 293
+      }
+    },
+    {
+      "name": "限时开始但未进入紧迫态（剩余 > 30s 时无 is-urgent）",
+      "ok": true,
+      "detail": {
+        "cls": "sstat stat-timer"
+      }
+    },
+    {
+      "name": "扫商品条码 #1（PSSKU:speaker）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#2",
+          "spec_ok#3",
+          "label_ok#4",
+          "label_ok#5",
+          "label_ok#6"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #1：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #1：只读要求值与订单一致（confirm=34, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=34",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=34",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #1：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #1：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#7"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #2（PSSKU:electric_kettle）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#8",
+          "spec_ok#9",
+          "label_ok#10",
+          "label_ok#11"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #2：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #2：只读要求值与订单一致（box=2, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "box=2",
+          "qty=1"
+        ],
+        "got": [
+          "box=2",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #2：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #2：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#12"
+        ]
+      }
+    },
+    {
+      "name": "刷新恢复（?session= 重载，第 3 单等待接单）：直接回到 Playing，未跳 Lobby/landing",
+      "ok": true,
+      "detail": {
+        "backPlaying": true,
+        "view": "playing",
+        "status": "Playing"
+      }
+    },
+    {
+      "name": "刷新恢复：顶栏倒计时按 state 恢复继续走、限时剩余/徽标仍在",
+      "ok": true,
+      "detail": {
+        "timer": "04:42",
+        "label": "限时剩余",
+        "badge": "限时 5 分钟"
+      }
+    },
+    {
+      "name": "刷新基线：以当前最大事件 seq 为基线，历史 AI 事件不重读（无 ev: 日志、utter=0）",
+      "ok": true,
+      "detail": {
+        "status": "Playing",
+        "maxSeq": 12,
+        "evLogs": [],
+        "utter": 0,
+        "timer": "04:42",
+        "timerLabel": "限时剩余",
+        "badge": "限时 5 分钟"
+      }
+    },
+    {
+      "name": "刷新恢复：Step1 仍仅商品条码（仅 PSSKU，无其他码/破图/空图/可见 OrderSheet 入口）",
+      "ok": true,
+      "detail": {
+        "barcodes": 25,
+        "nonGoods": [],
+        "empty": 0,
+        "visibleLinks": 0
+      }
+    },
+    {
+      "name": "扫商品条码 #3（PSSKU:vase）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#13",
+          "spec_ok#14",
+          "label_ok#15",
+          "label_ok#16",
+          "label_ok#17"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #3：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #3：只读要求值与订单一致（box=3, qty=2），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "box=3",
+          "qty=2"
+        ],
+        "got": [
+          "box=3",
+          "qty=2"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #3：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #3：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#18"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #4（PSSKU:silk_scarf）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#19",
+          "spec_ok#20",
+          "label_ok#21",
+          "label_ok#22"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #4：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #4：只读要求值与订单一致（confirm=49, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=49",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=49",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #4：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #4：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#23"
+        ]
+      }
+    },
+    {
+      "name": "累计完成 4 单后：DOM 条码仍全为商品码 PSSKU（无 PSORD/PSSPEC/PSLABEL/PSNUM、无破图/空图）",
+      "ok": true,
+      "detail": {
+        "barcodes": 25,
+        "nonGoods": [],
+        "bad": 0,
+        "empty": 0
+      }
+    },
+    {
+      "name": "扫商品条码 #5（PSSKU:standing_lamp）→ 200 ok，state 推进（done/下一单）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#24",
+          "spec_ok#25",
+          "label_ok#26",
+          "label_ok#27",
+          "order_completed#28"
+        ],
+        "message": "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。"
+      }
+    },
+    {
+      "name": "扫商品条码 #6（PSSKU:camping_tent）→ 200 ok，state 推进（done/下一单）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#29",
+          "spec_ok#30",
+          "label_ok#31",
+          "order_completed#32"
+        ],
+        "message": "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。"
+      }
+    },
+    {
+      "name": "扫商品条码 #7（PSSKU:air_fryer）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#33",
+          "spec_ok#34",
+          "label_ok#35",
+          "label_ok#36",
+          "label_ok#37"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #7：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #7：只读要求值与订单一致（box=2, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "box=2",
+          "qty=1"
+        ],
+        "got": [
+          "box=2",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #7：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #7：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#38",
+          "event_alert#39"
+        ]
+      }
+    },
+    {
+      "name": "语音事件 #39 event_alert「AI 事件 · 临时新规」：显示端对该新事件调用 PS.voice.speakEvent 并写入 __psVoiceLog",
+      "ok": true,
+      "detail": {
+        "key": "ev:505fc5e33b124bbdb5b867c11be7b991:39",
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:39",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。",
+            "at": 1798709694021
+          }
+        ]
+      }
+    },
+    {
+      "name": "语音（开启）#39 event_alert「AI 事件 · 临时新规」：真实朗读（spoken=true），朗读文本=事件标题+文案",
+      "ok": true,
+      "detail": {
+        "entry": {
+          "key": "ev:505fc5e33b124bbdb5b867c11be7b991:39",
+          "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。",
+          "spoken": true,
+          "deduped": false,
+          "reason": null
+        },
+        "utterCount": 1,
+        "utterLast": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。"
+      }
+    },
+    {
+      "name": "AI 突发事件（第 8 单·临时新规 bulletin 生效）：AI 面板出现进行中事件卡（kind=bulletin、临时新规/加贴标签、达成奖励），带「语音播报」标识",
+      "ok": true,
+      "detail": {
+        "incCards": [
+          {
+            "kind": "bulletin",
+            "text": "AI 调度 · 进行中 达成奖励 +¥3.40 临时新规 · 加贴标签 AI 调度临时加规：订单 #08「书法卷轴」须加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。 订单 #08 · 书法卷轴 需加贴：电子产品 临时新规：本单须在原有标签之外加贴「电子产品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。"
+          }
+        ],
+        "incHist": [],
+        "aiText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 极限调度 ×1.70 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度 · 进行中 达成奖励 +¥3.40 临时新规 · 加贴标签 AI 调度临时加规：订单 #08「书法卷轴」须加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。 订单 #08 · 书法卷轴 需加贴：电子产品 临时新规：本单须在原有标签之外加贴「电子产品」；该标签已并入本单标签要求，订单卡与工位标签会带「临时」标记。"
+      }
+    },
+    {
+      "name": "扫商品条码 #8（PSSKU:calligraphy_scroll）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#40",
+          "spec_ok#41",
+          "label_ok#42",
+          "label_ok#43",
+          "label_ok#44",
+          "label_ok#45"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #8：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #8：只读要求值与订单一致（confirm=44, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=44",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=44",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #8：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #8：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#46",
+          "event_bonus#47"
+        ]
+      }
+    },
+    {
+      "name": "语音事件 #47 event_bonus「AI 事件奖励 · 已发放」：显示端对该新事件调用 PS.voice.speakEvent 并写入 __psVoiceLog",
+      "ok": true,
+      "detail": {
+        "key": "ev:505fc5e33b124bbdb5b867c11be7b991:47",
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:39",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。",
+            "at": 1798709694021
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:47",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。",
+            "at": 1798709698673
+          }
+        ]
+      }
+    },
+    {
+      "name": "语音（开启）#47 event_bonus「AI 事件奖励 · 已发放」：真实朗读（spoken=true），朗读文本=事件标题+文案",
+      "ok": true,
+      "detail": {
+        "entry": {
+          "key": "ev:505fc5e33b124bbdb5b867c11be7b991:47",
+          "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。",
+          "spoken": true,
+          "deduped": false,
+          "reason": null
+        },
+        "utterCount": 2,
+        "utterLast": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。"
+      }
+    },
+    {
+      "name": "累计完成 8 单后：DOM 条码仍全为商品码 PSSKU（无 PSORD/PSSPEC/PSLABEL/PSNUM、无破图/空图）",
+      "ok": true,
+      "detail": {
+        "barcodes": 25,
+        "nonGoods": [],
+        "bad": 0,
+        "empty": 0
+      }
+    },
+    {
+      "name": "扫商品条码 #9（PSSKU:travel_kettle）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#48",
+          "spec_ok#49",
+          "label_ok#50",
+          "label_ok#51"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #9：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #9：只读要求值与订单一致（confirm=32, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=32",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=32",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #9：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #9：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#52"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #10（PSSKU:smartwatch）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#53",
+          "spec_ok#54",
+          "label_ok#55",
+          "label_ok#56",
+          "label_ok#57"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #10：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #10：只读要求值与订单一致（confirm=73, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=73",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=73",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #10：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #10：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#58"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #11（PSSKU:coffee_machine）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#59",
+          "spec_ok#60",
+          "label_ok#61",
+          "label_ok#62"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #11：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #11：只读要求值与订单一致（confirm=96, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=96",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=96",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #11：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #11：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#63"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #12（PSSKU:game_controller）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#64",
+          "spec_ok#65",
+          "label_ok#66",
+          "label_ok#67"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #12：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #12：只读要求值与订单一致（confirm=90, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=90",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=90",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #12：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #12：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#68"
+        ]
+      }
+    },
+    {
+      "name": "累计完成 12 单后：DOM 条码仍全为商品码 PSSKU（无 PSORD/PSSPEC/PSLABEL/PSNUM、无破图/空图）",
+      "ok": true,
+      "detail": {
+        "barcodes": 25,
+        "nonGoods": [],
+        "bad": 0,
+        "empty": 0
+      }
+    },
+    {
+      "name": "扫商品条码 #13（PSSKU:art_book）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#69",
+          "spec_ok#70",
+          "label_ok#71",
+          "label_ok#72"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #13：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #13：只读要求值与订单一致（box=1, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "box=1",
+          "qty=1"
+        ],
+        "got": [
+          "box=1",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #13：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #13：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#73"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #14（PSSKU:skincare_mens）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#74",
+          "spec_ok#75",
+          "label_ok#76",
+          "label_ok#77",
+          "label_ok#78"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #14：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #14：只读要求值与订单一致（box=3, qty=2），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "box=3",
+          "qty=2"
+        ],
+        "got": [
+          "box=3",
+          "qty=2"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #14：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #14：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#79"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #15（PSSKU:keyboard）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#80",
+          "spec_ok#81",
+          "label_ok#82",
+          "label_ok#83"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #15：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #15：只读要求值与订单一致（confirm=35, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=35",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=35",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #15：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #15：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#84"
+        ]
+      }
+    },
+    {
+      "name": "静音测试：点击 #soundToggle 后「音效与语音」关闭（is-on 移除）",
+      "ok": true,
+      "detail": {
+        "soundOn": false,
+        "title": "音效与语音已关闭 / 音效与语音已关闭"
+      }
+    },
+    {
+      "name": "扫商品条码 #16（PSSKU:yoga_mat）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#85",
+          "spec_ok#86",
+          "label_ok#87",
+          "label_ok#88"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #16：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #16：只读要求值与订单一致（confirm=48, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=48",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=48",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #16：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #16：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#89",
+          "event_alert#90"
+        ]
+      }
+    },
+    {
+      "name": "语音事件 #90 event_alert「AI 事件 · 加急件」：显示端对该新事件调用 PS.voice.speakEvent 并写入 __psVoiceLog",
+      "ok": true,
+      "detail": {
+        "key": "ev:505fc5e33b124bbdb5b867c11be7b991:90",
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:39",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。",
+            "at": 1798709694021
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:47",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。",
+            "at": 1798709698673
+          },
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:90",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #17「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥3.90 事件奖励。",
+            "at": 1798709709806
+          }
+        ]
+      }
+    },
+    {
+      "name": "语音（静音）#90 event_alert：静音时调用被拦截（spoken=false, reason=muted），不产生朗读",
+      "ok": true,
+      "detail": {
+        "key": "ev:505fc5e33b124bbdb5b867c11be7b991:90",
+        "text": "AI 事件 · 加急件。AI 调度把订单 #17「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥3.90 事件奖励。",
+        "spoken": false,
+        "deduped": false,
+        "reason": "muted"
+      }
+    },
+    {
+      "name": "累计完成 16 单后：DOM 条码仍全为商品码 PSSKU（无 PSORD/PSSPEC/PSLABEL/PSNUM、无破图/空图）",
+      "ok": true,
+      "detail": {
+        "barcodes": 25,
+        "nonGoods": [],
+        "bad": 0,
+        "empty": 0
+      }
+    },
+    {
+      "name": "语音测试：再次点击 #soundToggle 后「音效与语音」重新开启",
+      "ok": true,
+      "detail": {
+        "soundOn": true,
+        "title": "音效与语音已开启 / 音效与语音已开启"
+      }
+    },
+    {
+      "name": "扫商品条码 #17（PSSKU:office_chair）→ 200 ok，state 推进（done/下一单）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#91",
+          "spec_ok#92",
+          "label_ok#93",
+          "label_ok#94",
+          "label_ok#95",
+          "order_completed#96",
+          "event_bonus#97"
+        ],
+        "message": "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。"
+      }
+    },
+    {
+      "name": "语音事件 #97 event_bonus「AI 事件奖励 · 已发放」：显示端对该新事件调用 PS.voice.speakEvent 并写入 __psVoiceLog",
+      "ok": true,
+      "detail": {
+        "key": "ev:505fc5e33b124bbdb5b867c11be7b991:97",
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:47",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。",
+            "at": 1798709698673
+          },
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:90",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #17「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥3.90 事件奖励。",
+            "at": 1798709709806
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:97",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #17「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥3.90 已发放。",
+            "at": 1798709710611
+          }
+        ]
+      }
+    },
+    {
+      "name": "语音（开启）#97 event_bonus「AI 事件奖励 · 已发放」：真实朗读（spoken=true），朗读文本=事件标题+文案",
+      "ok": true,
+      "detail": {
+        "entry": {
+          "key": "ev:505fc5e33b124bbdb5b867c11be7b991:97",
+          "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #17「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥3.90 已发放。",
+          "spoken": true,
+          "deduped": false,
+          "reason": null
+        },
+        "utterCount": 3,
+        "utterLast": "AI 事件奖励 · 已发放。加急件准时完成：订单 #17「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥3.90 已发放。"
+      }
+    },
+    {
+      "name": "扫商品条码 #18（PSSKU:purifier）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#98",
+          "spec_ok#99",
+          "label_ok#100",
+          "label_ok#101",
+          "label_ok#102"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #18：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #18：只读要求值与订单一致（box=1, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "box=1",
+          "qty=1"
+        ],
+        "got": [
+          "box=1",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #18：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #18：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#103"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #19（PSSKU:phone_case）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#104",
+          "spec_ok#105",
+          "label_ok#106",
+          "label_ok#107"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #19：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #19：只读要求值与订单一致（confirm=60, qty=2），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=60",
+          "qty=2"
+        ],
+        "got": [
+          "confirm=60",
+          "qty=2"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #19：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #19：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#108"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #20（PSSKU:tablet）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#109",
+          "spec_ok#110",
+          "label_ok#111",
+          "label_ok#112",
+          "label_ok#113"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #20：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #20：只读要求值与订单一致（confirm=52, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=52",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=52",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #20：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #20：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#114"
+        ]
+      }
+    },
+    {
+      "name": "累计完成 20 单后：DOM 条码仍全为商品码 PSSKU（无 PSORD/PSSPEC/PSLABEL/PSNUM、无破图/空图）",
+      "ok": true,
+      "detail": {
+        "barcodes": 25,
+        "nonGoods": [],
+        "bad": 0,
+        "empty": 0
+      }
+    },
+    {
+      "name": "扫商品条码 #21（PSSKU:cookware_set）→ 200 ok，state 推进（done/下一单）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#115",
+          "spec_ok#116",
+          "label_ok#117",
+          "label_ok#118",
+          "order_completed#119"
+        ],
+        "message": "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。"
+      }
+    },
+    {
+      "name": "扫商品条码 #22（PSSKU:baby_crib）→ 200 ok，state 推进（done/下一单）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#120",
+          "spec_ok#121",
+          "label_ok#122",
+          "label_ok#123",
+          "order_completed#124"
+        ],
+        "message": "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。"
+      }
+    },
+    {
+      "name": "扫商品条码 #23（PSSKU:poster_roll）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#125",
+          "spec_ok#126",
+          "label_ok#127",
+          "label_ok#128",
+          "label_ok#129"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #23：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #23：只读要求值与订单一致（confirm=96, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=96",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=96",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #23：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #23：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#130"
+        ]
+      }
+    },
+    {
+      "name": "扫商品条码 #24（PSSKU:hair_dryer）→ 200 ok，state 推进（awaiting_numeric）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_ok#131",
+          "spec_ok#132",
+          "label_ok#133",
+          "label_ok#134"
+        ],
+        "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。"
+      }
+    },
+    {
+      "name": "Step4 #24：显示端为只读要求值态（stage-numeric-ro / readonly，无输入框、无提交按钮）",
+      "ok": true,
+      "detail": {
+        "hasReadonly": true,
+        "numForm": false,
+        "numSubmit": false,
+        "inputs": [],
+        "mode": "readonly",
+        "cls": "stage stage-numeric stage-numeric-ro"
+      }
+    },
+    {
+      "name": "Step4 #24：只读要求值与订单一致（confirm=42, qty=1），并显示「请在扫码端完成」等待态",
+      "ok": true,
+      "detail": {
+        "want": [
+          "confirm=42",
+          "qty=1"
+        ],
+        "got": [
+          "confirm=42",
+          "qty=1"
+        ],
+        "numHero": "WAITING FOR SCANNER · 等待扫码端 请在扫码端完成数字确认 等待扫码端输入并确认 . . . 扫码端会弹出数字九宫格弹窗；提交正确后本单自动完成，无需在网页上做",
+        "numCount": "共 2 项"
+      }
+    },
+    {
+      "name": "Step4 #24：仅商品条码（全 DOM 条码图均为 PSSKU 商品码；主区只读要求值无条码图/无二维码），无其他码/无破图/无空图/无可见 OrderSheet 入口/无敏感码文本",
+      "ok": true,
+      "detail": {
+        "nonGoods": [],
+        "badImgs": [],
+        "empty": 0,
+        "noSrc": 0,
+        "visibleLinks": 0,
+        "leak": [],
+        "wsBc": {
+          "imgs": 0,
+          "urls": 0
+        },
+        "barcodeImgs": 24
+      }
+    },
+    {
+      "name": "Step4 #24：扫码端提交正确数字 → 200 ok，本单完成并计入计件",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "events": [
+          "order_completed#135",
+          "settled#136"
+        ]
+      }
+    },
+    {
+      "name": "goods 24 单全部完成后 state：status=Finished（未超时）",
+      "ok": true,
+      "detail": {
+        "status": "Finished",
+        "timedOut": false,
+        "completed": 24,
+        "total": 24
+      }
+    },
+    {
+      "name": "AI 事件：本局按计划触发 2 次 event_alert（bulletin@#8、rush@#17）",
+      "ok": true,
+      "detail": [
+        {
+          "seq": 39,
+          "title": "AI 事件 · 临时新规"
+        },
+        {
+          "seq": 90,
+          "title": "AI 事件 · 加急件"
+        }
+      ]
+    },
+    {
+      "name": "AI 事件：2 次事件奖励到账（event_bonus × 2，无 event_fail）",
+      "ok": true,
+      "detail": {
+        "bonuses": [
+          {
+            "seq": 47,
+            "title": "AI 事件奖励 · 已发放",
+            "amount": 3.4
+          },
+          {
+            "seq": 97,
+            "title": "AI 事件奖励 · 已发放",
+            "amount": 3.9
+          }
+        ],
+        "fails": [],
+        "eventBonus": 7.3,
+        "eventCount": 2
+      }
+    },
+    {
+      "name": "语音播报：所有非静音 AI 事件均经 PS.voice.speakEvent 真实朗读（spoken=true, utter 文本=事件标题+文案）",
+      "ok": true,
+      "detail": [
+        {
+          "seq": 39,
+          "type": "event_alert",
+          "ctx": "numeric#7",
+          "spoken": true,
+          "ms": 4
+        },
+        {
+          "seq": 47,
+          "type": "event_bonus",
+          "ctx": "numeric#8",
+          "spoken": true,
+          "ms": 4
+        },
+        {
+          "seq": 97,
+          "type": "event_bonus",
+          "ctx": "scan#17",
+          "spoken": true,
+          "ms": 3
+        }
+      ]
+    },
+    {
+      "name": "静音的 AI 事件（第 17 单 rush 的 event_alert）：有调用记录但被 sound 开关拦截（reason=muted），utter 未增加",
+      "ok": true,
+      "detail": {
+        "muted": [
+          {
+            "seq": 90,
+            "type": "event_alert",
+            "entry": {
+              "key": "ev:505fc5e33b124bbdb5b867c11be7b991:90",
+              "text": "AI 事件 · 加急件。AI 调度把订单 #17「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥3.90 事件奖励。",
+              "spoken": false,
+              "deduped": false,
+              "reason": "muted"
+            },
+            "utterCount": 2
+          }
+        ],
+        "mutedUtterCount": 2,
+        "totalRecords": 4
+      }
+    },
+    {
+      "name": "静音解除后：下一条 AI 事件（第 17 单 rush 的 event_bonus）恢复朗读（spoken=true，utter 增加）",
+      "ok": true,
+      "detail": [
+        {
+          "seq": 47,
+          "ctx": "numeric#8",
+          "spoken": true,
+          "utterCount": 2
+        },
+        {
+          "seq": 97,
+          "ctx": "scan#17",
+          "spoken": true,
+          "utterCount": 3
+        }
+      ]
+    },
+    {
+      "name": "语音调用与 AI 事件一一对应：每个 event_alert/event_bonus/event_fail 的 seq 都有对应 __psVoiceLog 记录（无遗漏/无重复）",
+      "ok": true,
+      "detail": {
+        "aiSeqs": [
+          "39:event_alert",
+          "47:event_bonus",
+          "90:event_alert",
+          "97:event_bonus"
+        ],
+        "records": [
+          "39:event_alert:numeric#7",
+          "47:event_bonus:numeric#8",
+          "90:event_alert:numeric#16",
+          "97:event_bonus:scan#17"
+        ]
+      }
+    },
+    {
+      "name": "前端自动切换到 Finished 视图（#view-finished 可见）",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "Finished 限时徽章：显示「限时 5 分钟」",
+      "ok": true,
+      "detail": {
+        "badge": "限时 5 分钟"
+      }
+    },
+    {
+      "name": "Finished 正常完成文案：标题含「收工」且非超时文案（不含「时间到」），副标题显示完成 24 / 24 单",
+      "ok": true,
+      "detail": {
+        "headline": "限时挑战，收工。",
+        "sub": "限时 5 分钟内全部 24 单已完成包装与校验（基础班 · 扣款 ×1.00 · 仅商品条码），账目已结算。"
+      }
+    },
+    {
+      "name": "Finished KPI：计件订单 24 / 24、准确率 100%、耗时与限时徽章正常",
+      "ok": true,
+      "detail": {
+        "kpis": [
+          "耗时 00:44",
+          "准确率 100%",
+          "计件订单 24 / 24",
+          "共计件 +¥161.80",
+          "事件奖励 +¥7.30"
+        ]
+      }
+    },
+    {
+      "name": "Finished 账目：earned / eventBonus / deducted / net 与 state 一致（净收入=计件+事件奖励−扣款）",
+      "ok": true,
+      "detail": {
+        "earned": "+¥161.80",
+        "eventBonus": "+¥7.30",
+        "deduction": "−¥0.00",
+        "net": "¥169.10",
+        "stF": {
+          "status": "Finished",
+          "timedOut": false,
+          "completed": 24,
+          "total": 24,
+          "earned": 161.8,
+          "eventBonus": 7.3,
+          "deducted": 0,
+          "net": 169.1,
+          "eventCount": 2
+        }
+      }
+    },
+    {
+      "name": "Finished 账目明细：显示事件奖励流水（event_bonus 入账）与扣款/计件行",
+      "ok": true,
+      "detail": {
+        "eventRow": "事件奖励 2 波 +¥7.30",
+        "eventCount": "2 波",
+        "eventBonus": "+¥7.30",
+        "ledger": [
+          "计件入账 · 复古蓝牙音箱 PS-WE3F-01 · M 中号 +¥6.00",
+          "计件入账 · 恒温电水壶 PS-NCPD-02 · M 中号 +¥6.00",
+          "计件入账 · 玻璃花瓶 PS-X8ZC-03 · L 大号 +¥7.50",
+          "计件入账 · 真丝丝巾礼盒 PS-PUGT-04 · PADDED 气泡信封 +¥4.80",
+          "计件入账 · 落地阅读灯 PS-CTGD-05 · XL 加大号 +¥9.00",
+          "计件入账 · 自动速开露营帐篷 PS-W53R-06 · XXL 超大号 +¥12.00",
+          "计件入账 · 可视化空气炸锅 PS-X4PM-07 · L 大号 +¥7.50",
+          "计件入账 · 书法卷轴 PS-G3W4-08 · TUBE 圆筒 +¥5.20"
+        ]
+      }
+    },
+    {
+      "name": "Finished 订单记录：数据行 24 行全部为正常完成单（无「超时未完成」、无 Expired；表头行已剔除）",
+      "ok": true,
+      "detail": {
+        "n": 24,
+        "rawN": 25,
+        "sample": [
+          "复古蓝牙音箱 PS-WE3F-01 · speaker M · 中号 ¥6.00",
+          "恒温电水壶 PS-NCPD-02 · electric_kettle M · 中号 ¥6.00"
+        ],
+        "expiredState": 0
+      }
+    },
+    {
+      "name": "Finished goods：全 DOM 条码图均为商品码 PSSKU（≥24 张：订单记录每单商品码；可能另有隐藏 playing 视图残留的商品码）、无 PSORD/PSSPEC/PSLABEL/PSNUM、无破图、无敏感码泄漏、无可见 OrderSheet 打印入口（#btnFinishOrderSheet 隐藏）",
+      "ok": true,
+      "detail": {
+        "barcodes": 24,
+        "goodsVisible": 0,
+        "nonGoods": [],
+        "bad": [],
+        "visibleLinks": 0,
+        "leak": [],
+        "buttons": [
+          {
+            "id": "#btnPlayAgain",
+            "hidden": false,
+            "text": "再来一班",
+            "href": null
+          },
+          {
+            "id": "#btnFinishHome",
+            "hidden": false,
+            "text": "返回大厅",
+            "href": null
+          },
+          {
+            "id": "#btnFinishOrderSheet",
+            "hidden": true,
+            "text": "打印订单条码页",
+            "href": "/PackSort/OrderSheet/505fc5e33b124bbdb5b867c11be7b991"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Finished 按钮：「再来一班」与「回首页」可见",
+      "ok": true,
+      "detail": [
+        {
+          "id": "#btnPlayAgain",
+          "hidden": false,
+          "text": "再来一班",
+          "href": null
+        },
+        {
+          "id": "#btnFinishHome",
+          "hidden": false,
+          "text": "返回大厅",
+          "href": null
+        },
+        {
+          "id": "#btnFinishOrderSheet",
+          "hidden": true,
+          "text": "打印订单条码页",
+          "href": "/PackSort/OrderSheet/505fc5e33b124bbdb5b867c11be7b991"
+        }
+      ]
+    },
+    {
+      "name": "Finished 限时榜面板可见（timed 才显示，非 hidden）",
+      "ok": true,
+      "detail": {
+        "hidden": false,
+        "pill": "第 4 名"
+      }
+    },
+    {
+      "name": "Finished 限时榜调用 /api/leaderboard?timeLimit=5&difficulty=basic：本局在 5 分钟榜·基础班中有名次（row.rank=4）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "total": 16,
+        "myRank": 1,
+        "apiMyRank": 4,
+        "net": 169.1,
+        "orders": "24/24"
+      }
+    },
+    {
+      "name": "Finished 限时榜名次展示：「4 分钟榜 · 基础班 第 4 名」+「共 16 人上榜」+ pill「第 4 名」",
+      "ok": true,
+      "detail": {
+        "pill": "第 4 名",
+        "txt": "TIME ATTACK RANKING · 限时榜 本班限时榜 第 4 名 本班限时榜名次 5 分钟榜 · 基础班 第 4 名 共 16 人上榜 · 净收入 ¥169.10 · 完成 24/24 单 5 分钟榜 · 基础班 Top 3 查看完整榜单 1 admin 我 基础班 仅商品条码 ¥177.60 24/24 2 admin 我 基础班 仅商品条码 ¥172.10 24/24 3 admin 我 基础班 仅商品条码 ¥169.30 24/24 榜单按净收入从高到低排名，完成 0 单不入榜；完整榜单见大厅「限时榜」。 查看完整榜单"
+      }
+    },
+    {
+      "name": "Finished 限时榜 Top 3 行与 API 一致（名次样式 is-top1/2/3、玩家、净收入、完成单数）",
+      "ok": true,
+      "detail": {
+        "top3": [
+          {
+            "rank": 1,
+            "player": "admin",
+            "net": 177.6,
+            "orders": "24/24"
+          },
+          {
+            "rank": 2,
+            "player": "admin",
+            "net": 172.1,
+            "orders": "24/24"
+          },
+          {
+            "rank": 3,
+            "player": "admin",
+            "net": 169.3,
+            "orders": "24/24"
+          }
+        ],
+        "ui": [
+          {
+            "cls": "flb-row is-top1 is-me",
+            "text": "1 admin 我 基础班 仅商品条码 ¥177.60 24/24"
+          },
+          {
+            "cls": "flb-row is-top2 is-me",
+            "text": "2 admin 我 基础班 仅商品条码 ¥172.10 24/24"
+          },
+          {
+            "cls": "flb-row is-top3 is-me",
+            "text": "3 admin 我 基础班 仅商品条码 ¥169.30 24/24"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Finished 限时榜 Top 3 的「我」标记与 API isMe / 本局 sessionId 一致（isMe=当前登录玩家，故同玩家多班上榜都可带「我」）",
+      "ok": true,
+      "detail": {
+        "expectMe": [
+          true,
+          true,
+          true
+        ],
+        "ui": [
+          "flb-row is-top1 is-me :: 1 admin 我 基础班 仅商品条码 ¥177.60 24/24",
+          "flb-row is-top2 is-me :: 2 admin 我 基础班 仅商品条码 ¥172.10 24/24",
+          "flb-row is-top3 is-me :: 3 admin 我 基础班 仅商品条码 ¥169.30 24/24"
+        ]
+      }
+    },
+    {
+      "name": "Finished 限时榜：本局第 4 名（不在 Top 3），面板正确展示「4 分钟榜 · 基础班 第 4 名」且 Top 3 仍按 API 列出",
+      "ok": true,
+      "detail": {
+        "myRank": 4,
+        "pill": "第 4 名",
+        "topN": 3
+      }
+    },
+    {
+      "name": "Finished(1440)：1440 无横向溢出（docW <= innerWidth + 1）",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1431,
+        "bodyW": 1431,
+        "scrollX": 0
+      }
+    },
+    {
+      "name": "「再来一班」创建 payload 保持原配置：difficulty=basic / materialMode=goods / timeLimitMinutes=5",
+      "ok": true,
+      "detail": {
+        "difficulty": "basic",
+        "materialMode": "goods",
+        "timeLimitMinutes": 5
+      }
+    },
+    {
+      "name": "「再来一班」回到 Lobby：限时 5 分钟·目标 24 单（lobbyOrderCount=24、#lobbyDiffBanner 含「限时 5 分钟 · 目标 24 单」「扫码端连接成功后才开始计时」）、state timeLimitMinutes=5 / totalOrders=24 / materialMode=goods",
+      "ok": true,
+      "detail": {
+        "orderCount": "24",
+        "banner": "基础班 · FOUNDATION 仅商品条码 限时 5 分钟 入门带教 · 系统推荐箱型 AI 调度 · 稳健调度 ×1.00 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 限时挑战：限时 5 分钟 · 目标 24 单。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入",
+        "hint": "扫码端连接成功后才开始\n5 分钟\n倒计时，显示端会自动接取\n24\n单目标订单；时间到自动收工结算。",
+        "flow": "仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他码均不在显示端展示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。",
+        "st2": {
+          "tl": 5,
+          "total": 24,
+          "mode": "goods",
+          "status": "Lobby"
+        }
+      }
+    },
+    {
+      "name": "清理「再来一班」测试对局（abandon 成功，active 不被占用）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "data": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "leaderboard [回首页后：5 分钟榜 · 基础班 UI 行与 /api/leaderboard 一致] UI == API (rows=10, total=16, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "回首页排行榜：本局行高亮「我」（.is-me + 我 标签）并标出基础班 / 仅商品条码 / 限时 5 分钟徽标",
+      "ok": true,
+      "detail": {
+        "meUi": {
+          "sid": "505fc5e33b124bbdb5b867c11be7b991",
+          "cls": "lb-row is-me",
+          "rank": "4",
+          "player": "admin",
+          "meTag": true,
+          "net": "¥169.10",
+          "orders": "24/24",
+          "extra": "S · 100%",
+          "dur": "00:44",
+          "tags": "基础班 仅商品条码 5 分钟",
+          "top": false,
+          "text": "4 admin 我 基础班 仅商品条码 5 分钟 ¥169.10 净收入 24/24 完成单数 S · 100% 评级 · 准确率 00:44 耗时"
+        },
+        "tags": "基础班 仅商品条码 5 分钟"
+      }
+    },
+    {
+      "name": "回首页排行榜：本局行数据 = state（净收入 ¥169.10、完成 24/24、准确率 100%、评级 S）",
+      "ok": true,
+      "detail": {
+        "meUi": {
+          "sid": "505fc5e33b124bbdb5b867c11be7b991",
+          "cls": "lb-row is-me",
+          "rank": "4",
+          "player": "admin",
+          "meTag": true,
+          "net": "¥169.10",
+          "orders": "24/24",
+          "extra": "S · 100%",
+          "dur": "00:44",
+          "tags": "基础班 仅商品条码 5 分钟",
+          "top": false,
+          "text": "4 admin 我 基础班 仅商品条码 5 分钟 ¥169.10 净收入 24/24 完成单数 S · 100% 评级 · 准确率 00:44 耗时"
+        },
+        "myRow": {
+          "net": 169.1,
+          "orders": "24/24",
+          "grade": "S",
+          "accuracyPct": 100
+        }
+      }
+    },
+    {
+      "name": "历史战绩 DOM：最新行含「限时 5 分钟」徽章、基础班、仅商品条码，且无「超时」小标（正常完成）",
+      "ok": true,
+      "detail": [
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:35 完成 24/24 单 · 0 次违规 · 00:44 · 事件奖励 +¥7.30（2 波） +¥169.10 含事件 +¥7.30",
+          "timed": "限时 5 分钟",
+          "timeout": false
+        },
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:33 限时收工 · 完成 1/24 单 · 0 次违规 · 05:00 +¥6.00",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        }
+      ]
+    },
+    {
+      "name": "历史战绩 API（overview.recentRounds）：本局行 timeLimitMinutes=5、timedOut=false(无超时)、净收入/完成单与结算一致",
+      "ok": true,
+      "detail": {
+        "round": {
+          "timeLimitMinutes": 5,
+          "timedOut": false,
+          "completedOrders": 24,
+          "net": 169.1
+        },
+        "roundKeys": [
+          "id",
+          "difficulty",
+          "difficultyName",
+          "finishedAtUtc",
+          "completedOrders",
+          "totalOrders",
+          "net",
+          "earned",
+          "deducted",
+          "eventBonus",
+          "eventCount",
+          "materialMode",
+          "penaltyCount",
+          "durationSeconds",
+          "grade",
+          "timeLimitMinutes",
+          "timedOut"
+        ]
+      }
+    },
+    {
+      "name": "历史战绩：本局为限时单，历史区共 8 条；「限时 5 分钟」徽章只出现在限时行",
+      "ok": true,
+      "detail": {
+        "n": 8,
+        "timedRows": 8
+      }
+    },
+    {
+      "name": "Landing(after round)：1440 无横向溢出（docW <= innerWidth + 1）",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1431,
+        "bodyW": 1431,
+        "scrollX": 0
+      }
+    }
+  ],
+  "notes": {},
+  "shots": [
+    "goods-landing-selected-hero-1440.png",
+    "goods-landing-selected-options-1440.png",
+    "lobby-goods-timed-1440.png",
+    "goods-playing-step1-1440.png",
+    "goods-playing-step1-queue-1440.png",
+    "goods-playing-step1-queue-scrolled-1440.png",
+    "goods-step4-numeric-1440.png",
+    "goods-step4-numeric-queue-1440.png",
+    "goods-playing-ai-bulletin-1440.png",
+    "goods-sound-muted-1440.png",
+    "timed-finished-normal-1440.png",
+    "timed-finished-normal-lb-1440.png",
+    "timed-finished-normal-orders-1440.png",
+    "timed-finished-normal-ledger-1440.png",
+    "lobby-goods-timed-playagain-1440.png",
+    "landing-leaderboard-after-round-1440.png",
+    "landing-history-timed-1440.png"
+  ],
+  "context": {
+    "startedAt": "2026-12-31T09:34:05.648Z",
+    "before": {
+      "activeSessionId": "46cfdb6d688e4489a4fc778345d70577",
+      "activeStatus": "Playing",
+      "activeDiff": "basic",
+      "activeMode": "digital",
+      "activeTl": 0,
+      "abandonedStaleActive": {
+        "sid": "46cfdb6d688e4489a4fc778345d70577",
+        "status": 200
+      }
+    },
+    "created": {
+      "url": "/PackSort/api/sessions?difficulty=basic&materialMode=goods&timeLimitMinutes=5",
+      "payload": {
+        "difficulty": "basic",
+        "materialMode": "goods",
+        "timeLimitMinutes": 5
+      },
+      "keys": [
+        "sessionId",
+        "roomCode",
+        "scannerKey",
+        "scanUrl",
+        "scanPath",
+        "qrPng",
+        "state"
+      ],
+      "sid": "505fc5e33b124bbdb5b867c11be7b991",
+      "roomLen": 6,
+      "keyLen": 32
+    },
+    "lobbyOrderHint": "扫码端连接成功后才开始 5 分钟 倒计时，显示端会自动接取 24 单目标订单；时间到自动收工结算。",
+    "queueLazyLoaded": {
+      "steps": 8,
+      "lazyOk": true
+    },
+    "queueGeo": {
+      "1440-goods-24": {
+        "n": 24,
+        "row": false,
+        "minH": 186,
+        "maxH": 186,
+        "heights": [
+          186,
+          186,
+          186,
+          186,
+          186
+        ],
+        "overlaps": 0,
+        "scrollH": 4669,
+        "clientH": 677,
+        "scrollW": 259,
+        "clientW": 259,
+        "overflowY": "auto",
+        "overflowX": "auto",
+        "canScrollY": true,
+        "canScrollX": false,
+        "flexShrink": "0",
+        "flexBasis": "auto",
+        "listBottom": 969,
+        "panelBottom": 970,
+        "wsTop": 314
+      }
+    },
+    "queueScroll": [
+      {
+        "y": 0,
+        "cards": 4
+      },
+      {
+        "y": 597,
+        "cards": 4
+      },
+      {
+        "y": 1194,
+        "cards": 4
+      },
+      {
+        "y": 1791,
+        "cards": 4
+      },
+      {
+        "y": 2388,
+        "cards": 4
+      },
+      {
+        "y": 2985,
+        "cards": 4
+      },
+      {
+        "y": 3582,
+        "cards": 4
+      },
+      {
+        "y": 3992.5,
+        "cards": 4
+      }
+    ],
+    "numericExample": {
+      "seq": 1,
+      "fields": [
+        "confirm=34",
+        "qty=1"
+      ],
+      "wsText": "AI DISPATCH / 实时事件 AI 调度 实时事件 语音播报 稳健调度 ×1.00 计划 2 波 · 已结算 0 事件奖励 +¥0.00 AI 调度待命中 本局计划 2 波突发任务 · 预计第 8 单触发下一波。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。仅商品条码模式同样会触发 AI 事件，奖励照常计入。 WORKSTATION A-07 / 扫码端数字确认 PS-WE3F-01 #01 扫码接单 判定箱型 贴标 4 数字确认 SPEAKER PS-WE3F-01 · 工位 A-07 复古蓝牙音箱Retro Bluetooth Speaker 26 × 14 × 12 cm · 1.10 kg · 推荐箱型已确认 已判箱 3 张标签 数量 / 确认码 计件 ¥6.00 合规完成即入账 STEP 04 · CONFIRM ON SCANNER 数字确认，请在扫码端完成。 数字确认已迁移到扫码端九宫格"
+    },
+    "voice": {
+      "records": [
+        {
+          "seq": 39,
+          "type": "event_alert",
+          "title": "AI 事件 · 临时新规",
+          "ctx": "numeric#7",
+          "entry": {
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:39",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。",
+            "spoken": true,
+            "deduped": false,
+            "reason": null
+          },
+          "utterCount": 1,
+          "utterLast": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。"
+        },
+        {
+          "seq": 47,
+          "type": "event_bonus",
+          "title": "AI 事件奖励 · 已发放",
+          "ctx": "numeric#8",
+          "entry": {
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:47",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。",
+            "spoken": true,
+            "deduped": false,
+            "reason": null
+          },
+          "utterCount": 2,
+          "utterLast": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。"
+        },
+        {
+          "seq": 90,
+          "type": "event_alert",
+          "title": "AI 事件 · 加急件",
+          "ctx": "numeric#16",
+          "entry": {
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:90",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #17「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥3.90 事件奖励。",
+            "spoken": false,
+            "deduped": false,
+            "reason": "muted"
+          },
+          "utterCount": 2,
+          "utterLast": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。"
+        },
+        {
+          "seq": 97,
+          "type": "event_bonus",
+          "title": "AI 事件奖励 · 已发放",
+          "ctx": "scan#17",
+          "entry": {
+            "key": "ev:505fc5e33b124bbdb5b867c11be7b991:97",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #17「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥3.90 已发放。",
+            "spoken": true,
+            "deduped": false,
+            "reason": null
+          },
+          "utterCount": 3,
+          "utterLast": "AI 事件奖励 · 已发放。加急件准时完成：订单 #17「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥3.90 已发放。"
+        }
+      ],
+      "mutedUtterCount": 2,
+      "probeMode": "wrapped-speak"
+    },
+    "finishState": {
+      "status": "Finished",
+      "timedOut": false,
+      "completed": 24,
+      "total": 24,
+      "earned": 161.8,
+      "eventBonus": 7.3,
+      "deducted": 0,
+      "net": 169.1,
+      "eventCount": 2
+    },
+    "finishOrderRows": {
+      "n": 24,
+      "sample": [
+        "复古蓝牙音箱 PS-WE3F-01 · speaker M · 中号 ¥6.00",
+        "恒温电水壶 PS-NCPD-02 · electric_kettle M · 中号 ¥6.00",
+        "玻璃花瓶 PS-X8ZC-03 · vase L · 大号 ¥7.50"
+      ]
+    },
+    "finishLeaderboard": {
+      "api": {
+        "total": 16,
+        "myRank": 1,
+        "row": {
+          "rank": 4,
+          "sessionId": "505fc5e33b124bbdb5b867c11be7b991",
+          "player": "admin",
+          "isMe": true,
+          "difficulty": "basic",
+          "difficultyName": "基础班",
+          "materialMode": "goods",
+          "timeLimitMinutes": 5,
+          "completedOrders": 24,
+          "totalOrders": 24,
+          "net": 169.1,
+          "earned": 161.8,
+          "eventBonus": 7.3,
+          "deducted": 0,
+          "wrongScans": 0,
+          "accuracyPct": 100,
+          "grade": "S",
+          "durationSeconds": 44,
+          "timedOut": false,
+          "finishedAtUtc": "2026-12-31T09:35:16.2815543Z"
+        }
+      },
+      "pill": "第 4 名",
+      "txt": "TIME ATTACK RANKING · 限时榜 本班限时榜 第 4 名 本班限时榜名次 5 分钟榜 · 基础班 第 4 名 共 16 人上榜 · 净收入 ¥169.10 · 完成 24/24 单 5 分钟榜 · 基础班 Top 3 查看完整榜单 1 admin 我 基础班 仅商品条码 ¥177.60 24/24 2 admin 我 基础班 仅商品条码 ¥172.10 24/24 3 admin 我 基础班 仅商品条码 ¥169.30 24/24 榜单按净收入从高到低排名，完成 0 单不入榜；完整榜单见大厅「限时榜」。 查看完整榜单",
+      "rows": [
+        {
+          "cls": "flb-row is-top1 is-me",
+          "text": "1 admin 我 基础班 仅商品条码 ¥177.60 24/24"
+        },
+        {
+          "cls": "flb-row is-top2 is-me",
+          "text": "2 admin 我 基础班 仅商品条码 ¥172.10 24/24"
+        },
+        {
+          "cls": "flb-row is-top3 is-me",
+          "text": "3 admin 我 基础班 仅商品条码 ¥169.30 24/24"
+        }
+      ]
+    },
+    "playAgain": {
+      "captured": true,
+      "payload": {
+        "difficulty": "basic",
+        "materialMode": "goods",
+        "timeLimitMinutes": 5
+      },
+      "sid2": "dc84b91eb6af4e45ab0f846ae999fd2a",
+      "status": "Lobby"
+    },
+    "history": {
+      "rows": [
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:35 完成 24/24 单 · 0 次违规 · 00:44 · 事件奖励 +¥7.30（2 波） +¥169.10 含事件 +¥7.30",
+          "timed": "限时 5 分钟",
+          "timeout": false
+        },
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:33 限时收工 · 完成 1/24 单 · 0 次违规 · 05:00 +¥6.00",
+          "timed": "限时 5 分钟",
+          "timeout": true
+        },
+        {
+          "cls": "hist-row",
+          "diff": "basic",
+          "mode": "goods",
+          "text": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:32 完成 24/24 单 · 0 次违规 · 01:09 · 事件奖励 +¥7.30（2 波） +¥163.90 含事件 +¥7.30",
+          "timed": "限时 5 分钟",
+          "timeout": false
+        }
+      ],
+      "roundKeys": [
+        "id",
+        "difficulty",
+        "difficultyName",
+        "finishedAtUtc",
+        "completedOrders",
+        "totalOrders",
+        "net",
+        "earned",
+        "deducted",
+        "eventBonus",
+        "eventCount",
+        "materialMode",
+        "penaltyCount",
+        "durationSeconds",
+        "grade",
+        "timeLimitMinutes",
+        "timedOut"
+      ],
+      "rounds": [
+        {
+          "id": "505fc5e33b124bbdb5b867c11be7b991",
+          "difficulty": "basic",
+          "difficultyName": "基础班",
+          "finishedAtUtc": "2026-12-31T09:35:16.2815543Z",
+          "completedOrders": 24,
+          "totalOrders": 24,
+          "net": 169.1,
+          "earned": 161.8,
+          "deducted": 0,
+          "eventBonus": 7.3,
+          "eventCount": 2,
+          "materialMode": "goods",
+          "penaltyCount": 0,
+          "durationSeconds": 44,
+          "grade": "S",
+          "timeLimitMinutes": 5,
+          "timedOut": false
+        },
+        {
+          "id": "00c9d6998e484c108a4e23f23135af93",
+          "difficulty": "basic",
+          "difficultyName": "基础班",
+          "finishedAtUtc": "2026-12-31T09:33:53.1228811Z",
+          "completedOrders": 1,
+          "totalOrders": 24,
+          "net": 6,
+          "earned": 6,
+          "deducted": 0,
+          "eventBonus": 0,
+          "eventCount": 0,
+          "materialMode": "goods",
+          "penaltyCount": 0,
+          "durationSeconds": 300,
+          "grade": "S",
+          "timeLimitMinutes": 5,
+          "timedOut": true
+        },
+        {
+          "id": "b45238066c56414d92f2cfe1899c6f55",
+          "difficulty": "basic",
+          "difficultyName": "基础班",
+          "finishedAtUtc": "2026-12-31T09:32:51.6791760Z",
+          "completedOrders": 24,
+          "totalOrders": 24,
+          "net": 163.9,
+          "earned": 156.6,
+          "deducted": 0,
+          "eventBonus": 7.3,
+          "eventCount": 2,
+          "materialMode": "goods",
+          "penaltyCount": 0,
+          "durationSeconds": 69,
+          "grade": "S",
+          "timeLimitMinutes": 5,
+          "timedOut": false
+        }
+      ]
+    },
+    "voiceSummary": {
+      "records": [
+        {
+          "seq": 39,
+          "type": "event_alert",
+          "title": "AI 事件 · 临时新规",
+          "ctx": "numeric#7",
+          "spoken": true,
+          "reason": null,
+          "deduped": false,
+          "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #08「书法卷轴」须额外加贴「电子产品」标签，完成本单可获 ¥3.40 事件奖励。"
+        },
+        {
+          "seq": 47,
+          "type": "event_bonus",
+          "title": "AI 事件奖励 · 已发放",
+          "ctx": "numeric#8",
+          "spoken": true,
+          "reason": null,
+          "deduped": false,
+          "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #08 已加贴「电子产品」标签并完成包装，事件奖励 ¥3.40 已发放。"
+        },
+        {
+          "seq": 90,
+          "type": "event_alert",
+          "title": "AI 事件 · 加急件",
+          "ctx": "numeric#16",
+          "spoken": false,
+          "reason": "muted",
+          "deduped": false,
+          "text": "AI 事件 · 加急件。AI 调度把订单 #17「人体工学办公椅」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥3.90 事件奖励。"
+        },
+        {
+          "seq": 97,
+          "type": "event_bonus",
+          "title": "AI 事件奖励 · 已发放",
+          "ctx": "scan#17",
+          "spoken": true,
+          "reason": null,
+          "deduped": false,
+          "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #17「人体工学办公椅」在 55 秒限时内完成，事件奖励 ¥3.90 已发放。"
+        }
+      ],
+      "mutedUtterCount": 2,
+      "reloadBaseline": {
+        "status": "Playing",
+        "maxSeq": 12,
+        "evLogs": [],
+        "utter": 0,
+        "timer": "04:42",
+        "timerLabel": "限时剩余",
+        "badge": "限时 5 分钟"
+      }
+    }
+  },
+  "finishedAt": "2026-12-31T09:35:39.428Z",
+  "passed": 183,
+  "failed": 0
+}

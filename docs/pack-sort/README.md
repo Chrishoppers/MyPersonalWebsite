@@ -1,13 +1,13 @@
 # AURORA PACKFLOW · 智能包装分拣模拟
 
-> DSH「智能包装分拣模拟」玩法 · 第三轮交付说明与验收记录
-> 更新：2026-12-27 15:45（第三轮验收）· 工作区：`C:\Users\CSH\Desktop\1`
+> DSH「智能包装分拣模拟」玩法 · 第四轮交付说明与验收记录
+> 更新：2026-12-31 18:00（第四轮验收）· 工作区：`C:\Users\CSH\Desktop\1`
 >
-> **当前版本：第三轮**。新增 **AI 调度与三类突发事件（临时新规 / 加急件 / VIP 巡检）**、**16 箱型 · 24 标签 · 27 商品 · 三套物料包（28 / 38 / 50 码）**、**数字物料 / 实体打印物料双模式**（实体模式下显示端不展示条码），以及 **A4 纸质订单页**；保留三档难度递进与扫码端九宫格。
+> **当前版本：第四轮（R4）**。在第三轮 AI 调度 / 16 箱型 / 24 标签 / 双物料基础上，新增 **108 件货品图鉴（+81 件）**、**商品条码模式（只显示商品条码、其它码不显示）**、**AI 突发事件中文语音朗读**、**扫码端完成一单后不自动滚动**、**5 / 10 分钟限时挑战**、**限时排行榜**，并加入 **扫码端直达入口**。
 >
-> **第三轮规则、数据与验收见 §14**；§3–§13 为第二轮基线，涉及数量 / 字段 / 物料的旧数据以 §14 为准（如箱型 10→16、标签 16→24、商品 18→27、Admin 15→22 个配置字段等）。
+> **第四轮规则、数据与验收见 §15**；§14 为第三轮基线，涉及数量 / 字段 / 物料的旧数据以 §15 为准（如商品 27→108、基础/进阶/大师货池 36/73/108、新增 `materialMode=goods`、限时 5/10 分钟、排行榜等）。
 
-在 DSH 站点中新增的模拟包装员 / 分拣员扫码互动玩法：**显示端（控制端）+ 扫码端 + 实体打印物料** 三端协同，完成「选难度与物料模式 → 自动接单 → 扫码接单 → 判箱 → 扫标签 → 扫码端九宫格确认数字 → 计件 / 事件奖励 / 扣款 → 班次结算」的完整班次。每局还会穿插由 AI 调度发出的临时新规、加急件与 VIP 巡检，越高级的班次物料越多、事件越密、扣款倍率越高。
+在 DSH 站点中新增的模拟包装员 / 分拣员扫码互动玩法：**显示端（控制端）+ 扫码端 + 实体打印物料** 三端协同，完成「选难度、物料模式与限时时长 → 自动接单 → 扫码接单 → 判箱 → 扫标签 → 扫码端九宫格确认数字 → 计件 / 事件奖励 / 扣款 → 班次结算」的完整班次。每局还会穿插由 AI 调度发出的临时新规、加急件与 VIP 巡检（带中文语音朗读），越高级的班次物料越多、事件越密、扣款倍率越高。第四轮起可在 **5 / 10 分钟限时挑战** 中比拼净收入并登上 **限时排行榜**，也可以选 **商品条码模式** 只扫商品码完成整单。
 
 ---
 
@@ -15,13 +15,14 @@
 
 | 入口 | 地址 | 说明 |
 | --- | --- | --- |
-| 游戏主界面（显示端） | `http://127.0.0.1:5088/PackSort` | 需登录；选难度 + 物料模式后开局 |
+| 游戏主界面（显示端） | `http://127.0.0.1:5088/PackSort` | 需登录；选难度 + 物料模式（数字 / 实体 / 仅商品条码）+ 挑战时长（不限时 / 5 / 10 分钟）后开局；含限时榜、历史战绩、扫码端入口 |
 | 游戏目录入口 | `http://127.0.0.1:5088/Game` | 通栏特选卡「AURORA PACKFLOW · 智能包装分拣模拟」 |
 | 首页入口 | `http://127.0.0.1:5088/` | 「游戏星港」门户已更新，链接 `/Game` |
-| 扫码端 | `/PackSort/Scan/{房间码}?k={设备密钥}` | 打开该链接或扫显示端二维码；无需登录；也可扫「本机双端演练」抽屉 |
-| 物料打印中心 | `/PackSort/Print` | 需登录；三套难度物料包（基础 28 码 / 进阶 38 码 / 大师 50 码）、条码预览、A4 订单页入口、速查、费率、物料成本 |
+| 扫码端入口（R4） | `http://127.0.0.1:5088/PackSort/Scan` | 顶栏「扫码端入口」/ Landing 按钮 / `/Game` 卡片下方按钮均可直接打开；进入后扫显示端连接二维码、粘贴扫码链接，或输入房间码 + 设备密钥；也可直接打开带房间码的链接 `/PackSort/Scan/{房间码}?k={设备密钥}`（或扫显示端二维码）；无需登录；同机也可用「本机双端演练」抽屉 |
+| 限时排行榜 | Landing「限时榜」+ 结算页「本班限时榜」 | 5 分钟 / 10 分钟 Tab × 全部 / 基础 / 进阶 / 大师；净收入降序；前 10 名 + 我的名次；详见 §15.3 |
+| 物料打印中心 | `/PackSort/Print` | 需登录；三套难度物料包（基础 28 码 / 进阶 38 码 / 大师 50 码；R4 商品图鉴 36 / 73 / 108 件文案已更新，无需新增打印物料）、条码预览、A4 订单页入口、速查、费率、物料成本 |
 | 纸质订单页（实体物料） | `/PackSort/OrderSheet/{对局ID}` | 需登录且为对局本人；A4 打印的订单清单（仅物品 / 订单号 / 规格 / 标签 / 数字要求，不印条码与答案） |
-| 规则配置（管理员） | `/PackSort/Admin` | 仅管理员；16 档计件价、5 项扣款、每局订单数（4–8）、难度说明、实时速算与配置总览（共 22 个配置字段） |
+| 规则配置（管理员） | `/PackSort/Admin` | 仅管理员；16 档计件价、5 项扣款、每局订单数（4–8）、难度说明、R4 限时目标 24 / 30 / 36 帮助、实时速算与配置总览（共 22 个配置字段） |
 
 > 登录沿用站点现有账号体系 `/Auth/Login`。管理员账号可进规则配置；普通账号访问 `/PackSort/Admin` 会被送回 `/PackSort`。
 > 本地演示账号：管理员 `admin` / `admin123456`；普通玩家 `demo` / `demo123456`（用于体验三档解锁链路）。
@@ -641,6 +642,8 @@ dotnet .\.build-check\MyPersonalWebsite.dll
 
 ### 14.12 第三轮最终交付状态（2026-12-27 16:30）
 
+> 历史存档：以下为第三轮（R3）交付时的服务/构建/清库状态。第四轮已基于 R3 继续迭代，当前构建为 `.build-r4`、当前 PID 与清库状态见 §15.8–§15.11；第三轮截图与验收记录保留在 `qa/` 与 `screenshots/r3-*` 中。
+
 - **服务**：`http://127.0.0.1:5088` 正在运行 `.build-final/MyPersonalWebsite.dll`（`ASPNETCORE_ENVIRONMENT=Development`，后台任务 `pwsh-062b0639318546e6`，监听进程 PID 3620；`dotnet build` 结果 0 错误 / 38 条既有 EF1002 警告）。`.build-final` 的编译产物包含第一、二、三轮全部后端代码与 Razor 视图（15:49 构建，含 Index.cshtml 最终版）；`wwwroot` 下 CSS/JS/图片等静态资源由运行进程从项目根目录实时读取，最终展示状态即当前源码文件；该进程状态取代 §12.9 的第二轮进程信息。
 - **登录与入口**：使用站内账号登录（本地演示管理员 `admin / admin123456`；也可用 `GET /Auth/Login?demo=admin&returnUrl=/PackSort` 走演示登录）。登录后访问 `http://127.0.0.1:5088/PackSort`，或从 `/Game` 游戏中心的「AURORA PACKFLOW」入口进入。管理端 `/PackSort/Admin` 仅管理员可进。
 - **清库后的交付数据**：`App_Data/packsort.db` 中 `PackSortSessions = 0`（无历史、无进行中对局），设置恢复 16 档默认值（XS 4.00 / S 5.00 / PADDED 4.80 / TUBE 5.20 / BAG 4.50 / DOC 5.50 / M 6.00 / L 7.50 / XL 9.00 / XXL 12.00 / COOL 11.00 / CRATE 14.00 / HAZ 13.00 / GIFT 10.00 / LUX 15.00 / MEGA 16.00；5 项基础扣款默认 1.00/2.00/1.50/2.00/1.00；`ordersPerRound=6`）。`GET /PackSort/api/overview` 返回 `totalRounds=0 / totalNet=0 / activeSessionId=""`。`r3-landing-clean.png` 即此状态下拍摄。
@@ -648,3 +651,232 @@ dotnet .\.build-check\MyPersonalWebsite.dll
 - **验证结论**：后端 API 最终清库后 17/17 断言通过；显示端 9 局真实浏览器 E2E 共 1,890 项 / 0 失败；管理端 + 打印 + 订单条码页 99/99；扫码端真实摄像头 + 真实 WebSocket 进阶 / 大师回归通过；12 份 PDF / 31 份 PNG / 116 个条码全部解码校验通过（`scripts/pack-sort/print-verification.json`，`all_passed=true`）。各报告归档在 `docs/pack-sort/qa/`。
 - **已知边界（验收时请知悉）**：① AI 调度为本地规则引擎，三类事件按固定序列触发，不含在线大模型；② 显示端 E2E 中 VIP 巡检按预期故意违规以验证失败扣款，巡检**成功**奖励由 API 测试与真实扫码端大师回归覆盖；③ 难度锁定态逻辑沿用第二轮验证，本轮以模拟未解锁响应复核 UI（admin 本身全解锁）；④ 实体物料模式仍会触发 AI 事件与奖励，显示端不显示条码图/订单条码，所有条码来自打印物料；⑤ 未接入真实扫码枪/标签打印机，扫描端依赖浏览器摄像头与手动兜底；⑥ 演示库已清空、测试对局全部清理，若需保留测试历史请自行先备份 `App_Data/packsort.db`。
 - **清理说明**：已删除本轮临时构建目录（`.build-check*`，保留运行中的 `.build-final`）、`scripts/pack-sort/_*` 调试脚本与日志、`_art-round3`、`_audio_check`、`e2e-r3-display/shots`（原始 227 张，关键剧照已归档 `docs/pack-sort/screenshots/`）。保留：`scripts/pack-sort/generate_audio.py`、`generate_print_pdfs.py`、`prepare_images.py`、`print-verification.json`、`e2e-r3-scan/`（脚本与 43 张真实回归截图）、`e2e-r3-pages/`、`e2e-r3-display/`（脚本、报告与 9 份结果 JSON）。
+
+---
+
+## 15. 第四轮：108 件货品、仅商品条码模式、AI 语音、限时挑战与排行榜
+
+> 第四轮用户原话（m04840）：「增加货品（至少100件），增加模式“￼只显示商品条码其他码不显示”类似的模式，并且AI突发事件需要语音朗读，还有扫码端完成一单之后不要自动滑动。增加限时模式（5min/10min）并设置排行榜。」
+> 本轮在第三轮之上增量实现，第三轮的三档难度、三套打印物料、三类 AI 事件、扫码端九宫格、实体物料与订单条码页全部保留；**本轮涉及的数量、模式、计分与验收以 §15 为准**（如货品 27→108、物料模式 2→3、新增限时与排行榜）。
+
+### 15.1 第四轮需求 → 交付对照
+
+| 用户要求 | 本轮交付 | 验收位置 |
+|---|---|---|
+| 增加货品，至少 100 件 | 货品 **27 → 108 件（+81）**：基础班 +24（货池 36）、进阶班 +30（货池 73）、大师班 +27（货池 108，全量）。81 张新图逐张生成、转码、哈希查重、联系表目检，全部接入推荐规格 / 重量 / 标签 / 数字项。 | §15.2、§15.7.1、§15.7.5 |
+| 「只显示商品条码、其他码不显示」的模式 | 新增第三种物料模式 **`goods` · 仅商品条码（GOODS ONLY）**：显示端每单只展示一条商品条码（`PSSKU:<sku>`）；订单码、规格码、标签码、数字卡码、订单条码页全部不出现；扫商品码一次接单 → 服务端按推荐规格与标签自动核对（含临时新规加贴标签）→ 有数字项时进入只读数字确认，扫码端九宫格提交；无数字项直接完成。 | §15.3、§15.7.1、§15.7.2、§15.7.3 |
+| AI 突发事件需要语音朗读 | 公共语音模块 `PS.voice`（Web Speech API）：显示端与扫码端收到新的 `event_alert` / `event_bonus` / `event_fail` 事件时朗读「标题 + 完整说明」；按 `event.seq` 双端去重、自动选中中文语音、同一时刻只播最新一条；语音开关沿用音效总开关，支持环境无语音时静默降级。 | §15.5、§15.7.2、§15.7.3 |
+| 扫码端完成一单后不要自动滑动 | 移除完成一单后自动滚回顶部的行为；接单、规格、标签、数字各阶段与跨单切换保持当前滚动位置；只有首次进入作业视图、打开数字九宫格（定位到输入区）和切换视图时会滚动。 | §15.6、§15.7.3 |
+| 增加限时模式（5min / 10min） | 开局新增「不限时 / 5 分钟 / 10 分钟」；限时局按难度自动把订单数扩为 **24 / 30 / 36 单**目标，顶栏/扫码端显示倒计时与进度；到点由服务端按 `deadlineUtc` 惰性结算（幂等）：未完成订单作废、未达成事件作废、迟到操作忽略，结算单标注「限时超时」。 | §15.4.1、§15.7.1、§15.7.2 |
+| 设置排行榜 | **限时榜**（按 5 分钟 / 10 分钟分榜，可按全部 / 基础 / 进阶 / 大师筛选）：显示端落地页可切换查看；结算页显示本班次限时榜与我的名次；按实得净收入降序，同分依次比完成单数、违规次数、完成时间；含超时结算对局与评级/准确率/用时。 | §15.4.2、§15.7.1、§15.7.2 |
+
+### 15.2 108 件货品图鉴
+
+- **规模与分布**：第三轮 27 件（基础 12 / 进阶 19 / 大师 27 累计口径）→ 第四轮 **108 件**。新 81 件的起步难度：基础班 24 件、进阶班 30 件、大师班 27 件；加上原有货品后各难度可用货池为 **基础 36 / 进阶 73 / 大师 108**。实际局内订单数不变（不限时基础 6 / 进阶 8 / 大师 10；限时 24 / 30 / 36），系统从当前难度货池随机不重复抽单；基础班限时 24 单正好从 36 件池中抽取，不会整池清空，保留了重玩差异。
+- **数据结构**：每件货品包含 `sku`、中文名、英文名、商品图（`/pack-sort/images/products/{sku}.jpg`）、尺寸（cm ×3）、重量（kg）、包装数量、数字项类型（`qty_box` 包装数量+箱号 / `qty_confirm` 包装数量+订单确认码 / `qty_serial` 包装数量+流水号 / `none` 无需数字确认）、所需标签、以及一条「推荐理由 / 包装提示」文案。推荐箱型仍由服务端按「三边各留 1 cm 缓冲、不超承重、取最小可装箱型」计算；标签与数字项随物品属性匹配（如航模锂电池组 → 电池/易燃/危品 + 序列号；法式香水 → 液体/易碎/礼品/贵重 + 二次确认码）。
+- **生成与校验**：81 张 1024×1024 PNG 由四个并行美术批次（A 21 / B 20 / C 20 / D 20）使用本地图像工具生成，逐张视觉核验；跨批哈希查重发现 `air_fryer` 与 `coffee_machine`、`travel_kettle` 与 `electric_kettle` 重复，两处均重新生成并通过目检；随后 `scripts/pack-sort/prepare_round4_images.py` 统一转为 960×960 JPG（商品图共 108 张，新增 81 张约 7.7 MB），并生成四张联系表 `docs/pack-sort/screenshots/00d-r4-products-{a,b,c,d}.jpg`（联系表上长 SKU 标题有轻微重叠，仅为存档排版，不影响站点）。
+- **清晰可读的图鉴**：每张商品图均为暖米色棚拍、无品牌 Logo / 水印 / 可读文字 / 人手，风格与前三轮 27 张一致；新货品覆盖数码、家电、服饰、美妆、文件、冷链生鲜、户外、工具、奢侈品、危化品等品类，便于玩家仅凭图片与尺寸判断（自主判箱模式尤其依赖此特征）。
+- 以下是新 81 件的完整清单（旧 27 件见 §14.5；机器可读源 `scripts/pack-sort/round4_goods.json`）。
+
+<!-- GOODS_TABLES_PLACEHOLDER -->
+
+### 15.3 三种物料模式：数字物料 / 实体物料 / 仅商品条码
+
+开局前在「物料模式」三选一；三档难度、限时/不限时、AI 事件与语音播报对三种模式均生效。
+
+| 维度 | 数字物料 `digital` | 实体物料 `physical` | 仅商品条码 `goods` |
+|---|---|---|---|
+| 显示端条码 | 订单码 + 规格码（仅基础班展示；进阶/大师自主判箱不展示规格码）+ 标签码 + 数字卡由扫码端识别；订单队列每单横向订单条码 | **全程不显示任何条码**（连接二维码除外） | **每单只显示一条「商品条码」**（`PSSKU:<sku>`，Code128 图）；订单码 / 规格码 / 标签码 / 数字卡均不显示 |
+| 接单方式 | 扫订单条码（或输入订单号） | 扫打印出的订单条码页（或手动输入订单号） | 扫该单商品条码；扫码端手动输入订单号 / SKU（大小写不敏感）或 `PSORD:<订单号>` 也可接单（不匹配商品中文名） |
+| 规格 / 标签核对 | 基础班按推荐扫规格码 + 逐张扫标签；进阶/大师自主判箱扫规格码 + 逐张扫标签 | 同数字物料，条码来自打印的实体规格卡 / 标签卡 | **扫商品码后由服务端自动核对并确认推荐规格与全部所需标签**（含临时新规追加标签），无需再扫规格 / 标签 |
+| 数字确认 | 有数字项：显示端只读展示要求值，扫码端弹出九宫格提交 | 同数字物料 | 有数字项：接单后显示端进入只读数字确认（仅展示要求值，无任何条码），扫码端九宫格提交；**无数字项直接完成本单** |
+| 打印物料 | 数字卡 / 规格卡可作线下辅助 | 必须：三档套卡 + 本局订单条码页 `/PackSort/OrderSheet/{id}`（A4，每页 2 单） | 仅需三档套卡中的实体标签卡（订单 / 规格 / 数字卡不使用）；**没有订单条码页**，访问 `/PackSort/OrderSheet/{id}` 会被服务端 302 回 `/PackSort?orderSheet=unsupported`，显示端弹出友好提示并清理地址栏参数 |
+| 典型流程 | 扫订单 → 判箱/扫规格 → 扫标签 → 扫码端数字 → 完成 | 打印订单页 → 扫纸质订单 → 扫实体规格 → 扫实体标签 → 扫码端数字 → 完成 | 扫商品条码 →（自动规格/标签）→ 有数字则扫码端九宫格 → 完成 |
+
+**goods 模式的规则与边界（已由 API 回归 314 条断言覆盖）**
+
+- `state.materialMode = "goods"`；商品码 `PSSKU:<sku>` 是本轮唯一新增的条码原文类型。`/PackSort/Barcode` 白名单加入 `PSSKU:[a-z0-9_]+`；商品码图片地址形如 `/PackSort/Barcode?text=PSSKU%3A<sku>&mw=3&h=160`（仅 URL 编码，页面文本不出现 `PSSKU:` 原文）。
+- `state.goodsBarcode / goodsBarcodeUrl` 只在 goods 模式且存在进行中订单时给出（当前订单 SKU）；用于扫码端手动输入时把纯 SKU / 当前订单号归一化为 `PSSKU` 动作。
+- 订单对象在 goods 下：`barcode` / `barcodeUrl` / `requiredSpecBarcode` / `requiredSpecBarcodeUrl` 等原有条码字段全部清空或 `null`；`allLabels` 保留标签名称 / 图标等展示信息，但 `rawCode` / `barcodeUrl` 均剥离；`allDigits` 为空数组；`numericFields[].value`（期望数字）保留用于规则校验与只读展示。`spec`（该物品的系统推荐箱型）仍随订单返回，扫码端会在接单前显示「系统推荐规格 / 所需标签」作为提示；显示端队列与工作区在接单前不展示规格码，规格与标签在扫描商品码时由服务端一次自动核对通过。
+- **动作状态机**：`awaiting_order` 扫当前订单的 `PSSKU` → 服务端自动顺序通过订单、推荐规格、全部所需标签（`order_ok → spec_ok → label_ok…`，标签含 bulletin 追加的额外标签）；若本单有数字项进入 `awaiting_numeric`（扫码端自动弹出九宫格；此时重复扫同一 PSSKU 返回 `ok/ignored`，不扣款不加分），数字正确提交后完成本单；若本单无数字项，扫 PSSKU 即完成本单并入账。完成当前单后自动激活下一单并按计划触发 AI 事件。
+- **错误处理**：已有进行中订单时扫到与本单不同的 `PSSKU`（包括不存在的 SKU、本局其他排队订单的 SKU）→ 按「扫错订单」扣 `penaltyWrongOrder × 难度系数`（默认 2.00 / 2.50 / 3.00），不暴露其他订单的订单号 / SKU / 名称；没有进行中订单时扫到本局未排队的 `PSSKU` → 按「扫错条码」扣款（`penaltyWrongCode × 倍率`）；数字提交错误 → 按「数字确认错误」扣款并保留已填内容供重试；迟到操作 / 超时对局操作一律 `ok/ignored` 不再计分或扣款。goods 下 `PSSPEC:` / `PSLABEL:` / `PSNUM:` 仍按原逻辑接受（供实体规格卡 / 标签卡 / 数字九宫格场景），`PSORD:<订单号>` 兼容；非 goods 模式收到 `PSSKU:…` 仍按错码 / 忽略处理。
+- **视觉**：landing 物料卡与物料详情显示「仅商品条码 · 只显示商品条码」；订单队列每张卡只保留商品条码图与「商品条码」标记（不显示规格 / 标签 / 数字卡条码；队列可纵向滚动，卡片不压缩）；工作区等待接单时只显示当前单的大商品条码卡；接单后进入只读数字确认或直接下一单；AI 调度继续工作（有事件时照常语音播报）；右侧指南的四步文案切换为 goods 口径（扫商品码 → 自动判规格 → 自动核标签 → 扫码端确认数字）。
+
+### 15.4 限时模式与排行榜
+
+#### 15.4.1 限时模式
+
+- **开局选项**：Landing 新增「挑战时长」三选一：`不限时`（默认，`timeLimitMinutes=0`，不传参数时也默认 0）、`5 分钟`、`10 分钟`；可与任意难度、任意物料模式组合。创建对局 API：`POST /PackSort/api/sessions?difficulty=<basic|advanced|master>&materialMode=<digital|physical|goods>&timeLimitMinutes=<0|5|10>`（参数也可放在 JSON body；非法值返回 400 中文提示，如「限时时长仅支持 5 分钟或 10 分钟。」）。
+- **限时订单数**：`basic / advanced / master` 的限时目标单数为 **24 / 30 / 36**（不限时仍为 6 / 8 / 10，基础班每局 4–8 仍可调）。进入 Lobby 时 `totalOrders` 已显示目标单数；**真正抽单在扫码端 `join` 时进行**（24/30/36 个不重复 SKU，从对应货池抽取），`deadlineUtc = 加入时刻 + Minutes×60`，`remainingSeconds` 为服务端计算的剩余整秒，`isTimed=true`。
+- **倒计时**：显示端顶栏「限时挑战 / 剩余 mm:ss / 已用时间」，扫码端顶部与数字九宫格同步倒计时；显示端、扫码端各自按服务端 `serverNowUtc` 校准偏移，避免本地时钟误差；到最后 60 秒进入警示态。倒计时归零时客户端立即禁用/收起操作并发起状态刷新，服务端在任意 `GET state` / 动作 / overview 读取时按 `deadlineUtc` **惰性结算**（不依赖后台定时器，幂等）。
+- **超时结算**（API 回归 T06）：`status=Finished, timedOut=true, durationSeconds=300/600, finishedAtUtc=deadlineUtc, remainingSeconds=0, activeOrderId=null`；已完成订单保持 `Completed`，未完成订单变 `Expired/expired`；进行中的 AI 事件判失败（`event_fail`「AI 事件未达成 · 限时结束」+ 不发奖励）；随后追加一条 `settled` 事件，标题「限时结束 · 超时结算」，消息含「限时 X 分钟已到，完成 n/N 单；计件 … 事件奖励 … 扣款 … 本局净收入 …，评级 …。未完成订单已作废，不再计件。」；超时后任何扫描 / 数字动作返回 `ok/ignored`，不改变 `net` / `completedOrders` / `deducted`，重复 GET 不再追加事件（幂等）。超时前已完成全部目标单则按正常提前完成结算（`timedOut=false`，`durationSeconds` 为实际用时，例如 T05 3 秒、T07 4 秒）。
+- **超时评级口径**：`grade` / `accuracyPct` 沿用全程的「违规 / 准确率」口径（`accuracyPct` 衡量操作正确性，不按完成率）：T06 完成 7/24、0 违规 → `accuracyPct=100`、`grade=S`。完成度以 `completedOrders/totalOrders` + `timedOut` 单独展示，排行榜按净收入排序；为免误读，显示端在 `timedOut` 时把评级说明改为「零失误 · 限时收工 / 已完成的订单零失误；限时结束，下一班再快一点。」（A/B/C 同样去掉「通关」措辞），不改动 API / 历史 / 榜单里的 `grade`。
+- **限时结算页**：超时标题「时间到，本班次收工。」、eyebrow「TIME UP · 限时收工 · 5 分钟」、徽章「限时 5 分钟 · 超时收工」、结算单标题「班次结算单 · 限时超时」；提前完成标题「限时挑战，收工。」、eyebrow「TIME ATTACK COMPLETE · 限时挑战完成 · X 分钟」。显示实际完成 n/N、限时榜名次卡；`events` 与 `incidents` 中保留事件奖励 / 作废记录；账目明细含事件与超时记录；「再来一班」保留所选难度 / 物料 / 时长。
+- **API 字段**：`PackSortStateDto` / overview / 历史新增 `timeLimitMinutes`、`isTimed`、`timedOut`、`deadlineUtc`、`remainingSeconds`（已完成/超时为 0）；DB 会话实体新增 `TimeLimitMinutes`、`TimedOut`、`DeadlineUtc`（纯新增列，兼容旧库自动迁移）。
+
+#### 15.4.2 排行榜（限时榜）
+
+- **入口**：Landing「限时榜」区块（独立于当前班次/物料/时长选择，自带 5 分钟 / 10 分钟两个 Tab 与全部 / 基础班 / 进阶班 / 大师班筛选）+ 限时结算页「本班限时榜」卡（当前对局名次）。`GET /PackSort/api/leaderboard?timeLimit=5|10&difficulty=all|basic|advanced|master&limit=10`（需登录，匿名 401「请先登录 DSH 账号后再查看限时排行榜。」；`timeLimit` 必填且只能 5 或 10；`difficulty` 默认 `all`；`limit` 默认 10、范围 1–50；非法参数返回 400 中文提示）。
+- **入榜范围**：`Status == Finished`、`timeLimitMinutes == timeLimit`、`completedOrders >= 1` 的限时对局（可再按难度筛选）；包括**提前完成**与**超时结算**（`timedOut=true`）的对局；放弃（Abandoned）、进行中、不限时、超时且 0 单的不计入。每局一行（同一玩家多局可多次上榜；每行带 `isMe` 标识当前用户的全部行）；玩家名取账号 `player`（本演示为 `admin`）。必须登录后才能玩与看榜，无匿名 / 游客榜。全站共用一个限时榜，不按物料模式分榜。
+- **排序**：`net`（实得净收入 = 计件收入 + 事件奖励 − 违规扣款）降序 → `completedOrders` 降序 → `wrongScans` 升序 → `finishedAtUtc` 升序（再按 Id 稳定排序）；因此零失误但单量少不一定压过单量多 / 净收入高的玩家；超时局按已完成入账的订单与已发奖励参与排序，不会因超时被清出榜。规则文案随接口返回：`rule = "按实得净收入排序；同分依次比完成单数、违规次数、完成时间"`。
+- **返回结构**（以 `PackSort/Controllers/PackSortApiController.cs` 为准）：`{ timeLimit, difficulty, total, myRank, rule, rows[] }`。每行 20 个字段：`rank, sessionId, player, isMe, difficulty, difficultyName, materialMode, timeLimitMinutes, completedOrders, totalOrders, net, earned, eventBonus, deducted, wrongScans, accuracyPct, grade, durationSeconds, timedOut, finishedAtUtc`；不含扫描密钥或 raw 条码原文。`rank` 从 1 连续递增；`total` 为全部符合筛选条件的入榜行数（不受 `limit` 影响）；`rows` 按 `limit` 截取；`myRank` 为当前登录用户在所有符合筛选条件的入榜行中的**最佳名次**（即本人多行中最小的 `rank`；未上榜为 `0`）。
+- **Landing 交互**：5 分钟 / 10 分钟两个主 Tab + 全部 / 基础班 / 进阶班 / 大师班四个难度筛选；每行展示名次（前三名金/银/铜样式）、玩家、难度 / 物料 / 时长徽章（超时局另有「超时」标）、净收入（大字）、完成数、评级 · 准确率、耗时；顶部显示「我的名次 #n / 共 m 人」与当前筛选摘要；请求中显示加载态、失败显示可重试错误态且不影响开局；快速切换筛选时以请求序号丢弃过期响应；空榜显示空态。本局行高亮「我」。
+- **限时结算页**：`#finishLeaderboard` 只在 `timeLimit > 0` 显示，请求 `/PackSort/api/leaderboard?timeLimit=<tl>&difficulty=<当前难度>&limit=10`（**同限时 + 同难度**榜，不按物料分榜）；用 `rows.find(sessionId === state.id)` 定位本局：进入 Top10 时 `pill = 第 n 名`、名次卡显示「<tl> 分钟榜 · <难度> 第 n 名 / 共 total 人上榜 / 净收入 / 完成 n/N 单」（超时另注「超时收工」），再列 Top3 行并高亮本局；未进 Top10 时显示「未上榜」及完成数提示；榜单请求失败不阻塞结算信息。
+
+### 15.5 AI 突发事件语音朗读
+
+- **实现位置**：`wwwroot/pack-sort/js/common.js` 新增公共 `PS.voice`（IIFE）：优先使用浏览器原生 `window.speechSynthesis` + `SpeechSynthesisUtterance`，自动挑选 `lang` 以 `zh` 开头的语音（无中文语音时退回默认语音），`rate≈1.04`、`pitch=1`；`speak()` 会先取消当前播报，避免多事件叠音；浏览器不支持或未授权时静默返回 `false`，功能不影响游戏。
+- **播报内容**：只朗读 **AI 事件**新增的 `event_alert`（warning，事件到来/新规加贴/加急倒计时/巡检开始）、`event_bonus`（success，事件达成 + 奖励金额）、`event_fail`（error，事件未达成/超时作废）三类事件；朗读文本 = `title + "。" + message`（含订单号、规则、奖励/扣款金额等完整提示）；普通的扫错/扣款/计件事件保持原有音效，不逐一朗读，避免干扰。
+- **双端去重与触发**：显示端 `display.js` 与扫码端 `scan.js` 各自在收到新的 state 事件列表时，只对尚未播报的 AI 事件调用 `PS.voice.speakEvent(sessionId, ev)`（内部 key=`ev:<sessionId>:<seq>`，文本=`title + "。" + message`，会先剥离 `PSCode:` 原文并清理换行）；**同一浏览器/同源的两个标签页（显示端 + 扫码端本机双端）通过 `localStorage` 的 `packsort.voice.dedupe.<key>`（TTL 15 秒）+ 页内 memory 去重，同一个事件只会由先到的一端真正朗读一次，另一端记录 `deduped:true`**；不同设备/不同浏览器之间 localStorage 不共享，因此两端各自朗读一次（如不想双声可静音其中一端或只开一个声音）；同一页面重复幂等刷新不会重播；`PS.voice.clean(text)` 是文本净化器（不是清缓存函数），已播记录按 15 秒 TTL 自然过期；语音随公共音效开关（顶栏喇叭）静音——静音时 `PS.sound.isEnabled()` 为 false，记录 `spoken:false, reason:"muted"`、不调用 `speechSynthesis`；无 TTS 能力时记录 `reason:"unsupported"`；浏览器要求用户手势时首次播报可能被拦截（点击页面后可解锁；语音失败不影响文字/提示音/游戏流程）。**扫码端此前没有引入 `common.js`（`PS` 不存在导致语音静默失效），第四轮已补上 `Scan.cshtml` 的 `common.js` 引用，并在 `scan.js` 增加运行时幂等补载兜底。**
+- **与音效配合**：事件到达/成功/失败仍有分层提示音（`event_alert.wav` / `event_bonus.wav` / `event_fail.wav`，音量表已加入 `common.js`），语音与音效同时触发，听感上先音效后朗读；可通过顶栏喇叭一键静音；
+- **验证**（Chromium 无 TTS 硬件时以 stub 替换 `window.speechSynthesis` 捕获调用）：`speakEvent` 对三类事件被调用、朗读文本包含标题与金额、同 seq 不重复、不同 seq 依次播报、关闭声音不播报；真实浏览器 E2E 的结果见 §15.7.2 / §15.7.3。
+
+### 15.6 扫码端完成一单后不再自动滚动
+
+- **改动**：删除 `scan.js` 中「订单完成 / 下一单激活」后自动调用 `window.scrollTo({top:0})` 回到顶部的逻辑；完成一单并进入下一单时，扫码端保持玩家当前滚动位置（例如停在下方「扫码取景 / 手动输入」区域），只就地更新订单内容、HUD 与提示；不再强制把页面拉回顶部。数字九宫格弹窗仅打开时把输入区滚入可视区（`scrollIntoView({block:'nearest'})`），期间页面不回到顶部。
+- **真实浏览器回归发现并修复的残余漂移**：仅仅删掉 `scrollTo` 还不够——第三轮首测出现完成一单后 `scrollY` 增加 +102~+230 px：换单时上方订单卡/阶段区高度变化触发 **Chrome 滚动锚定（scroll anchoring）**，文档变短时还会被 clamp。最终修复有两层：① `scan.css` 关闭滚动锚定（`html, body { overflow-anchor: none; }`）；② `scan.js` 新增 `restoreUserScroll(keepY)`：在 `renderState`（作业视图重绘）前记录用户当前 `scrollY`，重绘后若检测到偏移就补足 `body.minHeight = keepY + 视口高度` 并 `window.scrollTo(0, keepY)`，随后 5 个 `requestAnimationFrame` 内确认；用户之后自己滚动，下一次状态刷新会以新位置为准。首次进入作业、切换结算等**视图切换**仍按设计回顶（`setView`）。
+- **保留的滚动**：首次从连接页进入包装工作视图时回顶；切到结算/放弃等视图时回顶；打开数字九宫格时允许把输入区滚入可视区（按设计可接受）；换单、弹窗关闭、纯状态刷新均保持用户位置。
+- **验证**：真实浏览器 E2E 将扫码端滚到 476 px 后，分别用 UI 手动接单、数字弹窗确认、以及「API 驱动完成 → 页面仅凭 SignalR/轮询状态刷新换单」三条路径触发下一单，采样完成前/后与 1.5 s 后的 `window.scrollY`；修复后断言保持 ±2 px（并核对下一单内容渲染正常）。另验证完成最后一单切结算视图按视图切换回顶、不误判。最终数字见 §15.7.3。
+
+---
+
+### 15.7 第四轮验证与回归记录
+
+第四轮采用「后端黑盒 API（314 项）+ 真实浏览器 E2E（显示端 4 套、扫码端 1 套）+ 页面三件套回归（Print / Admin / OrderSheet）」三层验证；所有 E2E 均运行在真实 Chromium/Edge（ego-browser / headless CDP）与真实运行中的 5088 服务上，非静态检查。
+
+### 15.7.1 后端 API 黑盒回归（314 项，全部 PASS）
+
+- **结果**：`PASS 314 / FAIL 0`（输出 `_r4-api-test.out.txt`、脚本 `_r4-api-test.ps1`、证据 `_r4-api-evidence.json` 与后端契约说明 `backend-notes.md` 均归档于 `docs/pack-sort/qa/r4-backend/`）。脚本使用独立登录会话 + 真实 HTTP + 真实 SignalR + 真实 SQLite；覆盖 goods 全链路、限时 5/10 分钟、超时惰性结算、排行榜、难度/订单数、overview/history 与旧功能回归。
+- **覆盖摘录**：T01 登录/权限；T02 参数校验（非法物料/难度/限时/订单数 → 400 中文提示）；T03 不限时基础班数字物料 6/6；T04 **物品条码模式 6/6 + 250 个 goods 响应 0 条 PSORD/PSSPEC/PSLABEL/PSNUM 泄漏 + 队列/归档结构**；T05 限时 5 分钟基础班 goods 24/24 提前完成（3 秒，净 177.60，事件 2 成功）；T06 限时 5 分钟超时局（改 deadline 后 7/24，净 48.80，17 单 Expired，event_fail + settled，重复读取幂等，迟到扫码 `ignored`）；T07 10 分钟基础班 24/24（净 165.60）；T08 10 分钟进阶 30 单 / 大师 36 单建局+join；T09 排行榜（排序、20 字段、isMe、myRank、limit、total、难度筛选、排除 abandoned/不限时/0 单）；T10 overview/history。
+- **契约核对**：详见 §15.3–§15.5 与后端交付的 `backend-notes.md`（42.9KB，含全部边界、字段、样例）；样例状态保存在 `docs/pack-sort/qa/r4-backend/sample-states/`。
+- **构建**：后端仅改 4 个 `.cs` 文件，0 error / 0 warning（增量；项目基线已有 39 个非 PackSort 警告）。Razor 视图在构建时编译进 DLL，因此任何 `.cshtml` 修改必须重新 `dotnet build` 并重启 5088 才会生效——本轮的 Print/Admin/Scan 视图补丁均已包含在最终构建中。
+
+### 15.7.2 显示端真实浏览器 E2E（display-r4）
+
+| 流程 | 断言 | 结果 | 截图 | 说明 |
+|---|---|---|---|---|
+| Landing / 限时榜 / 解锁 / 历史 | 44 | **44 PASS / 0 FAIL** | 6 | 初始历史、榜单加载/空态/错误态、材料/时长选择、无横向溢出 |
+| 仅商品条码 + 5 分钟（基础班，全 24 单真实完成） | 183 | **183 PASS / 0 FAIL** | 17 | 队列 24 单几何、商品条码、自动判箱/贴标、九宫格联动、语音 stub、静音、限时完成结算、名次、再开一局、历史/榜单刷新 |
+| 超时结算（改 deadline → 自动进入结算） | 42 | **42 PASS / 0 FAIL** | 10 | 紧迫态、归零自动刷新、Expired、超时文案/评级说明、同限时同难度名次（上榜/未上榜）、历史最新行 |
+| R3 回归：数字物料 6 单 + 实体物料（1440） | 25 | **25 PASS / 0 FAIL** | 16 | 数字 6 单（订单/规格/标签/数字只读）、实体全程 0 条码图/0 泄漏、AI 事件与语音、OrderSheet 入口 |
+| 移动端 390×844：Landing / 榜单 / goods Playing / 超时结算 | 10 | **10 PASS / 0 FAIL** | 6 | 无页面横向滚动，goods 队列卡片高度 >80px，限时倒计时与超时结算正常 |
+| **合计** | **304** | **304 PASS / 0 FAIL** | **55 项（54 张 PNG）** | 套件引用 55 次截图，落盘 54 张（含 probe 辅助图） |
+
+- **回归发现并修复**：① **P0 布局**：24 单后左侧 `.orders-list` 子项被 flex 压缩互相重叠 → `orders-list > .order-card { flex: 0 0 auto; }`（含响应式覆盖），修复后 `goods-playing-step1-1440.png` 队列可纵向滚动、无重叠；② **超时评级文案**：`timedOut` 时 S 级说明不再写「零失误通关/通关」而改为「零失误 · 限时收工」等（API/榜/历史 grade 仍按后端规则）；③ 其余失败均为 E2E 断言校准（历史区最多显示 8 条、旧 anchor 隐藏、文案空格、完成浮层、倒计时采样窗口等），未改产品逻辑。
+- **证据**：`scripts/pack-sort/e2e-r4-display/`（`flow-*.mjs`、`lib.mjs`、`report-goods-1440.json`、`report-timed-out-1440.json`、`report-r4-landing-1440.json`、`report-*.json`、`_run-*.log`、`shots/`）；最终报告归档于 `docs/pack-sort/qa/r4-display/`。手机视口为 390×844（本期不要求小屏扫码，扫码端本身为 390 设计）。
+
+### 15.7.3 扫码端真实浏览器 E2E（scan-r4）
+
+- **最终结果**：合并 **71 PASS / 0 FAIL / 16 notes**（`scripts/pack-sort/e2e-r4-scan/results/r4-scan-e2e-merged.json`；报告归档 `docs/pack-sort/qa/r4-scan/`）。合并口径：U 阶段 40/0/9 来自 U-only 最终复验 `r4-scan-e2e-uonly-final.json`；T1 7/7、T2 7/7、T3 7/7、D 8/8、P 2/2 来自全量 run3 `r4-scan-e2e-run3-full.json`（全量 run3 为 69 PASS / 2 FAIL / 16 notes，两处 FAIL 均为 smooth-scroll 采样时序：U-S0 滚动未停稳、U-S5 切结算回顶动画采到中途；修正采样后 U-only 全绿，全量 run3 后产品代码/后端零改动）。
+- **四轮迭代**：首轮 23 PASS / 8 FAIL / 4 NOTE；第二轮 56 PASS / 15 FAIL / 16 NOTE（暴露并定位了真实的语音缺失与完成换单滚动漂移）；第三轮全量 69/2/16 + U-only 40/0/9；最终合并 **71 PASS / 0 FAIL / 16 notes**。
+- **真实产品修复（均由扫码端真实浏览器回归发现）**：
+  1. **语音不响**：`Views/PackSort/Scan.cshtml` 只加载 zxing/signalr/scan.js，未加载 `common.js` → 扫码端 `window.PS` 根本不存在，`PS.voice` 守卫恒 false，AI 事件在扫码端从未朗读。修复：`Scan.cshtml` 在 scan.js 前引入 `common.js`，并在 `scan.js` 增加 `ensureVoiceLib()` 运行时幂等补载兜底；修复后 `T3-08`（独立在线）2×`event_alert` + 2×`event_bonus` 全部 `spoken:true`，同浏览器双端跨标签去重（`deduped:true`）、静音 `reason:"muted"`、`__spoken` 不增加等用例通过。
+  2. **完成一单后页面仍滑动**：R3 删除 `scrollTo(0,0)` 并不足够——换单时上方区域高度变化触发 Chrome scroll anchoring，且文档变短会 clamp，实测 `scrollY` 漂移 +102~+230 px。修复：`scan.css` 加 `html, body { overflow-anchor: none; }`；`scan.js` 新增 `restoreUserScroll(keepY)` 在作业视图重绘前记录用户位置、重绘后按需托底 `body.minHeight` 并 `window.scrollTo(0, keepY)`、5 帧 rAF 确认；首次进入/切结算等视图切换仍回顶。修复后三条路径（UI 手动接单、数字九宫格确认、**API 驱动完成→仅靠 SignalR/轮询刷新换单**）完成前后与 1.5s 后 `scrollY` 均保持 ±2 px。
+  3. **测试自身修正**：`pressKeypad` 选择器引号、限时倒计时按实际等待时长断言、digital 订单卡本无订单条码图（改为校验 state `PSORD`/`raw` 不泄漏/九宫格/商品图加载，R3 原样）、`U-S5` 完成最后一单切结算视图允许回顶。均为测试问题，未削弱产品验收。
+- **覆盖**：goods 全流程（手动 PSSKU/九宫格/自动接单/AI 临时新规加贴/事件语音/跨标签去重/静音恢复/全部 6 单结算）、限时 5 分钟 HUD/紧迫/改 deadline 自动超时结算（2/24、Expired、无九宫格残留）、限时 24/24 完成（T3 阶段全 PASS）、数字物料 R3 回归（D01–D08）、实体物料回归（P01–P02）。
+- **证据**：`scripts/pack-sort/e2e-r4-scan/`（`r4-scan-e2e.js` 约 91KB、`results/`、`shots/` 21 张：goods/timed/timedout/digital/physical/voice-log 等真实截图；关键 14 张另存 `docs/pack-sort/screenshots/r4-scan-*.png`）；报告归档 `docs/pack-sort/qa/r4-scan/`。
+- **说明**：`is-urgent` ≤30s 紧迫态在改 deadline 后页面直接刷新进入 ≤10s/结算，未截到独立截图（规则在 `scan.css`/`scan.js` 中，T1-04 验证 >30s 不紧迫）；超时 `event_fail` 未在真实浏览器触发朗读（T2 超时前 AI 事件已 resolved，仅追加不朗读的 `settled`，逻辑同 alert/bonus）；扫码端 goods 路径用真实输入框输入 `PSSKU:`（与解码共用 `routeCode`），未注入假摄像头帧。
+
+### 15.7.4 页面回归：Print / Admin / OrderSheet（pages-r4）
+
+- **结果**：full 全量 110 项 = 104 PASS / 6 FAIL / 1 WARN（旧构建 4 条新文案 + 2 条脚本假失败）→ 重建后 copy 只读补验 **71 PASS / 0 FAIL / 1 WARN**；最终**通过**。21 张真实浏览器截图（桌面 1440×1000 / 手机 390×844 / 打印灯箱 / 长页面全页）；报告 `docs/pack-sort/qa/r4-pages/REPORT.md`，脚本与结果在 `scripts/pack-sort/e2e-r4-pages/`。
+- **验证内容**：Print 三档物料套卡、12 个 PDF 与 19 张预览图全 200、灯箱逐页、三档数量 36/73/108 与 108 件/商品码模式/5·10 分钟/语音/排行榜文案；Admin 16 档+5 扣款+订单数默认、原样保存、重置、速算、R4 补充文案与帮助、无破图（Admin 无 img）；OrderSheet physical 6 卡 Code128 无明文、goods unsupported 302 + toast、digital 正常；全程未触碰他方对局，自建 3 局全部 Abandoned，规则恢复默认。
+- **轻微已知**：digital 模式 OrderSheet 页头静态小标题仍为「ORDER SHEET · 实体物料模式」（仅装饰文案，不影响打印/功能）；E2E 过程中他方对局产生的 WARN 属共享测试环境，不是缺陷。
+
+### 15.7.5 货品图鉴、商品图与物料数字校验
+
+- **数量**：总货品 **108 件**（原 27 + 新增 81）；基础班货池 24 件、进阶班累计 54 件、大师班累计 81 件（各含原有货品后为 **36 / 73 / 108**），限时目标单 24 / 30 / 36，永不缺货。
+- **新增 81 件**：`PackSort/Models/PackSortCatalog.R4.cs` 中 `R4Items`（81 条 `PackSortItemDef`）；SKU/中文名/英文名唯一；难度分布 basic 24 / advanced 30 / master 27；数字类型 `qty_confirm 48 / qty_box 17 / qty_serial 5 / none 11`；目标箱型分布 `BAG 7、COOL 6、GIFT 6、XS/S/PADDED/TUBE/M/L/XL/MEGA/CRATE/LUX 各 5、XXL/DOC/HAZ 各 4`；标签覆盖全部 24 类。数据源 `scripts/pack-sort/round4_goods.json`（81 条），`prepare_round4_images.py` 生成 `wwwroot/pack-sort/images/products/<sku>.jpg` 并输出 4 张联系表。
+- **商品图**：81 张 1024×1024 原始 PNG（797KB–1.80MB）经四批生成 + 逐张人工/视觉检查：暖米色棚拍、无文字/Logo/人手、主题与 SKU 一致；`air_fryer` 与 `coffee_machine`、`travel_kettle` 与 `electric_kettle` 的重复图已重生成，全目录 81 个 SHA-256 无重复；转换后 81 张 960×960 JPG，新增 7.71MB；全目录 108 张 JPG 共 9.84MB，全部存在。
+- **联系表**（`docs/pack-sort/screenshots/00d-r4-products-{a,b,c,d}.jpg`）：20+20+20+21 件；仅存档联系表本身长名称 caption 有重叠，商品图与站点 UI 不受影响。
+- **原有打印 PDF**：12 份 PDF / 31 张 PNG / 116 枚条码仍全部可解、无 raw 文本层（`scripts/pack-sort/print-verification.json` `all_passed=true`）；三档物料页数 8·10·10 / 12·16·10 / 16·24·10，合集 4 / 5 / 6 页。新 81 件货品**不需要**新打印物料——商品条码由显示端实时渲染，规格/标签/数字沿用现有 16 规格 + 24 标签 + 数字卡。
+
+### 15.7.6 交付前清库与健康检查
+
+- **最终构建**：停旧服（PID 30184）→ `dotnet build MyPersonalWebsite.csproj --no-restore -o .build-r4 -v:q`：**0 error / 39 个既有项目警告**（无新增 PackSort 警告），`MyPersonalWebsite.dll` 时间 **2026-12-31 18:05:42**；含 `Scan.cshtml` 的 `common.js` 引入、`Print/Admin` R4 文案与全部前后端改动。
+- **清库**：停止旧服后删除 `App_Data/packsort.db*`（原 2.86MB 联调库，含所有 E2E/演示样本）；开发环境 `ASPNETCORE_ENVIRONMENT=Development` 下以 `.build-r4\MyPersonalWebsite.dll --urls http://127.0.0.1:5088` 后台重启，**PID 44368**（后台任务 `pwsh-dc2fd2fd7f9841c2`；运行中日志为 `scripts/pack-sort/_r4-server-final.log`，其副本归档于 `docs/pack-sort/qa/r4-backend/final-server.log`）。
+- **Health check（18:06–18:08）**：`/PackSort` 已登录 200 / 40,425B（含 `btnScannerEntry`、`leaderboardSection`、`timeLimitOptions`）；`/Game` 200；`/PackSort/Scan` 200 / 41,772B（含 `common.js`、`data-cam-start="connect"`、`语音播报`）；`/PackSort/Print`、`/PackSort/Admin` 返回 200（未登录为登录页）；`/PackSort/Barcode?text=PSSKU%3Atable` 200 `image/png`。管理员 `admin / admin123456` 表单登录（防伪令牌）成功，落地 `/PackSort`。
+- **清库后 API**：`overview.totalRounds=0`、`activeSessionId=""`、`totalNet=0`、`totalEventBonus=0`、`recentRounds=0`；难度 `36/73/108` 件、限时目标 `24/30/36`；`leaderboard?timeLimit=5` → `total=0 / myRank=0 / rows=0` 且 `rule` 正常。SQLite：`PackSortSessions=0`、`PackSortSettings=1`（默认配置）、无历史测试数据。
+- **清库后补拍**：真实 Chromium（1440×900，admin 已登录）打开 `/PackSort`，`view=landing`、历史 0 行、榜单 0 行、无横向溢出（`scrollWidth 1431 = clientWidth 1431`）、扫码端入口与限时榜可见 → `docs/pack-sort/screenshots/r4-landing-clean.png`。
+
+---
+
+### 15.8 快速上手与验收路线（约 5–10 分钟）
+
+1. **进入**：打开 `http://127.0.0.1:5088/PackSort`（或 `/Game` → 「AURORA PACKFLOW」卡片）；未登录会进入登录页，输入管理员演示账号 `admin / admin123456`（本地演示账号仅在 Development 且未配置云端同步时启用）。
+2. **Landing**：查看三档班次、解锁链（基础→进阶→大师；管理员全解锁）、物料模式三选一（数字物料 / 实体物料 / 仅商品条码）、挑战时长（不限时 / 5 分钟 / 10 分钟）、限时榜（5 分钟 / 10 分钟 Tab + 难度筛选）、历史战绩（含限时/超时/物料徽章与事件奖励）。
+3. **选一组推荐配置**：`基础班 + 仅商品条码 + 限时 5 分钟` → 点击「开始游戏 · 基础班 · 限时 5 分钟」。Lobby 显示连接二维码/房间码；可用「本机双端演练」或顶栏/扫码端入口打开扫码端，也可用手机扫连接码。
+4. **仅商品条码流程**：扫码端扫码连接后计时开始；显示端只显示每单的**商品条码**（`PSSKU:...`）。在扫码端扫商品条码（或手动输入 SKU / 订单号），系统自动完成规格与标签校验；若该单带数字项，扫码端弹出九宫格输入并确认，随后自动进入下一单。完成一单后扫码端保持你当前的滚动位置（不会自动跳回顶部）。
+5. **观察 AI 事件与语音**：第 2 单会触发第一波 AI 事件（临时新规 / 加急件 / VIP 巡检），显示端 AI 调度面板高亮、事件卡片 + 分层提示音 + **中文语音朗读**（标题 + 完整消息）；点击过页面后浏览器才允许首次语音。静音按钮同时关闭音效与语音。临时新规会给订单追加「临时」标签并自动计入校验；加急件在倒计时内完成才有奖励；VIP 巡检需连续 2 单零失误。
+6. **限时与排行榜**：顶栏/扫码端 HUD 显示「限时剩余 mm:ss」，最后 60 秒进入红色紧迫态；时间到自动进入「时间到，本班次收工。」，未完成订单作废不计件、已计件/事件奖励/扣款照常结算，并显示「本班限时榜」名次（同限时 + 同难度 Top10；入榜显示第 n 名，否则「未上榜」）；提前完成 24 单显示「限时挑战，收工。」。回到 Landing 可在「限时榜」查看该局（超时局带「超时」小标）。
+7. **回归检查**：选「数字物料 / 实体物料」+ 任一难度（进阶/大师为自主判箱，显示端无推荐规格条码）走几单；实体物料时显示端不渲染任何订单/规格/标签条码，可在 Lobby/工作区打开「打印订单条码页」打印本局订单条码。管理员可进 `/PackSort/Admin` 改计件/扣款/基础订单数并保存；`/PackSort/Print` 可预览/下载三档套卡；`/PackSort/OrderSheet/{sessionId}` 为本局订单条码页。
+
+---
+
+### 15.9 边界、限制与测试口径
+
+- **AI 调度是本地规则引擎**，不调用在线大模型：每局按难度预设 2 / 4 / 5 波事件，顺序为临时新规 → 加急件 → VIP 巡检 → 临时新规 → 加急件，触发单序 2/4/6/7/9（基础仅前两种）；奖励 = 基础奖励 × 强度（×1.00 起，每单零失误 +0.10，巡检开始会重置连胜）；文案是模板 + 订单/标签/时长数据；没有自由生成的自然语言对话。**实体物料模式、物品条码模式同样触发 AI 事件**（实体模式只影响条码呈现，不影响规则；物品条码模式自动通过规格/标签，事件照常）。
+- **语音**：使用浏览器原生 Web Speech API（`speechSynthesis`），音色取自系统中文语音；真实发声依赖操作系统/浏览器安装的中文 TTS 与音量设置。自动化测试用 stub 替换 `speechSynthesis` 捕获调用（可验证「何时读、读什么、只读一次、静音不读、跨标签去重」），**无法在无音频设备的 headless 环境下主观验收实际发音**；建议在真实桌面浏览器点击页面后试听。同一浏览器同源的两个标签页（显示端 + 扫码端本机）通过 localStorage 去重只读一次；两台不同设备各自会读一次（想避免双声可静音其中一端）。
+- **「仅商品条码」模式**：是「显示端只呈现商品条码（`PSSKU:...`），不呈现订单码、规格码、标签码、数字码卡」；订单信息（名称/图片/数量/数字要求）仍展示。扫码端仍可看到系统推荐与标签信息作为提示；接单后自动通过规格/标签，数字交由扫码端九宫格。手动接单支持输入订单号或 SKU（不区分大小写；不支持中文品名）；`PSORD:` 兼容，`PSSPEC:`/`PSLABEL:`/`PSNUM:` 仍可被接受（供实体物料卡/数字卡），不影响正常商品码流程。`goods` 下订单的 `spec` 字段仍返回（用于提示/统计），但显示端不渲染规格/标签/数字条码。
+- **限时**：订单在扫码端加入时生成（Lobby 显示目标单数，orders 为空）；计时从 join 成功开始；服务端无后台定时器，**超时结算为惰性**——任意 `state`/动作/overview 读取时触发并持久化（幂等）；页面关闭后再打开会在下一次请求时按 deadline 结算。倒计时最后 60 秒进入紧迫态；时间到客户端立即禁用操作并刷新状态。**评级/准确率按违规口径**（不是完成率）：超时局可能是「完成 7/24、0 违规、准确率 100%、评级 S」；显示端在超时结算时用「零失误 · 限时收工」等文案解释，完成度以 n/N + 超时徽章单独呈现。超时且完成 0 单不入榜。
+- **排行榜**：每局一行（同一账号多次游玩可多次上榜）；`total` 为符合筛选的入榜**成绩行数**，界面「共 N 人上榜」沿用了文案但实际等于行数——演示只有 `admin` 一个账号，所以榜单会出现同一玩家的多条成绩；如需「每玩家只保留最佳一局」可后续在 SQL 端按 Username 分组取最优。榜单按实得净收入降序 → 完成单数降序 → 违规次数升序 → 完成时间升序；同限时 5/10 分钟与难度筛选；超时局按已入账成绩参与；全程需登录。
+- **扫码端的数字九宫格**：打开/切换输入格时允许把输入区 `scrollIntoView({block:'nearest'})`；完成订单后的换单/状态刷新保持原滚动位置（关闭弹窗也不主动改位置）；首次进入作业、最后切结算等**视图切换**仍回顶（这是页面切换而非「完成一单自动回顶」，符合用户要求）。若用户在换单瞬间主动滚动页面，下一次状态刷新会以用户新位置为准。
+- **页面构建**：`Views/*.cshtml` 编译进 DLL，改视图后必须停服重建并重启（最终 `.build-r4` 于 **2026-12-31 18:05:42** 重建，0 error / 39 个既有警告，已含 Scan/Print/Admin 的全部修改；`wwwroot` 下的 CSS/JS 为静态文件，可独立生效，但本轮也已包含在最终交付中）。
+- **素材与 E2E 数据**：文档截图来自各轮真实测试运行，因此截图里可能看到测试期间累积的历史战绩/限时榜（同一 admin 多条成绩）或快速自动化产生的瞬时 toast；少数补拍图在扫码端未连 SignalR 时显示「扫码端离线 · 等待重连」，均为测试环境状态。**交付时数据库已清空**，首次打开 Landing 历史/限时榜为空，玩完一局后自动出现记录；客服/验收若想恢复干净状态，可停止服务后删除 `App_Data/packsort.db*` 重启。
+- **其它小项**：digital 模式 OrderSheet 页头静态小标题仍写「实体物料模式」（装饰文案）；商品图联系表的超长 caption 在存档图内重叠；均不影响功能。未接入真实扫码枪/标签打印机（沿用 R3 预留）；手机跨设备访问需绑定局域网地址并建议 HTTPS（默认仅本机 127.0.0.1:5088，推荐用本机双端或同机扫码端）。
+
+---
+
+### 15.10 第四轮交付物与截图索引
+
+- **运行中服务**：`http://127.0.0.1:5088`（Development，PID 44368；`.build-r4\MyPersonalWebsite.dll` 18:05:42 构建；后台任务 `pwsh-dc2fd2fd7f9841c2`）；数据库已清空（0 会话/默认配置）。
+- **新增/修改代码**：`PackSort/Controllers/{PackSortController,PackSortApiController}.cs`（`OrderSheet`、PSSKU 白名单、leaderboard 端点等）、`PackSort/Models/{PackSortModels,PackSortCatalog.R4}.cs`、`PackSort/Services/PackSortService.cs`、`Views/PackSort/{Index,Scan,Print,Admin}.cshtml`、`Views/Game/Index.cshtml`、`wwwroot/pack-sort/js/{common,display,scan}.js`、`wwwroot/pack-sort/css/{display,scan,print,admin,ordersheet}.css`、`wwwroot/css/pages.css`、`wwwroot/pack-sort/images/products/*.jpg`（+81）。
+- **脚本与 QA 归档**：`scripts/pack-sort/`（`round4_goods.json`、`round4_art_tasks.json`、`gen_round4_catalog.py`、`prepare_round4_images.py`、`e2e-r4-display/`（含 54 张原始剧照）、`e2e-r4-pages/`（含 21 张截图）、`e2e-r4-scan/`（含 21 张截图与结果）、`print-verification.json`、运行中日志 `_r4-server-final.log`）；`docs/pack-sort/qa/r4-backend/`（`_r4-api-test.ps1`、`_r4-api-test.out.txt`、`_r4-api-test.run.log`、`backend-notes.md`、`_r4-api-evidence.json`、`final-server.log`、`_r4-backend-ready.txt` 等）、`r4-pages/`、`r4-display/`、`r4-scan/`；本轮临时文件（`_r4_readme_part*.md`、`_r4_goods_tables.md`、`_lead_clean_shot.mjs`、`_r4_sample_states`、联调日志与旧 `.build-final` 等）已清理或归档，旧 R3 脚本与 QA 保留。
+- **第四轮截图**（`docs/pack-sort/screenshots/`，均为真实运行截图）：
+
+| 文件 | 内容 |
+|---|---|
+| `r4-landing-goods-timed.png` | Landing：基础班 + 仅商品条码 + 限时 5 分钟选中态、扫码端入口、限时榜入口 |
+| `r4-landing-clean.png` | 清库后的 Landing 初始态（无历史/无榜单数据、默认基础班不限时数字物料） |
+| `r4-lobby-goods-timed.png` | Lobby：24 单/5 分钟/仅商品条码说明、二维码与开工检查 |
+| `r4-goods-step1.png` | 仅商品条码模式 Step1：顶栏限时 5 分钟/0-24、24 单队列、商品条码 |
+| `r4-goods-step4-numeric.png` | 仅商品条码模式数字确认：显示端只读要求值 + 等待扫码端九宫格、无任何码图 |
+| `r4-goods-ai-bulletin.png` | 仅商品条码模式 AI 临时新规事件：AI 面板「语音播报」徽章、事件奖励与标签提示 |
+| `r4-goods-sound-muted.png` | 静音态（喇叭关闭的历史事件/无语音）与事件历史 |
+| `r4-timed-urgent.png` | 限时剩余 00:07 红色紧迫态 + AI 事件 |
+| `r4-timed-finished-normal.png` | 5 分钟限时 24/24 提前完成结算：计件+事件奖励、S 评级、名次 |
+| `r4-timed-finished-timeout.png` | 时间到超时结算：7/24、S「零失误 · 限时收工」、未上榜、事件作废 |
+| `r4-timed-finished-ranked.png` | 进入 Top10 的结算页：第 1 名名次卡 + Top3 同限时同难度榜 |
+| `r4-leaderboard.png` | Landing 限时榜：5 分钟榜、难度/时长筛选、名次/净收入/完成/评分/耗时、超时标 |
+| `r4-landing-history-timed.png` | Landing 历史战绩中的限时/超时/物品条码徽章与事件奖励 |
+| `r4-admin.png` / `r4-admin-orders-help.png` | 规则配置 R4：16 档分组、R4 补充说明、限时 24/30/36 帮助 |
+| `r4-print.png` / `r4-print-master.png` / `r4-print-lightbox.png` | 打印中心 R4 套卡总览、大师班分册、灯箱预览 |
+| `r4-ordersheet-physical.png` / `r4-ordersheet-goods-toast.png` | 本局订单条码打印页（实体物料可打印）/ 物品条码模式打开提示 |
+| `r4-scan-goods-step1.png` | 扫码端物品条码模式：商品条码接单中、AI 强度/下一事件、推荐与标签提示 |
+| `r4-scan-goods-numeric.png` | 扫码端数字九宫格（物品条码模式自动弹出） |
+| `r4-scan-goods-voice.png` / `r4-scan-voice-log.png` | 扫码端语音朗读日志/证据（事件标题+消息、seq 去重、静音记录） |
+| `r4-scan-timed-hud.png` / `r4-scan-timed-done-finish.png` | 扫码端限时 HUD（剩余 mm:ss）/ 限时 24/24 完成结算（计件+事件奖励） |
+| `r4-scan-digital-step1.png` / `r4-scan-digital-labels.png` / `r4-scan-digital-numeric.png` | 扫码端数字物料 R3 回归（接单/标签/九宫格） |
+| `r4-scan-physical-step1.png` | 扫码端实体物料 Step1（无商品码徽标/纸质订单条码提示） |
+| `r4-scan-goods-finish-untimed.png` / `r4-scan-timedout-finish.png` / `r4-scan-goods-muted.png` | 扫码端 goods 不限时 6/6 结算 / 超时 2-24 结算 / 静音态 |
+| `r4-scan-display-1440.png` | 扫码端回归期间同开的显示端快照（goods 运行中） |
+| `r4-regress-digital-step1.png` / `r4-regress-physical-step1.png` | R3 数字物料 6 单回归 / 实体物料无条码回归（使用新 108 图鉴商品） |
+| `r4-display-*.png`（24 张） | display-r4 另存的 24 张关键截图（含只读数字态 `r4-display-goods-numeric-1440.png`、队列修复、限时流程、移动端），与本表 `r4-goods-*` / `r4-timed-*` 互补 |
+| `r4-admin-mobile.png` / `r4-print-mobile.png` | 管理页 / 打印中心 390×844 移动端 |
+| `00d-r4-products-a/b/c/d.jpg` | 新增 81 件商品图联系表（20+20+20+21） |
+
+> 滚动位置证据不是独立截图，而是 `scripts/pack-sort/e2e-r4-scan/results/r4-scan-e2e-merged.json → metrics.uOnlyFinal.scrollU` 及 `REPORT.md §4`：U-S1 466→604 后确认/换单/1.5s 均 604；U-S2 604→889 后保持 889；U-S3 607→607；U-S4 607→607；U-S5 切结算回顶 833→0（允许）。截图文件名以 `docs/pack-sort/screenshots/` 实际归档为准；`r4-landing-clean.png` 为最终清库后补拍。
+
+---
+
+### 15.11 需求验收对照（第四轮 m04840）
+
+| 用户要求 | 实现 | 验收证据 |
+|---|---|---|
+| 增加货品（至少 100 件） | 27 → **108 件**；新增 81 件图/文/尺寸/重量/数量/数字项/标签/目标箱型；基础/进阶/大师货池 36/73/108、限时 24/30/36 单；4 张联系表 | 目录 81 条唯一；108 jpg 存在；`prepare_round4_images.py converted=81 missing=0`；hash 无重复；API 订单数/池断言；真实商品截图 |
+| 增加「只显示商品条码、其他码不显示」类似模式 | 新增 `materialMode=goods`（物品条码模式）；显示端订单卡/工作区/队列只出现 `PSSKU:` 商品条码；订单/规格/标签/数字码图与 raw 全清空；扫码端扫商品码自动通过规格+标签，数字弹九宫格；扫码端入口/手动 SKU 兜底 | API T04（250 响应 0 泄漏）；显示端 goods E2E 183/183（`imgs` 仅 PSSKU）；扫码端 goods 全流程/语音/超时/限时完成真实回归；`r4-goods-step1.png`、`r4-scan-goods-*.png` |
+| AI 突发事件需要语音朗读 | `common.js PS.voice`：SpeechSynthesis 中文语音，三类 AI 事件（到达/达成/未达成）朗读标题+完整消息；显示端 + 扫码端都触发；扫码端补载 `common.js` 修复静默失效；同浏览器双标签 localStorage 去重；静音/不支持优雅降级；新事件音效配合 | 显示端 goods E2E 语音 stub（事件朗读、静音）；扫码端 T3 独立在线 2×alert+2×bonus 全 spoken；U-V 跨标签 `spoken`/`deduped`/`muted` 断言；`r4-scan-voice-log.png` / `r4-scan-goods-voice.png` |
+| 扫码端完成一单后不要自动滑动 | 删除完成回顶；`overflow-anchor:none` 关闭滚动锚定；`restoreUserScroll` 在重绘前记录并恢复 `scrollY`（必要时 min-height 托底，rAF 确认）；视图切换保留合理回顶 | 真实 Chromium 滚到 476/889/991 px：UI 完成、九宫格完成、API 驱动换单后 ±2px（`U-only 最终：U-S1 466→604 后确认/换单/1.5s 均 604；U-S2 604→889 后保持 889；U-S3 API 驱动 607→607；U-S4 607→607；U-S5 切结算回顶 833→0（允许）`）；`r4-scan-timed-hud` 等滚动截图 |
+| 增加限时模式（5min/10min） | 三选一时长（不限时/5/10 分钟）；限时目标单 24/30/36；独立计时 Lobby 说明、双端 HUD/紧迫态、归零自动结算、Expired、事件作废、超时文案/评级说明、提前完成「限时挑战，收工。」、再来一班保留选择 | API T05/T06/T07；显示端 timeout 流程（`42 PASS / 0 FAIL`）与 goods 提前完成 183/183；扫码端 T1/T2/T3 全 PASS；`r4-timed-*`、`r4-scan-timed-*` 截图 |
+| 设置排行榜 | 限时榜：5/10 分钟 Tab × 全部/基础/进阶/大师；净收入→完成单数→违规次数→完成时间排序；每局一行、超时局入榜（≥1 单）；Top10 + 我的名次；结算页同限时同难度名次/Top3/未上榜；登录可见 | API T09（排序/字段/筛选/边界/匿名）；显示端 Landing 榜单（`r4-leaderboard.png`）与超时/提前完成名次截图；`r4-timed-finished-ranked.png` |
+| 旧功能不回退 | 数字/实体物料 R3 流程、自主判箱、10 单队列、打印/管理/订单条码页、AI 三类事件、管理员规则配置 | API T03/T04/T08/T10；显示端 regress `25 PASS / 0 FAIL`；扫码端 D01–D08/P01–P02；pages 71/71 |

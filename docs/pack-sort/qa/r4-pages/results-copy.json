@@ -1,0 +1,337 @@
+{
+  "generatedAt": "2026-12-31T09:21:47.744Z",
+  "mode": "copy",
+  "base": "http://127.0.0.1:5088",
+  "baseline": {
+    "at": "2026-12-31T09:20:45.799Z",
+    "loginStatus": 302,
+    "settingsDefault": true,
+    "activeBefore": {
+      "id": "b3296b53b3a347f4a626e93c7154f5ca",
+      "mat": "goods",
+      "status": "Playing"
+    },
+    "finalOverview": {
+      "at": "2026-12-31T09:21:47.744Z",
+      "settingsDefault": true,
+      "active": "b3296b53b3a347f4a626e93c7154f5ca",
+      "activeMat": "goods",
+      "activeStatus": "Finished",
+      "updatedBy": "admin",
+      "own": []
+    }
+  },
+  "checks": [
+    {
+      "name": "管理员登录成功（admin）",
+      "pass": true
+    },
+    {
+      "name": "基线：16 档计件 + 5 扣款 + ordersPerRound=6 为默认值",
+      "pass": true
+    },
+    {
+      "name": "Admin 加载完成（overview 回填 16 档/5 扣款/订单数）",
+      "pass": true
+    },
+    {
+      "name": "Admin 16 档计件输入 = 默认值（XS4/S5/PADDED4.8/TUBE5.2/M6/L7.5/XL9/XXL12/BAG4.5/DOC5.5/COOL11/MEGA16/CRATE14/HAZ13/GIFT10/LUX15）",
+      "pass": true
+    },
+    {
+      "name": "Admin 5 项扣款输入 = 默认值（1/2/1.5/2/1）",
+      "pass": true
+    },
+    {
+      "name": "Admin 基础班每局订单数 = 6",
+      "pass": true
+    },
+    {
+      "name": "Admin 速算档位 16 个（XS..LUX，顺序一致）",
+      "pass": true
+    },
+    {
+      "name": "Admin 速算难度 3 档（basic/advanced/master）",
+      "pass": true
+    },
+    {
+      "name": "Admin 总览平均计件 ¥8.91（16 档等权）",
+      "pass": true
+    },
+    {
+      "name": "Admin 初始为已保存状态（非脏、保存按钮禁用）",
+      "pass": true
+    },
+    {
+      "name": "Admin 已渲染 R4 补充文案（限时 24/30/36 单 · 商品码模式 · 108 件货品）",
+      "pass": true
+    },
+    {
+      "name": "Admin 订单数帮助含「不限时对局」与限时 24 / 30 / 36 目标说明",
+      "pass": true
+    },
+    {
+      "name": "Admin 页面无 R4 过时文案（27 件 / 三轮 / 第三轮 / 16 档计件仅在… 等）",
+      "pass": true
+    },
+    {
+      "name": "Admin 难度/扣款说明仍完整（×1.25 / ×1.5、+2/+4 单）",
+      "pass": true
+    },
+    {
+      "name": "Admin 桌面：图片全部加载成功（无破图，0 张）（本页无 <img>，无破图即通过）",
+      "pass": true
+    },
+    {
+      "name": "Admin 桌面：无未捕获 JS 异常",
+      "pass": true
+    },
+    {
+      "name": "Admin 桌面：无 console.error",
+      "pass": true
+    },
+    {
+      "name": "Admin 桌面：无失败请求（4xx/5xx 或加载失败）",
+      "pass": true
+    },
+    {
+      "name": "Admin 390：无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "Admin 390：16 档输入 + 5 扣款 + orders=6 仍完整可读",
+      "pass": true
+    },
+    {
+      "name": "Admin 390：无过时文案",
+      "pass": true
+    },
+    {
+      "name": "Admin 移动端：图片全部加载成功（无破图，0 张）（本页无 <img>，无破图即通过）",
+      "pass": true
+    },
+    {
+      "name": "Admin 移动端：无未捕获 JS 异常",
+      "pass": true
+    },
+    {
+      "name": "Admin 移动端：无 console.error",
+      "pass": true
+    },
+    {
+      "name": "Admin 移动端：无失败请求（4xx/5xx 或加载失败）",
+      "pass": true
+    },
+    {
+      "name": "Print 三档切换按钮存在（basic / advanced / master），初始选中 basic 且仅 basic 面板可见",
+      "pass": true
+    },
+    {
+      "name": "Print R4 文案：108 件货品 + 三档 36/73/108",
+      "pass": true
+    },
+    {
+      "name": "Print R4 文案：商品码模式 / 限时 5·10 分钟 / 语音朗读 / 事件奖励 / 排行榜",
+      "pass": true
+    },
+    {
+      "name": "Print R4 文案：标题/说明强调「第四轮」与「108 件」",
+      "pass": true
+    },
+    {
+      "name": "Print 页面无 R4 过时文案（27 件 / 三轮 / 第三轮 / 16 档计件仅在… / 24 枚条码 等）",
+      "pass": true
+    },
+    {
+      "name": "Print 无原始码值明文（PSSPEC:/PSLABEL:/PSNUM:/PSORD:）且无旧 ?text= 条码拼图",
+      "pass": true
+    },
+    {
+      "name": "Print 首屏事实条：16 规格 / 24 标签 / 28·38·50 码",
+      "pass": true
+    },
+    {
+      "name": "[basic] 切换后仅本档面板可见、tab 选中态正确",
+      "pass": true
+    },
+    {
+      "name": "[basic] 套卡内容齐全：规格 8 / 标签 10 / 数字 10 卡片",
+      "pass": true
+    },
+    {
+      "name": "[basic] 3 张预览图加载成功（1320 宽，自然高度 1867/3790/1867）",
+      "pass": true
+    },
+    {
+      "name": "[basic] 4 个下载链接（download 属性）+ 4 个打开链接（_blank / noopener）= 4 个 PDF：packaging-specs.pdf, labels.pdf, numeric-cards.pdf, all-in-one.pdf",
+      "pass": true
+    },
+    {
+      "name": "[basic] 首屏「下载合集」联动 → all-in-one.pdf（4 页）",
+      "pass": true
+    },
+    {
+      "name": "[basic] 本班码数 28 与合集页数 4 文案一致",
+      "pass": true
+    },
+    {
+      "name": "[advanced] 切换后仅本档面板可见、tab 选中态正确",
+      "pass": true
+    },
+    {
+      "name": "[advanced] 套卡内容齐全：规格 12 / 标签 16 / 数字 10 卡片",
+      "pass": true
+    },
+    {
+      "name": "[advanced] 3 张预览图加载成功（1320 宽，自然高度 3790/3790/1867）",
+      "pass": true
+    },
+    {
+      "name": "[advanced] 4 个下载链接（download 属性）+ 4 个打开链接（_blank / noopener）= 4 个 PDF：advanced-packaging-specs.pdf, advanced-labels.pdf, advanced-numeric-cards.pdf, advanced-all-in-one.pdf",
+      "pass": true
+    },
+    {
+      "name": "[advanced] 首屏「下载合集」联动 → advanced-all-in-one.pdf（5 页）",
+      "pass": true
+    },
+    {
+      "name": "[advanced] 本班码数 38 与合集页数 5 文案一致",
+      "pass": true
+    },
+    {
+      "name": "[master] 切换后仅本档面板可见、tab 选中态正确",
+      "pass": true
+    },
+    {
+      "name": "[master] 套卡内容齐全：规格 16 / 标签 24 / 数字 10 卡片",
+      "pass": true
+    },
+    {
+      "name": "[master] 3 张预览图加载成功（1320 宽，自然高度 3790/5713/1867）",
+      "pass": true
+    },
+    {
+      "name": "[master] 4 个下载链接（download 属性）+ 4 个打开链接（_blank / noopener）= 4 个 PDF：master-packaging-specs.pdf, master-labels.pdf, master-numeric-cards.pdf, master-all-in-one.pdf",
+      "pass": true
+    },
+    {
+      "name": "[master] 首屏「下载合集」联动 → master-all-in-one.pdf（6 页）",
+      "pass": true
+    },
+    {
+      "name": "[master] 本班码数 50 与合集页数 6 文案一致",
+      "pass": true
+    },
+    {
+      "name": "灯箱（大师班·运输标签）：已打开、标题/01–03 页/3 圆点/首图已加载/PDF 正确",
+      "pass": true
+    },
+    {
+      "name": "灯箱翻页：→ 02 / 03 页 · 标签第 2 页已加载",
+      "pass": true
+    },
+    {
+      "name": "灯箱关闭并释放滚动锁",
+      "pass": true
+    },
+    {
+      "name": "Print 费率区 16 档计件全部渲染且 = 默认值",
+      "pass": true
+    },
+    {
+      "name": "Print 费率区 5 项扣款全部渲染且 = 默认值",
+      "pass": true
+    },
+    {
+      "name": "Print 费率区三档每局订单 6 / 8 / 10 仍正确",
+      "pass": true
+    },
+    {
+      "name": "Print 难度与扣款系数：×1.0/×1.25/×1.5，示例扣款 ¥2.00/¥2.50/¥3.00",
+      "pass": true
+    },
+    {
+      "name": "Print 费率区 R4 口径：结算含事件奖励 + 限时榜按实得净收入排序",
+      "pass": true
+    },
+    {
+      "name": "12 个 PDF 下载链接全部 200 且为合法 PDF（%PDF-、>20KB）：basic/advanced/master × 4",
+      "pass": true
+    },
+    {
+      "name": "12 个 PDF 的 Content-Type 均为 application/pdf（或含 pdf）",
+      "pass": true
+    },
+    {
+      "name": "Print 桌面：图片全部加载成功（无破图，19 张）",
+      "pass": true
+    },
+    {
+      "name": "Print 桌面：无未捕获 JS 异常",
+      "pass": true
+    },
+    {
+      "name": "Print 桌面：无 console.error",
+      "pass": true
+    },
+    {
+      "name": "Print 桌面：无失败请求（4xx/5xx 或加载失败）",
+      "pass": true
+    },
+    {
+      "name": "Print 390：首屏无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "Print 390 切换大师班：仅 master 可见、预览图正常、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "Print 390：R4 文案仍在且无过时文案",
+      "pass": true
+    },
+    {
+      "name": "Print 移动端：图片全部加载成功（无破图，19 张）",
+      "pass": true
+    },
+    {
+      "name": "Print 移动端：无未捕获 JS 异常",
+      "pass": true
+    },
+    {
+      "name": "Print 移动端：无 console.error",
+      "pass": true
+    },
+    {
+      "name": "Print 移动端：无失败请求（4xx/5xx 或加载失败）",
+      "pass": true
+    }
+  ],
+  "warnings": [
+    {
+      "name": "开始前存在他方活跃/残留对局",
+      "detail": {
+        "id": "b3296b53b3a347f4a626e93c7154f5ca",
+        "mat": "goods",
+        "status": "Playing",
+        "note": "创建自建对局会按 R4 规则顶替它（display-r4 已同意现在做 OrderSheet 回归）"
+      }
+    }
+  ],
+  "shots": [
+    "r4_admin_desktop_top.png",
+    "r4_admin_desktop.png",
+    "r4_admin_orders_help.png",
+    "r4_admin_mobile_top.png",
+    "r4_admin_mobile.png",
+    "r4_print_desktop_top.png",
+    "r4_print_desktop_basic_full.png",
+    "r4_print_desktop_advanced.png",
+    "r4_print_desktop_master.png",
+    "r4_print_desktop_master_full.png",
+    "r4_print_lightbox_master_labels.png",
+    "r4_print_desktop_rates.png",
+    "r4_print_mobile_top.png",
+    "r4_print_mobile_master.png"
+  ]
+}

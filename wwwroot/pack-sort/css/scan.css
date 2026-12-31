@@ -4369,3 +4369,214 @@ body.scan-body .screen-flash.flash-info {
     .mini-confetti .confetti-piece { animation: none; opacity: 0; }
     .ai-meter > i { transition: none; }
 }
+
+/* ==========================================================================
+   R4 · 限时倒计时 HUD / 限时结算徽标 / 商品条码模式（goods）
+   ========================================================================== */
+
+/* ---------- 限时倒计时（嵌在 HUD 内、进度条上方） ---------- */
+.hud-timed {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 11px;
+    padding: 9px 12px 8px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(240, 179, 94, .13), rgba(240, 179, 94, .035));
+    border: 1px solid rgba(240, 179, 94, .3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+    transition: background .3s ease, border-color .3s ease;
+}
+.hud-timed[hidden] { display: none !important; }
+.hud-timed-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+.hud-timed-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: #f7d7a4;
+    white-space: nowrap;
+}
+.hud-timed-kicker > i { font-size: 11px; color: #f0b35e; }
+.hud-timed-kicker > em {
+    font-style: normal;
+    font-family: var(--font-mono, Consolas, monospace);
+    font-weight: 700;
+    color: #ffe9c7;
+}
+.hud-timed-clock {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: #ffe9c7;
+}
+.hud-timed-label {
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    color: #c9b48e;
+}
+.hud-timed-clock > b {
+    font-size: 21px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+    color: #fff1d6;
+}
+.hud-timed-meter {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .08);
+    overflow: hidden;
+}
+.hud-timed-meter > i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #f0b35e, #ffd38f);
+    transition: width .45s linear, background .3s ease;
+}
+.hud-timed-note {
+    font-size: 10px;
+    line-height: 1.35;
+    letter-spacing: .01em;
+    color: #a99a83;
+}
+.hud-timed.is-urgent {
+    background: linear-gradient(135deg, rgba(255, 92, 102, .17), rgba(255, 92, 102, .05));
+    border-color: rgba(255, 107, 118, .5);
+}
+.hud-timed.is-urgent .hud-timed-kicker,
+.hud-timed.is-urgent .hud-timed-kicker > i { color: #ff9aa2; }
+.hud-timed.is-urgent .hud-timed-clock { color: #ffd9dc; }
+.hud-timed.is-urgent .hud-timed-clock > b { color: #ffd9dc; }
+.hud-timed.is-urgent .hud-timed-label,
+.hud-timed.is-urgent .hud-timed-note { color: #ffb3b8; }
+.hud-timed.is-urgent .hud-timed-meter > i { background: linear-gradient(90deg, #ff5c66, #ff9aa2); }
+.hud-timed.is-urgent .hud-timed-clock > b { animation: timedPulse 1s ease-in-out infinite; }
+.hud-timed.is-critical .hud-timed-clock > b {
+    color: #fff;
+    text-shadow: 0 0 14px rgba(255, 92, 102, .85);
+}
+.hud-timed.is-expired { border-color: rgba(255, 107, 118, .62); }
+@keyframes timedPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .68; transform: scale(1.05); }
+}
+
+/* ---------- 限时结算：顶部徽标 + 「限时 5 分钟 · 完成 X / Y 单」 ---------- */
+.finish-timed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 8px;
+    margin-top: 10px;
+}
+.finish-timed[hidden] { display: none !important; }
+.finish-timed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #04251a;
+    background: linear-gradient(135deg, #b4faea, #4fd3a6);
+    box-shadow: 0 6px 16px -8px rgba(98, 227, 179, .7);
+    white-space: nowrap;
+}
+.finish-timed[data-state="timeout"] .finish-timed-pill {
+    color: #3a0a0d;
+    background: linear-gradient(135deg, #ffd0d3, #ff8f98);
+    box-shadow: 0 6px 16px -8px rgba(255, 92, 102, .7);
+}
+.finish-timed-line {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: #ffe9c7;
+    white-space: nowrap;
+}
+.finish-timed[data-state="timeout"] .finish-timed-line { color: #ffd9dc; }
+.finish-timed-note {
+    flex-basis: 100%;
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: .02em;
+    color: #9fb0b8;
+}
+.finish-timed[data-state="timeout"] .finish-timed-note { color: #ffb3b8; }
+
+/* ---------- 商品条码模式（goods）：只显示商品条码 ---------- */
+.manual-mode.is-goods {
+    color: #cfe6ff;
+    background: rgba(122, 182, 255, .1);
+    border-color: rgba(122, 182, 255, .32);
+}
+.manual-mode.is-goods > i { color: #8ec5ff; }
+.scan-body.is-goods .manual-tip { display: none; }
+.scan-body.is-goods .manual-card {
+    border-color: rgba(122, 182, 255, .24);
+    box-shadow: 0 20px 44px -26px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 30px -24px rgba(122, 182, 255, .55);
+}
+.scan-body.is-goods .manual-hint { color: #cfe0ef; }
+.scan-body.is-goods .manual-hint > i { color: #a9d2ff; }
+.order-goods {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: #cfe6ff;
+    background: rgba(122, 182, 255, .1);
+    border: 1px solid rgba(122, 182, 255, .3);
+    white-space: nowrap;
+}
+.order-goods > i { font-size: 10px; color: #8ec5ff; }
+.scan-body.is-goods .stage-panel {
+    border-color: rgba(122, 182, 255, .2);
+}
+.scan-body.is-goods .order-card {
+    border-color: rgba(122, 182, 255, .16);
+}
+
+@media (max-width: 400px) {
+    .hud-timed { padding: 8px 10px 7px; border-radius: 13px; }
+    .hud-timed-clock > b { font-size: 20px; }
+    .finish-timed-line { font-size: 12.5px; }
+    .finish-timed-note { font-size: 10.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hud-timed.is-urgent .hud-timed-clock > b { animation: none; }
+    .hud-timed-meter > i { transition: none; }
+    .hud-timed { transition: none; }
+}
+
+/* ==========================================================================
+   R4 · 完成一单不自动滑动（用户明确要求）
+   scan.js 已移除「完成一单切下一单」的 window.scrollTo(top:0)；这里再关闭浏览器
+   scroll anchoring，避免换单时上方订单卡/阶段区高度变化导致浏览器自动调整 scrollY。
+   （换单后文档变短时的 clamp 由 scan.js 的 restoreUserScroll 托底处理；视图切换仍按设计回顶。）
+   ========================================================================== */
+html, body { overflow-anchor: none; }

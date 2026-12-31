@@ -222,12 +222,12 @@ namespace MyPersonalWebsite.Services.Mbti
                 }
             }
 
-            if (minutes >= 15)
+            if (minutes >= 50)
             {
                 // 24 MBTI + 16 DISC + 12 RIASEC + 10 BIG_N + 10 ATTACH = 72 内容题；+4 注意力 = 76 核心题
                 MbtiBlock(6); Disc(4); Rias(2); BigN(10); Attach(5);
             }
-            else if (minutes >= 10)
+            else if (minutes >= 40)
             {
                 // 20 MBTI + 12 DISC + 12 RIASEC + 6 BIG_N + 6 ATTACH = 56 内容题；+4 注意力 = 60 核心题
                 MbtiBlock(5); Disc(3); Rias(2); BigN(6); Attach(3);
@@ -244,14 +244,14 @@ namespace MyPersonalWebsite.Services.Mbti
         {
             return minutes switch
             {
-                5 => (44, 14, "5 分钟 · 光年速写", "约 44 题 · 轻量扫描四维与多体系底色"),
-                10 => (60, 20, "10 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖"),
-                15 => (76, 26, "15 分钟 · 深空测绘", "约 76 题 · 更充分的边界辨识与依恋/兴趣采样"),
-                _ => (60, 20, "10 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖")
+                30 => (44, 14, "30 分钟 · 光年速写", "约 44 题 · 轻量扫描四维与多体系底色 · 预载 3 题"),
+                40 => (60, 20, "40 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖 · 预载 3 题"),
+                50 => (76, 26, "50 分钟 · 深空测绘", "约 76 题 · 更充分的边界辨识与依恋/兴趣采样 · 预载 3 题"),
+                _ => (60, 20, "40 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖 · 预载 3 题")
             };
         }
 
-        public static readonly int[] AiDurations = { 5, 10, 15 };
+        public static readonly int[] AiDurations = { 30, 40, 50 };
 
         public static string ModeLabel(string mode) => mode switch
         {

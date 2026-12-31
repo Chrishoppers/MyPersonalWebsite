@@ -41,14 +41,41 @@ public class PackSortApiController : ControllerBase
 
     // ---------- 创建对局 ----------
     [HttpPost("sessions")]
-    public IActionResult CreateSession([FromQuery] string? difficulty = null, [FromQuery] string? materialMode = null)
+    public async Task<IActionResult> CreateSession([FromQuery] string? difficulty = null, [FromQuery] string? materialMode = null, [FromQuery] string? timeLimitMinutes = null)
     {
         var uid = Uid;
         if (!uid.HasValue) return Err(401, "请先登录 DSH 账号后再开始游戏。");
+
+        // R4：difficulty / materialMode / timeLimitMinutes 同时支持 query 与 JSON body（query 优先，body 兜底）。
+        var tlRaw = (timeLimitMinutes ?? "").Trim();
+        try
+        {
+            Request.EnableBuffering();
+            using var reader = new StreamReader(Request.Body, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
+            var bodyText = await reader.ReadToEndAsync();
+            if (!string.IsNullOrWhiteSpace(bodyText))
+            {
+                using var doc = JsonDocument.Parse(bodyText);
+                if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                {
+                    var root = doc.RootElement;
+                    if (string.IsNullOrWhiteSpace(difficulty) && TryGetJsonString(root, "difficulty", out var d)) difficulty = d;
+                    if (string.IsNullOrWhiteSpace(materialMode) && TryGetJsonString(root, "materialMode", out var m)) materialMode = m;
+                    if (tlRaw.Length == 0 && TryGetJsonScalar(root, "timeLimitMinutes", out var t)) tlRaw = t;
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            return Err(400, "请求内容不是合法的 JSON。");
+        }
+        var timeLimit = 0;
+        if (tlRaw.Length > 0 && !int.TryParse(tlRaw, out timeLimit)) timeLimit = -1;
+
         PackSortStateDto state;
         try
         {
-            state = _service.CreateSession(uid.Value, Uname, IsAdmin, difficulty, materialMode);
+            state = _service.CreateSession(uid.Value, Uname, IsAdmin, difficulty, materialMode, timeLimit);
         }
         catch (ArgumentException ex)
         {
@@ -81,6 +108,36 @@ public class PackSortApiController : ControllerBase
             QrPng = qr,
             State = state
         });
+    }
+
+    private static bool TryGetJsonString(JsonElement root, string name, out string value)
+    {
+        value = "";
+        if (!root.TryGetProperty(name, out var el) || el.ValueKind != JsonValueKind.String) return false;
+        value = (el.GetString() ?? "").Trim();
+        return value.Length > 0;
+    }
+
+    private static bool TryGetJsonScalar(JsonElement root, string name, out string value)
+    {
+        value = "";
+        if (!root.TryGetProperty(name, out var el)) return false;
+        switch (el.ValueKind)
+        {
+            case JsonValueKind.Number:
+                value = el.GetRawText().Trim();
+                return true;
+            case JsonValueKind.String:
+                value = (el.GetString() ?? "").Trim();
+                return value.Length > 0;
+            case JsonValueKind.Null:
+            case JsonValueKind.Undefined:
+                return false;
+            default:
+                // 布尔值 / 对象 / 数组：交给下游按非法时间处理（400）。
+                value = "invalid";
+                return true;
+        }
     }
 
     // ---------- 查询对局状态（显示端轮询 / 扫码端兜底轮询） ----------
@@ -155,7 +212,40 @@ public class PackSortApiController : ControllerBase
         return Json(_service.GetOverview(uid.Value, Uname, IsAdmin));
     }
 
+    // ---------- R4 限时排行榜（GET，只读；登录后可用，不受 POST CSRF 限制） ----------
+    // GET /PackSort/api/leaderboard?timeLimit=5|10&difficulty=all|basic|advanced|master&limit=10
+    [HttpGet("leaderboard")]
+    public IActionResult Leaderboard([FromQuery] string? timeLimit = null, [FromQuery] string? difficulty = null, [FromQuery] string? limit = null)
+    {
+        var uid = Uid;
+        if (!uid.HasValue) return Err(401, "请先登录 DSH 账号后再查看限时排行榜。");
+
+        var tlRaw = (timeLimit ?? "").Trim();
+        if (tlRaw.Length == 0 || !int.TryParse(tlRaw, out var tl) || (tl != 5 && tl != 10))
+            return Err(400, "限时排行榜仅支持 5 分钟或 10 分钟（timeLimit=5 或 10）。");
+
+        var diff = string.IsNullOrWhiteSpace(difficulty) ? "all" : difficulty.Trim().ToLowerInvariant();
+        if (diff != "all" && diff != "basic" && diff != "advanced" && diff != "master")
+            return Err(400, "难度筛选仅支持 all、basic、advanced、master。");
+
+        var lim = 10;
+        var limRaw = (limit ?? "").Trim();
+        if (limRaw.Length > 0 && (!int.TryParse(limRaw, out lim) || lim < 1 || lim > 50))
+            return Err(400, "limit 需为 1–50 之间的整数。");
+
+        return Json(_service.GetLeaderboard(uid.Value, Uname, tl, diff, lim));
+    }
+
     // ---------- 管理员：修改计费与扣款规则 ----------
+    // R4：只读查询当前生效的计费/扣款规则（登录后可用；GET 不受 CSRF 限制）。
+    [HttpGet("settings")]
+    public IActionResult GetSettings()
+    {
+        var uid = Uid;
+        if (!uid.HasValue) return Err(401, "请先登录 DSH 账号。");
+        return Json(new { ok = true, settings = _service.LoadSettings() });
+    }
+
     [HttpPost("settings")]
     public IActionResult SaveSettings([FromBody] PackSortSettingsUpdateRequest? input)
     {

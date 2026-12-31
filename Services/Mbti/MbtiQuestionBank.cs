@@ -116,10 +116,10 @@ namespace MyPersonalWebsite.Services.Mbti
             if (core.Followups.Count > 0 && core.Followups.Any(i => i.Direction != 1 && i.Direction != -1)) errors.Add("追问 direction 非法");
 
             var cross = _cross!.Items;
-            if (cross.Count(i => i.System == "BIG_N") != 6) errors.Add("BIG_N 应为 6 题");
-            if (cross.Count(i => i.System == "DISC") != 8) errors.Add("DISC 应为 8 题");
-            if (cross.Count(i => i.System == "RIASEC") != 6) errors.Add("RIASEC 应为 6 题");
-            if (cross.Count(i => i.System == "ATTACH") != 6) errors.Add("ATTACH 应为 6 题");
+            if (cross.Count(i => i.System == "BIG_N") != 12) errors.Add("BIG_N 应为 12 题");
+            if (cross.Count(i => i.System == "DISC") != 16) errors.Add("DISC 应为 16 题");
+            if (cross.Count(i => i.System == "RIASEC") != 12) errors.Add("RIASEC 应为 12 题");
+            if (cross.Count(i => i.System == "ATTACH") != 10) errors.Add("ATTACH 应为 10 题");
             if (cross.Select(i => i.Id).Distinct().Count() != cross.Count) errors.Add("交叉题库 ID 重复");
             if (cross.Select(i => i.Text.Trim()).Distinct().Count() != cross.Count) errors.Add("交叉题库题干重复");
             if (cross.Any(i => string.IsNullOrWhiteSpace(i.Target) || string.IsNullOrWhiteSpace(i.Text))) errors.Add("交叉题存在空 target 或题干");

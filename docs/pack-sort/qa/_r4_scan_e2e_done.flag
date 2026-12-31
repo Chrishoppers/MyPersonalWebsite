@@ -1,0 +1,5 @@
+scan-r4 R4 scan E2E DONE 2026-12-31 18:02:57
+merged: 71 PASS / 0 FAIL / 16 notes (U from U-only final 40/0/9; T/T3/D/P from full run3 69/2/16; the 2 run3 FAILs were script smooth-scroll sampling, fixed & re-verified)
+report: scripts/pack-sort/e2e-r4-scan/REPORT.md
+results: scripts/pack-sort/e2e-r4-scan/results/r4-scan-e2e-merged.json (+run3-full, uonly-final)
+shots: scripts/pack-sort/e2e-r4-scan/shots/ ; docs/pack-sort/screenshots/r4-scan-*.png

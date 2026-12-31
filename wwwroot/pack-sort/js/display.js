@@ -60,7 +60,7 @@
   var TIER_RANK = { basic: 0, advanced: 1, master: 2 };
   var TIER_NAME = { basic: '基础班', advanced: '进阶班', master: '大师班' };
   var DIFF_INCIDENTS = { basic: 2, advanced: 4, master: 5 };
-  var MATERIAL_ORDER = ['digital', 'physical'];
+  var MATERIAL_ORDER = ['digital', 'physical', 'goods'];
   var MATERIAL_META = {
     digital: {
       code: 'digital', name: '数字物料', nameEn: 'DIGITAL', icon: 'bi-phone-fill',
@@ -74,26 +74,40 @@
       tip: '显示端全程不显示条码，请使用打印的订单条码页与实体卡。',
       short: '实体物料 · 显示端不显示条码'
     }
+    ,
+    goods: {
+      code: 'goods', name: '仅商品条码', nameEn: 'GOODS ONLY', icon: 'bi-upc-scan',
+      desc: '只显示每单的商品条码，订单、规格、标签等其他码都不显示；扫商品码接单后系统自动核对规格与标签，若有数字项仅展示只读要求值，数字在扫码端九宫格确认。',
+      tip: '仅商品条码模式：接单前只显示每单的商品条码，订单、规格、标签等其他码都不显示；扫商品码接单后，若有数字项仅展示只读要求值（不显示任何其他条码）。',
+      short: '仅商品条码 · 只显示商品条码'
+    }
+  };
+  /* 限时模式：不限时 / 5 分钟 / 10 分钟（三选一）。 */
+  var TIMED_ORDER = [0, 5, 10];
+  var TIME_LIMIT_META = {
+    0: { label: '不限时', name: '不限时', desc: '做完本局全部订单', icon: 'bi-infinity' },
+    5: { label: '5 分钟', name: '限时 5 分钟', desc: '扫码端连接后开始计时', icon: 'bi-stopwatch' },
+    10: { label: '10 分钟', name: '限时 10 分钟', desc: '扫码端连接后开始计时', icon: 'bi-stopwatch' }
   };
   var FALLBACK_DIFFS = [
     {
       code: 'basic', name: '基础班', nameEn: 'FOUNDATION', tagline: '入门带教 · 系统推荐箱型',
-      description: '系统会标出推荐箱型与理由；新增气泡信封与圆筒，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。',
-      tone: 'mint', orderOffset: 0, specCount: 8, labelCount: 10, itemCount: 12,
+      description: '系统会标出推荐箱型与理由；货品扩至 36 种，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。',
+      tone: 'mint', orderOffset: 0, specCount: 8, labelCount: 10, itemCount: 36, timedOrderTarget: 24,
       showRecommendation: true, penaltyMultiplier: 1, confirmDigits: 2, extraNumericFields: 0,
       unlocked: true, completed: false, unlockHint: ''
     },
     {
       code: 'advanced', name: '进阶班', nameEn: 'ADVANCED', tagline: '自主判箱 · 更多物料',
-      description: '推荐箱型下线，需要自己按尺寸与限重判箱；新增软包、冷链保温箱与巨无霸托盘箱，六类新标签，数字项更多，也可能迎来连环 AI 事件。',
-      tone: 'amber', orderOffset: 2, specCount: 12, labelCount: 16, itemCount: 19,
+      description: '推荐箱型下线，需要自己按尺寸与限重判箱；货品扩至 73 种，新增软包、冷链保温箱与巨无霸托盘箱，数字项更多，也可能迎来连环 AI 事件。',
+      tone: 'amber', orderOffset: 2, specCount: 12, labelCount: 16, itemCount: 73, timedOrderTarget: 30,
       showRecommendation: false, penaltyMultiplier: 1.25, confirmDigits: 2, extraNumericFields: 1,
       unlocked: false, completed: false, unlockHint: '完成基础班任意一局后解锁'
     },
     {
       code: 'master', name: '大师班', nameEn: 'MASTER', tagline: '盲判多码 · 突发连环',
-      description: '在自主判箱之上再加文件封、加固木箱、危品箱、礼盒与保险箱，最多四项数字、三位确认码，AI 事件更密，每一步都要稳。',
-      tone: 'violet', orderOffset: 4, specCount: 16, labelCount: 24, itemCount: 27,
+      description: '在自主判箱之上再加文件封、加固木箱、危品箱、礼盒与保险箱；108 种货品全量开放，最多四项数字、三位确认码，每一步都要稳。',
+      tone: 'violet', orderOffset: 4, specCount: 16, labelCount: 24, itemCount: 108, timedOrderTarget: 36,
       showRecommendation: false, penaltyMultiplier: 1.5, confirmDigits: 3, extraNumericFields: 2,
       unlocked: false, completed: false, unlockHint: '完成进阶班任意一局后解锁'
     }
@@ -155,8 +169,19 @@
   var finishing = false;
 var selectedDifficulty = 'basic';
 var selectedMaterialMode = 'digital';
+var selectedTimeLimit = 0;
 /* 首次进入 Landing（或回到 Landing）时跟随当前进行中的对局；用户一旦手动点选难度/物料模式，就不再被 overview 覆盖。 */
 var selectionTouched = false;
+  var lbTimeLimit = 5;
+  var lbDifficulty = 'all';
+  var lbData = null;
+  var lbLoadedKey = '';
+  var lbLoading = false;
+  var lbError = false;
+  var lbReqSeq = 0;
+  var finishLbReq = 0;
+  var timeoutKickAt = 0;
+  var scrollLbOnHome = false;
   var qrShownFor = '';
   var qrLoading = false;
   var hub = null;
@@ -178,8 +203,8 @@ var selectionTouched = false;
 
   function safeText(text) {
     return String(text == null ? '' : text)
-      .replace(/\b(?:PSORD|PSSPEC|PSLABEL|PSNUM):[A-Za-z0-9_\-]+/g, '条码')
-      .replace(/PSORD|PSSPEC|PSLABEL|PSNUM/g, '条码');
+      .replace(/\b(?:PSORD|PSSPEC|PSLABEL|PSNUM|PSSKU):[A-Za-z0-9_\-]+/g, '条码')
+      .replace(/PSORD|PSSPEC|PSLABEL|PSNUM|PSSKU/g, '条码');
   }
 
   function makeActionId(prefix) {
@@ -322,6 +347,7 @@ var selectionTouched = false;
       d.specCount = Number(d.specCount) || DIFF_SPEC_CODES[code].length;
       d.labelCount = Number(d.labelCount) || fb.labelCount;
       d.itemCount = Number(d.itemCount) || fb.itemCount;
+      d.timedOrderTarget = Number(d.timedOrderTarget) || fb.timedOrderTarget;
       d.unlockHint = d.unlockHint || (d.unlocked ? '' : (code === 'advanced' ? '完成基础班任意一局后解锁' : '完成进阶班任意一局后解锁'));
       return d;
     });
@@ -335,9 +361,12 @@ var selectionTouched = false;
 
   function selectedDiff() { return difficultyByCode(selectedDifficulty); }
 
-  /* ---------- 物料模式（数字物料 / 实体物料）工具 ---------- */
+  /* ---------- 物料模式（数字物料 / 实体物料 / 仅商品条码）工具 ---------- */
   function normalizeMaterialMode(mode) {
-    return String(mode == null ? '' : mode).trim().toLowerCase() === 'physical' ? 'physical' : 'digital';
+    var m = String(mode == null ? '' : mode).trim().toLowerCase();
+    if (m === 'physical') { return 'physical'; }
+    if (m === 'goods') { return 'goods'; }
+    return 'digital';
   }
 
   function materialMetaFor(mode) { return MATERIAL_META[normalizeMaterialMode(mode)] || MATERIAL_META.digital; }
@@ -356,9 +385,75 @@ var selectionTouched = false;
     return selectedMaterialMode === 'physical';
   }
 
+  /* 仅商品条码模式：显示端只显示 order.goodsBarcodeUrl 商品条码，其余条码一律不显示。 */
+  function isGoods(s) {
+    if (s) { return normalizeMaterialMode(s.materialMode) === 'goods'; }
+    if (state) { return normalizeMaterialMode(state.materialMode) === 'goods'; }
+    return selectedMaterialMode === 'goods';
+  }
+
+  /* 显示端是否隐藏全部条码（实体物料全程隐藏；仅商品条码模式只对商品条码特判）。 */
+  function hideBarcodes(s) { return isPhysical(s) || isGoods(s); }
+
+  /* ---------- 限时模式工具 ---------- */
+  function normalizeTimeLimit(v) {
+    var n = Number(v);
+    return (n === 5 || n === 10) ? n : 0;
+  }
+
+  function timeLimitMeta(v) { return TIME_LIMIT_META[normalizeTimeLimit(v)] || TIME_LIMIT_META[0]; }
+
+  function timeLimitOfState(s) { return normalizeTimeLimit(s && s.timeLimitMinutes); }
+
+  function isTimedState(s) { return timeLimitOfState(s) > 0; }
+
+  /* 限时目标订单数：优先服务端 difficulties[].timedOrderTarget，缺省回退 24 / 30 / 36。 */
+  function timedOrderTargetForDiff(d) {
+    var n = Number(d && d.timedOrderTarget);
+    if (isFinite(n) && n > 0) { return Math.round(n); }
+    var code = (d && d.code) || 'basic';
+    var fb = FALLBACK_DIFFS.filter(function (x) { return x.code === code; })[0] || FALLBACK_DIFFS[0];
+    return Number(fb.timedOrderTarget) || 24;
+  }
+
+  function timedBadgeHtml(minutes, extraClass, timedOut) {
+    var tl = normalizeTimeLimit(minutes);
+    if (!tl) { return ''; }
+    return '<span class="timed-badge' + (extraClass ? ' ' + extraClass : '') + (timedOut ? ' is-timeout' : '') + '"><i class="bi ' + (timedOut ? 'bi-hourglass-bottom' : 'bi-hourglass-split') + '"></i> 限时 ' + tl + ' 分钟' + (timedOut ? ' · 超时' : '') + '</span>';
+  }
+
+  /* 用 deadlineUtc 与 serverNowUtc 校准出本机性能时钟上的剩余毫秒；缺字段时回退 remainingSeconds。 */
+  function timedRemainMs(next) {
+    if (!next) { return 0; }
+    var dl = next.deadlineUtc ? Date.parse(next.deadlineUtc) : NaN;
+    var sn = next.serverNowUtc ? Date.parse(next.serverNowUtc) : NaN;
+    var ms = null;
+    if (isFinite(dl) && isFinite(sn)) { ms = dl - sn; }
+    else if (next.remainingSeconds != null && isFinite(Number(next.remainingSeconds))) { ms = Number(next.remainingSeconds) * 1000; }
+    else if (isFinite(dl)) { ms = dl - Date.now(); }
+    if (ms == null) { ms = normalizeTimeLimit(next.timeLimitMinutes) * 60000; }
+    return Math.max(0, ms);
+  }
+
   function currentPlayMaterialMode() {
     if (state && state.materialMode) { return normalizeMaterialMode(state.materialMode); }
     return normalizeMaterialMode(selectedMaterialMode);
+  }
+
+  /* 当前对局（或最近一次选择）的限时时长：再来一班 / 恢复对局都以它为准。 */
+  function currentPlayTimeLimit() {
+    if (state) { return normalizeTimeLimit(state.timeLimitMinutes); }
+    return normalizeTimeLimit(selectedTimeLimit);
+  }
+
+  /* 活跃对局的限时时长（overview 字段缺失时返回 null，保留当前选择）。 */
+  function activeSessionTimedMinutesOf(o) {
+    if (!o) { return null; }
+    var cand = [o.activeSessionTimeLimitMinutes, o.activeSessionTimeLimit, o.activeSessionTimedMinutes, o.activeSessionTimeLimitMins];
+    for (var i = 0; i < cand.length; i++) {
+      if (cand[i] != null && cand[i] !== '') { return normalizeTimeLimit(cand[i]); }
+    }
+    return null;
   }
 
   function orderSheetHref(sid) {
@@ -463,7 +558,7 @@ var selectionTouched = false;
     var d = difficultyByCode(code);
     var info = s && s.difficultyInfo;
     if (info) {
-      ['name', 'nameEn', 'tagline', 'description', 'tone', 'showRecommendation', 'penaltyMultiplier', 'confirmDigits', 'extraNumericFields', 'orderOffset', 'orderCount', 'specCount', 'labelCount', 'itemCount', 'completed'].forEach(function (k) {
+      ['name', 'nameEn', 'tagline', 'description', 'tone', 'showRecommendation', 'penaltyMultiplier', 'confirmDigits', 'extraNumericFields', 'orderOffset', 'orderCount', 'specCount', 'labelCount', 'itemCount', 'timedOrderTarget', 'completed'].forEach(function (k) {
         if (info[k] !== undefined && info[k] !== null) { d[k] = info[k]; }
       });
     }
@@ -512,7 +607,9 @@ var selectionTouched = false;
     return STAGE_EYEBROW[stage] || '包装工位';
   }
 
-  function stageHint(stage, d) {
+  function stageHint(stage, d, matMode) {
+    var mm = normalizeMaterialMode(matMode || (state && state.materialMode) || selectedMaterialMode);
+    if (stage === 'awaiting_order' && mm === 'goods') { return 'SCAN PRODUCT CODE'; }
     if (stage === 'awaiting_spec') { return (d && d.showRecommendation === false) ? 'JUDGE & SCAN SPEC' : 'SCAN SPEC'; }
     return STAGE_HINT[stage] || 'SCAN TO CONTINUE';
   }
@@ -560,7 +657,8 @@ var selectionTouched = false;
     var on = PS.sound.isEnabled();
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.title = on ? '音效已开启' : '音效已关闭';
+    btn.title = on ? '音效与语音已开启' : '音效与语音已关闭';
+    btn.setAttribute('aria-label', on ? '音效与语音已开启' : '音效与语音已关闭');
     var icon = btn.querySelector('i');
     if (icon) { icon.className = 'bi ' + (on ? 'bi-volume-up-fill' : 'bi-volume-mute-fill'); }
   }
@@ -641,19 +739,28 @@ var selectionTouched = false;
       var evCount = Number(r.eventCount) || 0;
       var evText = (evCount > 0 || evBonus > 0) ? (' · 事件奖励 +' + money(evBonus) + '（' + evCount + ' 波）') : '';
       var aiText = (r.aiMode || r.aiIntensity) ? (' · AI ' + (r.aiMode || '') + (r.aiIntensity ? ' ×' + Number(r.aiIntensity).toFixed(2) : '')) : '';
+      var rtl = normalizeTimeLimit(r.timeLimitMinutes);
+      var timedTags = rtl > 0
+        ? '<span class="hist-timed"><i class="bi bi-hourglass-split"></i>限时 ' + rtl + ' 分钟</span>' + (r.timedOut ? '<span class="hist-timeout"><i class="bi bi-exclamation-triangle-fill"></i>超时</span>' : '')
+        : '';
       return '<div class="hist-row" data-diff="' + esc(d.code) + '" data-mode="' + esc(mm.code) + '">' +
         '<span class="hist-grade" data-grade="' + esc(grade) + '">' + esc(grade) + '</span>' +
-        '<div class="hist-info"><b><span class="hist-diff diff-chip" data-diff="' + esc(d.code) + '">' + esc(dName) + '</span><span class="hist-mode hist-mode-' + esc(mm.code) + '"><i class="bi ' + esc(mm.icon) + '"></i>' + esc(mm.name) + '</span>' + esc(when) + '</b><small>完成 ' + (r.completedOrders || 0) + '/' + (r.totalOrders || 0) + ' 单 · ' + (r.penaltyCount || 0) + ' 次违规' + penalty + ' · ' + PS.fmtClock(r.durationSeconds || 0) + evText + aiText + '</small></div>' +
+        '<div class="hist-info"><b><span class="hist-diff diff-chip" data-diff="' + esc(d.code) + '">' + esc(dName) + '</span><span class="hist-mode hist-mode-' + esc(mm.code) + '"><i class="bi ' + esc(mm.icon) + '"></i>' + esc(mm.name) + '</span>' + timedTags + esc(when) + '</b><small>' + (rtl > 0 && r.timedOut ? '限时收工 · ' : '') + '完成 ' + (r.completedOrders || 0) + '/' + (r.totalOrders || 0) + ' 单 · ' + (r.penaltyCount || 0) + ' 次违规' + penalty + ' · ' + PS.fmtClock(r.durationSeconds || 0) + evText + aiText + '</small></div>' +
         '<div class="hist-net">' + PS.signedMoney(Number(r.net) || 0) + (evBonus > 0 ? '<small class="hist-net-ev"><i class="bi bi-stars"></i>含事件 +' + money(evBonus) + '</small>' : '') + '</div>' +
         '</div>';
     }).join('');
   }
 
-  function diffRuleChips(d, s) {
+  function diffRuleChips(d, s, opts) {
+    opts = opts || {};
     var count = orderCountForDiff(d, s);
+    var tl = opts.timed != null ? normalizeTimeLimit(opts.timed) : normalizeTimeLimit(selectedTimeLimit);
     var inc = DIFF_INCIDENTS[d.code] != null ? DIFF_INCIDENTS[d.code] : 0;
     var chips = [
-      { icon: 'bi-receipt', text: '每局 ' + count + ' 单' },
+      tl > 0
+        ? { icon: 'bi-hourglass-split', text: '限时 ' + tl + ' 分钟 · 目标 ' + timedOrderTargetForDiff(d) + ' 单', hot: true }
+        : { icon: 'bi-receipt', text: '每局 ' + count + ' 单' },
+      { icon: 'bi-box2', text: '货品 ' + d.itemCount + ' 种' },
       { icon: 'bi-box-seam', text: '箱型 ' + d.specCount + ' 种' },
       { icon: 'bi-tags', text: '标签 ' + d.labelCount + ' 类' },
       { icon: d.showRecommendation ? 'bi-stars' : 'bi-compass', text: d.showRecommendation ? '系统推荐箱型' : '自主判箱 · 无推荐', hot: !d.showRecommendation },
@@ -713,11 +820,14 @@ var selectionTouched = false;
     var lo = Math.min.apply(null, rates);
     var hi = Math.max.apply(null, rates);
     var count = orderCountForDiff(sel, s);
+    var tl = normalizeTimeLimit(selectedTimeLimit);
+    var target = timedOrderTargetForDiff(sel);
     var m = mat || selectedMaterial();
     var inc = DIFF_INCIDENTS[sel.code] != null ? DIFF_INCIDENTS[sel.code] : 0;
     el.innerHTML = '<div class="ds-main">' +
       '<span class="ds-eyebrow">当前选择</span>' + diffBadgeHtml(sel) +
-      '<span class="ds-text">每局 <b>' + count + '</b> 单 · 箱型 <b>' + codes.length + '</b> 档 · ' + (sel.showRecommendation ? '系统推荐箱型' : '自主判箱、不提供推荐') + ' · 扣款 <b>' + fmtMult(sel.penaltyMultiplier) + '</b> · 确认码 <b>' + sel.confirmDigits + ' 位</b>' + (sel.extraNumericFields > 0 ? ' · 额外数字项 <b>+' + sel.extraNumericFields + '</b>' : '') + ' · AI 事件 <b>' + inc + '</b> 波 · <b>' + esc(m.name) + '</b>' + (m.code === 'physical' ? '（全程无条码）' : '') + '</span>' +
+      (tl > 0 ? timedBadgeHtml(tl) : '') +
+      '<span class="ds-text">' + (tl > 0 ? ('限时 <b>' + tl + '</b> 分钟 · 目标 <b>' + target + '</b> 单') : ('每局 <b>' + count + '</b> 单')) + ' · 货品 <b>' + sel.itemCount + '</b> 种 · 箱型 <b>' + codes.length + '</b> 档 · ' + (sel.showRecommendation ? '系统推荐箱型' : '自主判箱、不提供推荐') + ' · 扣款 <b>' + fmtMult(sel.penaltyMultiplier) + '</b> · 确认码 <b>' + sel.confirmDigits + ' 位</b>' + (sel.extraNumericFields > 0 ? ' · 额外数字项 <b>+' + sel.extraNumericFields + '</b>' : '') + ' · AI 事件 <b>' + inc + '</b> 波 · <b>' + esc(m.name) + '</b>' + (m.code === 'physical' ? '（全程无条码）' : (m.code === 'goods' ? '（仅商品条码）' : '')) + '</span>' +
       '</div>' +
       '<div class="ds-rates"><span>计件区间</span><b>' + money(lo) + ' – ' + money(hi) + '</b><small>' + esc(codes.join(' · ')) + '</small></div>';
   }
@@ -764,7 +874,7 @@ var selectionTouched = false;
         '<span class="mm-icon"><i class="bi ' + esc(m.icon) + '"></i></span>' +
         '<span class="mm-body">' +
           '<span class="mm-name">' + esc(m.name) + '<small>' + esc(m.nameEn) + '</small>' +
-            (code === 'physical' ? '<span class="mm-tag">全程无条码</span>' : '<span class="mm-tag is-ok">扫码端扫屏</span>') +
+            (code === 'physical' ? '<span class="mm-tag">全程无条码</span>' : (code === 'goods' ? '<span class="mm-tag is-goods"><i class="bi bi-upc-scan"></i> 仅商品条码</span>' : '<span class="mm-tag is-ok">扫码端扫屏</span>')) +
           '</span>' +
           '<span class="mm-desc">' + esc(m.desc) + '</span>' +
         '</span>' +
@@ -773,14 +883,131 @@ var selectionTouched = false;
     setText('materialModeHint', selectedMaterial().tip);
   }
 
+  /* 限时选择：不限时（0）/ 5 分钟 / 10 分钟，三选一，与难度、物料选择风格一致。 */
+  function renderTimeLimit() {
+    var box = byId('timeLimitOptions');
+    if (!box) { return; }
+    var sel = normalizeTimeLimit(selectedTimeLimit);
+    var target = timedOrderTargetForDiff(selectedDiff());
+    box.innerHTML = TIMED_ORDER.map(function (v) {
+      var m = timeLimitMeta(v);
+      var on = v === sel;
+      return '<button type="button" class="tl-opt' + (on ? ' is-selected' : '') + (v > 0 ? ' is-timed' : '') + '" data-time-limit="' + v + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">' +
+        '<span class="tl-radio"><i class="bi ' + (on ? 'bi-check-circle-fill' : 'bi-circle') + '"></i></span>' +
+        '<span class="tl-icon"><i class="bi ' + esc(m.icon) + '"></i></span>' +
+        '<span class="tl-body"><span class="tl-name">' + esc(m.label) + '</span><span class="tl-desc">' + esc(v > 0 ? ('限时 · 目标 ' + target + ' 单') : m.desc) + '</span></span>' +
+        '</button>';
+    }).join('');
+    var hint = byId('timeLimitHint');
+    if (hint) {
+      hint.textContent = sel > 0
+        ? ('限时 ' + sel + ' 分钟：扫码端连接成功后才开始计时；时间到自动收工，未完成订单不计件。目标 ' + target + ' 单，按净收入上「限时榜」。')
+        : '不限时：完成本局全部订单后结算；也可选 5 / 10 分钟限时挑战，按净收入冲「限时榜」。';
+    }
+  }
+
+  /* ---------- 限时排行榜（Landing） ---------- */
+  function renderLeaderboard() {
+    var body = byId('leaderboardBody');
+    var summary = byId('lbSummary');
+    var ruleEl = byId('leaderboardRule');
+    if (!body) { return; }
+    Array.prototype.slice.call(document.querySelectorAll('#leaderboardTabs [data-lb-time]')).forEach(function (b) {
+      var on = Number(b.getAttribute('data-lb-time')) === lbTimeLimit;
+      b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.slice.call(document.querySelectorAll('#leaderboardFilters [data-lb-diff]')).forEach(function (b) {
+      var on = b.getAttribute('data-lb-diff') === lbDifficulty;
+      b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var diffName = lbDifficulty === 'all' ? '全部难度' : (difficultyByCode(lbDifficulty).name || lbDifficulty);
+    if (lbLoading && !lbData) {
+      if (summary) { summary.innerHTML = '<span class="lb-sum-main"><i class="bi bi-hourglass-split"></i> 正在读取 ' + lbTimeLimit + ' 分钟榜…</span>'; }
+      body.innerHTML = '<div class="lb-state is-loading"><span class="spinner"></span><span>正在同步 ' + lbTimeLimit + ' 分钟榜 · ' + esc(diffName) + '…</span></div>';
+      if (ruleEl) { ruleEl.textContent = '按净收入从高到低排名；净收入 = 计件收入 + 事件奖励 − 违规扣款。'; }
+      return;
+    }
+    if (lbError || !lbData) {
+      if (summary) { summary.innerHTML = '<span class="lb-sum-main is-muted">限时榜暂时无法读取</span>'; }
+      body.innerHTML = '<div class="lb-state is-error"><i class="bi bi-wifi-off"></i><span>限时榜暂时无法读取，不影响开局。稍后切换榜单或刷新页面重试。</span></div>';
+      if (ruleEl) { ruleEl.textContent = '按净收入从高到低排名；净收入 = 计件收入 + 事件奖励 − 违规扣款。'; }
+      return;
+    }
+    var rows = lbData.rows || [];
+    var total = Number(lbData.total) || rows.length;
+    var myRank = Number(lbData.myRank) || 0;
+    if (summary) {
+      summary.innerHTML = '<span class="lb-sum-main"><b>' + lbTimeLimit + ' 分钟榜</b> · ' + esc(diffName) + ' · 共 <b>' + total + '</b> 人上榜</span>' +
+        '<span class="lb-sum-me' + (myRank > 0 ? ' is-ranked' : '') + '"><i class="bi ' + (myRank > 0 ? 'bi-award-fill' : 'bi-person-circle') + '"></i> ' + (myRank > 0 ? ('我的名次：<b>#' + myRank + '</b> / 共 ' + total + ' 人') : '我的名次：未上榜') + '</span>';
+    }
+    if (ruleEl) { ruleEl.innerHTML = '<i class="bi bi-info-circle"></i> ' + esc(safeText(lbData.rule || '按净收入从高到低排名；净收入 = 计件收入 + 事件奖励 − 违规扣款。完成 0 单不入榜。')); }
+    if (!rows.length) {
+      body.innerHTML = '<div class="lb-state is-empty"><span class="lb-empty-ico"><i class="bi bi-trophy"></i></span><div><b>还没有限时挑战记录</b><small>选 5 或 10 分钟开一班，完成后即可上榜。</small></div></div>';
+      return;
+    }
+    var rowsHtml = rows.map(function (r) {
+      var rank = Number(r.rank) || 0;
+      var rtl = normalizeTimeLimit(r.timeLimitMinutes || lbTimeLimit);
+      var rd = difficultyByCode(r.difficulty);
+      var mm = materialMetaFor(r.materialMode || 'digital');
+      var cls = 'lb-row' + (rank >= 1 && rank <= 3 ? ' is-top is-top' + rank : '') + (r.isMe ? ' is-me' : '');
+      var dur = PS.fmtClock(Number(r.durationSeconds) || 0);
+      return '<div class="' + cls + '" data-session-id="' + esc(r.sessionId || '') + '">' +
+        '<span class="lb-rank">' + (rank >= 1 && rank <= 3 ? '<i class="bi ' + (rank === 1 ? 'bi-trophy-fill' : (rank === 2 ? 'bi-award-fill' : 'bi-award')) + '"></i>' : '') + '<b>' + rank + '</b></span>' +
+        '<span class="lb-player"><b>' + esc(r.player || '包装员') + '</b>' + (r.isMe ? '<em class="lb-me-tag">我</em>' : '') + '</span>' +
+        '<span class="lb-tags">' +
+          '<span class="lb-tag lb-tag-diff" data-diff="' + esc(rd.code) + '">' + esc(r.difficultyName || rd.name) + '</span>' +
+          '<span class="lb-tag lb-tag-mode" data-mode="' + esc(mm.code) + '"><i class="bi ' + esc(mm.icon) + '"></i> ' + esc(mm.name) + '</span>' +
+          '<span class="lb-tag lb-tag-time"><i class="bi bi-hourglass-split"></i> ' + rtl + ' 分钟</span>' +
+          (r.timedOut ? '<span class="lb-tag lb-tag-timeout"><i class="bi bi-exclamation-triangle-fill"></i> 超时</span>' : '') +
+        '</span>' +
+        '<span class="lb-net"><b>' + money(Number(r.net) || 0) + '</b><small>净收入</small></span>' +
+        '<span class="lb-orders"><b>' + (Number(r.completedOrders) || 0) + '/' + (Number(r.totalOrders) || 0) + '</b><small>完成单数</small></span>' +
+        '<span class="lb-extra"><b>' + esc((r.grade || '—') + ' · ' + pctText(r.accuracyPct != null ? r.accuracyPct : 0)) + '</b><small>评级 · 准确率</small></span>' +
+        '<span class="lb-dur"><b>' + esc(dur) + '</b><small>耗时</small></span>' +
+        '</div>';
+    }).join('');
+    body.innerHTML = '<div class="lb-table" role="table" aria-label="限时榜">' +
+      '<div class="lb-thead"><span>名次</span><span>玩家</span><span>难度 / 物料 / 限时</span><span>净收入</span><span>完成</span><span>评级 · 准确率</span><span>耗时</span></div>' +
+      rowsHtml + '</div>';
+  }
+
+  async function refreshLeaderboard() {
+    var mySeq = ++lbReqSeq;
+    var tl = lbTimeLimit === 10 ? 10 : 5;
+    var diff = ['all', 'basic', 'advanced', 'master'].indexOf(lbDifficulty) >= 0 ? lbDifficulty : 'all';
+    var key = tl + '|' + diff;
+    /* 切换榜单/难度时先丢弃上一组筛选的数据，让 loading 态真实可见；同一筛选的刷新（返回首页/结算返回）保留旧数据避免闪烁。 */
+    if (lbLoadedKey && lbLoadedKey !== key) { lbData = null; }
+    lbLoading = true; lbError = false;
+    renderLeaderboard();
+    try {
+      var data = await PS.apiGet('/leaderboard?timeLimit=' + tl + '&difficulty=' + encodeURIComponent(diff) + '&limit=10');
+      if (mySeq !== lbReqSeq) { return; }
+      lbData = data || { rows: [] };
+      if (!lbData.rows) { lbData.rows = []; }
+      lbError = false;
+      lbLoadedKey = key;
+    } catch (e) {
+      if (mySeq !== lbReqSeq) { return; }
+      lbData = null; lbError = true; lbLoadedKey = '';
+      if (e && e.status === 401) { location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(location.pathname + location.search); return; }
+    }
+    lbLoading = false;
+    renderLeaderboard();
+  }
+
 function renderLanding() {
   var o = overview || {};
   var s = o.settings || FALLBACK_SETTINGS;
   selectedDifficulty = normalizeDiffCode(selectedDifficulty);
   selectedMaterialMode = normalizeMaterialMode(selectedMaterialMode);
+  selectedTimeLimit = normalizeTimeLimit(selectedTimeLimit);
   if (!selectionTouched && o.activeSessionId && (o.activeSessionStatus === 'Playing' || o.activeSessionStatus === 'Lobby')) {
     if (o.activeSessionDifficulty) { selectedDifficulty = normalizeDiffCode(o.activeSessionDifficulty); }
     if (o.activeSessionMaterialMode) { selectedMaterialMode = normalizeMaterialMode(o.activeSessionMaterialMode); }
+    var actTl = activeSessionTimedMinutesOf(o);
+    if (actTl != null) { selectedTimeLimit = actTl; }
   }
     var sel = selectedDiff();
     var mat = selectedMaterial();
@@ -789,14 +1016,22 @@ function renderLanding() {
     var lo = Math.min.apply(null, rates);
     var hi = Math.max.apply(null, rates);
     var count = orderCountForDiff(sel, s);
+    var timed = normalizeTimeLimit(selectedTimeLimit);
+    var target = timedOrderTargetForDiff(sel);
     document.body.dataset.difficulty = sel.code;
 
     setText('passUsername', o.username || INIT.username || '包装员');
-    setText('heroOrderCount', String(count));
+    setText('heroOrderCount', String(timed > 0 ? target : count));
+    setText('heroOrderUnit', timed > 0 ? ('张订单 · 限时 ' + timed + ' 分钟挑战') : '张订单 · 全部完成后结算');
     setText('heroPieceRange', money(lo) + ' – ' + money(hi));
     setText('heroPieceSub', '按 ' + sel.name + ' ' + codes.length + ' 档箱型计价');
-    setText('heroDiffNote', '当前难度：' + sel.name + ' · ' + diffModeText(sel) + ' · ' + mat.name);
-    setText('btnStartLabel', '开始游戏 · ' + sel.name);
+    setText('heroDiffNote', '当前难度：' + sel.name + ' · ' + diffModeText(sel) + ' · ' + mat.name + ' · ' + (timed > 0 ? ('限时 ' + timed + ' 分钟') : '不限时'));
+    setText('btnStartLabel', '开始游戏 · ' + sel.name + (timed > 0 ? ' · 限时 ' + timed + ' 分钟' : ''));
+    var heroTimed = byId('heroTimedBadge');
+    if (heroTimed) {
+      heroTimed.hidden = !(timed > 0);
+      heroTimed.innerHTML = timed > 0 ? ('<i class="bi bi-hourglass-split"></i> 限时 ' + timed + ' 分钟 · 目标 ' + target + ' 单') : '';
+    }
     var aiBadge = byId('heroAiBadge');
     if (aiBadge) {
       var aiTxt = 'AI 调度 · 实时事件';
@@ -824,15 +1059,16 @@ function renderLanding() {
       if (o.activeSessionId && (o.activeSessionStatus === 'Playing' || o.activeSessionStatus === 'Lobby')) {
         var rd = difficultyByCode(o.activeSessionDifficulty);
         var rmat = materialMetaFor(o.activeSessionMaterialMode || 'digital');
+        var rtl = activeSessionTimedMinutesOf(o) || 0;
         var isLobbyResume = o.activeSessionStatus === 'Lobby';
         var st = isLobbyResume ? '等待扫码端接入' : '进行中';
         var resumeTitle = isLobbyResume ? '继续连接扫码端，准备开工' : '继续未完成的包装任务';
-        var resumeDesc = isLobbyResume ? '对局已创建，扫码端接入后自动进入任务。' : '班次状态与工位进度已保留，回来接着干。';
+        var resumeDesc = isLobbyResume ? (rtl > 0 ? '对局已创建，扫码端接入后才开始 ' + rtl + ' 分钟倒计时。' : '对局已创建，扫码端接入后自动进入任务。') : (rtl > 0 ? '限时 ' + rtl + ' 分钟挑战进行中，倒计时以服务端为准，回来接着干。' : '班次状态与工位进度已保留，回来接着干。');
         var resumeBtn = isLobbyResume ? '继续连接' : '继续上一班';
         slot.innerHTML = '<div class="resume-card" data-diff="' + esc(rd.code) + '" data-mode="' + esc(rmat.code) + '">' +
           '<span class="rc-icon"><i class="bi bi-arrow-repeat"></i></span>' +
-          '<div class="rc-info"><span class="rc-eyebrow"><span class="pulse-dot"></span> 你有一班' + esc(st) + '的' + esc(rd.name) + '班次 · ' + esc(rd.nameEn) + ' · ' + esc(rmat.name) + '</span>' +
-          '<b>' + esc(resumeTitle) + ' ' + diffBadgeHtml(rd, 'diff-badge-sm') + ' ' + materialBadgeHtml(rmat.code, 'mode-badge-sm') + '</b><small>' + esc(resumeDesc) + ' 本班难度：' + esc(rd.name) + '（' + esc(diffModeText(rd)) + ' · 扣款 ' + fmtMult(rd.penaltyMultiplier) + '） · 物料：' + esc(rmat.name) + (rmat.code === 'physical' ? '（显示端不显示条码）' : '') + '。</small></div>' +
+          '<div class="rc-info"><span class="rc-eyebrow"><span class="pulse-dot"></span> 你有一班' + esc(st) + '的' + esc(rd.name) + '班次 · ' + esc(rd.nameEn) + ' · ' + esc(rmat.name) + (rtl > 0 ? ' · 限时 ' + rtl + ' 分钟' : '') + '</span>' +
+          '<b>' + esc(resumeTitle) + ' ' + diffBadgeHtml(rd, 'diff-badge-sm') + ' ' + materialBadgeHtml(rmat.code, 'mode-badge-sm') + (rtl > 0 ? ' ' + timedBadgeHtml(rtl, 'timed-badge-sm') : '') + '</b><small>' + esc(resumeDesc) + ' 本班难度：' + esc(rd.name) + '（' + esc(diffModeText(rd)) + ' · 扣款 ' + fmtMult(rd.penaltyMultiplier) + '） · 物料：' + esc(rmat.name) + (rmat.code === 'physical' ? '（显示端不显示条码）' : (rmat.code === 'goods' ? '（仅显示商品条码）' : '')) + (rtl > 0 ? ' · 限时 ' + rtl + ' 分钟' : '') + '。</small></div>' +
           '<button class="btn btn-primary" type="button" data-resume="' + esc(o.activeSessionId) + '"><i class="bi bi-play-fill"></i><span>' + resumeBtn + '</span></button>' +
           '</div>';
       } else {
@@ -843,6 +1079,7 @@ function renderLanding() {
     /* difficulty cards + summary */
     renderDifficultyCards(s);
     renderMaterialMode(s);
+    renderTimeLimit();
     renderDifficultySummary(s, sel, mat);
 
     /* piece rates（全部 10 档按难度分组，所选难度可用项高亮） */
@@ -862,6 +1099,7 @@ function renderLanding() {
     }
 
     renderHistory(o);
+    renderLeaderboard();
   }
 
   /* ==========================================================================
@@ -875,15 +1113,42 @@ function renderLanding() {
   function startClock() {
     stopClock();
     tickClock();
-    clockTimer = setInterval(tickClock, 500);
+    clockTimer = setInterval(tickClock, 250);
     if (!aiTickTimer) { aiTickTimer = setInterval(tickIncidents, 250); }
   }
 
   function tickClock() {
     if (!state || state.status !== 'Playing' || !clockBase) { return; }
-    var elapsed = clockBase.elapsed + Math.floor((performance.now() - clockBase.recv) / 1000);
-    setText('statTimer', PS.fmtClock(Math.max(0, elapsed)));
+    if (clockBase.timed && isFinite(clockBase.deadlinePerf)) {
+      var remainMs = Math.max(0, clockBase.deadlinePerf - performance.now());
+      setText('statTimer', PS.fmtClock(Math.ceil(remainMs / 1000)));
+      var urgent = remainMs <= 30000;
+      var timerEl = byId('statTimer');
+      if (timerEl) { timerEl.classList.toggle('is-urgent', urgent); }
+      var timerBox = timerEl && timerEl.parentNode;
+      if (timerBox && timerBox.classList) { timerBox.classList.toggle('is-urgent', urgent); }
+      var tbadge = byId('shiftTimedBadge');
+      if (tbadge) { tbadge.classList.toggle('is-urgent', urgent); }
+      if (remainMs <= 0) { triggerTimedRefresh(); }
+    } else {
+      var elapsed = clockBase.elapsed + Math.floor((performance.now() - clockBase.recv) / 1000);
+      setText('statTimer', PS.fmtClock(Math.max(0, elapsed)));
+    }
     tickIncidents();
+  }
+
+  /* 倒计时归零：立即拉一次 state 让后端惰性结算；若仍在 Playing（服务端 sweep 尚未落库）约 1.3s 后再试。 */
+  function triggerTimedRefresh() {
+    var now = performance.now();
+    if (timeoutKickAt && (now - timeoutKickAt) < 1200) { return; }
+    timeoutKickAt = now;
+    pullStateOnce();
+    setTimeout(function () {
+      if (activeView === 'playing' && state && state.status === 'Playing' && isTimedState(state)) {
+        var rem = clockBase && isFinite(clockBase.deadlinePerf) ? clockBase.deadlinePerf - performance.now() : -1;
+        if (rem <= 0) { pullStateOnce(); }
+      }
+    }, 1300);
   }
 
   function hideFeedback() {
@@ -920,6 +1185,7 @@ function renderLanding() {
     finishing = false;
     qrShownFor = '';
     qrLoading = false;
+    timeoutKickAt = 0;
     stopClock();
     hideFeedback();
     closeDemo();
@@ -938,6 +1204,8 @@ function renderLanding() {
     setText('statDeducted', '−¥0.00');
     setText('statNet', '¥0.00');
     setText('statTimer', '00:00');
+    var timerEl = byId('statTimer'); if (timerEl) { timerEl.classList.remove('is-urgent'); }
+    var timerLabel = byId('statTimerLabel'); if (timerLabel) { timerLabel.textContent = '已用时'; }
     var evStat = byId('statEventBonus');
     if (evStat && evStat.parentNode) { evStat.parentNode.classList.remove('has-event'); }
   }
@@ -964,11 +1232,12 @@ function renderLanding() {
     return normalizeDiffCode(code);
   }
 
-  async function createNewSession(difficulty, materialMode) {
+  async function createNewSession(difficulty, materialMode, timeLimit) {
     if (busyCreate) { return; }
     if (activeView === 'landing') { PS.sound.play('click'); }
     var diffCode = normalizeDiffCode(difficulty || (activeView === 'landing' ? selectedDifficulty : currentPlayDifficulty()));
     var matCode = normalizeMaterialMode(materialMode || (activeView === 'landing' ? selectedMaterialMode : currentPlayMaterialMode()));
+    var tlCode = normalizeTimeLimit(timeLimit != null ? timeLimit : (activeView === 'landing' ? selectedTimeLimit : currentPlayTimeLimit()));
     if (activeView === 'landing') {
       var picked = difficultyByCode(diffCode);
       if (picked.unlocked === false) {
@@ -981,10 +1250,11 @@ function renderLanding() {
     try {
       await resetHub();
       hideFeedback();
-      var res = await PS.apiPost('/sessions?difficulty=' + encodeURIComponent(diffCode) + '&materialMode=' + encodeURIComponent(matCode), {});
+      var res = await PS.apiPost('/sessions?difficulty=' + encodeURIComponent(diffCode) + '&materialMode=' + encodeURIComponent(matCode) + '&timeLimitMinutes=' + encodeURIComponent(String(tlCode)), { difficulty: diffCode, materialMode: matCode, timeLimitMinutes: tlCode });
       if (!res || !res.state || !res.sessionId) { throw new Error('bad-response'); }
       selectedDifficulty = normalizeDiffCode(res.state.difficulty || diffCode);
       selectedMaterialMode = normalizeMaterialMode(res.state.materialMode || matCode);
+      selectedTimeLimit = normalizeTimeLimit(res.state.timeLimitMinutes != null ? res.state.timeLimitMinutes : tlCode);
       resetRuntimeForSession();
       sessionId = res.sessionId;
       connection = {
@@ -1036,6 +1306,7 @@ function renderLanding() {
       connection = { scanPath: s.scanPath || '', scanUrl: location.origin + (s.scanPath || ''), qrPng: '', roomCode: s.roomCode || '' };
       selectedDifficulty = normalizeDiffCode(s.difficulty || (s.difficultyInfo && s.difficultyInfo.code) || selectedDifficulty);
       selectedMaterialMode = normalizeMaterialMode(s.materialMode || selectedMaterialMode);
+      if (s.timeLimitMinutes != null) { selectedTimeLimit = normalizeTimeLimit(s.timeLimitMinutes); }
       lastRevision = 0;
       lastEventSeq = 0;
       setUrlSession(id);
@@ -1066,6 +1337,8 @@ function renderLanding() {
   async function goHome() {
     var keepDiff = currentPlayDifficulty();
     var keepMat = currentPlayMaterialMode();
+    var keepTl = currentPlayTimeLimit();
+    finishLbReq++;
     sessionId = '';
     state = null;
     connection = null;
@@ -1080,6 +1353,7 @@ function renderLanding() {
     qrLoading = false;
   selectedDifficulty = keepDiff;
   selectedMaterialMode = keepMat;
+  selectedTimeLimit = keepTl;
   selectionTouched = false;
   stopClock();
     hideFeedback();
@@ -1089,6 +1363,14 @@ function renderLanding() {
     await resetHub();
     await refreshOverview(false);
     renderLanding();
+    refreshLeaderboard();
+    if (scrollLbOnHome) {
+      scrollLbOnHome = false;
+      setTimeout(function () {
+        var el = byId('leaderboardSection');
+        if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) { /* noop */ } } }
+      }, 200);
+    }
   }
 
   async function abandonCurrent() {
@@ -1158,10 +1440,18 @@ function renderLanding() {
     state = next;
     selectedDifficulty = normalizeDiffCode(next.difficulty || (next.difficultyInfo && next.difficultyInfo.code) || selectedDifficulty);
     selectedMaterialMode = normalizeMaterialMode(next.materialMode || selectedMaterialMode);
+    if (next.timeLimitMinutes != null) { selectedTimeLimit = normalizeTimeLimit(next.timeLimitMinutes); }
     clockBase = {
       elapsed: next.status === 'Playing' ? (Number(next.elapsedSeconds) || 0) : 0,
-      recv: performance.now()
+      recv: performance.now(),
+      timed: false,
+      deadlinePerf: NaN
     };
+    if (next.status === 'Playing' && normalizeTimeLimit(next.timeLimitMinutes) > 0) {
+      clockBase.timed = true;
+      clockBase.deadlinePerf = clockBase.recv + timedRemainMs(next);
+    }
+    timeoutKickAt = 0;
     finishing = next.status === 'Finished';
 
     var target = viewForStatus(next.status);
@@ -1294,13 +1584,22 @@ function renderLanding() {
     var d = diffOfState(next);
     var mat = materialMetaFor(next.materialMode || 'digital');
     var phys = mat.code === 'physical';
+    var good = mat.code === 'goods';
+    var tl = timeLimitOfState(next);
+    var timed = tl > 0;
     var specs = specsList();
     var labels = allLabels();
     var itemCount = Number(d.itemCount) || 12;
     var count = orderCountForDiff(d, s);
     if (Number(next.totalOrders) > 0) { count = Number(next.totalOrders); }
-    setText('lobbyOrderCount', String(count));
     setText('lobbyOrderCount2', String(count));
+    var orderHint = byId('lobbyOrderHint');
+    if (orderHint) {
+      orderHint.innerHTML = '<i class="bi bi-info-circle"></i> ' + (timed
+        ? ('扫码端连接成功后才开始 <b>' + tl + ' 分钟</b> 倒计时，显示端会自动接取 <b id="lobbyOrderCount">' + count + '</b> 单目标订单；时间到自动收工结算。')
+        : ('扫码端连接成功后将自动开始，显示端会自动接取 <b id="lobbyOrderCount">' + count + '</b> 张订单。请保持两端网络畅通。'));
+    }
+    setText('lobbyOrderSub', timed ? ('单目标 · 限时 ' + tl + ' 分钟') : '张包装订单');
     setText('lobbyRoomCode', next.roomCode || '——');
     var input = byId('scanUrlInput');
     if (input && connection) { input.value = connection.scanUrl || ''; }
@@ -1315,6 +1614,8 @@ function renderLanding() {
     if (flow) {
       if (phys) {
         flow.textContent = '实体物料模式：显示端全程不显示任何条码；请先打印订单条码页，再用扫码端扫描纸质订单条码接入并派单，规格与标签请扫描实体卡。';
+      } else if (good) {
+        flow.textContent = '仅商品条码模式：显示端只显示每单的商品条码；订单、规格、标签等其他码均不在显示端展示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。';
       } else {
         flow.textContent = d.showRecommendation === false
           ? '接入后自动派单；本班次不提供推荐箱型，需按物品尺寸与重量自主判箱，并扫描对应包装规格条码。'
@@ -1325,15 +1626,23 @@ function renderLanding() {
     if (banner) {
       banner.setAttribute('data-diff', d.code);
       banner.setAttribute('data-mode', mat.code);
-      banner.innerHTML = '<div class="ldb-main">' + diffBadgeHtml(d) + materialBadgeHtml(mat.code) + '<span class="ldb-tagline">' + esc(d.tagline || '') + '</span>' +
-        '<span class="ldb-ai"><i class="bi bi-cpu"></i> AI 调度 · ' + esc(aiModeLabel(next)) + ' ×' + aiIntensityOf(next).toFixed(2) + '</span></div>' +
-        '<div class="ldb-chips">' + diffRuleChips(d, s) + '</div>' +
-        (phys
-          ? '<div class="ldb-note is-physical"><i class="bi bi-printer"></i><span>实体物料模式：<b>显示端全程不显示条码</b>。请打印订单条码页，让扫码端扫描纸质订单条码；规格与标签请使用实体卡。</span><a class="ldb-sheet-btn" href="' + esc(orderSheetHref(next.sessionId)) + '" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 打印订单条码页</a></div>'
-          : (d.showRecommendation === false
+      var bannerNote = '';
+      if (phys) {
+        bannerNote = '<div class="ldb-note is-physical"><i class="bi bi-printer"></i><span>实体物料模式：<b>显示端全程不显示条码</b>。请打印订单条码页，让扫码端扫描纸质订单条码；规格与标签请使用实体卡。</span><a class="ldb-sheet-btn" href="' + esc(orderSheetHref(next.sessionId)) + '" target="_blank" rel="noopener"><i class="bi bi-printer"></i> 打印订单条码页</a></div>';
+      } else if (good) {
+        bannerNote = '<div class="ldb-note is-goods"><i class="bi bi-upc-scan"></i><span>仅商品条码模式：<b>显示端只显示每单的商品条码</b>，订单 / 规格 / 标签等其他码均不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值（数字在扫码端九宫格确认）。</span></div>' +
+          '<div class="ldb-note is-ai"><i class="bi bi-cpu"></i><span>AI 调度已就绪：本局计划 <b>' + (Number(next.plannedIncidentCount) || 0) + ' 波</b>突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。</span></div>';
+      } else {
+        bannerNote = (d.showRecommendation === false
             ? '<div class="ldb-note"><i class="bi bi-compass"></i><span>本班次<b>不提供推荐箱型</b>：请根据物品尺寸与重量自主判箱，并扫描对应的包装规格条码。</span></div>'
             : '<div class="ldb-note"><i class="bi bi-stars"></i><span>系统会按物品尺寸与重量<b>推荐箱型</b>，按推荐扫描包装规格条码即可。</span></div>') +
-            '<div class="ldb-note is-ai"><i class="bi bi-cpu"></i><span>AI 调度已就绪：本局计划 <b>' + (Number(next.plannedIncidentCount) || 0) + ' 波</b>突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。</span></div>');
+          '<div class="ldb-note is-ai"><i class="bi bi-cpu"></i><span>AI 调度已就绪：本局计划 <b>' + (Number(next.plannedIncidentCount) || 0) + ' 波</b>突发任务（加急件 / 临时新规 / VIP 巡检），达成可得事件奖励。</span></div>';
+      }
+      banner.innerHTML = '<div class="ldb-main">' + diffBadgeHtml(d) + materialBadgeHtml(mat.code) + (timed ? timedBadgeHtml(tl) : '') + '<span class="ldb-tagline">' + esc(d.tagline || '') + '</span>' +
+        '<span class="ldb-ai"><i class="bi bi-cpu"></i> AI 调度 · ' + esc(aiModeLabel(next)) + ' ×' + aiIntensityOf(next).toFixed(2) + '</span></div>' +
+        '<div class="ldb-chips">' + diffRuleChips(d, s, { timed: tl }) + '</div>' +
+        (timed ? '<div class="ldb-note is-timed"><i class="bi bi-hourglass-split"></i><span>限时挑战：<b>限时 ' + tl + ' 分钟 · 目标 ' + timedOrderTargetForDiff(d) + ' 单</b>。扫码端连接成功后才开始计时；时间到自动收工并结算，未完成订单不计件。按净收入计入「限时 ' + tl + ' 分钟榜」。</span></div>' : '') +
+        bannerNote;
     }
     var lobbySheet = byId('btnLobbyOrderSheet');
     if (lobbySheet) {
@@ -1358,11 +1667,15 @@ function renderLanding() {
     return !!def && extraLabelIds(order).indexOf(def.id) >= 0;
   }
 
-  function orderCardSig(o, phys) {
-    return [o.status || '', o.stage || '', (o.acceptedLabels || []).join(','), (o.labels || []).join(','), extraLabelIds(o).join(','), o.penaltyCount || 0, o.penaltyAmount || 0, o.pieceAmount || 0, o.spec || '', phys ? 'p' : 'd'].join('|');
+  function orderCardSig(o, mode) {
+    /* R4：签名只用商品条码图片地址 / 人类可读 SKU，不把 PSSKU 原始码值写进 DOM data 属性。 */
+    return [o.status || '', o.stage || '', (o.acceptedLabels || []).join(','), (o.labels || []).join(','), extraLabelIds(o).join(','), o.penaltyCount || 0, o.penaltyAmount || 0, o.pieceAmount || 0, o.spec || '', mode || 'digital', o.goodsBarcodeUrl || '', o.sku || ''].join('|');
   }
 
-  function orderCardHtml(o, isNewDone, index, phys) {
+  function orderCardHtml(o, isNewDone, index, mode) {
+    mode = normalizeMaterialMode(mode);
+    var phys = mode === 'physical';
+    var goods = mode === 'goods';
     var status = o.status || 'Queued';
     var stage = o.stage || 'awaiting_order';
     var stClass = '', stIcon = '', stText = '';
@@ -1387,10 +1700,31 @@ function renderLanding() {
       : '';
     var cls = 'order-card is-' + status.toLowerCase() + (isNewDone ? ' is-new-done' : '');
     var style = '--i:' + (index || 0);
-    var specTag = o.spec
-      ? '<span class="tag tag-amber">' + esc(o.spec) + ' · ' + esc(o.specName || '') + '</span>'
-      : '<span class="tag tag-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
-    return '<article class="' + cls + '" data-order-id="' + esc(o.id) + '" data-stage="' + esc(stage) + '" data-sig="' + esc(orderCardSig(o)) + '" data-i="' + (index || 0) + '" style="' + style + '">' +
+    var specTag;
+    if (goods) {
+      /* 仅商品条码模式：队列卡只保留商品条码，不出现箱型代码 / 其他条码。 */
+      specTag = o.spec
+        ? '<span class="tag tag-amber"><i class="bi bi-box-seam"></i> 已判箱</span>'
+        : '<span class="tag tag-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
+    } else {
+      specTag = o.spec
+        ? '<span class="tag tag-amber">' + esc(o.spec) + ' · ' + esc(o.specName || '') + '</span>'
+        : '<span class="tag tag-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
+    }
+    var barcodeBox;
+    if (phys) {
+      barcodeBox = '<div class="order-barcode order-physical"><span class="op-ico"><i class="bi bi-printer"></i></span><span class="op-txt"><b>实体物料 · 见打印订单条码页</b><small>显示端不显示任何条码</small></span></div>';
+    } else if (goods) {
+      var gurl = o.goodsBarcodeUrl || '';
+      barcodeBox = gurl
+        ? '<div class="order-barcode order-goods"><span class="og-label"><i class="bi bi-upc-scan"></i> 商品条码</span><img src="' + esc(gurl) + '" alt="' + esc((o.name || '商品') + ' 商品条码') + '" loading="lazy" draggable="false"></div>'
+        : '<div class="order-barcode order-goods order-goods-empty"><span class="op-txt"><b>商品条码待生成</b><small>本单暂未下发商品条码</small></span></div>';
+    } else {
+      barcodeBox = o.barcodeUrl
+        ? '<div class="order-barcode"><img src="' + esc(o.barcodeUrl) + '" alt="' + esc((o.orderNo || '订单') + ' 订单条码') + '" loading="lazy" draggable="false"></div>'
+        : '';
+    }
+    return '<article class="' + cls + '" data-order-id="' + esc(o.id) + '" data-stage="' + esc(stage) + '" data-mode="' + esc(mode) + '" data-sig="' + esc(orderCardSig(o, mode)) + '" data-i="' + (index || 0) + '" style="' + style + '">' +
       '<div class="order-top">' +
         '<span class="order-seq">#' + pad2(o.seq) + '</span>' +
         '<span class="order-status ' + stClass + '">' + stIcon + stText + '</span>' +
@@ -1405,9 +1739,7 @@ function renderLanding() {
         '<span class="oc-labels">' + dots + numDot + '</span>' +
       '</div>' +
       penalty +
-      (phys
-        ? '<div class="order-barcode order-physical"><span class="op-ico"><i class="bi bi-printer"></i></span><span class="op-txt"><b>实体物料 · 见打印订单条码页</b><small>显示端不显示任何条码</small></span></div>'
-        : '<div class="order-barcode"><img src="' + esc(o.barcodeUrl || '') + '" alt="' + esc((o.orderNo || '订单') + ' 订单条码') + '" loading="lazy" draggable="false"></div>') +
+      barcodeBox +
       '</article>';
   }
 
@@ -1415,7 +1747,7 @@ function renderLanding() {
     var list = byId('ordersList');
     if (!list) { return; }
     var orders = (next.orders || []).slice().sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
-    var phys = isPhysical(next);
+    var mode = normalizeMaterialMode(next.materialMode);
     var wanted = {};
     orders.forEach(function (o) { wanted[o.id] = true; });
 
@@ -1424,15 +1756,15 @@ function renderLanding() {
     });
 
     orders.forEach(function (o, i) {
-      var sig = orderCardSig(o, phys);
+      var sig = orderCardSig(o, mode);
       var node = null;
       Array.prototype.slice.call(list.children).forEach(function (ch) {
         if (ch.classList && ch.classList.contains('order-card') && ch.dataset.orderId === o.id) { node = ch; }
       });
       if (!node) {
-        list.appendChild(PS.el(orderCardHtml(o, !!justCompleted[o.id], i, phys)));
+        list.appendChild(PS.el(orderCardHtml(o, !!justCompleted[o.id], i, mode)));
       } else if (node.dataset.sig !== sig || String(node.dataset.i) !== String(i)) {
-        var fresh = PS.el(orderCardHtml(o, !!justCompleted[o.id], i, phys));
+        var fresh = PS.el(orderCardHtml(o, !!justCompleted[o.id], i, mode));
         node.parentNode.replaceChild(fresh, node);
         node = fresh;
       }
@@ -1444,6 +1776,9 @@ function renderLanding() {
     var total = Number(next.totalOrders) || 0;
     var active = activeOrderOf(next);
     var d = diffOfState(next);
+    var mat = materialMetaFor(next.materialMode || 'digital');
+    var tl = timeLimitOfState(next);
+    var timed = tl > 0;
     var badge = byId('shiftDiffBadge');
     if (badge) {
       badge.setAttribute('data-diff', d.code);
@@ -1456,12 +1791,24 @@ function renderLanding() {
       aiBadge.setAttribute('title', 'AI 调度：' + aiModeLabel(next) + ' ×' + inten.toFixed(2) + ' · 本局计划 ' + (Number(next.plannedIncidentCount) || 0) + ' 波');
       setText('shiftAiMode', aiModeLabel(next) + ' ×' + inten.toFixed(2));
     }
-    var mat = materialMetaFor(next.materialMode || 'digital');
     var modeBadge = byId('shiftModeBadge');
     if (modeBadge) {
       modeBadge.setAttribute('data-mode', mat.code);
       modeBadge.classList.toggle('is-physical', mat.code === 'physical');
+      modeBadge.classList.toggle('is-goods', mat.code === 'goods');
       modeBadge.innerHTML = '<i class="bi ' + esc(mat.icon) + '"></i><span id="shiftModeText">' + esc(mat.name) + '</span>';
+    }
+    var timedBadge = byId('shiftTimedBadge');
+    if (timedBadge) {
+      timedBadge.hidden = !timed;
+      timedBadge.classList.toggle('is-timeout', !!next.timedOut);
+      timedBadge.innerHTML = timed ? ('<i class="bi bi-hourglass-split"></i><span id="shiftTimedText">限时 ' + tl + ' 分钟</span>') : '';
+    }
+    var ordersSub = byId('ordersSubText');
+    if (ordersSub) {
+      ordersSub.textContent = mat.code === 'goods'
+        ? '每单只显示商品条码 · 其他条码不显示'
+        : (mat.code === 'physical' ? '实体物料 · 显示端不显示条码' : '每条订单下方对应唯一条形码');
     }
 
     var seg = byId('segProgress');
@@ -1479,8 +1826,22 @@ function renderLanding() {
     }
 
     setText('ordersCount', completed + ' / ' + total + ' 完成');
-    setText('ordersHint', active ? stageHint(active.stage, d, mat.code === 'physical') : 'SHIFT COMPLETE');
-    setText('statTimer', PS.fmtClock(next.elapsedSeconds || 0));
+    setText('ordersHint', active ? stageHint(active.stage, d, mat.code) : 'SHIFT COMPLETE');
+    var timerLabel = byId('statTimerLabel');
+    if (timerLabel) { timerLabel.textContent = timed ? '限时剩余' : '已用时'; }
+    var timerEl = byId('statTimer');
+    var timerBox = timerEl && timerEl.parentNode;
+    if (timed) {
+      var remainMs = clockBase && isFinite(clockBase.deadlinePerf) ? Math.max(0, clockBase.deadlinePerf - performance.now()) : Math.max(0, Number(next.remainingSeconds || 0) * 1000);
+      setText('statTimer', PS.fmtClock(Math.ceil(remainMs / 1000)));
+      var urgent = remainMs <= 30000;
+      if (timerEl) { timerEl.classList.toggle('is-urgent', urgent); }
+      if (timerBox && timerBox.classList) { timerBox.classList.toggle('is-urgent', urgent); }
+    } else {
+      setText('statTimer', PS.fmtClock(next.elapsedSeconds || 0));
+      if (timerEl) { timerEl.classList.remove('is-urgent'); }
+      if (timerBox && timerBox.classList) { timerBox.classList.remove('is-urgent'); }
+    }
     setText('statEarned', '+' + money(next.earned || 0));
     setText('statEventBonus', '+' + money(next.eventBonus || 0));
     var evStat = byId('statEventBonus');
@@ -1663,14 +2024,15 @@ function renderLanding() {
     var inten = aiIntensityOf(s);
     var aiCls = inten >= 1.55 ? 'is-extreme' : (inten >= 1.25 ? 'is-high' : 'is-calm');
     var phys = isPhysical(s);
+    var good = isGoods(s);
 
     var body = '';
     if (active.length) {
       body = active.map(function (inc) { return incidentCardHtml(inc); }).join('');
     } else {
-      /* 实体物料与数字物料都会触发 AI 突发事件（后端按订单进度统一调度），空态文案保持一致，不再暗示物理模式没有事件。 */
+      /* 三种物料都会触发 AI 突发事件（后端按订单进度统一调度），空态文案保持一致，不再暗示物理/商品条码模式没有事件。 */
       var standby = planned > 0
-        ? ('本局计划 <b>' + planned + ' 波</b>突发任务' + (nextSeq ? ' · 预计第 <b>' + nextSeq + '</b> 单触发下一波' : ' · 全部突发任务已触发') + '。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。' + (phys ? '实体物料同样会触发 AI 事件，奖励照常计入。' : ''))
+        ? ('本局计划 <b>' + planned + ' 波</b>突发任务' + (nextSeq ? ' · 预计第 <b>' + nextSeq + '</b> 单触发下一波' : ' · 全部突发任务已触发') + '。加急件 / 临时新规 / VIP 巡检随时可能到来，留意工位提示。' + (phys ? '实体物料同样会触发 AI 事件，奖励照常计入。' : (good ? '仅商品条码模式同样会触发 AI 事件，奖励照常计入。' : '')))
         : '当前没有进行中的突发任务，保持节奏、留意工位提示。';
       body = '<div class="incident-standby"><span class="isb-ico"><i class="bi bi-broadcast"></i></span><div><b>AI 调度待命中</b><small>' + standby + '</small></div></div>';
     }
@@ -1685,11 +2047,11 @@ function renderLanding() {
       hist = '';
     }
 
-    return '<section class="ai-panel ' + aiCls + (active.length ? ' has-active' : '') + '" id="aiPanel" data-mode="' + esc(aiMode) + '" data-physical="' + (phys ? '1' : '0') + '" aria-label="AI 调度实时事件">' +
+    return '<section class="ai-panel ' + aiCls + (active.length ? ' has-active' : '') + '" id="aiPanel" data-mode="' + esc(aiMode) + '" data-physical="' + (phys ? '1' : '0') + '" data-goods="' + (good ? '1' : '0') + '" data-material="' + esc(normalizeMaterialMode(s.materialMode)) + '" aria-label="AI 调度实时事件 · 语音播报">' +
       '<div class="ai-panel-head">' +
         '<div class="ai-title-wrap">' +
           '<span class="ai-orb"><i class="bi bi-cpu"></i><i class="ai-orb-ping"></i></span>' +
-          '<div><div class="ai-eyebrow">AI DISPATCH <span class="sep">/</span> 实时事件</div><h3 class="ai-title">AI 调度 <small>实时事件</small></h3></div>' +
+          '<div><div class="ai-eyebrow">AI DISPATCH <span class="sep">/</span> 实时事件</div><h3 class="ai-title">AI 调度 <small>实时事件</small><span class="ai-voice-hint" title="AI 突发事件到来时自动语音朗读，跟随右上角「音效与语音」开关"><i class="bi bi-volume-up-fill"></i> 语音播报</span></h3></div>' +
         '</div>' +
         '<div class="ai-chips">' +
           '<span class="ai-mode-pill"><i class="bi bi-activity"></i><b>' + esc(aiMode) + '</b><em>×' + inten.toFixed(2) + '</em></span>' +
@@ -1758,11 +2120,12 @@ function renderLanding() {
   function ticketHtml(order) {
     var d = diffOfState(state);
     var showRec = d.showRecommendation !== false;
+    var goodsMode = isGoods(state);
     var defs = labelsOf(order);
     var fields = numericFieldsOf(order);
     var hasSpec = !!order.spec;
     var specChip = hasSpec
-      ? '<span class="tc"><i class="bi bi-box-seam"></i> ' + esc(order.spec) + ' · ' + esc(order.specName || '') + '</span>'
+      ? (goodsMode ? '<span class="tc"><i class="bi bi-box-seam"></i> 已判箱</span>' : '<span class="tc"><i class="bi bi-box-seam"></i> ' + esc(order.spec) + ' · ' + esc(order.specName || '') + '</span>')
       : '<span class="tc tc-pending"><i class="bi bi-question-circle"></i> 待判箱</span>';
     var extraCount = extraLabelIds(order).length;
     var labelChip = defs.length
@@ -1774,7 +2137,11 @@ function renderLanding() {
       : '<span class="tc"><i class="bi bi-check2"></i> 免数字确认</span>';
     var specLineOpt = '';
     if (hasSpec) {
-      specLineOpt = showRec ? (' · 推荐 ' + esc(order.spec || '') + ' ' + esc(order.specName || '')) : (' · 已判箱 ' + esc(order.spec || '') + ' ' + esc(order.specName || ''));
+      if (goodsMode) {
+        specLineOpt = showRec ? ' · 推荐箱型已确认' : ' · 已判箱';
+      } else {
+        specLineOpt = showRec ? (' · 推荐 ' + esc(order.spec || '') + ' ' + esc(order.specName || '')) : (' · 已判箱 ' + esc(order.spec || '') + ' ' + esc(order.specName || ''));
+      }
     } else if (!showRec) {
       specLineOpt = ' · 待自主判箱';
     }
@@ -1803,6 +2170,7 @@ function renderLanding() {
     var defs = labelsOf(order);
     var fields = numericFieldsOf(order);
     var phys = isPhysical(state);
+    var goods = isGoods(state);
     var labelBrief = defs.length ? defs.map(function (l) { return l.name + (isExtraLabel(order, l) ? '（临时）' : ''); }).join(' / ') : '无需标签';
     var numBrief = fields.length ? (order.numericKindLabel || '数字确认') : '无需输入';
     if (phys) {
@@ -1814,6 +2182,24 @@ function renderLanding() {
             '<div class="osp-actions"><a class="btn btn-primary osp-print" id="btnStageOrderSheet" href="' + esc(orderSheetHref()) + '" target="_blank" rel="noopener"><i class="bi bi-printer"></i><span>打印订单条码页</span></a><span class="osp-hint"><i class="bi bi-info-circle"></i> 新窗口打开 · 可直接打印</span></div>' +
           '</div>' +
           '<div class="osp-card"><span class="osp-card-ico"><i class="bi bi-file-earmark-text"></i></span><div class="osp-card-info"><b>订单条码页 · ORDER SHEET</b><small>本局 ' + esc(String(orderTotal)) + ' 张订单 · 按需打印</small></div><span class="osp-tag"><i class="bi bi-shield-lock"></i> 实体物料</span></div>' +
+          '<div class="order-brief">' +
+            '<div class="brief-card"><span class="bc-k"><i class="bi bi-box"></i> 物品</span><b>' + esc(order.name || '') + '<small> · ' + esc(order.dimText || '') + '</small></b></div>' +
+            '<div class="brief-card"><span class="bc-k"><i class="bi bi-tags"></i> 标签要求</span><b>' + esc(labelBrief) + '</b></div>' +
+            '<div class="brief-card"><span class="bc-k"><i class="bi bi-123"></i> 数字确认</span><b>' + esc(numBrief) + '</b></div>' +
+          '</div>' +
+        '</div>' +
+        '</div>';
+    }
+    if (goods) {
+      var gurl = order.goodsBarcodeUrl || '';
+      var goodsCard = gurl
+    ? '<div class="scan-barcode-card goods-barcode-card"><span class="bc-label">PRODUCT CODE · 商品条码</span><img src="' + esc(gurl) + '" alt="' + esc((order.name || '商品') + ' 商品条码') + '" loading="lazy" draggable="false"><span class="bc-no">SKU · ' + esc(order.sku || order.name || '商品条码') + '</span></div>'
+        : '<div class="scan-barcode-card goods-barcode-card is-empty"><span class="bc-label">PRODUCT CODE · 商品条码</span><span class="bc-no">本单商品条码暂未下发，请稍候或联系调度</span></div>';
+      return '<div class="stage stage-order stage-order-goods" data-mode="goods">' +
+        stageHead('STEP 01 · SCAN PRODUCT CODE', '先扫<em>商品条码</em>，接住这一单。', '仅商品条码模式下，显示端只显示每单的商品条码，订单 / 规格 / 标签等其他码都不显示。请用扫码端扫描下方商品条码接单；接单后系统自动核对推荐规格与所需标签，若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。', '<span class="rec-tag rec-tag-goods"><i class="bi bi-upc-scan"></i> 商品条码 · 扫码接单</span>') +
+        '<div class="scan-cta scan-cta-goods">' +
+          '<div class="scan-cta-copy"><h3>扫描<em>商品条码</em>，把这单接进工位。</h3><p>商品条码在下方白色卡面与左侧订单队列里。扫码端识别后，系统自动核对推荐规格与所需标签；有数字项时在扫码端九宫格确认，随后自动切换到下一单。</p></div>' +
+          goodsCard +
           '<div class="order-brief">' +
             '<div class="brief-card"><span class="bc-k"><i class="bi bi-box"></i> 物品</span><b>' + esc(order.name || '') + '<small> · ' + esc(order.dimText || '') + '</small></b></div>' +
             '<div class="brief-card"><span class="bc-k"><i class="bi bi-tags"></i> 标签要求</span><b>' + esc(labelBrief) + '</b></div>' +
@@ -1842,7 +2228,8 @@ function renderLanding() {
   function stageSpecHtml(order) {
     var d = diffOfState(state);
     if (d.showRecommendation === false) { return stageSpecAutoHtml(order, d); }
-    var phys = isPhysical(state);
+    var hide = hideBarcodes(state);
+    var goodsMode = isGoods(state);
     var rec = specMetaFor(order.spec);
     var code = String(order.spec || rec.code || 'M');
     var tone = rec.tone || 'amber';
@@ -1857,15 +2244,15 @@ function renderLanding() {
     }).join('');
 
     var barcode = '';
-    if (phys) {
-      barcode = '<div class="spec-physical-note"><span class="spn-ico"><i class="bi bi-printer"></i></span><div><b>实体物料 · 规格条码不显示</b><small>请扫描实体箱体或规格卡上的包装规格条码；显示端仅保留推荐与箱型信息。</small></div></div>';
+    if (hide) {
+      barcode = '<div class="spec-physical-note' + (goodsMode ? ' is-goods' : '') + '"><span class="spn-ico"><i class="bi ' + (goodsMode ? 'bi-upc-scan' : 'bi-printer') + '"></i></span><div><b>' + (goodsMode ? '仅商品条码模式 · 规格条码不显示' : '实体物料 · 规格条码不显示') + '</b><small>请扫描实体箱体或规格卡上的包装规格条码；显示端仅保留推荐与箱型信息。</small></div></div>';
     } else if (order.requiredSpecBarcodeUrl) {
       barcode = '<div class="spec-barcode-card"><div class="sbc-copy"><span>SPEC BARCODE · 规格条码</span><b>扫描此条码确认箱型</b></div>' +
         '<img src="' + esc(order.requiredSpecBarcodeUrl) + '" alt="' + esc(code + ' ' + (rec.name || '') + ' 包装规格条码') + '" loading="lazy" draggable="false"></div>';
     }
 
     return '<div class="stage stage-spec">' +
-      stageHead('STEP 02 · CHOOSE CARTON', '看物品，<em>选对箱子。</em>', '系统已根据物品的尺寸与重量给出推荐。请扫描对应包装规格条码，或对照下方 ' + all.length + ' 种箱型判断。', '<span class="rec-tag"><i class="bi bi-stars"></i> 系统推荐 ' + esc(code) + ' ' + esc(rec.name || '') + '</span>') +
+      stageHead('STEP 02 · CHOOSE CARTON', '看物品，<em>选对箱子。</em>', hide ? ('系统已根据物品的尺寸与重量给出推荐。请用扫码端扫描实体箱体或规格卡上的包装规格条码（显示端不显示规格条码），或对照下方 ' + all.length + ' 种箱型判断。') : ('系统已根据物品的尺寸与重量给出推荐。请扫描对应包装规格条码，或对照下方 ' + all.length + ' 种箱型判断。'), '<span class="rec-tag"><i class="bi bi-stars"></i> 系统推荐 ' + esc(code) + ' ' + esc(rec.name || '') + '</span>') +
       '<div class="spec-focus tone-' + esc(code.toLowerCase()) + '">' +
         '<div class="carton-wrap"><div class="carton"><span class="face front"></span><span class="face side"></span><span class="face top"></span><span class="spec-letter">' + esc(code) + '</span></div></div>' +
         '<div class="spec-info">' +
@@ -1884,7 +2271,8 @@ function renderLanding() {
 
   /* 进阶班 / 大师班：不提供推荐箱型与规格条码，自主判箱并扫描对应规格条码。 */
   function stageSpecAutoHtml(order, d) {
-    var phys = isPhysical(state);
+    var hide = hideBarcodes(state);
+    var goodsMode = isGoods(state);
     var all = specsList();
     var codes = specCodesForDiff(d);
     var byCode = {};
@@ -1910,7 +2298,7 @@ function renderLanding() {
       '</div>' +
       '<div class="judge-grid-h"><span><i class="bi bi-boxes"></i> 全部可选箱型</span><b>' + codes.length + ' 档 · 由小到大</b></div>' +
       '<div class="judge-grid">' + options + '</div>' +
-      '<div class="judge-wait"><span class="jw-pulse"></span><i class="bi bi-upc-scan"></i><div><b>等待扫描包装规格条码</b><small>' + (phys ? '请用扫码端扫描实体箱体或规格卡上的包装规格条码；扫错规格将按倍率扣款。' : '用扫码端扫描你判断的箱型规格条码即可；扫错规格将按倍率扣款。') + '</small></div></div>' +
+      '<div class="judge-wait"><span class="jw-pulse"></span><i class="bi bi-upc-scan"></i><div><b>等待扫描包装规格条码</b><small>' + (hide ? ((goodsMode ? '仅商品条码模式：' : '') + '请用扫码端扫描实体箱体或规格卡上的包装规格条码；扫错规格将按倍率扣款。') : '用扫码端扫描你判断的箱型规格条码即可；扫错规格将按倍率扣款。') + '</small></div></div>' +
       '<div class="spec-footnote"><i class="bi bi-exclamation-circle"></i> 扫错规格将扣款 <b>' + money(penalty) + '</b>' + (mult !== 1 ? '（基础 ' + money(penaltyFor('penaltyWrongSpec')) + ' × ' + fmtMult(mult).replace('×', '') + '）' : '') + '；请核对物品尺寸与承重后再扫描。</div>' +
       '</div>';
   }
@@ -1918,7 +2306,8 @@ function renderLanding() {
   function stageLabelsHtml(order) {
     var d = diffOfState(state);
     var mult = Number(d.penaltyMultiplier) || 1;
-    var phys = isPhysical(state);
+    var hide = hideBarcodes(state);
+    var goodsMode = isGoods(state);
     var defs = labelsOf(order);
     var accepted = order.acceptedLabels || [];
     var doneCount = defs.filter(function (l) { return accepted.indexOf(l.id) !== -1; }).length;
@@ -1927,10 +2316,15 @@ function renderLanding() {
     var grid = defs.map(function (l) {
       var isDone = accepted.indexOf(l.id) !== -1;
       var isExtra = isExtraLabel(order, l);
-      var bcBox = phys
-        ? '<div class="lc-barcode-box is-physical"><span class="lcb-ico"><i class="bi bi-printer"></i></span><span class="lcb-txt"><b>实体标签 · 不显示条码</b><small>请扫描实体标签卡上的「' + esc(l.name || '') + '」条码</small></span></div>'
-        : '<div class="lc-barcode-box"><img src="' + esc(barcodeImgUrl(l.barcodeUrl)) + '" alt="' + esc((l.name || '') + ' 标签条码') + '" loading="lazy" draggable="false"></div>';
-      return '<div class="label-card tone-' + esc(toneSafe(l.tone || 'amber')) + (isDone ? ' is-done' : '') + (isExtra ? ' is-extra' : '') + (phys ? ' is-physical' : '') + '" data-label-id="' + esc(l.id) + '" data-extra="' + (isExtra ? '1' : '0') + '">' +
+      var bcBox;
+      if (hide) {
+        bcBox = '<div class="lc-barcode-box is-physical"><span class="lcb-ico"><i class="bi ' + (goodsMode ? 'bi-upc-scan' : 'bi-printer') + '"></i></span><span class="lcb-txt"><b>' + (goodsMode ? '仅商品条码模式 · 实体标签不显示条码' : '实体标签 · 不显示条码') + '</b><small>请扫描实体标签卡上的「' + esc(l.name || '') + '」条码</small></span></div>';
+      } else if (l.barcodeUrl) {
+        bcBox = '<div class="lc-barcode-box"><img src="' + esc(barcodeImgUrl(l.barcodeUrl)) + '" alt="' + esc((l.name || '') + ' 标签条码') + '" loading="lazy" draggable="false"></div>';
+      } else {
+        bcBox = '<div class="lc-barcode-box is-physical"><span class="lcb-ico"><i class="bi bi-tag"></i></span><span class="lcb-txt"><b>标签条码暂未下发</b><small>请稍候或改用实体标签卡</small></span></div>';
+      }
+      return '<div class="label-card tone-' + esc(toneSafe(l.tone || 'amber')) + (isDone ? ' is-done' : '') + (isExtra ? ' is-extra' : '') + (hide ? ' is-physical' : '') + '" data-label-id="' + esc(l.id) + '" data-extra="' + (isExtra ? '1' : '0') + '">' +
         '<div class="lc-head">' +
           '<span class="lc-icon"><i class="bi ' + esc(iconClass(l.icon, 'bi-tag')) + '"></i></span>' +
           '<div class="lc-name"><b>' + esc(l.name || '') + (isExtra ? ' <em class="lc-extra-tag"><i class="bi bi-megaphone"></i> 临时新规</em>' : '') + '</b><small>' + esc(l.nameEn || '') + '</small></div>' +
@@ -1942,7 +2336,7 @@ function renderLanding() {
     }).join('');
 
     return '<div class="stage stage-labels' + (doneCount > 0 ? ' has-done' : '') + '">' +
-      stageHead('STEP 03 · APPLY LABELS', '按单<em>核对标签</em>，贴对每一张。', phys ? '扫描实体标签卡上的标签条码（显示端不显示条码）。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。' : '扫描所需标签条码。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。', '<span class="labels-progress">已贴 <b>' + doneCount + '</b> / ' + defs.length + '</span>') +
+      stageHead('STEP 03 · APPLY LABELS', '按单<em>核对标签</em>，贴对每一张。', hide ? '扫描实体标签卡上的标签条码（显示端不显示条码）。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。' : '扫描所需标签条码。每张标签只能确认一次；多贴、错贴或漏贴都会影响本单。', '<span class="labels-progress">已贴 <b>' + doneCount + '</b> / ' + defs.length + '</span>') +
       '<div class="label-grid">' + grid + '</div>' +
       '<div class="label-footer"><span><i class="bi bi-info-circle"></i> 还需 ' + remain + ' 张标签；请按订单要求逐一扫描确认。</span><span>错贴标签扣款 <b>−' + money(penaltyWithMult('penaltyWrongLabel', d)) + '</b>' + (mult !== 1 ? '（×' + fmtMult(mult).replace('×', '') + '）' : '') + '</span></div>' +
       '</div>';
@@ -1996,7 +2390,7 @@ function renderLanding() {
     var incs = incidentsOf(state);
     var incSig = incs.map(function (i) { return [i.id, i.status || '', i.awarded || 0, i.resolvedAtUtc || ''].join(':'); }).join(',');
     return [order.id, d.code, d.showRecommendation === false ? 'auto' : 'rec', order.stage || 'awaiting_order', (order.acceptedLabels || []).join(','), extraLabelIds(order).join(','), order.spec || '', fields.map(function (f) { return String(f.key) + '=' + String(f.value); }).join(','),
-      normalizeMaterialMode(state && state.materialMode), incSig, String((state && state.eventBonus) || 0), String((state && state.eventCount) || 0), String((state && state.plannedIncidentCount) || 0), String(state && state.nextEventOrderSeq != null ? state.nextEventOrderSeq : ''), aiModeLabel(state), aiIntensityOf(state).toFixed(2)].join('|');
+    normalizeMaterialMode(state && state.materialMode), order.goodsBarcodeUrl || '', order.sku || '', incSig, String((state && state.eventBonus) || 0), String((state && state.eventCount) || 0), String((state && state.plannedIncidentCount) || 0), String(state && state.nextEventOrderSeq != null ? state.nextEventOrderSeq : ''), aiModeLabel(state), aiIntensityOf(state).toFixed(2)].join('|');
   }
 
   function renderWorkspace(active) {
@@ -2043,6 +2437,8 @@ function renderLanding() {
     var autoMode = d.showRecommendation === false;
     var mult = Number(d.penaltyMultiplier) || 1;
     var phys = isPhysical(state);
+    var goods = isGoods(state);
+    var hide = phys || goods;
     var mat = materialMetaFor(state && state.materialMode);
     var stepLabels = stepLabelsFor(d);
     var stage = active ? (active.stage || 'awaiting_order') : 'awaiting_order';
@@ -2051,9 +2447,9 @@ function renderLanding() {
     var hasLabels = defs.length > 0;
     var hasNumeric = numericFieldsOf(active).length > 0;
     var descs = [
-      phys ? '打开打印好的订单条码页，用扫码端扫描纸质订单条码' : '扫描订单条码或输入订单号接入工位',
-      autoMode ? ('看尺寸与承重，自主判箱并扫描' + (phys ? '实体规格条码' : '对应规格条码')) : ('看尺寸与承重，扫描推荐包装规格' + (phys ? '（实体规格卡）' : '')),
-      hasLabels ? (phys ? '按订单要求逐张扫描实体标签卡条码' : '按订单要求逐张扫描标签条码') : '本单无需标签，自动跳过',
+      phys ? '打开打印好的订单条码页，用扫码端扫描纸质订单条码' : (goods ? '扫商品条码接单（一次完成接单，系统自动核对规格与标签）' : '扫描订单条码或输入订单号接入工位'),
+      goods ? '扫商品条码后系统自动核对推荐规格' : (autoMode ? ('看尺寸与承重，自主判箱并扫描' + (hide ? '实体规格条码' : '对应规格条码')) : ('看尺寸与承重，扫描推荐包装规格' + (hide ? '（实体规格卡）' : ''))),
+      goods ? (hasLabels ? '扫商品条码后系统自动确认所需标签' : '本单无需标签，自动跳过') : (hasLabels ? (hide ? '按订单要求逐张扫描实体标签卡条码' : '按订单要求逐张扫描标签条码') : '本单无需标签，自动跳过'),
       hasNumeric ? '在扫码端九宫格弹窗输入并确认' : '本单无需数字确认，自动跳过'
     ];
     var html = '<div class="panel-head"><div><span class="panel-eyebrow">QUICK GUIDE · 本单指引</span><h3>照着步骤扫，不慌。</h3></div></div><div class="guide-body"><div class="guide-steps">';
@@ -2073,10 +2469,10 @@ function renderLanding() {
           ? '<span class="gm-mode gm-auto"><i class="bi bi-compass"></i> 本班模式：<b>自主判箱，扫码确认</b></span>'
           : '<span class="gm-mode gm-rec"><i class="bi bi-stars"></i> 本班模式：<b>系统推荐，扫码确认</b></span>') +
         '<span class="gm-ai"><i class="bi bi-cpu"></i> AI 调度：<b>' + esc(aiModeLabel(state)) + ' ×' + aiIntensityOf(state).toFixed(2) + '</b> · 计划 ' + (Number(state && state.plannedIncidentCount) || 0) + ' 波</span>' +
-        '<span class="gm-mat' + (phys ? ' is-physical' : '') + '"><i class="bi ' + esc(mat.icon) + '"></i> 物料：<b>' + esc(mat.name) + (phys ? '（无条码）' : '') + '</b></span>' +
+        '<span class="gm-mat' + (phys ? ' is-physical' : '') + (goods ? ' is-goods' : '') + '"><i class="bi ' + esc(mat.icon) + '"></i> 物料：<b>' + esc(mat.name) + (phys ? '（无条码）' : (goods ? '（仅商品条码）' : '')) + '</b></span>' +
         '<span class="gm-num"><i class="bi bi-phone"></i> 数字确认：<b>扫码端九宫格确认</b></span>' +
       '</div>' +
-      '<div class="guide-tip"><b>' + (phys ? '实体物料提示' : '节奏提示') + '</b>　' + (phys ? '先打印本局订单条码页再开工；显示端全程不显示任何条码，订单扫纸质条码、规格与标签扫实体卡。' : '先看清物品与订单，再下扫码枪；不确定时慢一秒，比扫错扣款更划算。AI 突发事件到来时，先读清规则再做。') + '</div>' +
+      '<div class="guide-tip"><b>' + (phys ? '实体物料提示' : (goods ? '仅商品条码提示' : '节奏提示')) + '</b>　' + (phys ? '先打印本局订单条码页再开工；显示端全程不显示任何条码，订单扫纸质条码、规格与标签扫实体卡。' : (goods ? '显示端只显示每单的商品条码；订单、规格、标签等其他码都不显示。扫商品码接单后，系统自动核对推荐规格与所需标签；若有数字项，显示端仅展示只读要求值，数字在扫码端九宫格确认。AI 突发事件会语音播报，留意音效开关。' : '先看清物品与订单，再下扫码枪；不确定时慢一秒，比扫错扣款更划算。AI 突发事件到来时，先读清规则再做。')) + '</div>' +
       '<div class="guide-penalty">' +
         '<div class="guide-penalty-head"><span>本班扣款 · ' + esc(d.name) + '</span><b>' + fmtMult(d.penaltyMultiplier) + '</b></div>' +
         '<span>错码 <b>' + money(penaltyWithMult('penaltyWrongCode', d)) + '</b></span>' +
@@ -2146,6 +2542,12 @@ function renderLanding() {
     var batchHasDone = newEvents.some(function (e) { return e.type === 'order_completed' || e.type === 'settled'; });
 
     newEvents.forEach(function (ev) {
+      /* R4：新到达的 AI 事件（突发 / 奖励 / 失败或超时未达成）逐条交给 PS.voice 朗读；是否静音、去重由 common.js 统一处理。 */
+      if (ev && (ev.type === 'event_alert' || ev.type === 'event_bonus' || ev.type === 'event_fail')) {
+        try {
+          if (PS.voice && typeof PS.voice.speakEvent === 'function') { PS.voice.speakEvent(sessionId || (state && state.id) || '', ev); }
+        } catch (eVoice) { /* noop */ }
+      }
       switch (ev.type) {
         case 'connected':
           PS.sound.play('connect');
@@ -2270,6 +2672,15 @@ function renderLanding() {
     if (!orders.length) { return head + '<div class="ledger-empty">本班暂无包装记录。</div>'; }
     var bonusMap = eventBonusByOrder(next);
     var rows = orders.map(function (o) {
+      if (o && o.status === 'Expired') {
+        /* R4 超时未完成：不计件、无事件收入，明确显示「超时未完成」与「—」，不参与净收入加总（净收入以服务端为准）。 */
+        return '<div class="fot-row is-expired" data-order-status="Expired">' +
+          '<div class="fot-thumb"><img src="' + esc(o.image || '') + '" alt="' + esc(o.name || '') + '" loading="lazy"></div>' +
+          '<div class="fot-main"><b>' + esc(o.name || '') + '</b><small>' + esc(o.orderNo || '') + ' · ' + esc(o.sku || '') + '</small></div>' +
+          '<div class="fot-spec"><span class="tag tag-expired"><i class="bi bi-hourglass-bottom"></i> 超时未完成</span></div>' +
+          '<div class="fot-net"><b class="fot-expired-mark">—</b><small>不计件 · 不参与净收入</small></div>' +
+          '</div>';
+      }
       var piece = Number(o.pieceAmount) || 0;
       var pen = Number(o.penaltyAmount) || 0;
       var net = piece - pen;
@@ -2305,9 +2716,10 @@ function renderLanding() {
           '</div>');
       } else if (ev.type === 'event_fail') {
         var fmsg = safeText(ev.message || '本次事件奖励未达成。');
+        var ftitle = safeText(ev.title || 'AI 事件未达成 · 奖励作废');
         rows.push('<div class="ledger-row is-eventfail">' +
           '<span class="ledger-icon"><i class="bi bi-shield-exclamation"></i></span>' +
-          '<div class="ledger-info"><b>AI 事件未达成 · 奖励作废</b><small>' + esc((o ? o.orderNo + ' · ' : '') + fmsg) + '</small></div>' +
+          '<div class="ledger-info"><b>' + esc(ftitle) + '</b><small>' + esc((o ? o.orderNo + ' · ' : '') + fmsg) + '</small></div>' +
           '<span class="ledger-amt">—</span>' +
           '</div>');
       } else {
@@ -2333,10 +2745,25 @@ function renderLanding() {
     var meta = GRADE_META[grade] || GRADE_META.B;
     var d = diffOfState(next);
     var mat = materialMetaFor(next && next.materialMode);
+    var tl = timeLimitOfState(next);
+    var timed = tl > 0;
+    var timedOut = !!next.timedOut;
+    /* R4：限时超时收工时，评级仍按违规/准确率口径（数据/API/榜单不改），但文案不再称「通关」，
+       避免「完成 1/24 单」却配「零失误通关」的误导。仅 timedOut 时替换展示文案。 */
+    if (timedOut) {
+      var timeoutDesc = {
+        S: '已完成的订单零失误；限时结束，下一班再快一点。',
+        A: '已完成的订单节奏稳定、校验精准；限时结束，下一班再快一点。',
+        B: '已完成的订单流程已经跑通；限时结束，下一班再快一点。',
+        C: '别急，留意扫描对象与数字确认；限时结束，下一班再稳一点。'
+      };
+      meta = { label: grade === 'S' ? '零失误 · 限时收工' : meta.label, desc: timeoutDesc[grade] || timeoutDesc.C, stars: meta.stars };
+    }
     document.body.dataset.difficulty = d.code;
     document.body.dataset.materialMode = normalizeMaterialMode(next && next.materialMode);
     var card = document.querySelector('.finish-grade-card');
     if (card) { card.dataset.grade = grade; }
+    document.body.dataset.timedOut = timedOut ? '1' : '0';
     setText('finishGrade', grade);
     setText('finishGradeLabel', meta.label);
     setText('finishGradeDesc', meta.desc);
@@ -2354,7 +2781,30 @@ function renderLanding() {
     var finishedAt = next.finishedAtUtc || '';
     var shortId = String(next.id || '').slice(-6).toUpperCase();
 
-    setText('finishSub', '全部 ' + completed + ' 单已完成包装与校验（' + d.name + ' · 扣款 ' + fmtMult(d.penaltyMultiplier) + ' · ' + mat.name + '），账目已结算。');
+    /* R4：限时 / 超时 的标题、副标题、徽章与结算单标题。 */
+    var headline = byId('finishHeadline');
+    if (headline) {
+      if (timedOut) { headline.innerHTML = '时间到，<em>本班次收工。</em>'; }
+      else if (timed) { headline.innerHTML = '限时挑战，<em>收工。</em>'; }
+      else { headline.innerHTML = '本班次，<em>收工。</em>'; }
+    }
+    var fEyebrow = byId('finishEyebrow');
+    if (fEyebrow) { fEyebrow.textContent = timedOut ? ('TIME UP · 限时收工' + (tl > 0 ? ' · ' + tl + ' 分钟' : '')) : (timed ? ('TIME ATTACK COMPLETE · 限时挑战完成 · ' + tl + ' 分钟') : 'SHIFT COMPLETE · 班次总结算'); }
+    var fTimed = byId('finishTimedBadge');
+    if (fTimed) {
+      fTimed.hidden = !timed;
+      fTimed.classList.toggle('is-timeout', timedOut);
+      fTimed.innerHTML = timed ? ('<i class="bi ' + (timedOut ? 'bi-hourglass-bottom' : 'bi-hourglass-split') + '"></i> <span id="finishTimedText">限时 ' + tl + ' 分钟' + (timedOut ? ' · 超时收工' : '') + '</span>') : '';
+    }
+    var payslipTitle = byId('finishPayslipTitle');
+    if (payslipTitle) { payslipTitle.textContent = timedOut ? '班次结算单 · 限时超时' : (timed ? '班次结算单 · 限时 ' + tl + ' 分钟' : '班次结算单'); }
+    if (timedOut) {
+      setText('finishSub', '限时挑战结束 · 完成 ' + completed + ' / ' + total + ' 单，未完成订单不计件');
+    } else if (timed) {
+      setText('finishSub', '限时 ' + tl + ' 分钟内全部 ' + completed + ' 单已完成包装与校验（' + d.name + ' · 扣款 ' + fmtMult(d.penaltyMultiplier) + ' · ' + mat.name + '），账目已结算。');
+    } else {
+      setText('finishSub', '全部 ' + completed + ' 单已完成包装与校验（' + d.name + ' · 扣款 ' + fmtMult(d.penaltyMultiplier) + ' · ' + mat.name + '），账目已结算。');
+    }
     var diffBadge = byId('finishDiffBadge');
     if (diffBadge) {
       diffBadge.setAttribute('data-diff', d.code);
@@ -2363,11 +2813,11 @@ function renderLanding() {
     var slipDiff = byId('finishPayslipDiff');
     if (slipDiff) {
       slipDiff.setAttribute('data-diff', d.code);
-      slipDiff.textContent = d.name + ' · ' + d.nameEn;
+      slipDiff.textContent = d.name + ' · ' + d.nameEn + ' · ' + mat.name + (timed ? ' · 限时 ' + tl + ' 分钟' : '');
     }
     var diffMeta = byId('finishDiffMeta');
     if (diffMeta) {
-      diffMeta.textContent = '本班难度：' + d.name + ' · ' + diffModeText(d) + ' · 扣款 ' + fmtMult(d.penaltyMultiplier) + ' · 确认码 ' + d.confirmDigits + ' 位 · ' + mat.name + ' · AI 调度 ' + aiModeLabel(next) + ' ×' + aiIntensityOf(next).toFixed(2);
+      diffMeta.textContent = '本班难度：' + d.name + ' · ' + diffModeText(d) + ' · 扣款 ' + fmtMult(d.penaltyMultiplier) + ' · 确认码 ' + d.confirmDigits + ' 位 · ' + mat.name + (timed ? ' · 限时 ' + tl + ' 分钟' + (timedOut ? '（超时收工）' : '') : '') + ' · AI 调度 ' + aiModeLabel(next) + ' ×' + aiIntensityOf(next).toFixed(2);
     }
     var evBonusAmt = Number(next.eventBonus) || 0;
     var evCount = Number(next.eventCount) || 0;
@@ -2399,6 +2849,58 @@ function renderLanding() {
       finSheet.hidden = !finPhys;
       finSheet.setAttribute('href', orderSheetHref(next.sessionId || next.id || ''));
     }
+    renderFinishLeaderboard(next);
+  }
+
+  /* 限时结算单里的「限时榜」结果：按本局 timeLimit + 难度读取 top 10，用 rows.find(sessionId === state.id) 找本班名次。 */
+  async function renderFinishLeaderboard(next) {
+    var panel = byId('finishLbPanel');
+    var body = byId('finishLbBody');
+    var pill = byId('finishLbPill');
+    if (!panel || !body) { return; }
+    var tl = timeLimitOfState(next);
+    if (!(tl > 0)) { panel.hidden = true; body.innerHTML = ''; return; }
+    panel.hidden = false;
+    var d = diffOfState(next);
+    var sid = next.id || next.sessionId || sessionId || '';
+    var mySeq = ++finishLbReq;
+    if (pill) { pill.textContent = '读取中…'; }
+    body.innerHTML = '<div class="flb-loading"><span class="spinner"></span><span>正在读取 ' + tl + ' 分钟榜 · ' + esc(d.name) + '…</span></div>';
+    var data = null;
+    var failed = false;
+    try {
+      data = await PS.apiGet('/leaderboard?timeLimit=' + tl + '&difficulty=' + encodeURIComponent(d.code) + '&limit=10');
+    } catch (e) { failed = true; }
+    if (mySeq !== finishLbReq) { return; }
+    if (failed || !data || !data.rows) {
+      if (pill) { pill.textContent = '暂不可用'; }
+      body.innerHTML = '<div class="flb-empty"><i class="bi bi-wifi-off"></i><span>限时榜暂时无法读取，不影响本班结算；返回大厅后可查看完整榜单。</span></div>';
+      return;
+    }
+    var rows = data.rows || [];
+    var me = rows.filter(function (r) { return r && r.sessionId === sid; })[0] || null;
+    var myRank = me ? (Number(me.rank) || 0) : 0;
+    var total = Number(data.total) || rows.length;
+    if (pill) { pill.textContent = myRank > 0 ? ('第 ' + myRank + ' 名') : '未上榜'; }
+    var top3 = rows.slice(0, 3).map(function (r) {
+      var rank = Number(r.rank) || 0;
+      var mm = materialMetaFor(r.materialMode || 'digital');
+      var mine = r.isMe || r.sessionId === sid;
+      return '<div class="flb-row' + (rank >= 1 && rank <= 3 ? ' is-top' + rank : '') + (mine ? ' is-me' : '') + '">' +
+        '<span class="flb-rank">' + rank + '</span>' +
+        '<span class="flb-player">' + esc(r.player || '包装员') + (mine ? '<em>我</em>' : '') + '</span>' +
+        '<span class="flb-tags"><span class="lb-tag lb-tag-diff" data-diff="' + esc(difficultyByCode(r.difficulty).code) + '">' + esc(r.difficultyName || difficultyByCode(r.difficulty).name) + '</span><span class="lb-tag lb-tag-mode" data-mode="' + esc(mm.code) + '"><i class="bi ' + esc(mm.icon) + '"></i> ' + esc(mm.name) + '</span></span>' +
+        '<span class="flb-net">' + money(Number(r.net) || 0) + '</span>' +
+        '<span class="flb-orders">' + (Number(r.completedOrders) || 0) + '/' + (Number(r.totalOrders) || 0) + '</span>' +
+        '</div>';
+    }).join('');
+    var rankBlock = myRank > 0
+      ? '<div class="flb-result is-ranked"><span class="flb-k">本班限时榜名次</span><b class="flb-rank-big">' + tl + ' 分钟榜 · ' + esc(d.name) + ' 第 ' + myRank + ' 名</b><span class="flb-sub">共 ' + total + ' 人上榜 · 净收入 ' + money(Number(me.net) || 0) + ' · 完成 ' + (Number(me.completedOrders) || 0) + '/' + (Number(me.totalOrders) || 0) + ' 单' + (me.timedOut ? ' · 超时收工' : '') + '</span></div>'
+      : '<div class="flb-result is-unranked"><span class="flb-k">本班限时榜名次</span><b class="flb-rank-big">未上榜</b><span class="flb-sub">' + ((Number(next.completedOrders) || 0) <= 0 ? '本班未完成任何订单（完成 0 单不入榜）。下一班再来冲榜！' : '暂未进入 ' + tl + ' 分钟榜 · ' + esc(d.name) + ' 前 10，下一班再来冲榜！') + '</span></div>';
+    var lbBtn = '<button class="link-btn" type="button" data-go-lb><i class="bi bi-bar-chart-line"></i> 查看完整榜单 <i class="bi bi-arrow-right"></i></button>';
+    body.innerHTML = rankBlock +
+      (top3 ? ('<div class="flb-top"><div class="flb-top-head"><span><i class="bi bi-trophy"></i> ' + tl + ' 分钟榜 · ' + esc(d.name) + ' Top 3</span>' + lbBtn + '</div><div class="flb-table">' + top3 + '</div></div>') : '') +
+      '<div class="flb-foot"><span><i class="bi bi-info-circle"></i> 榜单按净收入从高到低排名，完成 0 单不入榜；完整榜单见大厅「限时榜」。</span>' + lbBtn + '</div>';
   }
 
   /* ==========================================================================
@@ -2524,7 +3026,7 @@ function renderLanding() {
     if (demoPreparing) { return; }
     if (activeView === 'landing') {
       demoPreparing = true;
-      try { await createNewSession(selectedDifficulty, selectedMaterialMode); } finally { demoPreparing = false; }
+      try { await createNewSession(selectedDifficulty, selectedMaterialMode, selectedTimeLimit); } finally { demoPreparing = false; }
       if (activeView === 'landing') { return; }
     }
     if (activeView === 'finished') {
@@ -2584,8 +3086,8 @@ function renderLanding() {
   }
 
   function bindEvents() {
-    on('btnStart', 'click', function () { createNewSession(selectedDifficulty, selectedMaterialMode); });
-    on('btnPlayAgain', 'click', function () { createNewSession(currentPlayDifficulty(), currentPlayMaterialMode()); });
+    on('btnStart', 'click', function () { createNewSession(selectedDifficulty, selectedMaterialMode, selectedTimeLimit); });
+    on('btnPlayAgain', 'click', function () { createNewSession(currentPlayDifficulty(), currentPlayMaterialMode(), currentPlayTimeLimit()); });
     on('btnLobbyBack', 'click', function () { PS.sound.play('click'); goHome(); });
     on('btnFinishHome', 'click', function () { PS.sound.play('click'); goHome(); });
     on('btnLobbyAbandon', 'click', abandonCurrent);
@@ -2664,6 +3166,59 @@ function renderLanding() {
       });
     }
 
+    /* 限时选择：不限时 / 5 分钟 / 10 分钟。 */
+    var tlOpts = byId('timeLimitOptions');
+    if (tlOpts) {
+      tlOpts.addEventListener('click', function (e) {
+        var opt = e.target && e.target.closest ? e.target.closest('[data-time-limit]') : null;
+        if (!opt) { return; }
+        var code = normalizeTimeLimit(opt.getAttribute('data-time-limit'));
+        if (selectedTimeLimit === code) { return; }
+        PS.sound.play('click');
+        selectionTouched = true;
+        selectedTimeLimit = code;
+        renderLanding();
+      });
+    }
+
+    /* 限时排行榜：5 / 10 分钟 tab 与难度筛选，切换时请求并局部重绘。 */
+    var lbTabs = byId('leaderboardTabs');
+    if (lbTabs) {
+      lbTabs.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-lb-time]') : null;
+        if (!btn) { return; }
+        var tl = Number(btn.getAttribute('data-lb-time')) === 10 ? 10 : 5;
+        if (lbTimeLimit === tl) { return; }
+        lbTimeLimit = tl;
+        PS.sound.play('click');
+        refreshLeaderboard();
+      });
+    }
+    var lbFilters = byId('leaderboardFilters');
+    if (lbFilters) {
+      lbFilters.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-lb-diff]') : null;
+        if (!btn) { return; }
+        var diff = btn.getAttribute('data-lb-diff') || 'all';
+        if (['all', 'basic', 'advanced', 'master'].indexOf(diff) < 0 || lbDifficulty === diff) { return; }
+        lbDifficulty = diff;
+        PS.sound.play('click');
+        refreshLeaderboard();
+      });
+    }
+
+    /* 结算单内「查看完整榜单」：回大厅并滚动到限时榜（goHome 后刷新榜单）。 */
+    var finLb = byId('finishLbPanel');
+    if (finLb) {
+      finLb.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-go-lb]') : null;
+        if (!btn) { return; }
+        PS.sound.play('click');
+        scrollLbOnHome = true;
+        goHome();
+      });
+    }
+
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && sessionId && (activeView === 'lobby' || activeView === 'playing')) {
         pullStateOnce();
@@ -2674,8 +3229,24 @@ function renderLanding() {
   async function boot() {
     try {
       sessionId = INIT.sessionId || new URLSearchParams(location.search).get('session') || '';
+      /* OrderSheet 仅实体物料需要：goods / digital 访问打印页会被服务端重定向回 ?orderSheet=unsupported。
+         这里清理 URL 参数并给出友好提示，避免玩家看到裸参数或误以为出错。 */
+      try {
+        var bootQs = new URLSearchParams(location.search);
+        if (bootQs.get('orderSheet') === 'unsupported') {
+          bootQs.delete('orderSheet');
+          var bootUrl = new URL(location.href);
+          bootUrl.searchParams.delete('orderSheet');
+          history.replaceState(null, '', bootUrl.pathname + bootUrl.search + bootUrl.hash);
+          setTimeout(function () {
+            PS.toast({ type: 'info', title: '该物料模式无需订单条码页', message: '仅商品条码模式只显示商品条码，不提供订单条码打印页；只有实体物料模式才需要打印订单条码页。', icon: 'bi-info-circle' });
+          }, 450);
+        }
+      } catch (eBootUrl) { /* noop */ }
       bindEvents();
       syncSoundButton();
+      /* 限时榜与 overview 并行加载；榜单失败只降级为空态，绝不阻塞 landing。 */
+      refreshLeaderboard();
       await refreshOverview(false);
       renderLanding();
       if (!pollTimer) { pollTimer = setInterval(pollNow, 2500); }

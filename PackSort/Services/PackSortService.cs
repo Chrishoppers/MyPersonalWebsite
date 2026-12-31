@@ -55,6 +55,34 @@ public sealed class PackSortService
     public static string GroupName(string sessionId) => "packsort:" + sessionId;
 
     // ============================================================
+    //  R4 契约常量 / helper：物料模式 goods、限时模式
+    // ============================================================
+    public const int TimedLimitMinutes5 = 5;
+    public const int TimedLimitMinutes10 = 10;
+    private static readonly string[] GoodsForbiddenPrefixes = { "PSORD:", "PSSPEC:", "PSLABEL:", "PSNUM:" };
+    private const string GoodsSkuPrefix = "PSSKU:";
+
+    /// <summary>R4 限时模式目标单数：basic 24 / advanced 30 / master 36（不计时单数仍为 ordersPerRound + OrderOffset，4–12）。</summary>
+    public static int TimedOrderTarget(string? difficultyCode) => PackSortCatalog.NormalizeDifficulty(difficultyCode) switch
+    {
+        "advanced" => 30,
+        "master" => 36,
+        _ => 24
+    };
+
+    /// <summary>限时时长仅允许 0（不限时）/ 5 / 10 分钟。</summary>
+    public static bool IsValidTimeLimit(int minutes) => minutes is 0 or TimedLimitMinutes5 or TimedLimitMinutes10;
+
+    /// <summary>goods 模式文案净化：任何输出给前端的文本都不出现 PSORD:/PSSPEC:/PSLABEL:/PSNUM: 原始码前缀。</summary>
+    private static string SanitizeGoodsText(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return text ?? "";
+        foreach (var prefix in GoodsForbiddenPrefixes)
+            text = text.Replace(prefix, "", StringComparison.Ordinal);
+        return text;
+    }
+
+    // ============================================================
     //  内部模型
     // ============================================================
     private sealed class Session
@@ -70,6 +98,10 @@ public sealed class PackSortService
         public DateTime CreatedAtUtc;
         public DateTime? ConnectedAtUtc;
         public DateTime? FinishedAtUtc;
+        // —— R4 限时模式 ——
+        public int TimeLimitMinutes;
+        public bool TimedOut;
+        public DateTime? DeadlineUtc;
         public PackSortSettings Settings = new();
         public List<PackSortOrder> Orders = new();
         public List<PackSortEvent> Events = new();
@@ -197,7 +229,10 @@ public sealed class PackSortService
                 ("Difficulty", "TEXT NOT NULL DEFAULT 'basic'"),
                 ("MaterialMode", "TEXT NOT NULL DEFAULT 'digital'"),
                 ("EventBonus", "TEXT NOT NULL DEFAULT '0'"),
-                ("EventCount", "INTEGER NOT NULL DEFAULT 0")
+                ("EventCount", "INTEGER NOT NULL DEFAULT 0"),
+                ("TimeLimitMinutes", "INTEGER NOT NULL DEFAULT 0"),
+                ("TimedOut", "INTEGER NOT NULL DEFAULT 0"),
+                ("DeadlineUtc", "TEXT NULL")
             })
             {
                 if (cols.Contains(name)) continue;
@@ -360,12 +395,14 @@ public sealed class PackSortService
     // ============================================================
     //  对局创建 / 查询 / 放弃
     // ============================================================
-    public PackSortStateDto CreateSession(int userId, string username, bool isAdmin = false, string? difficulty = null, string? materialMode = null)
+    public PackSortStateDto CreateSession(int userId, string username, bool isAdmin = false, string? difficulty = null, string? materialMode = null, int timeLimitMinutes = 0)
     {
         if (!PackSortCatalog.IsKnownDifficulty(difficulty))
             throw new ArgumentException("未知的班次难度。");
         if (!PackSortCatalog.IsKnownMaterialMode(materialMode))
             throw new ArgumentException("未知的物料模式。");
+        if (!IsValidTimeLimit(timeLimitMinutes))
+            throw new ArgumentException("限时时长仅支持 5 分钟或 10 分钟（或 0 表示不限时）。");
         var def = PackSortCatalog.Difficulty(difficulty);
         if (!IsDifficultyUnlocked(userId, isAdmin, def.Code))
             throw new UnauthorizedAccessException(def.Code == "advanced"
@@ -385,6 +422,9 @@ public sealed class PackSortService
             Status = "Lobby",
             Difficulty = def.Code,
             MaterialMode = PackSortCatalog.NormalizeMaterialMode(materialMode),
+            TimeLimitMinutes = timeLimitMinutes,
+            TimedOut = false,
+            DeadlineUtc = null,
             CreatedAtUtc = now,
             Settings = settings.Clone()
         };
@@ -405,22 +445,33 @@ public sealed class PackSortService
         var isOwner = userId.HasValue && userId.Value == s.UserId;
         var isScanner = !string.IsNullOrEmpty(key) && string.Equals(key, s.ScannerKey, StringComparison.Ordinal);
         if (!isOwner && !isScanner) return null;
+        // R4：先惰性结算所有已到期的限时对局（含本局），保证返回的是最终已结算 state。
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
+        PackSortStateDto state;
+        bool settledHere;
         lock (s)
         {
-            if (isScanner) s.ScannerSeenAtUtc = DateTime.UtcNow;
-            return BuildStateLocked(s);
+            var now = DateTime.UtcNow;
+            if (isScanner) s.ScannerSeenAtUtc = now;
+            settledHere = SettleTimedOutLocked(s, now);
+            state = BuildStateLocked(s);
         }
+        if (settledHere) _ = BroadcastAsync(sessionId, state);
+        return state;
     }
 
     public PackSortStateDto? AbandonSession(string sessionId, int userId)
     {
         if (!_sessions.TryGetValue(sessionId, out var s) || s.UserId != userId) return null;
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
         PackSortStateDto state;
         lock (s)
         {
+            var now = DateTime.UtcNow;
+            // 到点后先按限时超时结算；已结算的对局不再被放弃。
+            SettleTimedOutLocked(s, now);
             if (s.Status == "Lobby" || s.Status == "Playing")
             {
-                var now = DateTime.UtcNow;
                 s.Status = "Abandoned";
                 s.FinishedAtUtc = now;
                 s.Revision++;
@@ -443,12 +494,14 @@ public sealed class PackSortService
         if (!_roomIndex.TryGetValue(roomCode, out var sid) || !_sessions.TryGetValue(sid, out var s)) return null;
         if (!string.Equals(key, s.ScannerKey, StringComparison.Ordinal)) return null;
 
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
         PackSortStateDto state;
         lock (s)
         {
             if (s.Status == "Abandoned") return null;
             var now = DateTime.UtcNow;
             s.ScannerSeenAtUtc = now;
+            SettleTimedOutLocked(s, now);
             var changed = false;
             if (s.Status == "Lobby")
             {
@@ -467,16 +520,135 @@ public sealed class PackSortService
         return state;
     }
 
+    // ============================================================
+    //  R4 限时：到期惰性结算
+    // ============================================================
+    /// <summary>
+    /// 扫描所有内存中的对局：若为限时对局、正在 Playing 且 DeadlineUtc &lt;= now，则执行超时结算。
+    /// 幂等；结算后立即持久化并广播 StateUpdated。所有 load / serve state 的入口都先调用本方法。
+    /// </summary>
+    public int EnsureTimedDeadlinesLocked(DateTime now)
+    {
+        // R4：支持测试/运维直接用 sqlite 把库里的 DeadlineUtc 改到过去来强制到期。
+        // 每次 sweep 先从 DB 对账「Playing 且限时」的对局：仅当库里的 DeadlineUtc 比内存更早时采用（把内存 deadline 提前）。
+        if (_sessions.Values.Any(s => s.TimeLimitMinutes > 0 && s.Status == "Playing" && s.DeadlineUtc.HasValue))
+        {
+            try
+            {
+                List<(string Id, DateTime? DeadlineUtc)> rows;
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var db = scope.ServiceProvider.GetRequiredService<PackSortDbContext>();
+                    lock (_dbLock)
+                    {
+                        rows = db.Sessions.AsNoTracking()
+                            .Where(x => x.TimeLimitMinutes > 0 && x.Status == "Playing" && x.DeadlineUtc != null)
+                            .Select(x => new { x.Id, x.DeadlineUtc })
+                            .ToList()
+                            .Select(x => (x.Id, x.DeadlineUtc))
+                            .ToList();
+                    }
+                }
+                foreach (var (id, dbDeadline) in rows)
+                {
+                    if (!dbDeadline.HasValue) continue;
+                    if (!_sessions.TryGetValue(id, out var s)) continue;
+                    if (s.TimeLimitMinutes <= 0) continue;
+                    var dbUtc = DateTime.SpecifyKind(dbDeadline.Value, DateTimeKind.Utc);
+                    lock (s)
+                    {
+                        if (s.Status == "Playing" && s.DeadlineUtc.HasValue && dbUtc < s.DeadlineUtc.Value)
+                            s.DeadlineUtc = dbUtc;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "PackSort 限时对账读取 DB 失败（忽略，按内存 deadline 继续）");
+            }
+        }
+
+        var settled = new List<(string SessionId, PackSortStateDto State)>();
+        foreach (var s in _sessions.Values)
+        {
+            if (s.TimeLimitMinutes <= 0 || s.Status != "Playing" || !s.DeadlineUtc.HasValue) continue;
+            if (s.DeadlineUtc.Value > now) continue;
+            lock (s)
+            {
+                if (SettleTimedOutLocked(s, now))
+                    settled.Add((s.Id, BuildStateLocked(s)));
+            }
+        }
+        foreach (var (sid, state) in settled)
+            _ = BroadcastAsync(sid, state);
+        return settled.Count;
+    }
+
+    /// <summary>
+    /// 限时到期结算（必须在 session 锁内调用）。只有「限时 + Playing + deadline 已到」才生效，返回是否本次完成结算。
+    /// 口径：未完成订单 Status=Expired / Stage=expired（不再计件、不扣款、不可操作）；仍 active 的事件置 failed 并追加 event_fail（奖励 0）；
+    /// Finished + TimedOut=true + FinishedAtUtc=DeadlineUtc + DurationSeconds=TimeLimitMinutes*60；重算汇总后持久化。
+    /// </summary>
+    private bool SettleTimedOutLocked(Session s, DateTime now)
+    {
+        if (s.TimeLimitMinutes <= 0 || s.Status != "Playing" || !s.DeadlineUtc.HasValue) return false;
+        var deadline = s.DeadlineUtc.Value;
+        if (deadline > now) return false;
+
+        // 1) 未完成订单：统一作废为 Expired / Stage=expired；已完成订单保持 Completed / done。
+        foreach (var o in s.Orders)
+        {
+            if (o.Status == "Completed") continue;
+            o.Status = "Expired";
+            o.Stage = "expired";
+        }
+
+        // 2) 仍处于 active 的 AI 事件：失败，不给奖励，追加 event_fail（amount 0）。
+        foreach (var inc in s.Incidents.Where(i => i.Status == "active").ToList())
+        {
+            inc.Status = "failed";
+            inc.ResolvedAtUtc = now;
+            inc.Awarded = 0m;
+            inc.ResultMessage = $"限时结束，事件未完成：订单 #{inc.Seq:00}「{inc.OrderName}」未在 {s.TimeLimitMinutes} 分钟限时内完成，事件奖励 ¥{inc.Bonus:0.00} 作废。";
+            s.EventCount++;
+            AppendEventLocked(s, "event_fail", "error", "AI 事件未达成 · 限时结束",
+                $"限时结束，订单 #{inc.Seq:00}「{inc.OrderName}」的 AI 事件未完成，事件奖励 ¥{inc.Bonus:0.00} 作废。",
+                inc.Seq, inc.Type, inc.OrderId, null, 0m);
+        }
+
+        // 3) 沿用正常结算口径重算汇总（与 History / Overview / Leaderboard 一致）。
+        s.Earned = Math.Round(s.Orders.Where(o => o.Status == "Completed").Sum(o => o.PieceAmount), 2);
+        s.EventBonus = Math.Round(s.Incidents.Where(i => i.Status == "success").Sum(i => i.Awarded), 2);
+        s.Deducted = Math.Round(s.Orders.Sum(o => o.PenaltyAmount), 2);
+        s.Net = Math.Round(s.Earned + s.EventBonus - s.Deducted, 2);
+        s.CompletedOrders = s.Orders.Count(o => o.Status == "Completed");
+        s.CleanStreak = 0;
+        s.Status = "Finished";
+        s.TimedOut = true;
+        s.FinishedAtUtc = deadline;
+        s.DurationSeconds = s.TimeLimitMinutes * 60;
+        s.Grade = ComputeGrade(s);
+        s.Revision++;
+        AppendEventLocked(s, "settled", "info", "限时结束 · 超时结算",
+            $"限时 {s.TimeLimitMinutes} 分钟已到，完成 {s.CompletedOrders}/{s.Orders.Count} 单；计件 ¥{s.Earned:0.00} + 事件奖励 ¥{s.EventBonus:0.00} − 扣款 ¥{s.Deducted:0.00}，本局净收入 ¥{s.Net:0.00}，评级 {s.Grade}。未完成订单已作废，不再计件。",
+            null, "timed_out", null, null, s.Net);
+        PersistLocked(s);
+        return true;
+    }
+
     private void StartRoundLocked(Session s, DateTime now)
     {
         s.ConnectedAtUtc = now;
         s.Status = "Playing";
-        s.Orders = GenerateOrders(s.Settings, s.Difficulty);
+        s.Orders = GenerateOrders(s.Settings, s.Difficulty, s.TimeLimitMinutes);
         s.IncidentPlan = BuildIncidentPlan(s.Orders.Count, s.Difficulty);
         s.Incidents = new List<PackSortIncident>();
         s.EventBonus = 0m;
         s.EventCount = 0;
         s.CleanStreak = 0;
+        // R4 限时：扫码端成功连接、开始发单时起算；不限时对局无 deadline。
+        s.TimedOut = false;
+        s.DeadlineUtc = s.TimeLimitMinutes > 0 ? now.AddMinutes(s.TimeLimitMinutes) : null;
         s.Revision++;
         AppendEventLocked(s, "connected", "success", "扫码端已连接",
             $"{s.RoomCode} 实时通道已建立 · 已自动接取 {s.Orders.Count} 张包装订单与快递单",
@@ -486,29 +658,43 @@ public sealed class PackSortService
         if (first != null) TriggerEventsForOrderLocked(s, first, now);
     }
 
-    private static List<PackSortOrder> GenerateOrders(PackSortSettings settings, string difficulty = "basic")
+    private static List<PackSortOrder> GenerateOrders(PackSortSettings settings, string difficulty = "basic", int timeLimitMinutes = 0)
     {
         var def = PackSortCatalog.Difficulty(difficulty);
         var tierSpecs = PackSortCatalog.SpecsFor(def.Code);
         var tierItems = PackSortCatalog.ItemsFor(def.Code);
-        var count = Math.Clamp(settings.OrdersPerRound + def.OrderOffset, 4, 12);
 
-        // 每个“规格桶”确保对应箱型至少出现一次；订单数多于桶数时，从本难度的其余商品中补齐。
-        var buckets = def.Buckets.OrderBy(_ => Random.Shared.Next()).ToList();
-        var chosen = new List<string>();
-        foreach (var b in buckets)
+        List<string> chosen;
+        if (timeLimitMinutes > 0)
         {
-            if (chosen.Count >= count) break;
-            chosen.Add(b[Random.Shared.Next(b.Length)]);
+            // R4 限时模式：从本难度全量货品池随机打乱后取前 N 单（basic 24 / advanced 30 / master 36），保证同局 SKU 不重复。
+            var pool = tierItems.Select(i => i.Sku).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            Shuffle(pool);
+            var target = Math.Min(TimedOrderTarget(def.Code), pool.Count);
+            chosen = pool.Take(target).ToList();
         }
-        if (chosen.Count < count)
+        else
         {
-            var rest = tierItems.Select(i => i.Sku).Where(k => !chosen.Contains(k)).ToList();
-            Shuffle(rest);
-            var needed = count - chosen.Count;
-            for (var i = 0; i < needed && i < rest.Count; i++) chosen.Add(rest[i]);
+            // 不计时：沿用 R1–R3 的 ordersPerRound + offset（4–12）与规格桶逻辑，行为不变。
+            var count = Math.Clamp(settings.OrdersPerRound + def.OrderOffset, 4, 12);
+
+            // 每个“规格桶”确保对应箱型至少出现一次；订单数多于桶数时，从本难度的其余商品中补齐。
+            var buckets = def.Buckets.OrderBy(_ => Random.Shared.Next()).ToList();
+            chosen = new List<string>();
+            foreach (var b in buckets)
+            {
+                if (chosen.Count >= count) break;
+                chosen.Add(b[Random.Shared.Next(b.Length)]);
+            }
+            if (chosen.Count < count)
+            {
+                var rest = tierItems.Select(i => i.Sku).Where(k => !chosen.Contains(k)).ToList();
+                Shuffle(rest);
+                var needed = count - chosen.Count;
+                for (var i = 0; i < needed && i < rest.Count; i++) chosen.Add(rest[i]);
+            }
+            Shuffle(chosen);
         }
-        Shuffle(chosen);
 
         var orders = new List<PackSortOrder>();
         for (var i = 0; i < chosen.Count; i++)
@@ -832,12 +1018,16 @@ public sealed class PackSortService
         var isScanner = !string.IsNullOrEmpty(req.Key) && string.Equals(req.Key, s.ScannerKey, StringComparison.Ordinal);
         if (!isOwner && !isScanner) return null;
 
+        // R4：到点后先结算，迟到动作只会拿到已结算 state（不扣款、不加分）。
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
         PackSortActionResponse response;
         PackSortStateDto state;
+        var settledInAct = false;
         lock (s)
         {
             var now = DateTime.UtcNow;
             if (isScanner) s.ScannerSeenAtUtc = now;
+            if (SettleTimedOutLocked(s, now)) settledInAct = true;
             var actionId = (req.ActionId ?? "").Trim();
             if (actionId.Length > 96) actionId = actionId[..96];
 
@@ -845,7 +1035,7 @@ public sealed class PackSortService
             {
                 state = BuildStateLocked(s);
                 var cachedEvents = cached.Events.Select(ToEventDto).ToList();
-                return new PackSortActionResponse
+                var cachedResp = new PackSortActionResponse
                 {
                     Ok = cached.Ok,
                     Outcome = cached.Outcome,
@@ -855,12 +1045,16 @@ public sealed class PackSortService
                     Event = cachedEvents.LastOrDefault(),
                     State = state
                 };
+                if (s.MaterialMode == "goods") SanitizeActionForGoods(cachedResp);
+                if (settledInAct) _ = BroadcastAsync(sessionId, state);
+                return cachedResp;
             }
 
             ActOutcome outcome;
             if (s.Status != "Playing")
             {
-                var msg = s.Status == "Finished" ? "本局已结算完成，如需继续请开始新的一局。"
+                var msg = s.Status == "Finished"
+                    ? (s.TimedOut ? "本局已到时限并完成结算，迟到操作不再计分或扣款。" : "本局已结算完成，如需继续请开始新的一局。")
                     : s.Status == "Abandoned" ? "本局已放弃，请重新开始。"
                     : "扫码端尚未完成连接，请稍候。";
                 outcome = new ActOutcome { Ok = true, Outcome = "ignored", Message = msg };
@@ -919,24 +1113,60 @@ public sealed class PackSortService
                 Event = evDtos.LastOrDefault(),
                 State = state
             };
+            if (s.MaterialMode == "goods") SanitizeActionForGoods(response);
         }
 
+        if (settledInAct) _ = BroadcastAsync(sessionId, state);
         if (response.Outcome != "ignored" && response.Outcome != "forbidden")
             _ = BroadcastAsync(sessionId, state);
         return response;
     }
 
+    /// <summary>goods 模式：action 响应（含回放的 actionId 缓存）里的文案统一净化，确保不出现 PSORD:/PSSPEC:/PSLABEL:/PSNUM: 原始码。</summary>
+    private static void SanitizeActionForGoods(PackSortActionResponse resp)
+    {
+        resp.Message = SanitizeGoodsText(resp.Message);
+        foreach (var e in resp.Events)
+        {
+            e.Title = SanitizeGoodsText(e.Title);
+            e.Message = SanitizeGoodsText(e.Message);
+        }
+        if (resp.Event != null)
+        {
+            resp.Event.Title = SanitizeGoodsText(resp.Event.Title);
+            resp.Event.Message = SanitizeGoodsText(resp.Event.Message);
+        }
+    }
+
+    private static bool HasKnownCodePrefix(string raw) =>
+        raw.StartsWith("PSORD:", StringComparison.Ordinal)
+        || raw.StartsWith("PSSPEC:", StringComparison.Ordinal)
+        || raw.StartsWith("PSLABEL:", StringComparison.Ordinal)
+        || raw.StartsWith("PSNUM:", StringComparison.Ordinal);
+
     private ActOutcome HandleScanLocked(Session s, string? rawInput, DateTime now)
     {
         var raw = (rawInput ?? "").Trim();
         var active = ActiveOrderLocked(s);
-        if (active == null)
-            return Ignore("当前没有待包装的订单，请稍候。");
+        var isGoods = s.MaterialMode == "goods";
         if (raw.Length == 0)
             return Ignore("没有识别到条码内容，请重新扫描。");
         if (raw.Length > 96) raw = raw[..96];
 
         var st = s.Settings;
+
+        // ---------- R4 goods 模式：商品条码 PSSKU:<sku> 作为接单动作（等价于订单条码） ----------
+        // 非 goods 模式收到 PSSKU 一律按错码/忽略处理，不改变原有 digital/physical 行为。
+        if (raw.StartsWith(GoodsSkuPrefix, StringComparison.Ordinal))
+        {
+            if (isGoods) return HandleGoodsSkuScanLocked(s, active, raw, now);
+            if (active == null) return Ignore("当前没有待包装的订单，请稍候。");
+            return Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
+                "当前物料模式不支持商品条码，请核对后重新扫描当前订单条码。", st.PenaltyWrongCode);
+        }
+
+        if (active == null)
+            return Ignore("当前没有待包装的订单，请稍候。");
 
         // 数字确认码：由扫码端在数字输入区本地填入，这里仅做无扣款提示
         if (raw.StartsWith("PSNUM:", StringComparison.Ordinal))
@@ -946,11 +1176,34 @@ public sealed class PackSortService
                 return Ignore("数字确认码已识别，请在数字输入区填写后点击「确认数字」。");
         }
 
+        // ---------- R4 goods 模式：保留人工输入（plain 文本依次匹配 orderNo，再匹配 sku；仅 goods 匹配 sku） ----------
+        if (isGoods && !HasKnownCodePrefix(raw))
+        {
+            var byOrderNo = s.Orders.FirstOrDefault(o => string.Equals(o.OrderNo, raw, StringComparison.OrdinalIgnoreCase));
+            if (byOrderNo != null)
+            {
+                // goods 下输入当前订单号 ≡ 扫当前订单商品条码（走同一状态机：接单 + 自动规格/标签）。
+                if (ReferenceEquals(byOrderNo, active))
+                    return HandleGoodsSkuScanLocked(s, active, GoodsSkuPrefix + active.Sku, now);
+                if (byOrderNo.Status == "Completed")
+                    return Ignore("该订单已完成包装，无需重复扫码。");
+                return Penalty(s, active, "wrong_order", "扫错订单 · 扣款",
+                    $"当前工位应处理订单 {active.OrderNo}，输入的不是当前订单，请核对后重新扫描当前订单商品条码。", st.PenaltyWrongOrder);
+            }
+            else if (s.Orders.Any(o => string.Equals(o.Sku, raw, StringComparison.OrdinalIgnoreCase)))
+            {
+                return HandleGoodsSkuScanLocked(s, active, GoodsSkuPrefix + raw, now);
+            }
+        }
+
         // ---------- 1) 订单条码 ----------
         if (raw.StartsWith("PSORD:", StringComparison.Ordinal))
         {
             if (raw == active.Barcode)
             {
+                // goods 模式：订单条码/订单号入口统一并入 PSSKU 状态机（接单 + 自动规格/标签 + 数字或完成）。
+                if (isGoods)
+                    return HandleGoodsSkuScanLocked(s, active, GoodsSkuPrefix + active.Sku, now);
                 if (active.Stage == "awaiting_order")
                 {
                     active.Stage = "awaiting_spec";
@@ -961,18 +1214,23 @@ public sealed class PackSortService
                         active.Seq, null, active.Id);
                     return Success("订单已识别，请扫描对应的包装规格条码。", ev);
                 }
-                return Ignore("该订单条码已扫描，无需重复操作。");
+                return Ignore(isGoods ? "该订单已接单，无需重复操作。" : "该订单条码已扫描，无需重复操作。");
             }
             var other = s.Orders.FirstOrDefault(o => o.Barcode == raw);
             if (other != null && other.Status == "Completed")
                 return Ignore("该订单已完成包装，无需重复扫码。");
             if (other != null)
             {
-                var msg = $"当前工位应处理 {active.OrderNo}（{active.Name}），却扫描了 {other.OrderNo}（{other.Name}）的订单条码。";
+                // goods 模式不泄露其他订单信息。
+                var msg = isGoods
+                    ? $"当前工位应处理订单 {active.OrderNo}，扫描的订单条码不属于当前订单，请核对后重新扫描当前订单。"
+                    : $"当前工位应处理 {active.OrderNo}（{active.Name}），却扫描了 {other.OrderNo}（{other.Name}）的订单条码。";
                 return Penalty(s, active, "wrong_order", "扫错订单 · 扣款", msg, st.PenaltyWrongOrder);
             }
             return Penalty(s, active, "wrong_order", "扫错订单 · 扣款",
-                $"识别到非本局的订单条码 {raw}，请核对订单列表后重新扫描当前订单。", st.PenaltyWrongOrder);
+                isGoods
+                    ? "识别到非本局的订单条码，请核对后重新扫描当前订单。"
+                    : $"识别到非本局的订单条码 {raw}，请核对订单列表后重新扫描当前订单。", st.PenaltyWrongOrder);
         }
 
         // ---------- 2) 包装规格条码 ----------
@@ -1080,14 +1338,132 @@ public sealed class PackSortService
         return active.Stage switch
         {
             "awaiting_order" => Penalty(s, active, "wrong_code", "操作顺序有误 · 扣款",
-                $"当前工位首先需要扫描订单条码 {active.OrderNo}，请核对后重新扫描。", st.PenaltyWrongCode),
+                isGoods
+                    ? $"当前工位首先需要扫描订单 {active.OrderNo} 的商品条码，请核对后重新扫描。"
+                    : $"当前工位首先需要扫描订单条码 {active.OrderNo}，请核对后重新扫描。", st.PenaltyWrongCode),
             "awaiting_spec" => Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
-                $"当前需要扫描包装规格条码（PSSPEC:…），识别到的「{raw}」不属于可用物料。", st.PenaltyWrongCode),
+                isGoods
+                    ? $"当前需要扫描包装规格条码（PSSPEC:…），识别到的「{SanitizeGoodsText(raw)}」不属于可用物料。"
+                    : $"当前需要扫描包装规格条码（PSSPEC:…），识别到的「{raw}」不属于可用物料。", st.PenaltyWrongCode),
             "awaiting_labels" => Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
-                $"当前需要扫描本单所需的标签条码，识别到的「{raw}」不属于可用物料。", st.PenaltyWrongCode),
+                $"当前需要扫描本单所需的标签条码，识别到的「{(isGoods ? SanitizeGoodsText(raw) : raw)}」不属于可用物料。", st.PenaltyWrongCode),
             _ => Penalty(s, active, "wrong_code", "扫错条码 · 扣款",
-                $"当前为数字确认阶段，无需扫描「{raw}」，请在数字输入区填写并确认。", st.PenaltyWrongCode)
+                $"当前为数字确认阶段，无需扫描「{(isGoods ? SanitizeGoodsText(raw) : raw)}」，请在数字输入区填写并确认。", st.PenaltyWrongCode)
         };
+    }
+
+    /// <summary>
+    /// R4 goods 模式：商品条码 PSSKU:&lt;sku&gt; 是唯一动作（等价于「订单条码 + 规格 + 全部标签」三步合一）。
+    /// 状态机：awaiting_order →（扫当前订单的 PSSKU）→ 自动通过推荐规格、自动确认全部所需标签（含临时新规追加的加贴标签）
+    ///         → 有数字项：awaiting_numeric（扫码端九宫格提交后完成）；无数字项：直接 CompleteOrderLocked。
+    /// - 无进行中订单：匹配本局 Status=="Queued" 且 Sku==sku 的订单（同 SKU 多张取 Seq 最小）并接单；找不到 → 按错码扣款（文案不泄露别单信息）。
+    /// - 已有 active order：SKU 相同 → 接单/推进/幂等提示，不扣款；不同 → 按「扫错订单」扣款（文案不泄露别单信息）。
+    /// - 仍保留 PSSPEC:/PSLABEL:/数字九宫格 的兼容判定；实体物料卡在 goods 下不再是必需步骤。
+    /// </summary>
+    private ActOutcome HandleGoodsSkuScanLocked(Session s, PackSortOrder? active, string raw, DateTime now)
+    {
+        var sku = raw[GoodsSkuPrefix.Length..].Trim();
+        var st = s.Settings;
+        if (active == null)
+        {
+            var queued = s.Orders
+                .Where(o => o.Status == "Queued" && string.Equals(o.Sku, sku, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(o => o.Seq)
+                .FirstOrDefault();
+            if (queued == null)
+            {
+                var anyQueued = s.Orders.Where(o => o.Status == "Queued").OrderBy(o => o.Seq).FirstOrDefault();
+                if (anyQueued == null) return Ignore("当前没有待包装的订单，请稍候。");
+                return Penalty(s, anyQueued, "wrong_code", "扫错条码 · 扣款",
+                    "未匹配到本局待接订单的商品条码，请核对后重新扫描。", st.PenaltyWrongCode);
+            }
+            queued.Status = "Active";
+            queued.Stage = "awaiting_order";
+            queued.StartedAtUtc ??= now;
+            active = queued;
+        }
+
+        var sameSku = string.Equals(active.Sku, sku, StringComparison.OrdinalIgnoreCase);
+        if (!sameSku)
+        {
+            return Penalty(s, active, "wrong_order", "扫错订单 · 扣款",
+                $"当前工位应处理订单 {active.OrderNo}，扫描的商品条码与当前订单不一致，请核对后重新扫描当前订单商品条码。",
+                st.PenaltyWrongOrder);
+        }
+
+        // 已经在数字确认阶段 / 本单已处理完：重复扫同一商品码只提示，不扣款、不推进。
+        if (active.Stage == "awaiting_numeric")
+            return Ignore("该订单的商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。");
+        if (active.Stage == "done")
+            return Ignore("该订单已处理完成，无需重复扫描。");
+
+        PackSortEvent? firstEv = null;
+        void Remember(PackSortEvent ev)
+        {
+            if (firstEv == null) firstEv = ev;
+        }
+        List<PackSortEvent> SinceFirst()
+            => firstEv != null
+                ? s.Events.SkipWhile(e => !ReferenceEquals(e, firstEv)).ToList()
+                : new List<PackSortEvent>();
+
+        // 1) 接单：商品条码即订单条码（awaiting_order → awaiting_spec）
+        if (active.Stage == "awaiting_order")
+        {
+            active.Stage = "awaiting_spec";
+            active.StartedAtUtc ??= now;
+            s.SuccessActions++;
+            Remember(AppendEventLocked(s, "order_ok", "success", "订单条码已识别",
+                $"{active.OrderNo} · {active.Name} 已进入包装工位，请核对系统推荐的包装规格与标签要求。",
+                active.Seq, null, active.Id));
+        }
+
+        // 2) goods 模式：商品条码是唯一动作 —— 自动核对系统推荐规格
+        if (active.Stage == "awaiting_spec")
+        {
+            var spec = PackSortCatalog.Spec(active.Spec);
+            active.Stage = "awaiting_labels";
+            s.SuccessActions++;
+            Remember(AppendEventLocked(s, "spec_ok", "success", "包装规格确认",
+                $"已选用 {spec.Name} {spec.Code}（{spec.DimText} · {spec.Material}），箱型与物品尺寸、重量匹配正确。",
+                active.Seq, "spec", active.Id));
+        }
+
+        // 3) 自动确认本单全部所需标签（含临时新规追加的加贴标签，ExtraLabels 已在 order.Labels 中）
+        if (active.Stage == "awaiting_labels")
+        {
+            foreach (var labelId in active.Labels.ToList())
+            {
+                if (active.AcceptedLabels.Contains(labelId)) continue;
+                active.AcceptedLabels.Add(labelId);
+                s.SuccessActions++;
+                var ld = PackSortCatalog.Label(labelId);
+                var acceptedN = active.AcceptedLabels.Count;
+                var total = active.Labels.Count;
+                Remember(AppendEventLocked(s, "label_ok", "success", "标签已确认",
+                    acceptedN >= total
+                        ? $"「{ld?.Name ?? labelId}」标签已确认，所需 {total} 张标签全部完成。"
+                        : $"「{ld?.Name ?? labelId}」标签已确认（{acceptedN}/{total}），还差 {total - acceptedN} 张。",
+                    active.Seq, "label", active.Id, labelId));
+            }
+            active.Stage = active.NumericFields.Count > 0 ? "awaiting_numeric" : "done";
+        }
+
+        // 4) 无数字项 → 直接完成本单；有数字项 → 停在 awaiting_numeric 等扫码端九宫格提交
+        if (active.Stage == "done")
+        {
+            CompleteOrderLocked(s, active, now);
+            var events = SinceFirst();
+            if (events.Count == 0 && s.Events.Count > 0) events.Add(s.Events[^1]);
+            var last = events[^1];
+            var msg = last.Type == "settled"
+                ? "商品条码已识别，规格与标签自动核对通过，本单包装完成，全部订单已结束。"
+                : "商品条码已识别，规格与标签自动核对通过，本单包装完成，计件已入账。";
+            return Success(msg, events.ToArray());
+        }
+
+        return Success("商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。",
+            SinceFirst().ToArray());
     }
 
     private ActOutcome HandleNumericLocked(Session s, Dictionary<string, string?>? values, DateTime now)
@@ -1286,6 +1662,7 @@ public sealed class PackSortService
     public bool CanJoin(string sessionId, string role, int? userId, string? key)
     {
         if (!_sessions.TryGetValue(sessionId, out var s)) return false;
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
         if (role == "display") return userId.HasValue && userId.Value == s.UserId;
         if (role == "scanner")
             return (!string.IsNullOrEmpty(key) && string.Equals(key, s.ScannerKey, StringComparison.Ordinal))
@@ -1322,17 +1699,32 @@ public sealed class PackSortService
     public PackSortStateDto? TouchAndGetForHub(string sessionId, string role)
     {
         if (!_sessions.TryGetValue(sessionId, out var s)) return null;
+        PackSortStateDto state;
+        bool settledHere;
         lock (s)
         {
-            if (role == "scanner") s.ScannerSeenAtUtc = DateTime.UtcNow;
-            return BuildStateLocked(s);
+            var now = DateTime.UtcNow;
+            if (role == "scanner") s.ScannerSeenAtUtc = now;
+            settledHere = SettleTimedOutLocked(s, now);
+            state = BuildStateLocked(s);
         }
+        if (settledHere) _ = BroadcastAsync(sessionId, state);
+        return state;
     }
 
     public PackSortStateDto? GetStateForPush(string sessionId)
     {
         if (!_sessions.TryGetValue(sessionId, out var s)) return null;
-        lock (s) { return BuildStateLocked(s); }
+        PackSortStateDto state;
+        bool settledHere;
+        lock (s)
+        {
+            var now = DateTime.UtcNow;
+            settledHere = SettleTimedOutLocked(s, now);
+            state = BuildStateLocked(s);
+        }
+        if (settledHere) _ = BroadcastAsync(sessionId, state);
+        return state;
     }
 
     public async Task BroadcastAsync(string sessionId, PackSortStateDto state)
@@ -1361,8 +1753,37 @@ public sealed class PackSortService
         var def = PackSortCatalog.Difficulty(s.Difficulty);
         var finishedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var active = ActiveOrderLocked(s);
+        var isGoods = s.MaterialMode == "goods";
         var hideRecommendation = !def.ShowRecommendation;
-        var orders = s.Orders.Select(o => ToOrderDto(o, hideRecommendation && o.Status != "Completed")).ToList();
+        var orders = s.Orders.Select(o => ToOrderDto(o, hideRecommendation && o.Status != "Completed", s.MaterialMode)).ToList();
+        // R4 goods 模式：state 中的事件文案同样净化，确保不出现 PSORD:/PSSPEC:/PSLABEL:/PSNUM: 原始码。
+        var events = s.Events.Select(ToEventDto).ToList();
+        if (isGoods)
+        {
+            foreach (var e in events)
+            {
+                e.Title = SanitizeGoodsText(e.Title);
+                e.Message = SanitizeGoodsText(e.Message);
+            }
+        }
+        // R4 goods 模式：每个订单条码方案统一剥离；标签定义与全量标签同样清除原始码与条码图。
+        if (isGoods)
+        {
+            foreach (var l in orders.SelectMany(o => o.LabelDefs))
+            {
+                l.RawCode = "";
+                l.BarcodeUrl = "";
+            }
+        }
+        var allLabels = PackSortCatalog.LabelsFor(def.Code).Select(l => ToLabelDto(l)).ToList();
+        if (isGoods)
+        {
+            foreach (var l in allLabels)
+            {
+                l.RawCode = "";
+                l.BarcodeUrl = "";
+            }
+        }
         var successAll = s.SuccessActions;
         var wrongAll = s.WrongScans;
         var acc = successAll + wrongAll == 0 ? 100 : (int)Math.Round(successAll * 100.0 / (successAll + wrongAll));
@@ -1401,7 +1822,10 @@ public sealed class PackSortService
             ConnectedAtUtc = s.ConnectedAtUtc.HasValue ? Iso(s.ConnectedAtUtc.Value) : null,
             FinishedAtUtc = s.FinishedAtUtc.HasValue ? Iso(s.FinishedAtUtc.Value) : null,
             ServerNowUtc = Iso(now),
-            TotalOrders = s.Status == "Lobby" ? Math.Clamp(s.Settings.OrdersPerRound + def.OrderOffset, 4, 12) : s.Orders.Count,
+            // R4 限时：Lobby 期预告限时目标单数；进入 Playing/Finished 后以实际生成订单数为准。
+            TotalOrders = s.Status == "Lobby"
+                ? (s.TimeLimitMinutes > 0 ? TimedOrderTarget(def.Code) : Math.Clamp(s.Settings.OrdersPerRound + def.OrderOffset, 4, 12))
+                : s.Orders.Count,
             CompletedOrders = s.CompletedOrders,
             Earned = Math.Round(s.Earned, 2),
             Deducted = Math.Round(s.Deducted, 2),
@@ -1418,27 +1842,50 @@ public sealed class PackSortService
             ScannerOnline = scannerOnline,
             Revision = s.Revision,
             ActiveOrderId = active?.Id,
+            // R4 限时字段
+            TimeLimitMinutes = s.TimeLimitMinutes,
+            IsTimed = s.TimeLimitMinutes > 0,
+            TimedOut = s.TimedOut,
+            DeadlineUtc = s.DeadlineUtc.HasValue ? Iso(s.DeadlineUtc.Value) : null,
+            RemainingSeconds = s.Status == "Playing" && s.DeadlineUtc.HasValue
+                ? Math.Max(0, (int)Math.Ceiling((s.DeadlineUtc.Value - now).TotalSeconds))
+                : 0,
+            // R4 goods 字段：仅 goods 模式下发商品条码；其它模式为空。
+            GoodsBarcode = isGoods && active != null ? GoodsSkuPrefix + active.Sku : "",
+            GoodsBarcodeUrl = isGoods && active != null ? BarcodeUrl(GoodsSkuPrefix + active.Sku, 3, 160) : null,
             Settings = s.Settings.Clone(),
             Orders = orders,
-            Events = s.Events.Select(ToEventDto).ToList(),
+            Events = events,
             Specs = PackSortCatalog.SpecsFor(def.Code),
-            AllLabels = PackSortCatalog.LabelsFor(def.Code).Select(l => ToLabelDto(l)).ToList(),
-            AllDigits = PackSortNumericCatalog.AllowedDigits.ToList()
+            AllLabels = allLabels,
+            AllDigits = isGoods ? new List<string>() : PackSortNumericCatalog.AllowedDigits.ToList()
         };
     }
 
-    public static PackSortOrderDto ToOrderDto(PackSortOrder o, bool hideRecommendation = false)
+    public static PackSortOrderDto ToOrderDto(PackSortOrder o, bool hideRecommendation = false, string materialMode = "digital")
     {
+        var isGoods = materialMode == "goods";
         var spec = PackSortCatalog.Spec(o.Spec);
         var labelDefs = o.Labels.Select(id => PackSortCatalog.Label(id)).Where(l => l != null).Select(l => ToLabelDto(l!)).ToList();
+        if (isGoods)
+        {
+            // R4 goods 模式：只保留商品条码（PSSKU:<sku>），其余码全部剥离；数字期望值保留（显示端只读展示/扫码端数字确认用）。
+            foreach (var l in labelDefs)
+            {
+                l.RawCode = "";
+                l.BarcodeUrl = "";
+            }
+        }
         var dims = string.Join(" × ", o.DimsCm);
         return new PackSortOrderDto
         {
             Id = o.Id,
             Seq = o.Seq,
             OrderNo = o.OrderNo,
-            Barcode = o.Barcode,
-            BarcodeUrl = BarcodeUrl(o.Barcode, 3, 160),
+            Barcode = isGoods ? "" : o.Barcode,
+            BarcodeUrl = isGoods ? "" : BarcodeUrl(o.Barcode, 3, 160),
+            GoodsBarcode = isGoods ? GoodsSkuPrefix + o.Sku : "",
+            GoodsBarcodeUrl = isGoods ? BarcodeUrl(GoodsSkuPrefix + o.Sku, 3, 160) : null,
             Sku = o.Sku,
             Name = o.Name,
             NameEn = o.NameEn,
@@ -1476,8 +1923,8 @@ public sealed class PackSortService
             PenaltyCount = o.PenaltyCount,
             PenaltyAmount = o.PenaltyAmount,
             WrongScans = o.WrongScans,
-            RequiredSpecBarcode = hideRecommendation ? "" : "PSSPEC:" + o.Spec,
-            RequiredSpecBarcodeUrl = hideRecommendation ? null : BarcodeUrl("PSSPEC:" + o.Spec, 2, 110),
+            RequiredSpecBarcode = (hideRecommendation || isGoods) ? "" : "PSSPEC:" + o.Spec,
+            RequiredSpecBarcodeUrl = (hideRecommendation || isGoods) ? null : BarcodeUrl("PSSPEC:" + o.Spec, 2, 110),
             LabelDefs = labelDefs,
             StartedAtUtc = o.StartedAtUtc,
             CompletedAtUtc = o.CompletedAtUtc
@@ -1608,6 +2055,8 @@ public sealed class PackSortService
             Tone = d.Tone,
             OrderOffset = d.OrderOffset,
             OrderCount = Math.Clamp(ordersPerRound + d.OrderOffset, 4, 12),
+            // R4 限时：basic 24 / advanced 30 / master 36（不计时单数仍由 OrderCount 下发）。
+            TimedOrderTarget = TimedOrderTarget(d.Code),
             SpecCount = d.SpecCodes.Length,
             LabelCount = d.LabelIds.Length,
             ItemCount = d.ItemSkus.Length,
@@ -1628,6 +2077,8 @@ public sealed class PackSortService
 
     public PackSortOverviewDto GetOverview(int userId, string username, bool isAdmin)
     {
+        // R4：读取 overview 前先对账到期的限时对局，保证历史/统计/活跃状态一致。
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
         var settings = LoadSettings();
         var rounds = new List<PackSortSessionEntity>();
         try
@@ -1658,6 +2109,7 @@ public sealed class PackSortService
         string? activeStatus = null;
         string? activeDifficulty = null;
         string? activeMaterialMode = null;
+        var activeTimeLimitMinutes = 0;
         foreach (var s in _sessions.Values)
         {
             if (s.UserId != userId || s.Status == "Abandoned") continue;
@@ -1667,6 +2119,7 @@ public sealed class PackSortService
                 activeStatus = s.Status;
                 activeDifficulty = s.Difficulty;
                 activeMaterialMode = s.MaterialMode;
+                activeTimeLimitMinutes = s.TimeLimitMinutes;
             }
         }
 
@@ -1692,6 +2145,7 @@ public sealed class PackSortService
             ActiveSessionStatus = activeStatus,
             ActiveSessionDifficulty = activeDifficulty,
             ActiveSessionMaterialMode = activeMaterialMode,
+            ActiveSessionTimeLimitMinutes = activeTimeLimitMinutes,
             Difficulties = PackSortCatalog.Difficulties.Select(d => ToDifficultyDto(d, isAdmin, finishedCodes, settings.OrdersPerRound)).ToList(),
             RecentRounds = rounds.Take(10).Select(r => new PackSortHistoryRoundDto
             {
@@ -1709,7 +2163,9 @@ public sealed class PackSortService
                 MaterialMode = string.IsNullOrEmpty(r.MaterialMode) ? "digital" : r.MaterialMode,
                 PenaltyCount = r.PenaltyCount,
                 DurationSeconds = r.DurationSeconds,
-                Grade = r.Grade
+                Grade = r.Grade,
+                TimeLimitMinutes = r.TimeLimitMinutes,
+                TimedOut = r.TimedOut
             }).ToList(),
             Devices = _devices.All.Select(d => new PackSortDeviceDto
             {
@@ -1721,6 +2177,94 @@ public sealed class PackSortService
                 Mode = d.Mode
             }).ToList()
         };
+    }
+
+    // ============================================================
+    //  R4 限时排行榜
+    // ============================================================
+    /// <summary>
+    /// 限时排行榜：仅统计 Status=="Finished" 且 TimeLimitMinutes==timeLimit 且 CompletedOrders&gt;=1 的对局（含超时结算）。
+    /// 先 sweep 到期对局；排序：Net 降序 → CompletedOrders 降序 → WrongScans 升序 → FinishedAtUtc 升序 → Id 升序。
+    /// </summary>
+    public PackSortLeaderboardDto GetLeaderboard(int userId, string username, int timeLimit, string difficulty = "all", int limit = 10)
+    {
+        if (!IsValidTimeLimit(timeLimit) || timeLimit == 0)
+            throw new ArgumentException("限时排行榜仅支持 5 分钟或 10 分钟（timeLimit=5 或 10）。");
+        var diff = string.IsNullOrWhiteSpace(difficulty) ? "all" : difficulty.Trim().ToLowerInvariant();
+        if (diff != "all" && diff != "basic" && diff != "advanced" && diff != "master")
+            throw new ArgumentException("难度筛选仅支持 all、basic、advanced、master。");
+        limit = Math.Clamp(limit, 1, 50);
+
+        EnsureTimedDeadlinesLocked(DateTime.UtcNow);
+
+        var result = new PackSortLeaderboardDto
+        {
+            TimeLimit = timeLimit,
+            Difficulty = diff,
+            Total = 0,
+            MyRank = 0,
+            Rule = PackSortLeaderboardRule.Text,
+            Rows = new List<PackSortLeaderboardRowDto>()
+        };
+        try
+        {
+            List<PackSortSessionEntity> all;
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<PackSortDbContext>();
+                lock (_dbLock)
+                {
+                    all = db.Sessions.AsNoTracking()
+                        .Where(x => x.Status == "Finished" && x.TimeLimitMinutes == timeLimit && x.CompletedOrders >= 1)
+                        .ToList();
+                }
+            }
+            var rows = all
+                .Where(r => diff == "all" || string.Equals(PackSortCatalog.NormalizeDifficulty(r.Difficulty), diff, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(r => r.Net)
+                .ThenByDescending(r => r.CompletedOrders)
+                .ThenBy(r => r.WrongScans)
+                .ThenBy(r => r.FinishedAtUtc ?? DateTime.MaxValue)
+                .ThenBy(r => r.Id, StringComparer.Ordinal)
+                .ToList();
+            var meIdx = rows.FindIndex(r => string.Equals(r.Username ?? "", username ?? "", StringComparison.OrdinalIgnoreCase));
+            result.Total = rows.Count;
+            result.MyRank = meIdx >= 0 ? meIdx + 1 : 0;
+            result.Rows = rows.Take(limit).Select((r, i) =>
+            {
+                var success = r.SuccessActions;
+                var wrong = r.WrongScans;
+                var dCode = PackSortCatalog.NormalizeDifficulty(r.Difficulty);
+                return new PackSortLeaderboardRowDto
+                {
+                    Rank = i + 1,
+                    SessionId = r.Id,
+                    Player = r.Username ?? "",
+                    IsMe = string.Equals(r.Username ?? "", username ?? "", StringComparison.OrdinalIgnoreCase),
+                    Difficulty = dCode,
+                    DifficultyName = PackSortCatalog.Difficulty(dCode).Name,
+                    MaterialMode = string.IsNullOrEmpty(r.MaterialMode) ? "digital" : PackSortCatalog.NormalizeMaterialMode(r.MaterialMode),
+                    TimeLimitMinutes = r.TimeLimitMinutes,
+                    CompletedOrders = r.CompletedOrders,
+                    TotalOrders = r.TotalOrders,
+                    Net = Math.Round(r.Net, 2),
+                    Earned = Math.Round(r.Earned, 2),
+                    EventBonus = Math.Round(r.EventBonus, 2),
+                    Deducted = Math.Round(r.Deducted, 2),
+                    WrongScans = wrong,
+                    AccuracyPct = success + wrong == 0 ? 100 : (int)Math.Round(success * 100.0 / (success + wrong)),
+                    Grade = r.Grade ?? "",
+                    DurationSeconds = r.DurationSeconds,
+                    TimedOut = r.TimedOut,
+                    FinishedAtUtc = Iso(r.FinishedAtUtc ?? DateTime.UtcNow)
+                };
+            }).ToList();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PackSort 读取限时排行榜失败 timeLimit={TimeLimit} difficulty={Difficulty}", timeLimit, diff);
+        }
+        return result;
     }
 
     // ============================================================
@@ -1767,6 +2311,9 @@ public sealed class PackSortService
                 e.SuccessActions = s.SuccessActions;
                 e.DurationSeconds = s.DurationSeconds;
                 e.Grade = s.Grade;
+                e.TimeLimitMinutes = s.TimeLimitMinutes;
+                e.TimedOut = s.TimedOut;
+                e.DeadlineUtc = s.DeadlineUtc;
                 e.OrdersJson = JsonSerializer.Serialize(s.Orders, JsonOpts);
                 e.EventsJson = JsonSerializer.Serialize(s.Events, JsonOpts);
                 e.SettingsJson = JsonSerializer.Serialize(s.Settings, JsonOpts);

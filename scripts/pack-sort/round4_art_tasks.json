@@ -1,0 +1,577 @@
+{
+ "a": [
+  {
+   "sku": "wireless_mouse",
+   "name": "无线静音鼠标",
+   "nameEn": "Wireless Silent Mouse",
+   "blurb": "2.4G 无线连接 · 静音微动",
+   "tier": "basic"
+  },
+  {
+   "sku": "hair_dryer",
+   "name": "负离子吹风机",
+   "nameEn": "Ionic Hair Dryer",
+   "blurb": "大风力速干 · 恒温护发",
+   "tier": "basic"
+  },
+  {
+   "sku": "silk_scarf",
+   "name": "真丝丝巾礼盒",
+   "nameEn": "Silk Scarf Gift Set",
+   "blurb": "桑蚕丝 · 礼盒包装",
+   "tier": "basic"
+  },
+  {
+   "sku": "electric_kettle",
+   "name": "恒温电水壶",
+   "nameEn": "Temperature Control Kettle",
+   "blurb": "1.7L 大容量 · 五段控温",
+   "tier": "basic"
+  },
+  {
+   "sku": "coffee_machine",
+   "name": "半自动意式咖啡机",
+   "nameEn": "Espresso Coffee Machine",
+   "blurb": "20Bar 高压萃取 · 奶泡一体",
+   "tier": "basic"
+  },
+  {
+   "sku": "pet_carrier",
+   "name": "透气宠物出行背包",
+   "nameEn": "Breathable Pet Carrier Backpack",
+   "blurb": "太空舱透气窗 · 可拓展",
+   "tier": "basic"
+  },
+  {
+   "sku": "tshirt",
+   "name": "纯棉印花 T 恤",
+   "nameEn": "Cotton Graphic Tee",
+   "blurb": "精梳棉 · 环保印花",
+   "tier": "advanced"
+  },
+  {
+   "sku": "phone_lens",
+   "name": "手机磁吸补光镜头",
+   "nameEn": "Magnetic Phone Camera Lens",
+   "blurb": "广角微距二合一 · 磁吸快装",
+   "tier": "advanced"
+  },
+  {
+   "sku": "diploma",
+   "name": "学位证书原件",
+   "nameEn": "Diploma Certificate",
+   "blurb": "学位证书 · 防潮护封",
+   "tier": "advanced"
+  },
+  {
+   "sku": "mooncake_gelato",
+   "name": "冰淇淋月饼礼盒",
+   "nameEn": "Gelato Mooncake Gift Box",
+   "blurb": "低糖冰淇淋内馅 · 节日礼赠",
+   "tier": "advanced"
+  },
+  {
+   "sku": "ring_light",
+   "name": "便携磁吸补光灯",
+   "nameEn": "Pocket Magnetic Fill Light",
+   "blurb": "三档色温 · 口袋补光",
+   "tier": "advanced"
+  },
+  {
+   "sku": "ebook_reader",
+   "name": "墨水屏电子书阅读器",
+   "nameEn": "E-Ink eBook Reader",
+   "blurb": "6 英寸墨水屏 · 32G 存储",
+   "tier": "advanced"
+  },
+  {
+   "sku": "bread_maker",
+   "name": "全自动面包机",
+   "nameEn": "Automatic Bread Maker",
+   "blurb": "12 种程序 · 智能预约",
+   "tier": "advanced"
+  },
+  {
+   "sku": "dehumidifier",
+   "name": "家用除湿机",
+   "nameEn": "Home Dehumidifier",
+   "blurb": "日除湿 20L · 静音干衣",
+   "tier": "advanced"
+  },
+  {
+   "sku": "sculpture",
+   "name": "青铜艺术摆件",
+   "nameEn": "Bronze Art Sculpture",
+   "blurb": "失蜡铸造 · 限量签名",
+   "tier": "master"
+  },
+  {
+   "sku": "lithium_battery_pack",
+   "name": "航模锂电池组",
+   "nameEn": "RC Lithium Battery Pack",
+   "blurb": "6S 高倍率 · 防爆外壳",
+   "tier": "master"
+  },
+  {
+   "sku": "gold_bracelet",
+   "name": "古法黄金手链",
+   "nameEn": "Heritage Gold Bracelet",
+   "blurb": "足金 999 · 古法錾刻",
+   "tier": "master"
+  },
+  {
+   "sku": "tea_set",
+   "name": "大师手作茶具礼盒",
+   "nameEn": "Master Ceramic Tea Set",
+   "blurb": "汝窑天青釉 · 一壶四杯",
+   "tier": "master"
+  },
+  {
+   "sku": "luxury_watch",
+   "name": "瑞士机械腕表",
+   "nameEn": "Swiss Mechanical Timepiece",
+   "blurb": "蓝宝石镜面 · 自动上链",
+   "tier": "master"
+  },
+  {
+   "sku": "piano_digital",
+   "name": "便携数码电钢琴",
+   "nameEn": "Portable Digital Piano",
+   "blurb": "88 键重锤手感 · 蓝牙 MIDI",
+   "tier": "master"
+  },
+  {
+   "sku": "vintage_denim",
+   "name": "复古水洗牛仔夹克",
+   "nameEn": "Vintage Washed Denim Jacket",
+   "blurb": "13oz 丹宁 · 做旧水洗",
+   "tier": "master"
+  }
+ ],
+ "b": [
+  {
+   "sku": "usb_hub",
+   "name": "七合一扩展坞",
+   "nameEn": "7-in-1 USB-C Hub",
+   "blurb": "铝合金机身 · 七口扩展",
+   "tier": "basic"
+  },
+  {
+   "sku": "travel_kettle",
+   "name": "折叠旅行电热水壶",
+   "nameEn": "Foldable Travel Kettle",
+   "blurb": "食品级硅胶 · 全球电压",
+   "tier": "basic"
+  },
+  {
+   "sku": "calligraphy_scroll",
+   "name": "书法卷轴",
+   "nameEn": "Calligraphy Scroll",
+   "blurb": "名家手书 · 锦绫装裱",
+   "tier": "basic"
+  },
+  {
+   "sku": "cookware_set",
+   "name": "不粘锅具三件套",
+   "nameEn": "Non-stick Cookware Set",
+   "blurb": "麦饭石不粘 · 电磁炉通用",
+   "tier": "basic"
+  },
+  {
+   "sku": "desk_lamp",
+   "name": "护眼智能台灯",
+   "nameEn": "Smart Eye-Care Desk Lamp",
+   "blurb": "全光谱护眼 · 无极调光",
+   "tier": "basic"
+  },
+  {
+   "sku": "camping_tent",
+   "name": "自动速开露营帐篷",
+   "nameEn": "Pop-up Camping Tent",
+   "blurb": "3-4 人自动速开 · 防雨防晒",
+   "tier": "basic"
+  },
+  {
+   "sku": "hoodie",
+   "name": "城市机能连帽卫衣",
+   "nameEn": "Utility Hoodie",
+   "blurb": "重磅毛圈 · 宽松剪裁",
+   "tier": "advanced"
+  },
+  {
+   "sku": "insurance_policy",
+   "name": "保险单证原件",
+   "nameEn": "Insurance Policy Documents",
+   "blurb": "纸质保单 · 需签收归档",
+   "tier": "advanced"
+  },
+  {
+   "sku": "fresh_berries",
+   "name": "空运鲜莓礼盒",
+   "nameEn": "Air-Freighted Berry Box",
+   "blurb": "凌晨采摘 · 全程冷链",
+   "tier": "advanced"
+  },
+  {
+   "sku": "electric_bike",
+   "name": "折叠锂电助力车",
+   "nameEn": "Folding Electric Assist Bike",
+   "blurb": "48V 锂电 · 折叠便携",
+   "tier": "advanced"
+  },
+  {
+   "sku": "bluetooth_mic",
+   "name": "无线领夹麦克风",
+   "nameEn": "Wireless Lavalier Microphone",
+   "blurb": "一拖二降噪 · 充电盒套装",
+   "tier": "advanced"
+  },
+  {
+   "sku": "gift_wrap_roll",
+   "name": "节庆包装纸卷",
+   "nameEn": "Festive Wrapping Paper Rolls",
+   "blurb": "五卷装 · 烫金节日图案",
+   "tier": "advanced"
+  },
+  {
+   "sku": "espresso_grinder",
+   "name": "电动磨豆机",
+   "nameEn": "Electric Coffee Grinder",
+   "blurb": "40 档研磨 · 意式手冲通用",
+   "tier": "advanced"
+  },
+  {
+   "sku": "recliner",
+   "name": "电动单人功能沙发",
+   "nameEn": "Electric Recliner Armchair",
+   "blurb": "头层牛皮 · 电动可躺",
+   "tier": "advanced"
+  },
+  {
+   "sku": "glass_lamp",
+   "name": "手工玻璃艺术台灯",
+   "nameEn": "Hand-Blown Glass Table Lamp",
+   "blurb": "手工吹制玻璃 · 暖光氛围",
+   "tier": "master"
+  },
+  {
+   "sku": "resin_solvent",
+   "name": "工业环氧树脂溶剂",
+   "nameEn": "Industrial Epoxy Resin Solvent",
+   "blurb": "高纯度固化剂 · 密封钢罐",
+   "tier": "master"
+  },
+  {
+   "sku": "pearl_necklace",
+   "name": "淡水珍珠项链礼盒",
+   "nameEn": "Freshwater Pearl Necklace",
+   "blurb": "强光近圆珠 · 18K 金扣",
+   "tier": "master"
+  },
+  {
+   "sku": "jade_pendant",
+   "name": "和田玉平安扣吊坠",
+   "nameEn": "Hetian Jade Pendant",
+   "blurb": "羊脂级白玉 · 附国检证书",
+   "tier": "master"
+  },
+  {
+   "sku": "ancient_coin",
+   "name": "古钱币收藏册",
+   "nameEn": "Ancient Coin Collector Album",
+   "blurb": "评级封装 · 十枚典藏版",
+   "tier": "master"
+  },
+  {
+   "sku": "fresh_oysters",
+   "name": "冰镇生蚝礼盒",
+   "nameEn": "Chilled Oyster Gift Box",
+   "blurb": "乳山生蚝 · 冰袋直发",
+   "tier": "master"
+  }
+ ],
+ "c": [
+  {
+   "sku": "fitness_band",
+   "name": "智能运动手环",
+   "nameEn": "Smart Fitness Band",
+   "blurb": "全天心率监测 · 轻量腕带",
+   "tier": "basic"
+  },
+  {
+   "sku": "art_book",
+   "name": "精装艺术画册",
+   "nameEn": "Hardcover Art Book",
+   "blurb": "铜版纸彩印 · 典藏装帧",
+   "tier": "basic"
+  },
+  {
+   "sku": "yoga_mat",
+   "name": "天然橡胶瑜伽垫",
+   "nameEn": "Natural Rubber Yoga Mat",
+   "blurb": "加厚防滑 · 卷装收纳",
+   "tier": "basic"
+  },
+  {
+   "sku": "skincare_mens",
+   "name": "男士控油护肤套装",
+   "nameEn": "Men's Oil Control Skincare Set",
+   "blurb": "洁面 + 爽肤水 + 保湿乳",
+   "tier": "basic"
+  },
+  {
+   "sku": "rice_cooker",
+   "name": "智能 IH 电饭煲",
+   "nameEn": "Smart IH Rice Cooker",
+   "blurb": "4L 球釜内胆 · 柴火饭",
+   "tier": "basic"
+  },
+  {
+   "sku": "office_chair",
+   "name": "人体工学办公椅",
+   "nameEn": "Ergonomic Office Chair",
+   "blurb": "全网布透气 · 腰托可调",
+   "tier": "basic"
+  },
+  {
+   "sku": "leggings",
+   "name": "高弹运动瑜伽裤",
+   "nameEn": "High-Stretch Yoga Leggings",
+   "blurb": "裸感面料 · 高腰收腹",
+   "tier": "advanced"
+  },
+  {
+   "sku": "tax_invoice",
+   "name": "增值税发票专递",
+   "nameEn": "Tax Invoice Envelope",
+   "blurb": "发票原件 · 防折防潮专递",
+   "tier": "advanced"
+  },
+  {
+   "sku": "cheese_plate",
+   "name": "进口手工奶酪拼盘",
+   "nameEn": "Artisan Cheese Selection",
+   "blurb": "六种风味 · 即食拼盘",
+   "tier": "advanced"
+  },
+  {
+   "sku": "tool_cabinet",
+   "name": "工业级移动工具柜",
+   "nameEn": "Industrial Rolling Tool Cabinet",
+   "blurb": "加厚冷轧钢 · 七层抽屉",
+   "tier": "advanced"
+  },
+  {
+   "sku": "handheld_fan",
+   "name": "便携涡轮小风扇",
+   "nameEn": "Portable Turbo Fan",
+   "blurb": "100 档风力 · 桌面手持两用",
+   "tier": "advanced"
+  },
+  {
+   "sku": "trekking_poles",
+   "name": "碳纤维登山杖",
+   "nameEn": "Carbon Trekking Poles",
+   "blurb": "三节折叠 · 碳纤维轻量",
+   "tier": "advanced"
+  },
+  {
+   "sku": "steam_iron",
+   "name": "增压蒸汽挂烫机",
+   "nameEn": "Pressurized Garment Steamer",
+   "blurb": "双杆立式 · 110g 蒸汽",
+   "tier": "advanced"
+  },
+  {
+   "sku": "ceramic_vase_set",
+   "name": "景德镇手工瓷瓶",
+   "nameEn": "Jingdezhen Porcelain Vase Set",
+   "blurb": "手工拉坯 · 青花釉里红",
+   "tier": "master"
+  },
+  {
+   "sku": "science_kit",
+   "name": "精密光学实验仪器",
+   "nameEn": "Precision Optical Lab Instrument",
+   "blurb": "科研级镜组 · 防震校准",
+   "tier": "master"
+  },
+  {
+   "sku": "signal_flare",
+   "name": "户外求救信号弹套装",
+   "nameEn": "Emergency Signal Flare Kit",
+   "blurb": "海上救援 · 防水密封罐",
+   "tier": "master"
+  },
+  {
+   "sku": "luxury_pen",
+   "name": "限量鎏金钢笔礼盒",
+   "nameEn": "Limited Gilded Fountain Pen Set",
+   "blurb": "手工雕花笔尖 · 胡桃木礼匣",
+   "tier": "master"
+  },
+  {
+   "sku": "diamond_earrings",
+   "name": "天然钻石耳钉",
+   "nameEn": "Natural Diamond Stud Earrings",
+   "blurb": "18K 白金 · 单颗 0.5 克拉",
+   "tier": "master"
+  },
+  {
+   "sku": "gym_equipment",
+   "name": "综合深蹲训练架",
+   "nameEn": "Multi-Function Squat Rack",
+   "blurb": "加厚钢材 · 家用力量站",
+   "tier": "master"
+  },
+  {
+   "sku": "mango_crate",
+   "name": "树上熟贵妃芒礼箱",
+   "nameEn": "Tree-Ripened Mango Gift Crate",
+   "blurb": "树上熟采摘 · 航空冷链",
+   "tier": "master"
+  }
+ ],
+ "d": [
+  {
+   "sku": "game_controller",
+   "name": "无线游戏手柄",
+   "nameEn": "Wireless Game Controller",
+   "blurb": "双模连接 · 霍尔摇杆",
+   "tier": "basic"
+  },
+  {
+   "sku": "phone_case",
+   "name": "磁吸防摔手机壳",
+   "nameEn": "Magnetic Phone Case",
+   "blurb": "军工防摔 · 磁吸充电",
+   "tier": "basic"
+  },
+  {
+   "sku": "desk_mat_roll",
+   "name": "超大桌垫卷装",
+   "nameEn": "Extended Desk Mat Roll",
+   "blurb": "精密锁边 · 卷装发货",
+   "tier": "basic"
+  },
+  {
+   "sku": "air_fryer",
+   "name": "可视化空气炸锅",
+   "nameEn": "Visible Air Fryer",
+   "blurb": "5.5L 大容量 · 无油低脂",
+   "tier": "basic"
+  },
+  {
+   "sku": "standing_lamp",
+   "name": "落地阅读灯",
+   "nameEn": "Floor Reading Lamp",
+   "blurb": "极简落地灯 · 三档色温",
+   "tier": "basic"
+  },
+  {
+   "sku": "baby_crib",
+   "name": "实木多功能婴儿床",
+   "nameEn": "Solid Wood Convertible Crib",
+   "blurb": "榉木实木 · 可改书桌",
+   "tier": "basic"
+  },
+  {
+   "sku": "linen_set",
+   "name": "水洗亚麻家居服",
+   "nameEn": "Washed Linen Loungewear",
+   "blurb": "亚麻混纺 · 透气亲肤",
+   "tier": "advanced"
+  },
+  {
+   "sku": "notarized_deed",
+   "name": "公证房产契约",
+   "nameEn": "Notarized Property Deed",
+   "blurb": "公证契约 · 专人签收",
+   "tier": "advanced"
+  },
+  {
+   "sku": "sashimi_set",
+   "name": "冰鲜刺身拼盘",
+   "nameEn": "Chilled Sashimi Platter",
+   "blurb": "深海直采 · 冰温锁鲜",
+   "tier": "advanced"
+  },
+  {
+   "sku": "earbuds_sport",
+   "name": "运动骨传导耳机",
+   "nameEn": "Bone Conduction Sports Headphones",
+   "blurb": "开放式不入耳 · IP68 防水",
+   "tier": "advanced"
+  },
+  {
+   "sku": "jewelry_pouch",
+   "name": "珠宝绒布收纳包",
+   "nameEn": "Velvet Jewelry Travel Pouch",
+   "blurb": "分区收纳 · 防刮绒布",
+   "tier": "advanced"
+  },
+  {
+   "sku": "mini_projector",
+   "name": "便携智能投影仪",
+   "nameEn": "Portable Smart Projector",
+   "blurb": "1080P 云台投影 · 自动对焦",
+   "tier": "advanced"
+  },
+  {
+   "sku": "robot_vacuum",
+   "name": "扫拖一体机器人",
+   "nameEn": "Robot Vacuum & Mop",
+   "blurb": "全能基站 · 自动集尘",
+   "tier": "advanced"
+  },
+  {
+   "sku": "violin",
+   "name": "手工实木小提琴",
+   "nameEn": "Handcrafted Wooden Violin",
+   "blurb": "云杉面板 · 手工擦漆",
+   "tier": "master"
+  },
+  {
+   "sku": "aerosol_paint",
+   "name": "专业涂鸦喷漆套装",
+   "nameEn": "Graffiti Spray Paint Set",
+   "blurb": "12 色快干丙烯喷漆",
+   "tier": "master"
+  },
+  {
+   "sku": "perfume_set",
+   "name": "法式沙龙香水礼盒",
+   "nameEn": "French Niche Perfume Gift Set",
+   "blurb": "三支装淡香精 · 丝绒礼盒",
+   "tier": "master"
+  },
+  {
+   "sku": "cashmere_scarf",
+   "name": "羊绒披肩礼盒",
+   "nameEn": "Cashmere Shawl Gift Box",
+   "blurb": "内蒙古山羊绒 · 手工刺绣",
+   "tier": "master"
+  },
+  {
+   "sku": "gold_ingot",
+   "name": "投资金条 100g",
+   "nameEn": "100g Investment Gold Bar",
+   "blurb": "足金 9999 · 编号收藏证书",
+   "tier": "master"
+  },
+  {
+   "sku": "solid_sofa",
+   "name": "意式模块沙发",
+   "nameEn": "Italian Modular Sofa",
+   "blurb": "头层磨砂皮 · 双人位模块",
+   "tier": "master"
+  },
+  {
+   "sku": "designer_hoodie",
+   "name": "重磅刺绣限定卫衣",
+   "nameEn": "Heavyweight Embroidered Hoodie",
+   "blurb": "460g 重磅棉 · 限量刺绣",
+   "tier": "master"
+  }
+ ]
+}

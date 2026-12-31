@@ -226,6 +226,14 @@
                             </div>
                             <div class="hud-room"><span>房间</span><b class="mono" id="hudRoom">——</b></div>
                         </div>
+                        <div class="hud-timed" id="hudTimed" hidden role="timer" aria-live="off" aria-label="限时挑战倒计时">
+                            <div class="hud-timed-head">
+                                <span class="hud-timed-kicker"><i class="bi bi-stopwatch-fill" aria-hidden="true"></i> 限时挑战 <em id="hudTimedLimit">5 分钟</em></span>
+                                <span class="hud-timed-clock"><span class="hud-timed-label" id="hudTimedLabel">剩余</span> <b class="mono" id="hudTimedValue">05:00</b></span>
+                            </div>
+                            <div class="hud-timed-meter" aria-hidden="true"><i id="hudTimedFill"></i></div>
+                            <span class="hud-timed-note" id="hudTimedNote">超时后未完成订单不计件</span>
+                        </div>
                         <div class="hud-grid">
                             <div class="hud-cell">
                                 <span class="hud-label">订单进度</span>
@@ -407,7 +415,7 @@
                         <div class="incident-history-body" id="incidentHistoryList"></div>
                     </details>
 
-                    <div class="job-foot"><i class="bi bi-shield-check" aria-hidden="true"></i> 所有操作实时同步至显示端；网络异常时可安全重试，不会重复扣款</div>
+                    <div class="job-foot" id="jobFoot"><i class="bi bi-shield-check" aria-hidden="true"></i> 所有操作实时同步至显示端；网络异常时可安全重试，不会重复扣款；AI 事件语音播报跟随音效开关</div>
                 </div>
             </section>
 
@@ -416,7 +424,12 @@
                 <div class="confetti" id="finishConfetti" aria-hidden="true"></div>
                 <div class="finish-wrap">
                     <div class="finish-head">
-                        <div class="eyebrow center">SHIFT COMPLETE · 本班次完成</div>
+                        <div class="eyebrow center" id="finishEyebrow">SHIFT COMPLETE · 本班次完成</div>
+                        <div class="finish-timed" id="finishTimed" hidden data-state="done">
+                            <span class="finish-timed-pill"><i class="bi bi-stopwatch-fill" aria-hidden="true"></i> <span id="finishTimedPill">限时挑战</span></span>
+                            <span class="finish-timed-line" id="finishTimedLine">限时 5 分钟 · 完成 0 / 0 单</span>
+                            <span class="finish-timed-note" id="finishTimedNote">未完成订单不计件</span>
+                        </div>
                     </div>
                     <div class="finish-card" id="finishCard" data-grade="S">
                         <div class="finish-glow" aria-hidden="true"></div>
@@ -579,6 +592,8 @@
             key: @Html.Raw(JsonSerializer.Serialize(key))
         };
     </script>
+    @* R4：common.js 提供 PS.sound / PS.voice（AI 事件语音播报，跨标签去重、跟随音效开关）；必须在 scan.js 之前加载。 *@
+    <script src="/pack-sort/js/common.js" asp-append-version="true"></script>
     <script src="/pack-sort/vendor/zxing.min.js"></script>
     <script src="/pack-sort/vendor/signalr.min.js"></script>
     <script src="/pack-sort/js/scan.js" asp-append-version="true"></script>

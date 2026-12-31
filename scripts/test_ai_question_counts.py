@@ -6,8 +6,8 @@ Verifies, against an isolated test instance with no live AI key:
   * overview settings advertise the new durations (44 / 60 / 76, minEarly 14 / 20 / 26)
   * generated plans have the expected system/target mix, attention count and direction balance
   * local-fallback core questions are unique for the whole session (no repeats)
-  * the whole session can be completed (AI-5/10/15) and reports succeed
-  * AI-5 refuses early finish before 14 answers and accepts it at 14
+  * the whole session can be completed (AI-30/40/50) and reports succeed
+  * AI-30 refuses early finish before 14 answers and accepts it at 14
 
 Env:
   MBTI_TEST_BASE  default http://127.0.0.1:5091
@@ -47,9 +47,9 @@ def expected_targets(per_axis, disc, riasec, bign, attach):
 
 CASES = [
     # minutes, core total, per-axis, DISC, RIASEC, BIG_N, ATTACH, content total, minEarly
-    (5, 44, 4, 2, 1, 4, 3, 40, 14),
-    (10, 60, 5, 3, 2, 6, 3, 56, 20),
-    (15, 76, 6, 4, 2, 10, 5, 72, 26),
+    (30, 44, 4, 2, 1, 4, 3, 40, 14),
+    (40, 60, 5, 3, 2, 6, 3, 56, 20),
+    (50, 76, 6, 4, 2, 10, 5, 72, 26),
 ]
 
 
@@ -66,7 +66,7 @@ def main():
     durations = (ov.get("settings") or {}).get("aiDurations") or []
     got = {d["minutes"]: (d["questions"], d["minEarlyFinish"]) for d in durations}
     print("aiDurations:", json.dumps(got, ensure_ascii=False))
-    check(got == {5: (44, 14), 10: (60, 20), 15: (76, 26)}, "overview 题量/最低提前生成数已更新")
+    check(got == {30: (44, 14), 40: (60, 20), 50: (76, 26)}, "overview 题量/最低提前生成数已更新")
     check((ov.get("settings") or {}).get("maxFollowUps") == 2, "最多 2 道边界追问不变")
 
     created = []
@@ -152,8 +152,8 @@ def main():
             created.remove(pid)
             check(d.get("success") is True, "测试会话已清理")
 
-        print("\n=== 提前生成门槛（AI-5：必须 ≥14 题） ===")
-        r = admin.api("POST", "/api/mbti/sessions", {"mode": "ai", "consent": True, "targetMinutes": 5})
+        print("\n=== 提前生成门槛（AI-30：必须 ≥14 题） ===")
+        r = admin.api("POST", "/api/mbti/sessions", {"mode": "ai", "consent": True, "targetMinutes": 30})
         pid = r["publicId"]
         created.append(pid)
         st = admin.api("GET", f"/api/mbti/sessions/{pid}/state")

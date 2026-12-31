@@ -1,0 +1,1492 @@
+{
+  "startedAt": "2026-12-31T09:57:24.141Z",
+  "base": "http://127.0.0.1:5088",
+  "cases": [
+    {
+      "id": "U-info",
+      "name": "created goods untimed basic session",
+      "pass": null,
+      "detail": {
+        "sid": "7cd208c9ae5142428d721287d3d2c8da",
+        "room": "KPFZV9",
+        "totalOrders": 6,
+        "materialMode": "goods",
+        "allDigits": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:25.986Z"
+    },
+    {
+      "id": "U0",
+      "name": "page ready",
+      "pass": null,
+      "detail": {
+        "view": "job",
+        "scrollH": 1711,
+        "innerH": 844,
+        "maxScroll": 867,
+        "orders": "1:game_controller:num2 2:art_book:num2 3:air_fryer:num2 4:pet_carrier:num2 5:earbuds:num2 6:poster_roll:num2"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.903Z"
+    },
+    {
+      "id": "U01",
+      "name": "goods 扫码页自动加入并进入作业视图（job）",
+      "pass": true,
+      "detail": {
+        "view": "job",
+        "url": "http://127.0.0.1:5088/PackSort/Scan/KPFZV9?k=3add3457a7649ae75b61e9162ada59f8",
+        "ex": []
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.904Z"
+    },
+    {
+      "id": "U02",
+      "name": "goods 模式 UI 适配：body.is-goods、非 physical、占位文案与商品条码模式徽标、提示文案",
+      "pass": true,
+      "detail": {
+        "isGoods": true,
+        "isPhysical": false,
+        "chip": "商品条码 · 只显示商品条码",
+        "ph": "输入商品条码 / 商品编号 / 订单号",
+        "hint": "商品条码模式：显示端只显示商品条码；扫描商品条码或输入商品编号（SKU）/ 订单号即可接单，规格与标签由系统自动核对，有数字项时弹出九宫格。"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.905Z"
+    },
+    {
+      "id": "U03",
+      "name": "Step1 goods 文案：扫描商品条码接单 / 商品条码模式徽标 / HUD 商品条码接单中",
+      "pass": true,
+      "detail": {
+        "stage": "awaiting_order",
+        "title": "扫描商品条码接单",
+        "tag": "商品条码",
+        "badge": "商品条码模式",
+        "station": "商品条码接单中"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.906Z"
+    },
+    {
+      "id": "U04",
+      "name": "goods 无条码/无破图/无 raw 泄漏/无 undefined：订单卡无订单条码图、阶段无条码图、商品缩略图正常",
+      "pass": true,
+      "detail": {
+        "hasBarcodeImg": false,
+        "imgs": [
+          {
+            "src": "game_controller.jpg",
+            "nw": 960,
+            "vis": true,
+            "cls": ""
+          }
+        ],
+        "broken": [],
+        "rawLeak": false,
+        "hasUndefined": false,
+        "name": "无线游戏手柄",
+        "thumb": [
+          {
+            "src": "/pack-sort/images/products/game_controller.jpg",
+            "nw": 960,
+            "complete": true
+          }
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.906Z"
+    },
+    {
+      "id": "U05",
+      "name": "goods state 不依赖条码字段：active barcode/barcodeUrl/requiredSpecBarcode/labelDefs rawCode 为空、allDigits=[]，仅 goodsBarcode",
+      "pass": true,
+      "detail": {
+        "barcode": "",
+        "barcodeUrl": "",
+        "spec": "",
+        "allDigits": 0,
+        "goodsBarcode": "PSSKU:game_controller"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.910Z"
+    },
+    {
+      "id": "U06",
+      "name": "未限时沿用已用时显示：限时 HUD 隐藏、hudTime 存在、不出现限时文案",
+      "pass": true,
+      "detail": {
+        "timedHidden": true,
+        "time": "00:04",
+        "station": "商品条码接单中"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.911Z"
+    },
+    {
+      "id": "U07",
+      "name": "首次进入/加入：旧事件不进语音（voiceLog 为空、__spoken 为空）",
+      "pass": true,
+      "detail": {
+        "voiceLog": [],
+        "spoken": []
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.911Z"
+    },
+    {
+      "id": "U08",
+      "name": "初始无 JS 异常 / 无 console error / 无横向溢出",
+      "pass": true,
+      "detail": {
+        "ex": [],
+        "ce": [],
+        "overflowX": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:33.912Z"
+    },
+    {
+      "id": "U-S0",
+      "name": "完成前页面已滚动到可滚动位置（scrollY>100）",
+      "pass": true,
+      "detail": {
+        "targetY": 476,
+        "y0": 476,
+        "maxScroll": 867,
+        "scrollH": 1711
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:37.013Z"
+    },
+    {
+      "id": "U10",
+      "name": "订单 1 处于 awaiting_order（goods）",
+      "pass": true,
+      "detail": {
+        "seq": 1,
+        "stage": "awaiting_order",
+        "sku": "game_controller"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:37.019Z"
+    },
+    {
+      "id": "U11",
+      "name": "订单 1（完整 PSSKU raw 手动接单）结果",
+      "pass": null,
+      "detail": {
+        "seq": 1,
+        "sku": "game_controller",
+        "numeric": 2,
+        "raw": "PSSKU:game_controller",
+        "manual": {
+          "typed": "PSSKU:game_controller",
+          "fixed": null,
+          "focus": "focused"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o1",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「内含电池」标签已确认，所需 2 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "43"
+          ],
+          "want": [
+            "1",
+            "43"
+          ],
+          "confirmAria": "false"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o2",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-Q7XN-01 · 无线游戏手柄 已通过小号 S 箱型 / 2 项标签 / 数字确认，计件 +¥5.00。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 1,
+          "activeOrderId": "o2",
+          "revision": 4,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 1,
+          "numeric": 2,
+          "yBefore": 476,
+          "yAfterScan": 623,
+          "yModalOpen": 623,
+          "yBeforeConfirm": 623,
+          "yAfterConfirm": 623,
+          "yAfterAdvance": 623,
+          "yLate": 623
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:47.916Z"
+    },
+    {
+      "id": "U12",
+      "name": "订单 1 用完整 `PSSKU:<sku>` 手动输入接单并完成（goods 自动过规格/标签 → 九宫格或直接完成）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 1,
+          "activeOrderId": "o2",
+          "revision": 4,
+          "orderStatus": "Completed"
+        },
+        "typed": "PSSKU:game_controller",
+        "raw": "PSSKU:game_controller"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:47.916Z"
+    },
+    {
+      "id": "U-S1",
+      "name": "不自动滚动（UI 手动输入完整 PSSKU 接单完成 o1）：完成后 scrollY 保持 ±2px（数字单以确认前为基线，九宫格打开时 roll 入视野允许；非数字单从接单起含扫描后均不动；含进入下一单并等待 1.5s）",
+      "pass": true,
+      "detail": {
+        "before": 476,
+        "afterScan": 623,
+        "modalOpen": 623,
+        "beforeConfirm": 623,
+        "afterConfirm": 623,
+        "afterAdvance": 623,
+        "late": 623,
+        "baseline": 623,
+        "drift": 0,
+        "scanDrift": null
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:47.917Z"
+    },
+    {
+      "id": "U-V1",
+      "name": "扫码端独立在线：新到 AI 事件（event_alert）被朗读，日志含 ev:<sessionId>:<seq>、文本含标题+消息、spoken:true",
+      "pass": true,
+      "detail": {
+        "aiCount": 1,
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:7",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:7",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711066114
+          }
+        ],
+        "spokenCount": 1,
+        "spoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外"
+        ],
+        "evTitle": "AI 事件 · 临时新规"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:48.179Z"
+    },
+    {
+      "id": "U-V2",
+      "name": "语音只读新事件：旧事件（connected / order_ok / order_completed 等）不朗读，AI 日志仅 1 条",
+      "pass": true,
+      "detail": {
+        "aiLogs": 1,
+        "spoken": 1
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:48.180Z"
+    },
+    {
+      "id": "U-D",
+      "name": "display tab opened in same browser profile",
+      "pass": null,
+      "detail": {
+        "url": "http://127.0.0.1:5088/PackSort?session=7cd208c9ae5142428d721287d3d2c8da",
+        "ready": true,
+        "onSession": true,
+        "filled": "clicked",
+        "text": "AURORAPACKFLOW 智能包装分拣模拟 扫码端入口 物料打印 规则配置 DSH 首页 A admin LIVE 基础班 · FOUNDATION AI 调度 稳健调度 ×1.10 仅商品条码 工位 A-07 · 扫码端在线 已用时 00:29 完成进度 1/6 计件 +¥5.00 事件奖励 +¥0.00 扣款 −¥0.00 净收入 ¥5.00 ORDERS · 自动接单 订单队列 1 / 6 完成 每单只显示商品条码 · 其他条码不显示 SCAN PRODUCT CODE #01 已完成 完成 无线游戏手柄 PS-Q7XN-01 已判箱 商品条码 #02 待扫码 ¥4.80 精装艺术画册 PS-ASGH-02 已判箱 临时 +1 商品条码 #03 排队中 ¥7.50 可视化空气炸锅 PS-DMYY-03 已判箱 商品条码 #04 排队中 ¥9.00 透气宠物出行背包 PS-NLY9"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:55.028Z"
+    },
+    {
+      "id": "U-D1",
+      "name": "显示端标签页在同一浏览器中打开并加载 PS.voice（跨标签去重前提）",
+      "pass": true,
+      "detail": {
+        "url": "http://127.0.0.1:5088/PackSort?session=7cd208c9ae5142428d721287d3d2c8da",
+        "ready": true,
+        "onSession": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:55.030Z"
+    },
+    {
+      "id": "U20",
+      "name": "订单 2 激活（bulletin 加贴标签；goods 自动确认），仍为 awaiting_order",
+      "pass": true,
+      "detail": {
+        "seq": 2,
+        "stage": "awaiting_order",
+        "labels": [
+          "FRAGILE",
+          "VALUABLE",
+          "SUN"
+        ],
+        "extra": [
+          "SUN"
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:55.035Z"
+    },
+    {
+      "id": "U21",
+      "name": "bulletin 加贴标签体现在订单卡（lchip.is-extra / label-extra-note）",
+      "pass": true,
+      "detail": {
+        "chips": [
+          {
+            "text": "轻拿轻放",
+            "extra": false,
+            "done": false
+          },
+          {
+            "text": "贵重物品",
+            "extra": false,
+            "done": false
+          },
+          {
+            "text": "避光防晒加贴",
+            "extra": true,
+            "done": false
+          }
+        ],
+        "extraNote": "临时新规加贴：避光防晒 也需扫描并张贴。"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:57:55.602Z"
+    },
+    {
+      "id": "U22",
+      "name": "订单 2 结果（含九宫格）",
+      "pass": null,
+      "detail": {
+        "seq": 2,
+        "numeric": 2,
+        "raw": "PSSKU:art_book",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "4"
+          ],
+          "want": [
+            "1",
+            "4"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o2",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「避光防晒」标签已确认，所需 3 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o3",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-ASGH-02 · 精装艺术画册 已通过气泡信封 PADDED 箱型 / 3 项标签 / 数字确认，计件 +¥4.80。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 2,
+          "activeOrderId": "o3",
+          "revision": 6,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 2,
+          "numeric": 2,
+          "yBefore": 623,
+          "yAfterScan": 623,
+          "yModalOpen": 623,
+          "yBeforeConfirm": 729,
+          "yAfterConfirm": 729,
+          "yAfterAdvance": 729,
+          "yLate": 729
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:10.643Z"
+    },
+    {
+      "id": "U23",
+      "name": "订单 2 完成（手动输入 + 九宫格由 state.numericFields 驱动；如本单免数字则直接完成）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 2,
+          "activeOrderId": "o3",
+          "revision": 6,
+          "orderStatus": "Completed"
+        },
+        "numeric": 2,
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "4"
+          ],
+          "want": [
+            "1",
+            "4"
+          ],
+          "confirmAria": "false"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:10.646Z"
+    },
+    {
+      "id": "U-S2",
+      "name": "不自动滚动（UI 接单完成 o2）：完成后 scrollY 保持 ±2px（与确认前「非数字单=接单前」比较，含进入下一单并等待 1.5s；非数字单扫描完成瞬间也不动）",
+      "pass": true,
+      "detail": {
+        "before": 623,
+        "afterScan": 623,
+        "modalOpen": 623,
+        "beforeConfirm": 729,
+        "afterConfirm": 729,
+        "afterAdvance": 729,
+        "late": 729,
+        "driftAfter": 0,
+        "scanDrift": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:10.646Z"
+    },
+    {
+      "id": "U-S2b",
+      "name": "数字九宫格自动打开：允许把输入区滚入视口（滚动停稳后不回顶、不乱跳），停稳→填格→确认前 scrollY 稳定 ±2px",
+      "pass": false,
+      "detail": {
+        "numeric": 2,
+        "before": 623,
+        "modalOpenSettled": 623,
+        "typingStart": 729,
+        "typingEnd": 729,
+        "beforeConfirm": 729,
+        "afterConfirm": 729
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:10.648Z"
+    },
+    {
+      "id": "U-V3",
+      "name": "跨标签去重（event_bonus）：扫码端与显示端各留 1 条日志，恰好一端 spoken:true、另一端 deduped:true",
+      "pass": true,
+      "detail": {
+        "mode": "display-live",
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+        "scan": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711089015
+          }
+        ],
+        "display": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711087943
+          }
+        ],
+        "onSession": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:11.978Z"
+    },
+    {
+      "id": "U-V4",
+      "name": "跨标签去重：真实语音 stub 只被调用一次（两端 __spoken 合计命中该事件文本 1 次）且文本含标题+消息",
+      "pass": true,
+      "detail": {
+        "spokenTextCount": 1,
+        "titleHit": 1,
+        "scanSpoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。"
+        ],
+        "dispSpoken": [
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。"
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:11.979Z"
+    },
+    {
+      "id": "U30",
+      "name": "订单 3（API 驱动 scan→numeric）结果",
+      "pass": null,
+      "detail": {
+        "seq": 3,
+        "numeric": 2,
+        "steps": [
+          {
+            "type": "scan",
+            "raw": "PSSKU:air_fryer",
+            "ok": true,
+            "outcome": "success",
+            "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。",
+            "events": [
+              "order_ok:success",
+              "spec_ok:success",
+              "label_ok:success",
+              "label_ok:success",
+              "label_ok:success"
+            ]
+          },
+          {
+            "type": "numeric",
+            "values": {
+              "qty": "1",
+              "box": "9"
+            },
+            "ok": true,
+            "outcome": "success",
+            "message": "数字确认通过，本单包装完成，计件已入账。",
+            "events": [
+              "order_completed:success"
+            ]
+          }
+        ],
+        "before": {
+          "y": 729,
+          "order": "o3"
+        },
+        "after": {
+          "y": 729,
+          "lateY": 729,
+          "order": "o4"
+        },
+        "api": {
+          "status": "Playing",
+          "completed": 3,
+          "activeSeq": 4
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:19.240Z"
+    },
+    {
+      "id": "U31",
+      "name": "订单 3 由 API 驱动完成，页面仅凭状态更新进入下一单（不依赖本地提交回调）",
+      "pass": true,
+      "detail": {
+        "steps": [
+          {
+            "type": "scan",
+            "raw": "PSSKU:air_fryer",
+            "ok": true,
+            "outcome": "success",
+            "message": "商品条码已识别，规格与标签已自动核对通过，请在数字输入区填写并确认订单数字。",
+            "events": [
+              "order_ok:success",
+              "spec_ok:success",
+              "label_ok:success",
+              "label_ok:success",
+              "label_ok:success"
+            ]
+          },
+          {
+            "type": "numeric",
+            "values": {
+              "qty": "1",
+              "box": "9"
+            },
+            "ok": true,
+            "outcome": "success",
+            "message": "数字确认通过，本单包装完成，计件已入账。",
+            "events": [
+              "order_completed:success"
+            ]
+          }
+        ],
+        "completed": 3,
+        "pageOrder": "o4",
+        "wantOrder": "o4",
+        "modal": false
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:19.242Z"
+    },
+    {
+      "id": "U-S3",
+      "name": "不自动滚动（API 驱动完成 o3 → 状态刷新换到 o4）：scrollY 保持 ±2px",
+      "pass": true,
+      "detail": {
+        "before": 729,
+        "afterAdvance": 729,
+        "late": 729,
+        "drift": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:19.242Z"
+    },
+    {
+      "id": "U-V5",
+      "name": "o3 完成只产生非 AI 事件（无 event_alert/bonus/fail），语音日志条数不变",
+      "pass": true,
+      "detail": {
+        "before": 2,
+        "after": 2
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:19.243Z"
+    },
+    {
+      "id": "U40",
+      "name": "订单 4 激活（o5 rush 事件尚未触发）；订单 5 的 AI 事件应在 o4 完成时到达",
+      "pass": true,
+      "detail": {
+        "seq": 4,
+        "stage": "awaiting_order"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:19.247Z"
+    },
+    {
+      "id": "U41",
+      "name": "订单 4 结果",
+      "pass": null,
+      "detail": {
+        "seq": 4,
+        "numeric": 2,
+        "raw": "PSSKU:pet_carrier",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "71"
+          ],
+          "want": [
+            "1",
+            "71"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o4",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「此面向上」标签已确认，所需 1 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o5",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-NLY9-04 · 透气宠物出行背包 已通过加大号 XL 箱型 / 1 项标签 / 数字确认，计件 +¥9.00。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 4,
+          "activeOrderId": "o5",
+          "revision": 10,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 4,
+          "numeric": 2,
+          "yBefore": 729,
+          "yAfterScan": 729,
+          "yModalOpen": 729,
+          "yBeforeConfirm": 729,
+          "yAfterConfirm": 729,
+          "yAfterAdvance": 729,
+          "yLate": 729
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:33.087Z"
+    },
+    {
+      "id": "U42",
+      "name": "订单 4 完成",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 4,
+          "activeOrderId": "o5",
+          "revision": 10,
+          "orderStatus": "Completed"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:33.088Z"
+    },
+    {
+      "id": "U-S4",
+      "name": "不自动滚动（UI 完成 o4）：完成后 scrollY 保持 ±2px",
+      "pass": true,
+      "detail": {
+        "before": 729,
+        "beforeConfirm": 729,
+        "afterAdvance": 729,
+        "late": 729,
+        "drift": 0
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:33.089Z"
+    },
+    {
+      "id": "U-V6",
+      "name": "跨标签去重（rush event_alert）：两端各 1 条日志，恰好一端 spoken:true、另一端 deduped:true",
+      "pass": true,
+      "detail": {
+        "mode": "display-live",
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+        "scan": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711111143
+          }
+        ],
+        "display": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711110054
+          }
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:34.560Z"
+    },
+    {
+      "id": "U-V7",
+      "name": "rush 事件文本含事件标题（加急件/临时新规）且真实 stub 仅朗读 1 次",
+      "pass": true,
+      "detail": {
+        "titleHit": 1,
+        "spokenTextCount": 1,
+        "title": "AI 事件 · 加急件"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:34.560Z"
+    },
+    {
+      "id": "U-M1",
+      "name": "静音测试前置：订单 5 处于 rush 限时加急中，sound 开关点击后 aria-pressed=false 且 PS.sound 关闭",
+      "pass": true,
+      "detail": {
+        "seq": 5,
+        "before": {
+          "pressed": "true",
+          "label": "关闭音效",
+          "psSoundEnabled": true
+        },
+        "muted": {
+          "pressed": "false",
+          "label": "开启音效",
+          "psSoundEnabled": false
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:36.243Z"
+    },
+    {
+      "id": "U51",
+      "name": "订单 5 结果（静音下完成）",
+      "pass": null,
+      "detail": {
+        "seq": 5,
+        "numeric": 2,
+        "raw": "PSSKU:earbuds",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "2",
+            "3"
+          ],
+          "want": [
+            "2",
+            "3"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o5",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「内含电池」标签已确认，所需 2 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "job",
+          "orderId": "o6",
+          "modalOpen": false,
+          "stage": "awaiting_order",
+          "stageTitle": "扫描商品条码接单",
+          "fbTitle": "包装完成 · 计件入账",
+          "fbMsg": "PS-9P9U-05 · 无线降噪耳机 已通过小号 S 箱型 / 2 项标签 / 数字确认，计件 +¥5.00。",
+          "fbTone": "success",
+          "title": "扫描商品条码接单"
+        },
+        "api": {
+          "status": "Playing",
+          "completedOrders": 5,
+          "activeOrderId": "o6",
+          "revision": 12,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 5,
+          "numeric": 2,
+          "yBefore": 729,
+          "yAfterScan": 833,
+          "yModalOpen": 833,
+          "yBeforeConfirm": 833,
+          "yAfterConfirm": 833,
+          "yAfterAdvance": 833,
+          "yLate": 833
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:45.320Z"
+    },
+    {
+      "id": "U52",
+      "name": "订单 5 完成（rush 达成）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Playing",
+          "completedOrders": 5,
+          "activeOrderId": "o6",
+          "revision": 12,
+          "orderStatus": "Completed"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:45.321Z"
+    },
+    {
+      "id": "U-V8",
+      "name": "静音时不朗读：sound 关闭后新到的 event_bonus 记录 spoken:false、reason:\"muted\"，__spoken 不增加",
+      "pass": true,
+      "detail": {
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:31",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:31",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「无线降噪耳机」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+            "at": 1798711123562
+          }
+        ],
+        "spokenBefore": 1,
+        "spokenAfter": 1,
+        "event": {
+          "seq": 31,
+          "type": "event_bonus",
+          "title": "AI 事件奖励 · 已发放"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:45.777Z"
+    },
+    {
+      "id": "U-M2",
+      "name": "再次点击 sound 开关恢复：aria-pressed=true、PS.sound enabled=true",
+      "pass": true,
+      "detail": {
+        "pressed": "true",
+        "label": "关闭音效",
+        "psSoundEnabled": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:47.286Z"
+    },
+    {
+      "id": "U61",
+      "name": "订单 6（最后一单）结果",
+      "pass": null,
+      "detail": {
+        "seq": 6,
+        "numeric": 2,
+        "raw": "PSSKU:poster_roll",
+        "keypad": {
+          "typedOk": true,
+          "got": [
+            "1",
+            "51"
+          ],
+          "want": [
+            "1",
+            "51"
+          ],
+          "confirmAria": "false"
+        },
+        "afterScan": {
+          "view": "job",
+          "modalOpen": true,
+          "orderId": "o6",
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "标签已确认",
+          "fbMsg": "「避光防晒」标签已确认，所需 3 张标签全部完成。",
+          "fbTone": "success"
+        },
+        "after": {
+          "view": "finish",
+          "orderId": "o6",
+          "modalOpen": false,
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "全部订单完成 · 结算完成",
+          "fbMsg": "6/6 单全部合规完成，计件 ¥36.50 + 事件奖励 ¥4.30 − 扣款 ¥0.00，本局净收入 ¥40.80，评级 S。",
+          "fbTone": "success",
+          "title": "在数字九宫格中填写并确认"
+        },
+        "api": {
+          "status": "Finished",
+          "completedOrders": 6,
+          "activeOrderId": null,
+          "revision": 14,
+          "orderStatus": "Completed"
+        },
+        "y": {
+          "seq": 6,
+          "numeric": 2,
+          "yBefore": 833,
+          "yAfterScan": 833,
+          "yModalOpen": 833,
+          "yBeforeConfirm": 833,
+          "yAfterConfirm": 833,
+          "yAfterAdvance": 188,
+          "yLate": 0
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:57.040Z"
+    },
+    {
+      "id": "U62",
+      "name": "订单 6 完成、整局进入 Finished（6/6）",
+      "pass": true,
+      "detail": {
+        "api": {
+          "status": "Finished",
+          "completedOrders": 6,
+          "activeOrderId": null,
+          "revision": 14,
+          "orderStatus": "Completed"
+        },
+        "after": {
+          "view": "finish",
+          "orderId": "o6",
+          "modalOpen": false,
+          "stage": "awaiting_numeric",
+          "stageTitle": "在数字九宫格中填写并确认",
+          "fbTitle": "全部订单完成 · 结算完成",
+          "fbMsg": "6/6 单全部合规完成，计件 ¥36.50 + 事件奖励 ¥4.30 − 扣款 ¥0.00，本局净收入 ¥40.80，评级 S。",
+          "fbTone": "success",
+          "title": "在数字九宫格中填写并确认"
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:57.041Z"
+    },
+    {
+      "id": "U-S5",
+      "name": "完成最后一单 → 切到结算视图（视图切换按设计回到顶部）：进入 finish，滚动动画落定后 scrollY=0 且不再跳动；不要求保持作业区 scrollY",
+      "pass": true,
+      "detail": {
+        "before": 833,
+        "beforeConfirm": 833,
+        "afterAdvanceMidAnim": 188,
+        "lateSettled": 0,
+        "afterView": "finish",
+        "note": "视图切换 setView(finish) 允许回顶（smooth 动画，采样点 afterAdvance 可能为动画中）；作业区换单不滚动由 U-S1..U-S4 覆盖"
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:57.041Z"
+    },
+    {
+      "id": "U70",
+      "name": "untimed 结算视图：finish 打开、限时块隐藏、标题非限时、eyebrow=SHIFT COMPLETE · 本班次完成",
+      "pass": true,
+      "detail": {
+        "eyebrow": "SHIFT COMPLETE · 本班次完成",
+        "title": "零失误，完美收官。",
+        "sub": "规格、标签与数字确认全部精准命中，整班零失误。这就是 AURORA 的黄金标准。",
+        "badge": "五星工位 · GOLD STANDARD",
+        "timedOpen": false,
+        "timedHidden": true
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:58.363Z"
+    },
+    {
+      "id": "U71",
+      "name": "untimed 结算数值与 state 一致：净收入 / 计件 / 事件奖励 / 扣款 / 订单数 / 准确率 / 评级",
+      "pass": true,
+      "detail": {
+        "snap": {
+          "net": "¥40.80",
+          "earned": "+¥36.50",
+          "bonus": "+¥4.30",
+          "deducted": "−¥0.00",
+          "orders": "6 / 6",
+          "acc": "100%",
+          "grade": "S",
+          "pen": "0"
+        },
+        "state": {
+          "net": 40.8,
+          "earned": 36.5,
+          "bonus": 4.3,
+          "deducted": 0,
+          "orders": "6/6",
+          "acc": 100,
+          "grade": "S",
+          "pen": 0
+        }
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:58.364Z"
+    },
+    {
+      "id": "U72",
+      "name": "untimed 结算事件摘要与 state.incidents 一致（达成 2 / 未达成 0 / 共 2）",
+      "pass": true,
+      "detail": {
+        "got": "达成 2 · 未达成 0（共 2 个事件）",
+        "want": "达成 2 · 未达成 0（共 2 个事件）",
+        "incidents": [
+          "bulletin:success",
+          "rush:success"
+        ]
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:58.365Z"
+    },
+    {
+      "id": "U73",
+      "name": "untimed 结算页健康：无 undefined/NaN、无 raw 泄漏、无破图、无横向溢出、无 JS 异常/console error",
+      "pass": true,
+      "detail": {
+        "hasUndefined": false,
+        "rawLeak": false,
+        "broken": [],
+        "overflowX": 0,
+        "ex": [],
+        "ce": []
+      },
+      "phase": "U",
+      "at": "2026-12-31T09:58:58.366Z"
+    }
+  ],
+  "metrics": {
+    "scrollPre": {
+      "targetY": 476,
+      "y0": 476,
+      "scrollY": 476,
+      "maxScroll": 867,
+      "scrollH": 1711,
+      "innerH": 844,
+      "attempts": "ok"
+    },
+    "scrollU": {
+      "o1": {
+        "seq": 1,
+        "numeric": 2,
+        "yBefore": 476,
+        "yAfterScan": 623,
+        "yModalOpen": 623,
+        "yBeforeConfirm": 623,
+        "yAfterConfirm": 623,
+        "yAfterAdvance": 623,
+        "yLate": 623
+      },
+      "o2": {
+        "seq": 2,
+        "numeric": 2,
+        "yBefore": 623,
+        "yAfterScan": 623,
+        "yModalOpen": 623,
+        "yBeforeConfirm": 729,
+        "yAfterConfirm": 729,
+        "yAfterAdvance": 729,
+        "yLate": 729
+      },
+      "o3": {
+        "seq": 3,
+        "numeric": 2,
+        "driver": "API",
+        "yBefore": 729,
+        "yAfterAdvance": 729,
+        "yLate": 729,
+        "orderBefore": "o3",
+        "orderAfter": "o4"
+      },
+      "o4": {
+        "seq": 4,
+        "numeric": 2,
+        "yBefore": 729,
+        "yAfterScan": 729,
+        "yModalOpen": 729,
+        "yBeforeConfirm": 729,
+        "yAfterConfirm": 729,
+        "yAfterAdvance": 729,
+        "yLate": 729
+      },
+      "o5": {
+        "seq": 5,
+        "numeric": 2,
+        "yBefore": 729,
+        "yAfterScan": 833,
+        "yModalOpen": 833,
+        "yBeforeConfirm": 833,
+        "yAfterConfirm": 833,
+        "yAfterAdvance": 833,
+        "yLate": 833
+      },
+      "o6": {
+        "seq": 6,
+        "numeric": 2,
+        "yBefore": 833,
+        "yAfterScan": 833,
+        "yModalOpen": 833,
+        "yBeforeConfirm": 833,
+        "yAfterConfirm": 833,
+        "yAfterAdvance": 188,
+        "yLate": 0
+      }
+    },
+    "voiceU": {
+      "afterO1": {
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:7",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:7",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711066114
+          }
+        ],
+        "aiEvents": [
+          {
+            "seq": 7,
+            "type": "event_alert",
+            "title": "AI 事件 · 临时新规"
+          }
+        ]
+      },
+      "afterO2": {
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+        "mode": "display-live",
+        "scanEntries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711089015
+          }
+        ],
+        "dispEntries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711087943
+          }
+        ],
+        "entries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711089015
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711087943
+          }
+        ],
+        "spokenEntries": 1,
+        "dedupedEntries": 1,
+        "titleHit": 1,
+        "spokenTextCount": 1,
+        "scanSpoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。"
+        ],
+        "dispSpoken": [
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。"
+        ]
+      },
+      "afterO4": {
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+        "mode": "display-live",
+        "scanEntries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711111143
+          }
+        ],
+        "dispEntries": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711110054
+          }
+        ],
+        "entries": [
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711111143
+          },
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711110054
+          }
+        ],
+        "spokenEntries": 1,
+        "dedupedEntries": 1,
+        "titleHit": 1,
+        "spokenTextCount": 1,
+        "scanSpoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。"
+        ],
+        "dispSpoken": [
+          "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+          "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。"
+        ]
+      },
+      "afterO5Muted": {
+        "key": "ev:7cd208c9ae5142428d721287d3d2c8da:31",
+        "entries": [
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:31",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「无线降噪耳机」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+            "at": 1798711123562
+          }
+        ],
+        "spokenBeforeMute": 1,
+        "spokenAfterMute": 1
+      },
+      "final": {
+        "log": [
+          {
+            "deduped": false,
+            "spoken": true,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:7",
+            "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。",
+            "at": 1798711066114
+          },
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+            "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+            "at": 1798711089015
+          },
+          {
+            "deduped": true,
+            "spoken": false,
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+            "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+            "at": 1798711111143
+          },
+          {
+            "deduped": false,
+            "spoken": false,
+            "reason": "muted",
+            "key": "ev:7cd208c9ae5142428d721287d3d2c8da:31",
+            "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「无线降噪耳机」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+            "at": 1798711123562
+          }
+        ],
+        "spoken": [
+          "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。"
+        ]
+      }
+    },
+    "display": {
+      "url": "http://127.0.0.1:5088/PackSort?session=7cd208c9ae5142428d721287d3d2c8da",
+      "ready": true,
+      "onSession": true,
+      "filled": "clicked",
+      "text": "AURORAPACKFLOW 智能包装分拣模拟 扫码端入口 物料打印 规则配置 DSH 首页 A admin LIVE 基础班 · FOUNDATION AI 调度 稳健调度 ×1.10 仅商品条码 工位 A-07 · 扫码端在线 已用时 00:29 完成进度 1/6 计件 +¥5.00 事件奖励 +¥0.00 扣款 −¥0.00 净收入 ¥5.00 ORDERS · 自动接单 订单队列 1 / 6 完成 每单只显示商品条码 · 其他条码不显示 SCAN PRODUCT CODE #01 已完成 完成 无线游戏手柄 PS-Q7XN-01 已判箱 商品条码 #02 待扫码 ¥4.80 精装艺术画册 PS-ASGH-02 已判箱 临时 +1 商品条码 #03 排队中 ¥7.50 可视化空气炸锅 PS-DMYY-03 已判箱 商品条码 #04 排队中 ¥9.00 透气宠物出行背包 PS-NLY9"
+    },
+    "untimedFinish": {
+      "state": {
+        "status": "Finished",
+        "net": 40.8,
+        "earned": 36.5,
+        "eventBonus": 4.3,
+        "deducted": 0,
+        "completedOrders": 6,
+        "totalOrders": 6,
+        "accuracyPct": 100,
+        "grade": "S",
+        "penaltyCount": 0
+      },
+      "snap": {
+        "open": true,
+        "eyebrow": "SHIFT COMPLETE · 本班次完成",
+        "timedOpen": false,
+        "timedHidden": true,
+        "timedState": "done",
+        "timedText": "限时挑战 限时 5 分钟 · 完成 0 / 0 单 未完成订单不计件",
+        "pill": "限时挑战",
+        "line": "限时 5 分钟 · 完成 0 / 0 单",
+        "note": "未完成订单不计件",
+        "grade": "S",
+        "badge": "五星工位 · GOLD STANDARD",
+        "title": "零失误，完美收官。",
+        "sub": "规格、标签与数字确认全部精准命中，整班零失误。这就是 AURORA 的黄金标准。",
+        "net": "¥40.80",
+        "earned": "+¥36.50",
+        "bonus": "+¥4.30",
+        "bonusZero": false,
+        "deducted": "−¥0.00",
+        "orders": "6 / 6",
+        "accuracy": "100%",
+        "penalties": "0",
+        "time": "01:28",
+        "eventsOpen": true,
+        "eventsSummary": "达成 2 · 未达成 0（共 2 个事件）"
+      },
+      "voiceLog": [
+        {
+          "deduped": false,
+          "spoken": true,
+          "key": "ev:7cd208c9ae5142428d721287d3d2c8da:7",
+          "text": "AI 事件 · 临时新规。AI 调度临时加规：订单 #02「精装艺术画册」须额外加贴「避光防晒」标签，完成本单可获 ¥2.20 事件奖励。",
+          "at": 1798711066114
+        },
+        {
+          "deduped": true,
+          "spoken": false,
+          "key": "ev:7cd208c9ae5142428d721287d3d2c8da:14",
+          "text": "AI 事件奖励 · 已发放。临时新规已执行：订单 #02 已加贴「避光防晒」标签并完成包装，事件奖励 ¥2.20 已发放。",
+          "at": 1798711089015
+        },
+        {
+          "deduped": true,
+          "spoken": false,
+          "key": "ev:7cd208c9ae5142428d721287d3d2c8da:25",
+          "text": "AI 事件 · 加急件。AI 调度把订单 #05「无线降噪耳机」标记为加急件：须在 55 秒内完成，超时奖励作废；准时完成可获 ¥2.10 事件奖励。",
+          "at": 1798711111143
+        },
+        {
+          "deduped": false,
+          "spoken": false,
+          "reason": "muted",
+          "key": "ev:7cd208c9ae5142428d721287d3d2c8da:31",
+          "text": "AI 事件奖励 · 已发放。加急件准时完成：订单 #05「无线降噪耳机」在 55 秒限时内完成，事件奖励 ¥2.10 已发放。",
+          "at": 1798711123562
+        }
+      ]
+    }
+  },
+  "phases": [
+    {
+      "key": "U",
+      "name": "goods 非限时：接单/数字九宫格/语音/不自动滚动/完成",
+      "startedAt": "2026-12-31T09:57:25.745Z"
+    }
+  ],
+  "env": {
+    "admin": "admin (cookie login via /Auth/Login antiforgery)",
+    "U": {
+      "sessionId": "7cd208c9ae5142428d721287d3d2c8da",
+      "roomCode": "KPFZV9"
+    }
+  },
+  "finishedAt": "2026-12-31T09:58:59.704Z",
+  "summary": {
+    "pass": 39,
+    "fail": 1,
+    "notes": 9,
+    "total": 40
+  }
+}

@@ -18,6 +18,7 @@ namespace MyPersonalWebsite.Services.Mbti
         private readonly DataSyncService _dataSync;
         private readonly IConfiguration _config;
         private readonly ILogger<MbtiService> _logger;
+        private readonly MbtiQuestionPrefetchQueue _prefetch;
 
         private static readonly ConcurrentDictionary<int, SemaphoreSlim> UserGates = new();
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> SessionGates = new();
@@ -31,7 +32,8 @@ namespace MyPersonalWebsite.Services.Mbti
             MbtiLocalAuthService localAuth,
             DataSyncService dataSync,
             IConfiguration config,
-            ILogger<MbtiService> logger)
+            ILogger<MbtiService> logger,
+            MbtiQuestionPrefetchQueue prefetch)
         {
             _db = db;
             _bank = bank;
@@ -42,6 +44,7 @@ namespace MyPersonalWebsite.Services.Mbti
             _dataSync = dataSync;
             _config = config;
             _logger = logger;
+            _prefetch = prefetch;
         }
 
         private static SemaphoreSlim GateForUser(int userId) => UserGates.GetOrAdd(userId, _ => new SemaphoreSlim(1, 1));
@@ -233,12 +236,12 @@ namespace MyPersonalWebsite.Services.Mbti
                     };
                 }
 
-                var minutes = 10;
+                var minutes = 40;
                 if (mode == MbtiCatalog.ModeAi)
                 {
-                    minutes = targetMinutes ?? 10;
+                    minutes = targetMinutes ?? 40;
                     if (!MbtiCatalog.AiDurations.Contains(minutes))
-                        return new { success = false, code = "invalid_duration", message = "请选择 5 / 10 / 15 分钟的大致答题时间" };
+                        return new { success = false, code = "invalid_duration", message = "请选择 30 / 40 / 50 分钟的大致答题时间" };
                 }
 
                 MbtiSession? unlockBase = null;
@@ -570,23 +573,46 @@ namespace MyPersonalWebsite.Services.Mbti
             return $"用户目前较明显地偏向「{(sum > 0 ? meta.LeftName : meta.RightName)}」。请设计一个能在日常压力或新鲜情境中检验这一倾向的题目，保持中性，不暗示哪种更好。";
         }
 
-        private async Task<string> TryGenerateAiQuestionAsync(
-            MbtiSession session,
+        private sealed class AiQuestionAttempt
+        {
+            public MbtiAiCallResult Result { get; set; } = new();
+            public string Text { get; set; } = string.Empty;
+            public bool Ok { get; set; }
+            public string? Rejection { get; set; }
+            public int MaxTokens { get; set; }
+        }
+
+        /// <summary>
+        /// 纯生成：只调用模型并校验题目，不读写数据库、不记日志、不碰 session。
+        /// 同步出题与后台预加载共用，保证两条路径的 prompt 与校验完全一致。
+        /// </summary>
+        private async Task<AiQuestionAttempt> GenerateAiQuestionAttemptAsync(
             string target,
             int direction,
             string facetHint,
             List<MbtiAnswer> answers,
-            MbtiSettings settings,
             bool isFollowUp,
-            int? provisionalLeft = null)
+            int? provisionalLeft = null,
+            IEnumerable<string>? avoidExtra = null)
         {
-            if (!_ai.IsLiveEnabled) return "";
+            if (!_ai.IsLiveEnabled)
+            {
+                return new AiQuestionAttempt
+                {
+                    Result = new MbtiAiCallResult { Success = false, Error = "AI 未启用" },
+                    Rejection = "AI 未启用"
+                };
+            }
 
             var systemPrompt = isFollowUp
                 ? "你是「心象 EIDOLON」人格测评的首席边界追问设计师。你每次只写一道中文、第一人称、5 点同意度的陈述句，用来区分用户在两端之间的细微偏好。陈述句必须为 12–86 个字符、只写一句、不要换行。要求：必须是一个具体、画面感强的单一情境，最好暗含两种反应的自然取舍；单维、无双重否定、无极端词、无社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不得重复已有题目。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。"
                 : "你是「心象 EIDOLON」人格测评的首席出题师。你每次只写一道中文、第一人称、5 点同意度的单维陈述句。陈述句必须为 12–86 个字符、只写一句、不要换行。要求：具体、日常、自然、有画面感；只测一个倾向；避免双重问题、双重否定、极端词、社会赞许暗示；不得直接出现任何测评体系名称、维度名称、类型字母、分数或“测试/问卷/选项”等词；不要暗示哪种选择更好；不得与已问题目重复或只是换词。只输出合法 JSON 对象 {\"text\":\"陈述句\"}，不要 markdown，不要解释。";
 
             var recent = answers.OrderByDescending(a => a.Sequence).Take(12).Select(a => "- " + Truncate(a.Prompt, 80)).ToList();
+            if (avoidExtra != null)
+            {
+                recent.AddRange(avoidExtra.Where(p => !string.IsNullOrWhiteSpace(p)).Take(8).Select(p => "- " + Truncate(p, 80)));
+            }
             var adaptive = BuildAdaptiveHint(target, answers);
             if (isFollowUp && provisionalLeft.HasValue && IsMbtiAxis(target))
             {
@@ -616,8 +642,23 @@ namespace MyPersonalWebsite.Services.Mbti
                     ? $"题目被截断（finish_reason=length，max_tokens={maxTokens}）"
                     : "题目未通过出题校验，回退本地题库")
                 : r.Error;
-            await RecordAiLogAsync(session, isFollowUp ? "followup" : "question", r, ok, ok ? null : rejection);
-            return ok ? text : "";
+            return new AiQuestionAttempt { Result = r, Text = text, Ok = ok, Rejection = ok ? null : rejection, MaxTokens = maxTokens };
+        }
+
+        private async Task<string> TryGenerateAiQuestionAsync(
+            MbtiSession session,
+            string target,
+            int direction,
+            string facetHint,
+            List<MbtiAnswer> answers,
+            MbtiSettings settings,
+            bool isFollowUp,
+            int? provisionalLeft = null)
+        {
+            if (!_ai.IsLiveEnabled) return "";
+            var attempt = await GenerateAiQuestionAttemptAsync(target, direction, facetHint, answers, isFollowUp, provisionalLeft);
+            await RecordAiLogAsync(session, isFollowUp ? "followup" : "question", attempt.Result, attempt.Ok, attempt.Ok ? null : attempt.Rejection);
+            return attempt.Ok ? attempt.Text : "";
         }
 
         private async Task RecordAiLogAsync(MbtiSession session, string step, MbtiAiCallResult r, bool success, string? error)
@@ -834,6 +875,7 @@ namespace MyPersonalWebsite.Services.Mbti
                     session.LastActivityAtUtc = now;
                     await _db.SaveChangesAsync();
                 }
+                QueueAiPrefetch(session);
                 return current;
             }
 
@@ -844,11 +886,42 @@ namespace MyPersonalWebsite.Services.Mbti
                     var plan = MbtiJson.Deserialize<List<MbtiPlanEntry>>(session.PlanJson) ?? new List<MbtiPlanEntry>();
                     var idx = session.CoreAnswered;
                     if (idx >= plan.Count) return null;
-                    var q = await CreateQuestionForPlanEntryAsync(session, plan[idx], answers, settings, now);
+                    MbtiQuestionInternal q;
+                    var planEntry = plan[idx];
+                    var cache = CleanPrefetchCache(session, plan);
+                    var hit = planEntry.Type == "ai" ? cache.FirstOrDefault(c => c.PlanIndex == idx) : null;
+                    if (hit != null && IsAcceptableQuestionText(hit.Prompt))
+                    {
+                        // 命中后台预加载：直接揭晓题目，不再等待一次模型往返。
+                        cache.Remove(hit);
+                        session.PrefetchedQuestionsJson = cache.Count > 0 ? MbtiJson.Serialize(cache) : null;
+                        var target = planEntry.Axis ?? planEntry.Target ?? hit.Target;
+                        q = new MbtiQuestionInternal
+                        {
+                            Key = Guid.NewGuid().ToString("N"),
+                            BankItemId = null,
+                            Source = "ai",
+                            Kind = IsMbtiAxis(target) ? "mbti" : "cross",
+                            System = SystemForTarget(target),
+                            Axis = target,
+                            Facet = string.IsNullOrWhiteSpace(hit.Facet) ? ChooseFacetHint(target, answers, planEntry.Facet) : hit.Facet,
+                            Prompt = hit.Prompt,
+                            Direction = planEntry.Direction,
+                            IsAttention = false,
+                            IsFollowUp = false,
+                            Stage = "core",
+                            ServedAtUtc = now
+                        };
+                    }
+                    else
+                    {
+                        q = await CreateQuestionForPlanEntryAsync(session, planEntry, answers, settings, now);
+                    }
                     session.Stage = "core";
                     session.CurrentQuestionJson = MbtiJson.Serialize(q);
                     session.LastActivityAtUtc = now;
                     await _db.SaveChangesAsync();
+                    QueueAiPrefetch(session);
                     return q;
                 }
 
@@ -864,6 +937,7 @@ namespace MyPersonalWebsite.Services.Mbti
                     session.PendingFollowUpsJson = MbtiJson.Serialize(pending);
                     session.Stage = "followup";
                     session.CoreAnswered = answers.Count(a => !a.IsFollowUp);
+                    session.PrefetchedQuestionsJson = null;
                     await _db.SaveChangesAsync();
 
                     var first = pending[0];

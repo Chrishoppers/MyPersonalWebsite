@@ -12,7 +12,7 @@ public class PackSortController : Controller
     private readonly PackSortService _packSort;
 
     private static readonly Regex AllowedRaw = new(
-        @"^(PSORD:PS-[A-Z0-9]{4}-[0-9]{2}|PSSPEC:(XS|S|PADDED|TUBE|BAG|DOC|M|L|XL|XXL|COOL|CRATE|HAZ|GIFT|LUX|MEGA)|PSLABEL:(ELEC|FRAGILE|FLAMMABLE|BATTERY|LIQUID|VALUABLE|HEAVY|ORIENT|SUN|GIFT|COLD|DRY|NOSTACK|PRIORITY|STATIC|FOOD|SIGN|SECURITY|SHOCK|INSURE|PERISH|RETURN|IDCHECK|HAZMAT)|PSNUM:[0-9]|AURORA-PACKER-PASS)$",
+        @"^(PSORD:PS-[A-Z0-9]{4}-[0-9]{2}|PSSPEC:(XS|S|PADDED|TUBE|BAG|DOC|M|L|XL|XXL|COOL|CRATE|HAZ|GIFT|LUX|MEGA)|PSLABEL:(ELEC|FRAGILE|FLAMMABLE|BATTERY|LIQUID|VALUABLE|HEAVY|ORIENT|SUN|GIFT|COLD|DRY|NOSTACK|PRIORITY|STATIC|FOOD|SIGN|SECURITY|SHOCK|INSURE|PERISH|RETURN|IDCHECK|HAZMAT)|PSNUM:[0-9]|PSSKU:[a-z0-9_]+|AURORA-PACKER-PASS)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     public PackSortController(Code128BarcodeService barcode, PackSortService packSort)
@@ -76,6 +76,8 @@ public class PackSortController : Controller
             return RedirectToAction("Login", "Auth", new { returnUrl = "/PackSort/OrderSheet/" + Uri.EscapeDataString(id ?? "") });
         var state = _packSort.GetState(id ?? "", uid, null);
         if (state == null) return Redirect("/PackSort");
+        // R4：goods 模式只显示商品条码，不输出任何订单条码（无订单条码页可打印）；physical 保持可用，digital 现状不变。
+        if (state.MaterialMode == "goods") return Redirect("/PackSort?orderSheet=unsupported");
         ViewBag.Username = HttpContext.Session.GetString("Username") ?? "包装员";
         return View("OrderSheet", state);
     }

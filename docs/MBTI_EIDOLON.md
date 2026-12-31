@@ -2,7 +2,9 @@
 
 > 你并非一种类型，而是一片星云。
 
-> 文档版本：V1.0.4（2026-12-26）· 历史更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md)；本轮 AI 题量扩容见第 19 节
+> 文档版本：V1.0.5（2026-12-31）· 历史更新报告见 [`releases/V1.0.2.md`](releases/V1.0.2.md) 与 [`releases/V1.0.5.md`](releases/V1.0.5.md)；AI 题量扩容见第 19 节，AI 长程探索升级（30 / 40 / 50 分钟、预载 3 题、探索下滑引导、星图合成生成层）见第 20 节
+>
+> 阅读说明：本文按版本累积编写，第 6、10 节及第 19 节之前的部分验收记录保留了当时的旧口径（如 5 / 10 / 15 分钟、26 / 34 / 42 题）；**当前 AI 三档与题量以第 20 节为准**（30 / 40 / 50 分钟，44 / 60 / 76 题，预载 3 题）。
 
 本文档说明本次为 Chris hopper 个人网站新增的「心象 EIDOLON · 人格星图」功能：它是什么、如何运行、管理员如何管理，以及如何在本地验收。功能入口为 **`/Mbti`**，管理控制台为 **`/Admin/Mbti`**。
 
@@ -12,9 +14,9 @@
 
 | 能力 | 实现位置 / 说明 |
 | --- | --- |
-| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（5 / 10 / 15 分钟，44 / 60 / 76 题，另最多 2 道追问） |
+| 三种测评版本 | `/Mbti`：标准版（44 题）、完整版（88 题）、AI 智能体（30 / 40 / 50 分钟，44 / 60 / 76 题，预载 3 题，另最多 2 道追问） |
 | 详细 MBTI 计分 | 四维 × 四个面向（共 16 个面向），5 点量表；含反向题、注意力校验、边界追问 |
-| AI 智能出题 | AI 模式下逐题实时生成；在接近两端之间时追加 1–2 道更具体的情境题 |
+| AI 智能出题 | AI 模式下逐题实时生成；**开始后后台预载接下来的 3 题**，优先复用并边答边补；在接近两端之间时追加 1–2 道更具体的情境题 |
 | AI 深度解读 | 所有模式在配置模型密钥时由大模型增强解读；无密钥或失败时自动回退本地心象推演引擎 |
 | 多体系结果 | AI 模式一次输出：MBTI、大五人格（交叉映射）、DISC、九型倾向、霍兰德兴趣、依恋风格 |
 | 作答可信度 | 基于服务端作答用时、注意力校验、连续同选、作答变异度进行逐题权重与整体可信度计算 |
@@ -39,18 +41,18 @@
 | --- | --- | --- | --- |
 | 标准版 · 星轨速测 | 40 道主轴题（每轴 10 题，覆盖 4 个面向）+ **4 道注意力校验** = **44 题** | 约 5–8 分钟 | 本周基础机会 |
 | 完整版 · 深空全析 | 80 道主轴题（每轴 20 题，每面向 5 题）+ **8 道注意力校验** = **88 题** | 约 12–18 分钟 | 本周基础机会 |
-| AI 智能体 · 超维共创 | 5 分钟 **44 题**（16 MBTI + 24 交叉体系 + 4 校验）；10 分钟 **60 题**（20 + 36 + 4）；15 分钟 **76 题**（24 + 48 + 4）；另最多 2 道边界追问 | 5 / 10 / 15 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
+| AI 智能体 · 超维共创 | 30 分钟 **44 题**（16 MBTI + 24 交叉体系 + 4 校验）；40 分钟 **60 题**（20 + 36 + 4）；50 分钟 **76 题**（24 + 48 + 4，另最多 2 道边界追问）；三档均**预载 3 题** | 30 / 40 / 50 分钟目标 | 完成过基础版并持有未使用、未过期的 AI 星钥；管理员直通 |
 
 - 边界追问不额外消耗机会；单次最多 2 题（后台可调 0–4）。
 - 中途离开会自动保存；再次点击任意模式会回到未完成的同一场测评，不重复消耗次数（同一用户同时只能有一场进行中的测评）。**单场测评自开始起超过 1 小时未完成会被自动撤回**（详见第 17 节）：记录保留、不生成报告/头衔，占用的配额与 AI 星钥释放。
-- AI 模式答满最低题数（5 分钟档 14 题、10 分钟档 20 题、15 分钟档 26 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
-- AI 智能体题量已在 V1.0.4 扩容（详见第 19 节）：三档各含 4 道注意力校验；交叉体系题按比例从 50 题池中不重复抽取，方向与目标分布见第 19 节。
+- AI 模式答满最低题数（30 分钟档 14 题、40 分钟档 20 题、50 分钟档 26 题）后可选择「提前生成报告」；时间到点也会在已达最低题数时自动收束。
+- AI 智能体题量已在 V1.0.4 扩容、V1.0.5 调整为 30 / 40 / 50 分钟（详见第 19、20 节）：三档各含 4 道注意力校验；交叉体系题按比例从 50 题池中不重复抽取，方向与目标分布沿用第 19 节。
 - **过程不泄露**：`GET /api/mbti/sessions/{id}/state` 与答题接口只返回公开题目文本、序号、总题数与进度；不返回维度、方向、得分、边界判断或可信度。题目 key 为随机 GUID；测试过程中界面也不展示任何当前测算数据。此点已由自动化安全测试断言。
 
 ### 注意力校验 2.0（V1.0.2）
 
 - 注意力题库由 2 题扩容为 **16 题**（`Data/mbti-core-bank.json` 的 `attention` 数组，`ATT-01`–`ATT-16`），其中 `ATT-01`–`ATT-08` 标记为 `standard:true`。
-- 各版本用量：标准版从标准池随机取 **4** 题；完整版用全池随机取 **8** 题；AI 智能体三个时长档（5 / 10 / 15 分钟）各随机取 **4** 题。同一场测评内不重复。
+- 各版本用量：标准版从标准池随机取 **4** 题；完整版用全池随机取 **8** 题；AI 智能体三个时长档（30 / 40 / 50 分钟）各随机取 **4** 题。同一场测评内不重复。
 - 16 题混合 4 类设计：阅读状态确认（如「我此刻正用眼睛读着屏幕上的中文」）、题面指令陷阱（如「做这道题时，我选择第二个选项“比较不同意”」）、不可能/自指题（如「此刻我正倒立着看屏幕」）、常识与反向陷阱（如「我坚信太阳每天都是从西边升起来的」）。期望选项值覆盖 **1–5**，不再只集中在两端；每场随机结果至少包含一道指令陷阱题、一道期望 1 与一道期望 5 的题，避免被“固定选 5 或固定选 1”猜中。
 - 注意力题仍**不计入 MBTI 各轴得分**，只参与作答质量 / 可信度评估；选错不会在测试过程中提示，也不会单独触发终止，只影响 `ValidityScore` 与 `confidenceFactor`。
 - 所有题量文案已同步：着陆页模式卡、开始确认弹窗、首页宣传条、`/Mbti/Me` 与 `/Admin/Mbti` 设置说明、隐私 / 免责声明、校验脚本与本文档。V1.0.2 之前的旧截图/旧文档若出现 42/84 或“2 道校验”，均以本节的 44/88 与 4/8 为准。
@@ -795,6 +797,8 @@ dotnet run --project MyPersonalWebsite.csproj
 
 ## 19. AI 智能体题量扩容（V1.0.4，2026-12-26）
 
+> 时效说明：本节是 2026-12-26 的 V1.0.4 验收记录，当时三档时长仍为 5 / 10 / 15 分钟；**V1.0.5 起三档时长改为 30 / 40 / 50 分钟**（见第 20 节）。核心题量 44 / 60 / 76、内容题 40 / 56 / 72、交叉体系 24 / 36 / 48（题库 50 题）、注意力 4 题与最少答题门槛 14 / 20 / 26 均沿用；下面的旧时长名称仅作历史记录。
+
 > 用户反馈「AI 智能体部分题量太少了，给我增多」。本轮只增加 AI 智能体三档的核心题量与交叉体系题池，**不改变** 5 / 10 / 15 分钟时长、计分、可信度、AI 星钥、配额、风控与 1 小时超时规则；标准版 44 题、完整版 88 题保持不变。
 
 ### 19.1 新题量（核心题，不含最多 2 道边界追问）
@@ -838,3 +842,91 @@ dotnet run --project MyPersonalWebsite.csproj
   - 三场临时会话已通过管理员接口永久删除，测试库无残留。
 - **说明**：本轮本地无 DeepSeek Key，三档均走本地心象推演引擎，故验证的是本地题库/动态计划/报告回退路径；实时 AI 出题与报告增强路径未在本轮复测（其服务端接口未改，计划结构对 AI 出题提示兼容）。SQLite `PlanJson` 里 `FollowUpTarget` 初始为 0，到核心结束才确定，属预期。
 - 相关更新：模式卡与开始弹窗的文案已同步（`Views/Mbti/Index.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`、`Views/Mbti/Me.cshtml`、`wwwroot/js/mbti.js`）。
+
+## 20. AI 长程探索升级（V1.0.5，2026-12-31）
+
+### 20.1 需求与总览
+
+用户要求：「AI三档时间分别改为（30min/40min/50min）并且自动预加载2-3题缩短时间。用户点击探索按钮时下滑到三档那个选择界面，不要自动开始普通版。最后分析的加载界面高级一点。」
+
+本轮改动四件事：**三档时长改为 30 / 40 / 50 分钟**、**AI 会话后台预载接下来的 3 题**、**着陆页 CTA 改为平滑下滑到三档选择**、**把「生成星图」过渡层升级为 STAR MAP SYNTHESIS 引擎级加载体验**。评分公式、可信度权重、风控阈值、AI 星钥、配额、1 小时自动撤回、标准版 44 题与完整版 88 题均未改变。
+
+| 项目 | V1.0.4（旧） | V1.0.5（现） |
+|---|---|---|
+| AI 三档时长 | 5 / 10 / 15 分钟 | **30 / 40 / 50 分钟** |
+| 目标核心题量 | 44 / 60 / 76 | **44 / 60 / 76**（沿用） |
+| 内容题 / 交叉体系 / 注意力 | 40 / 24 / 4；56 / 36 / 4；72 / 48 / 4 | 同左 |
+| 最少答题门槛 `minEarlyFinish` | 14 / 20 / 26 | 14 / 20 / 26（30 / 40 / 50 分钟档） |
+| 三档名称 | — | 30「光年速写」、40「星轨漫游」、50「深空测绘」 |
+| 逐题等待 | 每题实时调用，等待下一题 | **开始即后台预载 3 题**，优先复用，边答边补至 3 题 |
+| 着陆页主 CTA | 点击直接弹出并开始标准版 | **平滑滚动到三档选择区**，由用户自己选版本 |
+| 生成过渡层 | 单环 + 静态四步卡 | **星图合成引擎**：极光、轨道仪、四阶段文案、连续进度、遥测三格、三端适配 |
+
+> 说明：AI 模式无「30 分钟固定默认」——三档均可在开始弹窗切换；打开 AI 弹窗时默认高亮中间档 **40 分钟**（`mbti.js` 的 `activeDuration` 初值），选 30 即 44 题 / 1800 秒，选 50 即 76 题 / 3000 秒。标准版、完整版仍无用户可选时长。
+
+### 20.2 时长、题量与计时口径
+
+- `Services/Mbti/MbtiCatalog.cs`：`AiDurations = { 30, 40, 50 }`；`GetAiDurationMeta`：30 → `(44, 14, "30 分钟 · 光年速写", "约 44 题 · 轻量扫描四维与多体系底色 · 预载 3 题")`；40 → `(60, 20, "40 分钟 · 星轨漫游", "约 60 题 · 兼顾稳定性与跨体系覆盖 · 预载 3 题")`；50 → `(76, 26, "50 分钟 · 深空测绘", "约 76 题 · 更充分的边界辨识与依恋/兴趣采样 · 预载 3 题")`。
+- 会话计时按所选档位从开始计入：30 / 40 / 50 分钟；倒计时到点且已达门槛自动收束；未达门槛不得提前生成（`too_early`）。**1 小时未完成自动撤回**为独立兜底，与档位无关（最长 50 分钟档仍留 10 分钟余量）。
+- AI 星钥、每周基础次数与风控终止扣次规则不变：基础版正常完成才解锁 1 枚星钥，AI 版不占基础次数；风控异常终止仍扣本次次数 / 星钥；超时撤回释放次数并恢复星钥可用。
+- 题库门槛修复：`MbtiQuestionBank.Validate` 已从旧的 `6 / 8 / 6 / 6` 更新为交叉体系池实际规模 **12 / 16 / 12 / 10**（`Data/mbti-cross-bank.json` 50 题）；`scripts/test_ai_question_counts.py` 的三档时长/元数据预期已同步为 30 / 40 / 50（本轮实测见 20.6，独立脚本 `qa_ai30_*` 为主）。
+
+### 20.3 预加载（Prefetch）机制
+
+实现文件：`Services/Mbti/MbtiService.Prefetch.cs`（`CleanPrefetchCache` / `QueueAiPrefetch` / `RunAiPrefetchAsync`）、`Services/Mbti/MbtiQuestionPrefetchQueue.cs`、`MbtiSession.PrefetchedQuestionsJson`（`Models/MbtiModels.cs`，启动时按需补列）。会话计划存于 `PlanJson`，每项 `MbtiPlanEntry` 描述类型、轴、方向、面向与顺序。
+
+- **何时触发**：AI 模式且 AI live（有 key）时，`StartSessionAsync` 与每次 `SubmitAnswerAsync` 成功后调用 `QueueAiPrefetch`；若缓存中有效题数少于目标则入队；后台队列以独立 scope 调用 `RunAiPrefetchAsync`，不阻塞作答请求。
+- **预载多少**：配置 `Mbti:AiPrefetchCount`，默认 **3**，`Math.Clamp(raw, 0, 4)`；本轮未改 `appsettings.json` 时默认 3 即「自动预加载 2–3 题」的 3 题目标。
+- **选哪些题**：从 `CoreAnswered + 1` 起向后找计划中 `Type == "ai"` 且尚未缓存的题目，最多补到 3 道；`CleanPrefetchCache` 过滤条件为 `PlanIndex >= CoreAnswered`、计划内且类型为 `ai`；缓存按 `PlanIndex` 去重、按 index 排序。这样当用户答完当前题后，`CoreAnswered` 递增，下一题正是缓存中的首位，可立即返回（不会跳过下一题，也不会用到上一题）。题目方向/面向由计划与 `ChooseFacetHint` 依据当前答案决定。
+- **去重与防泄漏**：预载请求的 `avoid` 同时包含缓存题面、历史已答题面与当前题面，避免预载出与当前题/已见题重复的题；预载结果只保存于服务端 `PrefetchedQuestionsJson`，`/state` 与 `/answer` 仍只返回当前题，不提前把未来题发给客户端。
+- **如何复用**：`EnsureCurrentQuestionAsync` 在计划下一题是 AI 题时先查预载缓存并命中即用（删除该缓存项），否则走原有实时生成；生成失败的预载项不会阻断流程，下一次会回退为实时生成或本地兜底。
+- **计费与日志**：每次预载调用都走统一的 AI 日志与 token/成本统计；预载产生的调用即使最终未被使用也会记录（真实计费以完成调用为准，未完成请求按实际 usage 记录；取消/超时可能没有 usage）。后台只对 live 模式启用；未配置 key、本地引擎、标准版/完整版均不触发预载。
+- **异常/结束**：`RunAiPrefetchAsync` 每次执行前重新读取会话并校验 `in_progress / stage=core / 未撤回 / 未删除 / 未达目标`；超时撤回、风控终止、完成报告后不会继续把旧会话当作活跃；后台任务有异常兜底并记日志。
+
+### 20.4 探索按钮与三档选择
+
+- `Views/Mbti/Index.cshtml` + `wwwroot/js/mbti.js`：Hero 主按钮 `#heroStartBtn` 保留按钮形态，点击由 `mbti.js` 接管：**若当前已有进行中的会话**则继续该会话（原有续测逻辑）；**否则**调用 `scrollToModes()` 平滑滚动到 `#modes` 三档选择区，不再打开开始弹窗、不再默认开始标准版。辅助按钮「探索三种版本」仍为 `href="#modes"` 锚点；仅在 hero 初次展示时提示下滑（不自动弹窗、不自动开始）。
+- 平滑滚动：`scrollToModes()` 对 `#modes` 调用 `scrollIntoView({ behavior: 'smooth', block: 'start' })`，`prefers-reduced-motion` 时自动改为 `auto`；滚动落点 `#modes`（三档卡区域）。三档卡里的「开始标准版 / 开始完整版 / 开启 AI 超维探索」仍各自打开开始确认弹窗；AI 卡打开后可选 30 / 40 / 50，默认高亮 40。
+- 首屏提示语由「30–50 分钟、约 44–76 题」等新口径替换旧「5–15 分钟」；首页 `_MbtiHomeShowcase`、`Me`、隐私与免责、测试页底部说明同步三档新时长；`mbti.js` 从 `/api/mbti/overview` 的 `settings.aiDurations` 渲染时长/题量/提前门槛，静态文案只做占位。
+
+### 20.5 星图合成生成层（STAR MAP SYNTHESIS）
+
+文件：`Views/Mbti/Test.cshtml`、`wwwroot/js/mbti-test.js`、`wwwroot/css/mbti-generating.css`（新，约 18 KB）；`wwwroot/css/mbti-generating.css` 在 `mbti-test.css` 之后加载，覆盖旧生成层样式以及 `eidolon-fx.css` 的 `.test-generating::after` 极光伪元素动画（`animation:none; transform:none; inset:0`），并把三枚 `.gen-aura` 收回视口内（`right:0/top:6%`、`left:0/bottom:0`、`top:0`），避免在 1440×900 下产生纵向/横向滚动条。
+
+- **结构**：顶部品牌条 `EIDOLON 心象 · 星图合成引擎` + 右上 `SYNTHESIS IN PROGRESS`；中央轨道仪（多层同心环、金色核心、旋转弧、四枚 AXIS 标记、六枚 MIRROR 标记与星尘）；`WEAVING YOUR CONSTELLATION` 眉题；主标题/副标题；四步卡片 01 整理每一次选择 / 02 校准作答可信度 / 03 融合六重人格镜像 / 04 生成专属解读与头衔；`STAR MAP SYNTHESIS` 连续进度条与百分比；遥测三格 `AXES 04 / MIRRORS 06 / WEIGHTING 100%`；底部说明。
+- **四阶段文案**（`showGenerating` 中每 1500 ms 步进）：①「正在编织你的星图」；②「正在校准作答的可信度」；③「正在融合六重人格镜像」；④「正在为你点亮星名」；对应进度目标 14 → 40 → 66 → 92；阶段标签：读取作答轨迹 → 校准可信度与权重 → 融合六维镜像 → 点亮星名与解读。数字用缓动追逐渐进值，`genProgressPct`、`genMeterStage`、`genSteps` 同步。
+- **星图画布**：`initGenSky` 在 `#genSky` 上用 Canvas 2D 绘制星图节点、连线、扩散环与星火；30 fps 节流、DPR ≤2、移动端节点更少（约 10）、离屏/隐藏自动停绘；`prefers-reduced-motion` 下只画一帧静态星图，不启动 RAF。`state.genTimer` 负责阶段推进，`hideGenerating` 清 interval / RAF / 停止画布。
+- **最短展示**：`MIN_GEN_SHOW_MS = 2400`；若报告完成更早会等满 2400 ms 再跳转，AI 正常慢速生成时则等报告返回；`navigateToReport` 用 `Math.max(0, 2400 - (Date.now() - genShownAt))` 定时跳转。报告返回极快（本地兜底约 1.6 s）时用户仍看到完整的四阶段收束，不会白屏闪一下。`AI_MIN_THINK_MS = 160` 仍保留。
+- **适配**：桌面 1440×900、移动 390×844、低高度媒体查询、减少动态；无横向溢出；生成期间 `body.overflow=hidden`，结束后恢复。旧 `eidolon-fx.js` 不在测试页启用自定义光标/星屑，避免与测试页自带星空冲突（见第 18 节）。
+
+### 20.6 验收记录（2026-12-31）
+
+- **静态/构建**：`node --check wwwroot/js/mbti-test.js`、`dotnet build`（隔离输出 / `.build-r4`）通过；主站 `http://127.0.0.1:5088` 已由并行构建同步最新静态文件与程序集（`/api/mbti/overview` 三档元数据为 30/40/50、44/60/76、14/20/26；`/js/mbti-test.js` 含 `initGenSky`；`/css/mbti-generating.css` 含极光修复）。独立 QA 实例：**5095 本地引擎（测试库 `App_Data/mbti-prefetch-test.db`）** 与 **5096 live mock（测试库 `App_Data/mbti-prefetch-live.db`）**；未触碰主库 `App_Data/mbti.db`。
+- **后端全流程（30 分钟档，隔离库）**：
+  - `scripts/test_ai_question_counts.py`（已同步为 30/40/50，针对 5095 + `mbti-prefetch-test.db` 实跑）最终 **`ALL AI QUESTION-COUNT CHECKS PASSED`**：overview `30→(44,14) / 40→(60,20) / 50→(76,26)`；三档 `planned` 与计划长度 44/60/76、倒计时 1800/2400/3000、各档 `minEarlyFinish` 14/20/26；MBTI 内容题 40/56/72、交叉体系 24/36/48、注意力 4 题、目标分布与方向均衡、本地回退核心题无重复全部通过；全量作答 46/61/78 题（含实际追问）均生成本地报告；AI-30 第 13 题 `too_early`、14 题后允许并成功生成；全部测试会话已清理，5095 QA 库 sessions=0、TitleAwards=0。
+  - `scripts/qa_ai30_full_live.py`（mock DeepSeek、AI30）：答完 46 题（44 核心 + 2 追问），生成完整报告，`engine=deepseek`，mock 的 `headline`/章节进入报告；记录 `AiCalls=102`、`PromptTokens=42880`、`CompletionTokens=5880`、`Cost=0.1328`、`AiLogs=102`（含预载、追问与报告调用）；删除测试会话成功。预供应答时延在缓存命中后约 **15–32 ms**（对比实时生成约 1 s+）。
+  - `scripts/qa_ai30_early_live.py`：答 13 题时 `canEarlyFinish=false`，`POST finish` 返回 `too_early`；答 14 题后可提前生成，报告成功并来自 mock，删除成功。
+  - `scripts/qa_ai30_full_local.py`（不接 AI，本地引擎）：AI30 答 44 核心 + 1 追问（共 45 答）→ 完整本地报告；AI40 / AI50 计划分别为 60 / 76 题、门槛 20 / 26；删除成功。
+  - `scripts/qa_main_prefetch_check.py` / `scripts/qa_ai30_smoke.py`：主库上下文冒烟创建 AI30 → 44 题计划、最少 14；本地模式无预取（AiCalls=0），清理会话。预取边界修复：`CleanPrefetchCache` 由 `>` 改为 `>= CoreAnswered`，修复了预载题被提前过滤、下一题仍走实时生成的 off-by-one；复测预取命中生效（实时 1 s+ → 15–32 ms）。
+- **预取专项（live mock，30 分钟档）**：开始后后台并发预生成 3 题（受 mock 小池重复影响，首次可能只写入 2 道唯一题，下一次补足到 3 道）；答题时依次复用接下来的预取题；每次作答后按需补齐；`AiCalls` 随预取/复用变化并完整记入 session 与 AI 日志。mock 无法代表真实 DeepSeek 的时延，但验证了并发、去重、复用、边界与回退逻辑。
+- **浏览器验收（ego-browser 0.6.6.28，QA 实例 5095 本地模式）**：
+  - **主站 5088 复测**（`scripts/ego/qa-main-landing.mjs`，新版全站主题 + 当前构建）：桌面 `#heroStartBtn` 文本「开启我的星图」→ 点击后 `scrollY=924`、`#modes.top=0`、`#startModal.is-open=false`、URL 仍 `/Mbti`，无弹窗、未开始任何版本；移动 390×844 → `scrollY=835`、`#modes.top≈134`（三档区域进入视口）、无横向溢出、未自动开始。截图 `qa-main-5088-after-hero-click.png`、`qa-main-5088-mobile-modes.png`。
+  - `scripts/ego/qa-ai30-landing.mjs`：桌面点 Hero「开启我的星图」→ `scrollY=924`、`#modes.getBoundingClientRect().top=0`、`#startModal.is-open=false`、URL 仍 `/Mbti`（未自动开始）；移动 390×844 → `scrollY=969`、`#modes.top=0`、URL 不变。AI 卡 → 弹窗打开，默认高亮 40，三档按钮 `30 / 40 / 50` 全在；选 30 后摘要更新为「44 题」；关闭正常。截图 `qa-ai30-01-scroll-to-modes.png`、`qa-ai30-02-modal-default.png`、`qa-ai30-03-modal-30min.png`、`qa-ai30-04-mobile-modes.png`。
+  - `scripts/ego/qa-ai30-generating2.mjs` 与 `qa-ai30-gen-shot.mjs`：开始 30 分钟档（倒计时约 29:56，目标 44 题）；答 13 题时「提前生成报告」隐藏、第 14 题后可见；点击提前生成后四阶段生成层出现；在 `MIN_GEN_SHOW_MS=2400` 内以 `window.setTimeout` 截留延迟 ≥1000ms 的跳转回调，完成 650 ms / 1900 ms 两轮截图并读取指标：桌面 1440×900 `scrollWidth/scrollHeight == clientWidth/clientHeight`（1440/900、无滚动条、无越界元素）；移动 390×844 同样 390/844 无滚动条；阶段 `activeStep 0 → 3`，进度 `11% → 65%`（桌面）、`9% → 78%`（移动）；随后放行跳转，报告 URL 正确、`h1` 正确、`document.documentElement.scrollWidth - clientWidth = 0`。截图 `qa-ai30-13-generating-desktop-650ms.png`、`qa-ai30-14-generating-desktop-1900ms.png`、`qa-ai30-13-generating-mobile-650ms.png`、`qa-ai30-14-generating-mobile-1900ms.png`。所有测试会话已通过 `DELETE /api/mbti/admin/session/{publicId}` 清除（HTTP 200）。
+  - 观察：桌面端 1900 ms 画面为第④阶段「正在为你点亮星名」、84% 前后；移动截图因截图耗时分别落在更晚阶段（35% / 82%），但排版与四阶段均完整可见。
+  - 已知测试脚本产物：`qa-ai30-09-report-*.png` 抓到的是站点新版全屏转场「Chris Hopper · 正在展开下一站」（当时报告已加载、评估读到了 correct h1；只是转场遮罩未消失），不能作为报告截图；报告功能验证以 h1、URL、overflow=0 与后端报告生成结果为准。旧报告截图见第 12 节。
+- **清场**：QA 实例上的 AI30 全流程/早停/边界/生成层测试会话均已删除；主库 `App_Data/mbti.db` 未被本轮 QA 修改。验证结束后已停止 5095 / 5096 与 mock 5101，仅保留主站 5088 运行；QA 测试库 `App_Data/mbti-prefetch-test.db` 与 `App_Data/mbti-prefetch-live.db` 留作复查，不参与主站。
+
+### 20.7 已知边界与注意事项
+
+- 本轮在本地无真实 DeepSeek Key，live 预取/报告路径使用本机 **mock OpenAI 兼容服务**（`scripts/mock_ai_server.py`）验证；mock 的固定小池导致部分生成重复或失败后回退，真实模型表现、实际时延与费用需上线后用真实 key 复测。后台 AI 日志会把预取调用、真实耗时、失败原因、token 与费用逐条记录。
+- 预取会多发几道题的 AI 调用（目标是保持 3 道缓存）；若用户很快完成、进入追问/提前结束，未使用的预取结果可能已产生费用或仍在取消中。`Mbti:AiPrefetchCount` 设 0 即关闭预取（0–4 可调；默认 3）。
+- 预取只用于 live AI 模式；本地引擎无需预取（本地题库即时）。预取题只存服务端，不向客户端提前暴露；修改 `PlanJson`/答案后按 `PlanIndex >= CoreAnswered` 清理。
+- 三档名称、题量、时长来自 `/api/mbti/overview`；如旧资料/历史发布说明仍写 5/10/15，仅作为 V1.0.4 历史记录（见第 19 节时效说明）。`scripts/test_ai_question_counts.py` 已把断言同步为 30/40/50；当前验收脚本见 20.6。
+- 验证时站点正在同步新版全站主题（新导航、转场），部分截图可能同时反映该主题；核心功能与 30/40/50、预取、生成层无关的改动未回退。
+
+### 20.8 相关文件
+
+`Services/Mbti/MbtiCatalog.cs`、`Services/Mbti/MbtiService.cs`、`Services/Mbti/MbtiService.Prefetch.cs`、`Services/Mbti/MbtiQuestionPrefetchQueue.cs`、`Services/Mbti/MbtiQuestionBank.cs`、`Models/MbtiModels.cs`、`Data/mbti-cross-bank.json`（50 题）、`Views/Mbti/Index.cshtml`、`Views/Mbti/Test.cshtml`、`Views/Mbti/Me.cshtml`、`Views/Home/_MbtiHomeShowcase.cshtml`、`Views/Mbti/Privacy.cshtml`、`Views/Mbti/Disclaimer.cshtml`、`wwwroot/js/mbti.js`、`wwwroot/js/mbti-test.js`、`wwwroot/css/mbti-test.css`、`wwwroot/css/mbti-generating.css`、`wwwroot/css/eidolon-fx.css`（仅测试生成层伪元素覆盖相关，见 `mbti-generating.css` 最终覆盖）；测试脚本见 20.6。
+
+> 发布说明见 [`releases/V1.0.5.md`](releases/V1.0.5.md)。

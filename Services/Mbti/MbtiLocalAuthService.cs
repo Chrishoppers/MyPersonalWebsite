@@ -157,7 +157,8 @@ namespace MyPersonalWebsite.Services.Mbti
                     ["TerminationEvidenceJson"] = "TEXT NULL",
                     ["VoidedAtUtc"] = "TEXT NULL",
                     ["VoidSource"] = "TEXT NULL",
-                    ["UserDeletedAtUtc"] = "TEXT NULL"
+                    ["UserDeletedAtUtc"] = "TEXT NULL",
+                    ["PrefetchedQuestionsJson"] = "TEXT NULL"
                 };
                 foreach (var pair in definitions)
                 {

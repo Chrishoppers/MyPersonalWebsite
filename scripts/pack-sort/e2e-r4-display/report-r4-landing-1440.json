@@ -1,0 +1,1389 @@
+{
+  "tag": "r4-landing-1440",
+  "startedAt": "2026-12-31T09:12:18.174Z",
+  "checks": [
+    {
+      "name": "landing is the visible view",
+      "ok": true,
+      "detail": "landing"
+    },
+    {
+      "name": "overview.difficulties has 3 tiers with itemCount 36/73/108",
+      "ok": true,
+      "detail": "[{\"code\":\"basic\",\"name\":\"基础班\",\"itemCount\":36,\"timedOrderTarget\":24,\"specCount\":8,\"labelCount\":10,\"unlock\":true},{\"code\":\"advanced\",\"name\":\"进阶班\",\"itemCount\":73,\"timedOrderTarget\":30,\"specCount\":12,\"labelCount\":16,\"unlock\":true},{\"code\":\"master\",\"name\":\"大师班\",\"itemCount\":108,\"timedOrderTarget\":36,\"specCount\":16,\"labelCount\":24,\"unlock\":true}]"
+    },
+    {
+      "name": "overview.difficulties timedOrderTarget 24/30/36",
+      "ok": true,
+      "detail": "[{\"code\":\"basic\",\"name\":\"基础班\",\"itemCount\":36,\"timedOrderTarget\":24,\"specCount\":8,\"labelCount\":10,\"unlock\":true},{\"code\":\"advanced\",\"name\":\"进阶班\",\"itemCount\":73,\"timedOrderTarget\":30,\"specCount\":12,\"labelCount\":16,\"unlock\":true},{\"code\":\"master\",\"name\":\"大师班\",\"itemCount\":108,\"timedOrderTarget\":36,\"specCount\":16,\"labelCount\":24,\"unlock\":true}]"
+    },
+    {
+      "name": "overview.difficulties counts: specs 8/12/16, labels 10/16/24",
+      "ok": true,
+      "detail": "[{\"code\":\"basic\",\"name\":\"基础班\",\"itemCount\":36,\"timedOrderTarget\":24,\"specCount\":8,\"labelCount\":10,\"unlock\":true},{\"code\":\"advanced\",\"name\":\"进阶班\",\"itemCount\":73,\"timedOrderTarget\":30,\"specCount\":12,\"labelCount\":16,\"unlock\":true},{\"code\":\"master\",\"name\":\"大师班\",\"itemCount\":108,\"timedOrderTarget\":36,\"specCount\":16,\"labelCount\":24,\"unlock\":true}]"
+    },
+    {
+      "name": "material mode: exactly 3 options (digital / physical / goods)",
+      "ok": true,
+      "detail": [
+        {
+          "v": "digital",
+          "on": true,
+          "txt": "数字物料 DIGITAL 扫码端扫屏 订单、规格与标签条码都在显示端呈现，扫码端直接扫屏。"
+        },
+        {
+          "v": "physical",
+          "on": false,
+          "txt": "实体物料 PHYSICAL 全程无条码 显示端全程不显示任何条码；请打印订单条码页与实体卡，扫码端扫纸质条码。"
+        },
+        {
+          "v": "goods",
+          "on": false,
+          "txt": "仅商品条码 GOODS ONLY 仅商品条码 只显示每单的商品条码，订单、规格、标签与数字都不显示；扫描商品条码接单后系统自动核对规格与标签，数字在扫码端九宫格确认。"
+        }
+      ]
+    },
+    {
+      "name": "goods option copy: 仅商品条码 / 只显示每单的商品条码",
+      "ok": true,
+      "detail": "仅商品条码 GOODS ONLY 仅商品条码 只显示每单的商品条码，订单、规格、标签与数字都不显示；扫描商品条码接单后系统自动核对规格与标签，数字在扫码端九宫格确认。"
+    },
+    {
+      "name": "material digital: selected, summary & button reflect it (untimed)",
+      "ok": true,
+      "detail": {
+        "sel": [
+          "digital"
+        ],
+        "optTxt": "数字物料 DIGITAL 扫码端扫屏 订单、规格与标签条码都在显示端呈现，扫码端直接扫屏。",
+        "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+        "btn": "开始游戏 · 基础班"
+      }
+    },
+    {
+      "name": "digital landing: no OrderSheet link",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "material physical: selected, summary & button reflect it (untimed)",
+      "ok": true,
+      "detail": {
+        "sel": [
+          "physical"
+        ],
+        "optTxt": "实体物料 PHYSICAL 全程无条码 显示端全程不显示任何条码；请打印订单条码页与实体卡，扫码端扫纸质条码。",
+        "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 实体物料（全程无条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+        "btn": "开始游戏 · 基础班"
+      }
+    },
+    {
+      "name": "physical landing: no OrderSheet link",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "material goods: selected, summary & button reflect it (untimed)",
+      "ok": true,
+      "detail": {
+        "sel": [
+          "goods"
+        ],
+        "optTxt": "仅商品条码 GOODS ONLY 仅商品条码 只显示每单的商品条码，订单、规格、标签与数字都不显示；扫描商品条码接单后系统自动核对规格与标签，数字在扫码端九宫格确认。",
+        "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 仅商品条码（仅商品条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+        "btn": "开始游戏 · 基础班"
+      }
+    },
+    {
+      "name": "goods landing: no OrderSheet link",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "time/difficulty case basic tl=0 → target null / specs 8",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "basic",
+          "tl": 0,
+          "sel": {
+            "diff": [
+              "basic"
+            ],
+            "tl": [
+              "0"
+            ]
+          },
+          "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "btn": "开始游戏 · 基础班",
+          "heroTimedBadge": "",
+          "heroTimedHidden": true,
+          "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 不限时",
+          "vfSpecCount": "8 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "heroPieceSub": "按 基础班 8 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case basic tl=5 → target 24 / specs 8",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "basic",
+          "tl": 5,
+          "sel": {
+            "diff": [
+              "basic"
+            ],
+            "tl": [
+              "5"
+            ]
+          },
+          "summary": "当前选择 基础班 · FOUNDATION 限时 5 分钟 限时 5 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "btn": "开始游戏 · 基础班 · 限时 5 分钟",
+          "heroTimedBadge": "限时 5 分钟 · 目标 24 单",
+          "heroTimedHidden": false,
+          "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 限时 5 分钟",
+          "vfSpecCount": "8 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "heroPieceSub": "按 基础班 8 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case basic tl=10 → target 24 / specs 8",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "basic",
+          "tl": 10,
+          "sel": {
+            "diff": [
+              "basic"
+            ],
+            "tl": [
+              "10"
+            ]
+          },
+          "summary": "当前选择 基础班 · FOUNDATION 限时 10 分钟 限时 10 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "btn": "开始游戏 · 基础班 · 限时 10 分钟",
+          "heroTimedBadge": "限时 10 分钟 · 目标 24 单",
+          "heroTimedHidden": false,
+          "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 限时 10 分钟",
+          "vfSpecCount": "8 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "heroPieceSub": "按 基础班 8 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case advanced tl=10 → target 30 / specs 12",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "advanced",
+          "tl": 10,
+          "sel": {
+            "diff": [
+              "advanced"
+            ],
+            "tl": [
+              "10"
+            ]
+          },
+          "summary": "当前选择 进阶班 · ADVANCED 限时 10 分钟 限时 10 分钟 · 目标 30 单 · 货品 73 种 · 箱型 12 档 · 自主判箱、不提供推荐 · 扣款 ×1.25 · 确认码 2 位 · 额外数字项 +1 · AI 事件 4 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+          "btn": "开始游戏 · 进阶班 · 限时 10 分钟",
+          "heroTimedBadge": "限时 10 分钟 · 目标 30 单",
+          "heroTimedHidden": false,
+          "heroNote": "当前难度：进阶班 · 自主判箱，扫码确认 · 数字物料 · 限时 10 分钟",
+          "vfSpecCount": "12 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+          "heroPieceSub": "按 进阶班 12 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case master tl=5 → target 36 / specs 16",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "master",
+          "tl": 5,
+          "sel": {
+            "diff": [
+              "master"
+            ],
+            "tl": [
+              "5"
+            ]
+          },
+          "summary": "当前选择 大师班 · MASTER 限时 5 分钟 限时 5 分钟 · 目标 36 单 · 货品 108 种 · 箱型 16 档 · 自主判箱、不提供推荐 · 扣款 ×1.50 · 确认码 3 位 · 额外数字项 +2 · AI 事件 5 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+          "btn": "开始游戏 · 大师班 · 限时 5 分钟",
+          "heroTimedBadge": "限时 5 分钟 · 目标 36 单",
+          "heroTimedHidden": false,
+          "heroNote": "当前难度：大师班 · 自主判箱，扫码确认 · 数字物料 · 限时 5 分钟",
+          "vfSpecCount": "16 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+          "heroPieceSub": "按 大师班 16 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case advanced tl=0 → target null / specs 12",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "advanced",
+          "tl": 0,
+          "sel": {
+            "diff": [
+              "advanced"
+            ],
+            "tl": [
+              "0"
+            ]
+          },
+          "summary": "当前选择 进阶班 · ADVANCED 每局 8 单 · 货品 73 种 · 箱型 12 档 · 自主判箱、不提供推荐 · 扣款 ×1.25 · 确认码 2 位 · 额外数字项 +1 · AI 事件 4 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+          "btn": "开始游戏 · 进阶班",
+          "heroTimedBadge": "",
+          "heroTimedHidden": true,
+          "heroNote": "当前难度：进阶班 · 自主判箱，扫码确认 · 数字物料 · 不限时",
+          "vfSpecCount": "12 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+          "heroPieceSub": "按 进阶班 12 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case master tl=0 → target null / specs 16",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "master",
+          "tl": 0,
+          "sel": {
+            "diff": [
+              "master"
+            ],
+            "tl": [
+              "0"
+            ]
+          },
+          "summary": "当前选择 大师班 · MASTER 每局 10 单 · 货品 108 种 · 箱型 16 档 · 自主判箱、不提供推荐 · 扣款 ×1.50 · 确认码 3 位 · 额外数字项 +2 · AI 事件 5 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+          "btn": "开始游戏 · 大师班",
+          "heroTimedBadge": "",
+          "heroTimedHidden": true,
+          "heroNote": "当前难度：大师班 · 自主判箱，扫码确认 · 数字物料 · 不限时",
+          "vfSpecCount": "16 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+          "heroPieceSub": "按 大师班 16 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "time/difficulty case basic tl=0 → target null / specs 8",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "row": {
+          "diff": "basic",
+          "tl": 0,
+          "sel": {
+            "diff": [
+              "basic"
+            ],
+            "tl": [
+              "0"
+            ]
+          },
+          "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "btn": "开始游戏 · 基础班",
+          "heroTimedBadge": "",
+          "heroTimedHidden": true,
+          "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 不限时",
+          "vfSpecCount": "8 种包装规格",
+          "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+          "heroPieceSub": "按 基础班 8 档箱型计价"
+        }
+      }
+    },
+    {
+      "name": "landing has no stale R3 copy (六种包装规格 / 6 档箱型 / 24 张物料 / 27 件 …)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "three difficulty cards show dynamic counts (goods 36/73/108, specs 8/12/16, labels 10/16/24, timed target 24/30/36)",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "cards": [
+          "已通关 可挑战 基础班 FOUNDATION 入门带教 · 系统推荐箱型 系统会标出推荐箱型与理由；36 件精选货品、8 种箱型与 10 类标签，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 已选择 · 点下方「开始游戏」出发",
+          "可挑战 进阶班 ADVANCED 自主判箱 · 更多物料 推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；73 件货品、12 种箱型、16 类标签与更多数字项，并触发 4 次 AI 突发事件。 限时 5 分钟 · 目标 30 单 货品 73 种 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 点击选择此难度",
+          "已通关 可挑战 大师班 MASTER 盲判多码 · 突发连环 在自主判箱之上再加加固木箱、危品专用箱、礼品礼盒与贵重品保险箱；108 件全量货品、16 种箱型、24 类标签、最多四项数字与三位确认码，一局十单、5 次 AI 突发事件。 限时 5 分钟 · 目标 36 单 货品 108 种 箱型 16 种 标签 24 类 自主判箱 · 无推荐 扣款 ×1.50 确认码 3 位 AI 事件 5 波 额外数字项 +2 点击选择此难度"
+        ]
+      }
+    },
+    {
+      "name": "goods+5min basic selected: summary \"仅商品条码\" + \"限时 5 分钟 · 目标 24 单\" + btn \"基础班 · 限时 5 分钟\"",
+      "ok": true,
+      "detail": {
+        "summary": "当前选择 基础班 · FOUNDATION 限时 5 分钟 限时 5 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 仅商品条码（仅商品条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+        "btn": "开始游戏 · 基础班 · 限时 5 分钟"
+      }
+    },
+    {
+      "name": "sound toggle labelled 音效与语音",
+      "ok": true,
+      "detail": {
+        "on": true,
+        "title": "音效与语音已开启 / 音效与语音已开启"
+      }
+    },
+    {
+      "name": "leaderboard [ui 5min/all] UI == API (rows=6, total=6, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard 5/all: rows carry player/net/orders/extra/duration text",
+      "ok": true,
+      "detail": [
+        {
+          "player": "admin",
+          "net": "¥345.25",
+          "orders": "36/36",
+          "extra": "S · 100%",
+          "dur": "00:03"
+        },
+        {
+          "player": "admin",
+          "net": "¥172.10",
+          "orders": "24/24",
+          "extra": "S · 100%",
+          "dur": "00:01"
+        },
+        {
+          "player": "admin",
+          "net": "¥159.30",
+          "orders": "24/24",
+          "extra": "S · 100%",
+          "dur": "00:04"
+        },
+        {
+          "player": "admin",
+          "net": "¥52.70",
+          "orders": "7/24",
+          "extra": "S · 100%",
+          "dur": "05:00"
+        },
+        {
+          "player": "admin",
+          "net": "¥42.30",
+          "orders": "7/24",
+          "extra": "S · 100%",
+          "dur": "05:00"
+        },
+        {
+          "player": "admin",
+          "net": "¥6.00",
+          "orders": "1/24",
+          "extra": "S · 100%",
+          "dur": "05:00"
+        }
+      ]
+    },
+    {
+      "name": "leaderboard 5/all: top-3 rows styled is-top1/2/3 (gold/silver/bronze)",
+      "ok": true,
+      "detail": [
+        "1:lb-row is-top is-top1 is-me",
+        "2:lb-row is-top is-top2 is-me",
+        "3:lb-row is-top is-top3 is-me",
+        "4:lb-row is-me",
+        "5:lb-row is-me",
+        "6:lb-row is-me"
+      ]
+    },
+    {
+      "name": "leaderboard [ui 10min/all] UI == API (rows=1, total=1, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard [ui 10min/basic] UI == API (rows=1, total=1, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard [ui 10min/advanced] UI == API (rows=0, total=0, myRank=0, empty=true)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard [ui 10min/master] UI == API (rows=0, total=0, myRank=0, empty=true)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard [ui 5min/master] UI == API (rows=1, total=1, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard [ui 5min/basic] UI == API (rows=5, total=5, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard [ui 5min/all] UI == API (rows=6, total=6, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard 5/all: rows carry player/net/orders/extra/duration text",
+      "ok": true,
+      "detail": [
+        {
+          "player": "admin",
+          "net": "¥345.25",
+          "orders": "36/36",
+          "extra": "S · 100%",
+          "dur": "00:03"
+        },
+        {
+          "player": "admin",
+          "net": "¥172.10",
+          "orders": "24/24",
+          "extra": "S · 100%",
+          "dur": "00:01"
+        },
+        {
+          "player": "admin",
+          "net": "¥159.30",
+          "orders": "24/24",
+          "extra": "S · 100%",
+          "dur": "00:04"
+        },
+        {
+          "player": "admin",
+          "net": "¥52.70",
+          "orders": "7/24",
+          "extra": "S · 100%",
+          "dur": "05:00"
+        },
+        {
+          "player": "admin",
+          "net": "¥42.30",
+          "orders": "7/24",
+          "extra": "S · 100%",
+          "dur": "05:00"
+        },
+        {
+          "player": "admin",
+          "net": "¥6.00",
+          "orders": "1/24",
+          "extra": "S · 100%",
+          "dur": "05:00"
+        }
+      ]
+    },
+    {
+      "name": "leaderboard 5/all: top-3 rows styled is-top1/2/3 (gold/silver/bronze)",
+      "ok": true,
+      "detail": [
+        "1:lb-row is-top is-top1 is-me",
+        "2:lb-row is-top is-top2 is-me",
+        "3:lb-row is-top is-top3 is-me",
+        "4:lb-row is-me",
+        "5:lb-row is-me",
+        "6:lb-row is-me"
+      ]
+    },
+    {
+      "name": "leaderboard [after slow request 10min/all] UI == API (rows=1, total=1, myRank=1, empty=false)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "leaderboard loading state shows while request in flight (is-loading, no stale rows)",
+      "ok": true,
+      "detail": {
+        "stateCls": "lb-state is-loading",
+        "state": "lb-state is-loading :: 正在同步 10 分钟榜 · 全部难度…",
+        "summary": "正在读取 10 分钟榜…",
+        "rows": 0,
+        "tabActive": [
+          "10"
+        ]
+      }
+    },
+    {
+      "name": "leaderboard recovers after slow request (10min/all rows == API)",
+      "ok": true,
+      "detail": {
+        "stateCls": null,
+        "summary": "10 分钟榜 · 全部难度 · 共 1 人上榜 我的名次： #1 / 共 1 人",
+        "rows": 1,
+        "tabActive": [
+          "10"
+        ],
+        "apiRows": 1
+      }
+    },
+    {
+      "name": "leaderboard failure → degraded error state (lb-state.is-error, no rows, summary 暂时无法读取), landing unaffected",
+      "ok": true,
+      "detail": {
+        "attempted": true,
+        "ui": {
+          "stateCls": "lb-state is-error",
+          "state": "lb-state is-error :: 限时榜暂时无法读取，不影响开局。稍后切换榜单或刷新页面重试。",
+          "summary": "限时榜暂时无法读取",
+          "rows": 0
+        },
+        "landing": {
+          "landingVisible": true,
+          "cards": 3,
+          "btnStart": true,
+          "errorVisible": true
+        },
+        "recovered": {
+          "stateCls": null,
+          "summary": "5 分钟榜 · 全部难度 · 共 6 人上榜 我的名次： #1 / 共 6 人",
+          "rows": 6,
+          "tabActive": [
+            "5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "leaderboard recovers from failure to 5min/all data",
+      "ok": true,
+      "detail": {
+        "stateCls": null,
+        "summary": "5 分钟榜 · 全部难度 · 共 6 人上榜 我的名次： #1 / 共 6 人",
+        "rows": 6,
+        "tabActive": [
+          "5"
+        ]
+      }
+    },
+    {
+      "name": "history rows match overview.recentRounds (timed badge 限时 N 分钟 / 超时 sub-tag); timed=6 timeout=2 of 8",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "count": "9 条",
+        "rows": [
+          {
+            "diff": "basic",
+            "mode": "goods",
+            "timed": "限时 5 分钟",
+            "timeout": "超时",
+            "txt": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:09 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥52.70"
+          },
+          {
+            "diff": "basic",
+            "mode": "goods",
+            "timed": "限时 10 分钟",
+            "timeout": null,
+            "txt": "S 基础班 仅商品条码 限时 10 分钟 2026-12-31 17:08 完成 24/24 单 · 0 次违规 · 00:03 · 事件奖励 +¥7.30（2 波） +¥170.30 含事件 +¥7.30"
+          },
+          {
+            "diff": "basic",
+            "mode": "goods",
+            "timed": "限时 5 分钟",
+            "timeout": null,
+            "txt": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:08 完成 24/24 单 · 0 次违规 · 00:04 · 事件奖励 +¥7.30（2 波） +¥159.30 含事件 +¥7.30"
+          },
+          {
+            "diff": "basic",
+            "mode": "goods",
+            "timed": "限时 5 分钟",
+            "timeout": "超时",
+            "txt": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:08 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥42.30"
+          },
+          {
+            "diff": "basic",
+            "mode": "goods",
+            "timed": null,
+            "timeout": null,
+            "txt": "B 基础班 仅商品条码 2026-12-31 17:08 完成 6/6 单 · 5 次违规 · 扣款 ¥8.00 · 00:01 · 事件奖励 +¥3.80（2 波） +¥37.00 含事件 +¥3.80"
+          },
+          {
+            "diff": "basic",
+            "mode": "digital",
+            "timed": null,
+            "timeout": null,
+            "txt": "A 基础班 数字物料 2026-12-31 17:08 完成 6/6 单 · 1 次违规 · 扣款 ¥1.00 · 00:01 · 事件奖励 +¥3.95（2 波） +¥47.25 含事件 +¥3.95"
+          },
+          {
+            "diff": "master",
+            "mode": "goods",
+            "timed": "限时 5 分钟",
+            "timeout": null,
+            "txt": "S 大师班 仅商品条码 限时 5 分钟 2026-12-31 17:05 完成 36/36 单 · 0 次违规 · 00:03 · 事件奖励 +¥19.75（5 波） +¥345.25 含事件 +¥19.75"
+          },
+          {
+            "diff": "basic",
+            "mode": "goods",
+            "timed": "限时 5 分钟",
+            "timeout": null,
+            "txt": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:04 完成 24/24 单 · 0 次违规 · 00:01 · 事件奖励 +¥7.30（2 波） +¥172.10 含事件 +¥7.30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "landing 1440: no horizontal overflow (scrollWidth <= innerWidth+1)",
+      "ok": true,
+      "detail": {
+        "vw": 1440,
+        "docW": 1440,
+        "bodyW": 1440,
+        "overflowEls": [],
+        "overflowCount": 0
+      }
+    },
+    {
+      "name": "landing 1440: no visible element extends beyond viewport",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "notes": {
+    "loadingEvidence": {
+      "attempted": true,
+      "during": {
+        "stateCls": "lb-state is-loading",
+        "state": "lb-state is-loading :: 正在同步 10 分钟榜 · 全部难度…",
+        "summary": "正在读取 10 分钟榜…",
+        "rows": 0,
+        "tabActive": [
+          "10"
+        ]
+      },
+      "after": {
+        "stateCls": null,
+        "summary": "10 分钟榜 · 全部难度 · 共 1 人上榜 我的名次： #1 / 共 1 人",
+        "rows": 1,
+        "tabActive": [
+          "10"
+        ],
+        "apiRows": 1
+      }
+    },
+    "failEvidence": {
+      "attempted": true,
+      "ui": {
+        "stateCls": "lb-state is-error",
+        "state": "lb-state is-error :: 限时榜暂时无法读取，不影响开局。稍后切换榜单或刷新页面重试。",
+        "summary": "限时榜暂时无法读取",
+        "rows": 0
+      },
+      "landing": {
+        "landingVisible": true,
+        "cards": 3,
+        "btnStart": true,
+        "errorVisible": true
+      },
+      "recovered": {
+        "stateCls": null,
+        "summary": "5 分钟榜 · 全部难度 · 共 6 人上榜 我的名次： #1 / 共 6 人",
+        "rows": 6,
+        "tabActive": [
+          "5"
+        ]
+      }
+    }
+  },
+  "shots": [
+    "landing-goods-time-1440.png",
+    "landing-difficulty-cards-1440.png",
+    "landing-leaderboard-error-1440.png",
+    "landing-leaderboard-1440.png",
+    "landing-full-1440.png",
+    "landing-history-1440.png"
+  ],
+  "api": {
+    "difficulties": [
+      {
+        "code": "basic",
+        "name": "基础班",
+        "itemCount": 36,
+        "timedOrderTarget": 24,
+        "specCount": 8,
+        "labelCount": 10,
+        "unlock": true
+      },
+      {
+        "code": "advanced",
+        "name": "进阶班",
+        "itemCount": 73,
+        "timedOrderTarget": 30,
+        "specCount": 12,
+        "labelCount": 16,
+        "unlock": true
+      },
+      {
+        "code": "master",
+        "name": "大师班",
+        "itemCount": 108,
+        "timedOrderTarget": 36,
+        "specCount": 16,
+        "labelCount": 24,
+        "unlock": true
+      }
+    ],
+    "active": "2ef89a413dc14db7a3134e75bce9a327",
+    "activeStatus": "Finished",
+    "recentRounds": [
+      {
+        "id": "b064cb9326ae4459b07b78fa34734f99",
+        "difficulty": "basic",
+        "difficultyName": "基础班",
+        "finishedAtUtc": "2026-12-31T09:09:04.0076174Z",
+        "completedOrders": 7,
+        "totalOrders": 24,
+        "net": 52.7,
+        "earned": 52.7,
+        "deducted": 0,
+        "eventBonus": 0,
+        "eventCount": 1,
+        "materialMode": "goods",
+        "penaltyCount": 0,
+        "durationSeconds": 300,
+        "grade": "S",
+        "timeLimitMinutes": 5,
+        "timedOut": true
+      },
+      {
+        "id": "2ef89a413dc14db7a3134e75bce9a327",
+        "difficulty": "basic",
+        "difficultyName": "基础班",
+        "finishedAtUtc": "2026-12-31T09:08:23.4781628Z",
+        "completedOrders": 24,
+        "totalOrders": 24,
+        "net": 170.3,
+        "earned": 163,
+        "deducted": 0,
+        "eventBonus": 7.3,
+        "eventCount": 2,
+        "materialMode": "goods",
+        "penaltyCount": 0,
+        "durationSeconds": 3,
+        "grade": "S",
+        "timeLimitMinutes": 10,
+        "timedOut": false
+      },
+      {
+        "id": "40a0de9beb6b4c95b7e9eebb10b50aca",
+        "difficulty": "basic",
+        "difficultyName": "基础班",
+        "finishedAtUtc": "2026-12-31T09:08:17.7151278Z",
+        "completedOrders": 24,
+        "totalOrders": 24,
+        "net": 159.3,
+        "earned": 152,
+        "deducted": 0,
+        "eventBonus": 7.3,
+        "eventCount": 2,
+        "materialMode": "goods",
+        "penaltyCount": 0,
+        "durationSeconds": 4,
+        "grade": "S",
+        "timeLimitMinutes": 5,
+        "timedOut": false
+      }
+    ]
+  },
+  "modeOpts": [
+    {
+      "v": "digital",
+      "on": true,
+      "txt": "数字物料 DIGITAL 扫码端扫屏 订单、规格与标签条码都在显示端呈现，扫码端直接扫屏。"
+    },
+    {
+      "v": "physical",
+      "on": false,
+      "txt": "实体物料 PHYSICAL 全程无条码 显示端全程不显示任何条码；请打印订单条码页与实体卡，扫码端扫纸质条码。"
+    },
+    {
+      "v": "goods",
+      "on": false,
+      "txt": "仅商品条码 GOODS ONLY 仅商品条码 只显示每单的商品条码，订单、规格、标签与数字都不显示；扫描商品条码接单后系统自动核对规格与标签，数字在扫码端九宫格确认。"
+    }
+  ],
+  "physicalLanding": {
+    "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 实体物料（全程无条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+    "btnLabel": "开始游戏 · 基础班",
+    "materialHint": "显示端全程不显示条码，请使用打印的订单条码页与实体卡。"
+  },
+  "goodsLanding": {
+    "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 仅商品条码（仅商品条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+    "btnLabel": "开始游戏 · 基础班",
+    "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 仅商品条码 · 不限时",
+    "materialHint": "仅商品条码模式：显示端只显示商品条码，其他码一律不显示。",
+    "heroBadges": [],
+    "modeOpt": "仅商品条码 GOODS ONLY 仅商品条码 只显示每单的商品条码，订单、规格、标签与数字都不显示；扫描商品条码接单后系统自动核对规格与标签，数字在扫码端九宫格确认。"
+  },
+  "timeRows": [
+    {
+      "diff": "basic",
+      "tl": 0,
+      "sel": {
+        "diff": [
+          "basic"
+        ],
+        "tl": [
+          "0"
+        ]
+      },
+      "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "btn": "开始游戏 · 基础班",
+      "heroTimedBadge": "",
+      "heroTimedHidden": true,
+      "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 不限时",
+      "vfSpecCount": "8 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "heroPieceSub": "按 基础班 8 档箱型计价"
+    },
+    {
+      "diff": "basic",
+      "tl": 5,
+      "sel": {
+        "diff": [
+          "basic"
+        ],
+        "tl": [
+          "5"
+        ]
+      },
+      "summary": "当前选择 基础班 · FOUNDATION 限时 5 分钟 限时 5 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "btn": "开始游戏 · 基础班 · 限时 5 分钟",
+      "heroTimedBadge": "限时 5 分钟 · 目标 24 单",
+      "heroTimedHidden": false,
+      "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 限时 5 分钟",
+      "vfSpecCount": "8 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "heroPieceSub": "按 基础班 8 档箱型计价"
+    },
+    {
+      "diff": "basic",
+      "tl": 10,
+      "sel": {
+        "diff": [
+          "basic"
+        ],
+        "tl": [
+          "10"
+        ]
+      },
+      "summary": "当前选择 基础班 · FOUNDATION 限时 10 分钟 限时 10 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "btn": "开始游戏 · 基础班 · 限时 10 分钟",
+      "heroTimedBadge": "限时 10 分钟 · 目标 24 单",
+      "heroTimedHidden": false,
+      "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 限时 10 分钟",
+      "vfSpecCount": "8 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "heroPieceSub": "按 基础班 8 档箱型计价"
+    },
+    {
+      "diff": "advanced",
+      "tl": 10,
+      "sel": {
+        "diff": [
+          "advanced"
+        ],
+        "tl": [
+          "10"
+        ]
+      },
+      "summary": "当前选择 进阶班 · ADVANCED 限时 10 分钟 限时 10 分钟 · 目标 30 单 · 货品 73 种 · 箱型 12 档 · 自主判箱、不提供推荐 · 扣款 ×1.25 · 确认码 2 位 · 额外数字项 +1 · AI 事件 4 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+      "btn": "开始游戏 · 进阶班 · 限时 10 分钟",
+      "heroTimedBadge": "限时 10 分钟 · 目标 30 单",
+      "heroTimedHidden": false,
+      "heroNote": "当前难度：进阶班 · 自主判箱，扫码确认 · 数字物料 · 限时 10 分钟",
+      "vfSpecCount": "12 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+      "heroPieceSub": "按 进阶班 12 档箱型计价"
+    },
+    {
+      "diff": "master",
+      "tl": 5,
+      "sel": {
+        "diff": [
+          "master"
+        ],
+        "tl": [
+          "5"
+        ]
+      },
+      "summary": "当前选择 大师班 · MASTER 限时 5 分钟 限时 5 分钟 · 目标 36 单 · 货品 108 种 · 箱型 16 档 · 自主判箱、不提供推荐 · 扣款 ×1.50 · 确认码 3 位 · 额外数字项 +2 · AI 事件 5 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+      "btn": "开始游戏 · 大师班 · 限时 5 分钟",
+      "heroTimedBadge": "限时 5 分钟 · 目标 36 单",
+      "heroTimedHidden": false,
+      "heroNote": "当前难度：大师班 · 自主判箱，扫码确认 · 数字物料 · 限时 5 分钟",
+      "vfSpecCount": "16 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+      "heroPieceSub": "按 大师班 16 档箱型计价"
+    },
+    {
+      "diff": "advanced",
+      "tl": 0,
+      "sel": {
+        "diff": [
+          "advanced"
+        ],
+        "tl": [
+          "0"
+        ]
+      },
+      "summary": "当前选择 进阶班 · ADVANCED 每局 8 单 · 货品 73 种 · 箱型 12 档 · 自主判箱、不提供推荐 · 扣款 ×1.25 · 确认码 2 位 · 额外数字项 +1 · AI 事件 4 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+      "btn": "开始游戏 · 进阶班",
+      "heroTimedBadge": "",
+      "heroTimedHidden": true,
+      "heroNote": "当前难度：进阶班 · 自主判箱，扫码确认 · 数字物料 · 不限时",
+      "vfSpecCount": "12 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · MEGA",
+      "heroPieceSub": "按 进阶班 12 档箱型计价"
+    },
+    {
+      "diff": "master",
+      "tl": 0,
+      "sel": {
+        "diff": [
+          "master"
+        ],
+        "tl": [
+          "0"
+        ]
+      },
+      "summary": "当前选择 大师班 · MASTER 每局 10 单 · 货品 108 种 · 箱型 16 档 · 自主判箱、不提供推荐 · 扣款 ×1.50 · 确认码 3 位 · 额外数字项 +2 · AI 事件 5 波 · 数字物料 计件区间 ¥4.00 – ¥16.00 XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+      "btn": "开始游戏 · 大师班",
+      "heroTimedBadge": "",
+      "heroTimedHidden": true,
+      "heroNote": "当前难度：大师班 · 自主判箱，扫码确认 · 数字物料 · 不限时",
+      "vfSpecCount": "16 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · BAG · DOC · M · L · XL · XXL · COOL · CRATE · HAZ · GIFT · LUX · MEGA",
+      "heroPieceSub": "按 大师班 16 档箱型计价"
+    },
+    {
+      "diff": "basic",
+      "tl": 0,
+      "sel": {
+        "diff": [
+          "basic"
+        ],
+        "tl": [
+          "0"
+        ]
+      },
+      "summary": "当前选择 基础班 · FOUNDATION 每局 6 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 数字物料 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "btn": "开始游戏 · 基础班",
+      "heroTimedBadge": "",
+      "heroTimedHidden": true,
+      "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 数字物料 · 不限时",
+      "vfSpecCount": "8 种包装规格",
+      "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+      "heroPieceSub": "按 基础班 8 档箱型计价"
+    }
+  ],
+  "cardTexts": [
+    {
+      "diff": "basic",
+      "txt": "已通关 可挑战 基础班 FOUNDATION 入门带教 · 系统推荐箱型 系统会标出推荐箱型与理由；36 件精选货品、8 种箱型与 10 类标签，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 已选择 · 点下方「开始游戏」出发"
+    },
+    {
+      "diff": "advanced",
+      "txt": "可挑战 进阶班 ADVANCED 自主判箱 · 更多物料 推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；73 件货品、12 种箱型、16 类标签与更多数字项，并触发 4 次 AI 突发事件。 限时 5 分钟 · 目标 30 单 货品 73 种 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 点击选择此难度"
+    },
+    {
+      "diff": "master",
+      "txt": "已通关 可挑战 大师班 MASTER 盲判多码 · 突发连环 在自主判箱之上再加加固木箱、危品专用箱、礼品礼盒与贵重品保险箱；108 件全量货品、16 种箱型、24 类标签、最多四项数字与三位确认码，一局十单、5 次 AI 突发事件。 限时 5 分钟 · 目标 36 单 货品 108 种 箱型 16 种 标签 24 类 自主判箱 · 无推荐 扣款 ×1.50 确认码 3 位 AI 事件 5 波 额外数字项 +2 点击选择此难度"
+    }
+  ],
+  "landingState": {
+    "view": "landing",
+    "diffSelected": [
+      "basic"
+    ],
+    "diffCards": [
+      {
+        "diff": "basic",
+        "on": true,
+        "txt": "已通关 可挑战 基础班 FOUNDATION 入门带教 · 系统推荐箱型 系统会标出推荐箱型与理由；36 件精选货品、8 种箱型与 10 类标签，先把接单、判箱、贴标、数字确认的完整链路走顺，并迎接第一波 AI 突发事件。 限时 5 分钟 · 目标 24 单 货品 36 种 箱型 8 种 标签 10 类 系统推荐箱型 扣款 ×1.00 确认码 2 位 AI 事件 2 波 已选择 · 点下方「开始游戏」出发"
+      },
+      {
+        "diff": "advanced",
+        "on": false,
+        "txt": "可挑战 进阶班 ADVANCED 自主判箱 · 更多物料 推荐箱型下线，需要自己按尺寸、限重与专用包装判箱；73 件货品、12 种箱型、16 类标签与更多数字项，并触发 4 次 AI 突发事件。 限时 5 分钟 · 目标 30 单 货品 73 种 箱型 12 种 标签 16 类 自主判箱 · 无推荐 扣款 ×1.25 确认码 2 位 AI 事件 4 波 额外数字项 +1 点击选择此难度"
+      },
+      {
+        "diff": "master",
+        "on": false,
+        "txt": "已通关 可挑战 大师班 MASTER 盲判多码 · 突发连环 在自主判箱之上再加加固木箱、危品专用箱、礼品礼盒与贵重品保险箱；108 件全量货品、16 种箱型、24 类标签、最多四项数字与三位确认码，一局十单、5 次 AI 突发事件。 限时 5 分钟 · 目标 36 单 货品 108 种 箱型 16 种 标签 24 类 自主判箱 · 无推荐 扣款 ×1.50 确认码 3 位 AI 事件 5 波 额外数字项 +2 点击选择此难度"
+      }
+    ],
+    "modeSelected": [
+      "goods"
+    ],
+    "modeOpts": [
+      {
+        "v": "digital",
+        "on": false,
+        "txt": "数字物料 DIGITAL 扫码端扫屏 订单、规格与标签条码都在显示端呈现，扫码端直接扫屏。"
+      },
+      {
+        "v": "physical",
+        "on": false,
+        "txt": "实体物料 PHYSICAL 全程无条码 显示端全程不显示任何条码；请打印订单条码页与实体卡，扫码端扫纸质条码。"
+      },
+      {
+        "v": "goods",
+        "on": true,
+        "txt": "仅商品条码 GOODS ONLY 仅商品条码 只显示每单的商品条码，订单、规格、标签与数字都不显示；扫描商品条码接单后系统自动核对规格与标签，数字在扫码端九宫格确认。"
+      }
+    ],
+    "tlSelected": [
+      "5"
+    ],
+    "tlOpts": [
+      {
+        "v": "0",
+        "on": false,
+        "txt": "不限时 做完本局全部订单"
+      },
+      {
+        "v": "5",
+        "on": true,
+        "txt": "5 分钟 限时 · 目标 24 单"
+      },
+      {
+        "v": "10",
+        "on": false,
+        "txt": "10 分钟 限时 · 目标 24 单"
+      }
+    ],
+    "btnLabel": "开始游戏 · 基础班 · 限时 5 分钟",
+    "heroNote": "当前难度：基础班 · 系统推荐，扫码确认 · 仅商品条码 · 限时 5 分钟",
+    "summary": "当前选择 基础班 · FOUNDATION 限时 5 分钟 限时 5 分钟 · 目标 24 单 · 货品 36 种 · 箱型 8 档 · 系统推荐箱型 · 扣款 ×1.00 · 确认码 2 位 · AI 事件 2 波 · 仅商品条码（仅商品条码） 计件区间 ¥4.00 – ¥12.00 XS · S · PADDED · TUBE · M · L · XL · XXL",
+    "heroTimedBadge": "限时 5 分钟 · 目标 24 单",
+    "heroTimedHidden": false,
+    "heroBadges": [],
+    "vfSpecCodes": "XS · S · PADDED · TUBE · M · L · XL · XXL",
+    "vfSpecCount": "8 种包装规格",
+    "materialHint": "仅商品条码模式：显示端只显示商品条码，其他码一律不显示。",
+    "timeHint": "限时 5 分钟：扫码端连接成功后才开始计时；时间到自动收工，未完成订单不计件。目标 24 单，按净收入上「限时榜」。",
+    "heroPieceSub": "按 基础班 8 档箱型计价",
+    "bodyHasResume": false,
+    "orderSheetLinks": [],
+    "sound": {
+      "on": true,
+      "title": "音效与语音已开启 / 音效与语音已开启"
+    }
+  },
+  "leaderboard": {
+    "api": {
+      "5/all": {
+        "total": 6,
+        "myRank": 1,
+        "rows": [
+          {
+            "rank": 1,
+            "sid": "509c7f71d63d47cc9b70b58f06013c2b",
+            "player": "admin",
+            "isMe": true,
+            "net": 345.25,
+            "orders": "36/36",
+            "timedOut": false,
+            "grade": "S",
+            "base": "master"
+          },
+          {
+            "rank": 2,
+            "sid": "71bcfa0ed6dc4f16b4b20deae392fcf1",
+            "player": "admin",
+            "isMe": true,
+            "net": 172.1,
+            "orders": "24/24",
+            "timedOut": false,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 3,
+            "sid": "40a0de9beb6b4c95b7e9eebb10b50aca",
+            "player": "admin",
+            "isMe": true,
+            "net": 159.3,
+            "orders": "24/24",
+            "timedOut": false,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 4,
+            "sid": "b064cb9326ae4459b07b78fa34734f99",
+            "player": "admin",
+            "isMe": true,
+            "net": 52.7,
+            "orders": "7/24",
+            "timedOut": true,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 5,
+            "sid": "d6cfc42489f74cdb93c9a01414d138f0",
+            "player": "admin",
+            "isMe": true,
+            "net": 42.3,
+            "orders": "7/24",
+            "timedOut": true,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 6,
+            "sid": "b87a0ce273eb475598af47a38a0fc9ed",
+            "player": "admin",
+            "isMe": true,
+            "net": 6,
+            "orders": "1/24",
+            "timedOut": true,
+            "grade": "S",
+            "base": "basic"
+          }
+        ]
+      },
+      "10/all": {
+        "total": 1,
+        "myRank": 1,
+        "rows": [
+          {
+            "rank": 1,
+            "sid": "2ef89a413dc14db7a3134e75bce9a327",
+            "player": "admin",
+            "isMe": true,
+            "net": 170.3,
+            "orders": "24/24",
+            "timedOut": false,
+            "grade": "S",
+            "base": "basic"
+          }
+        ]
+      },
+      "10/basic": {
+        "total": 1,
+        "myRank": 1,
+        "rows": [
+          {
+            "rank": 1,
+            "sid": "2ef89a413dc14db7a3134e75bce9a327",
+            "player": "admin",
+            "isMe": true,
+            "net": 170.3,
+            "orders": "24/24",
+            "timedOut": false,
+            "grade": "S",
+            "base": "basic"
+          }
+        ]
+      },
+      "10/advanced": {
+        "total": 0,
+        "myRank": 0,
+        "rows": []
+      },
+      "10/master": {
+        "total": 0,
+        "myRank": 0,
+        "rows": []
+      },
+      "5/master": {
+        "total": 1,
+        "myRank": 1,
+        "rows": [
+          {
+            "rank": 1,
+            "sid": "509c7f71d63d47cc9b70b58f06013c2b",
+            "player": "admin",
+            "isMe": true,
+            "net": 345.25,
+            "orders": "36/36",
+            "timedOut": false,
+            "grade": "S",
+            "base": "master"
+          }
+        ]
+      },
+      "5/basic": {
+        "total": 5,
+        "myRank": 1,
+        "rows": [
+          {
+            "rank": 1,
+            "sid": "71bcfa0ed6dc4f16b4b20deae392fcf1",
+            "player": "admin",
+            "isMe": true,
+            "net": 172.1,
+            "orders": "24/24",
+            "timedOut": false,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 2,
+            "sid": "40a0de9beb6b4c95b7e9eebb10b50aca",
+            "player": "admin",
+            "isMe": true,
+            "net": 159.3,
+            "orders": "24/24",
+            "timedOut": false,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 3,
+            "sid": "b064cb9326ae4459b07b78fa34734f99",
+            "player": "admin",
+            "isMe": true,
+            "net": 52.7,
+            "orders": "7/24",
+            "timedOut": true,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 4,
+            "sid": "d6cfc42489f74cdb93c9a01414d138f0",
+            "player": "admin",
+            "isMe": true,
+            "net": 42.3,
+            "orders": "7/24",
+            "timedOut": true,
+            "grade": "S",
+            "base": "basic"
+          },
+          {
+            "rank": 5,
+            "sid": "b87a0ce273eb475598af47a38a0fc9ed",
+            "player": "admin",
+            "isMe": true,
+            "net": 6,
+            "orders": "1/24",
+            "timedOut": true,
+            "grade": "S",
+            "base": "basic"
+          }
+        ]
+      }
+    },
+    "rule": null
+  },
+  "history": {
+    "count": "9 条",
+    "rows": [
+      {
+        "diff": "basic",
+        "mode": "goods",
+        "txt": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:09 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥52.70",
+        "timed": "限时 5 分钟",
+        "timeout": "超时"
+      },
+      {
+        "diff": "basic",
+        "mode": "goods",
+        "txt": "S 基础班 仅商品条码 限时 10 分钟 2026-12-31 17:08 完成 24/24 单 · 0 次违规 · 00:03 · 事件奖励 +¥7.30（2 波） +¥170.30 含事件 +¥7.30",
+        "timed": "限时 10 分钟",
+        "timeout": null
+      },
+      {
+        "diff": "basic",
+        "mode": "goods",
+        "txt": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:08 完成 24/24 单 · 0 次违规 · 00:04 · 事件奖励 +¥7.30（2 波） +¥159.30 含事件 +¥7.30",
+        "timed": "限时 5 分钟",
+        "timeout": null
+      },
+      {
+        "diff": "basic",
+        "mode": "goods",
+        "txt": "S 基础班 仅商品条码 限时 5 分钟 超时 2026-12-31 17:08 限时收工 · 完成 7/24 单 · 0 次违规 · 05:00 · 事件奖励 +¥0.00（1 波） +¥42.30",
+        "timed": "限时 5 分钟",
+        "timeout": "超时"
+      },
+      {
+        "diff": "basic",
+        "mode": "goods",
+        "txt": "B 基础班 仅商品条码 2026-12-31 17:08 完成 6/6 单 · 5 次违规 · 扣款 ¥8.00 · 00:01 · 事件奖励 +¥3.80（2 波） +¥37.00 含事件 +¥3.80",
+        "timed": null,
+        "timeout": null
+      },
+      {
+        "diff": "basic",
+        "mode": "digital",
+        "txt": "A 基础班 数字物料 2026-12-31 17:08 完成 6/6 单 · 1 次违规 · 扣款 ¥1.00 · 00:01 · 事件奖励 +¥3.95（2 波） +¥47.25 含事件 +¥3.95",
+        "timed": null,
+        "timeout": null
+      },
+      {
+        "diff": "master",
+        "mode": "goods",
+        "txt": "S 大师班 仅商品条码 限时 5 分钟 2026-12-31 17:05 完成 36/36 单 · 0 次违规 · 00:03 · 事件奖励 +¥19.75（5 波） +¥345.25 含事件 +¥19.75",
+        "timed": "限时 5 分钟",
+        "timeout": null
+      },
+      {
+        "diff": "basic",
+        "mode": "goods",
+        "txt": "S 基础班 仅商品条码 限时 5 分钟 2026-12-31 17:04 完成 24/24 单 · 0 次违规 · 00:01 · 事件奖励 +¥7.30（2 波） +¥172.10 含事件 +¥7.30",
+        "timed": "限时 5 分钟",
+        "timeout": null
+      }
+    ]
+  },
+  "layout1440": {
+    "vw": 1440,
+    "docW": 1440,
+    "bodyW": 1440,
+    "overflowEls": [],
+    "overflowCount": 0
+  },
+  "extra": {
+    "hasActiveSession": true,
+    "audit": {
+      "innerLeak": [],
+      "htmlLeak": [],
+      "barcodeImgs": 0,
+      "barcodeUrlInHtml": 0,
+      "visBarcodeSrcs": [],
+      "allBarcodeSrcs": [],
+      "nonGoodsBarcodeSrcs": [],
+      "nonGoodsBarcodeImgs": 0,
+      "goodsBarcodeImgs": 0,
+      "emptySrcImgs": 0,
+      "noSrcImgs": 0,
+      "barcodeImgsWithEmptySrc": 0,
+      "passBadgeImgs": 1,
+      "passBadgeUrls": 1,
+      "orderSheetLinks": 0,
+      "badImgs": [],
+      "pendingImgs": 0,
+      "imgCount": 1
+    }
+  },
+  "finishedAt": "2026-12-31T09:12:50.748Z",
+  "passed": 44,
+  "failed": 0
+}

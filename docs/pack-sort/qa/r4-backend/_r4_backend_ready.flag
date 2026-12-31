@@ -1,0 +1,8 @@
+﻿READY backend-r4 task-21
+time=2026-12-31T17:26:33+08:00
+base=http://127.0.0.1:5088
+pid=30184
+build=.build-r4 0 warning 0 error
+tests=314 PASS / 0 FAIL
+notes=scripts/pack-sort/_r4_backend_notes.md
+ready=scripts/pack-sort/_r4-backend-ready.txt

@@ -227,6 +227,7 @@
       try { window.localStorage.setItem(SOUND_KEY, enabled ? '1' : '0'); } catch (_) { /* noop */ }
       if (!enabled) {
         Object.keys(pools).forEach(function (k) { pools[k].forEach(function (a) { try { a.pause(); } catch (_) {} }); });
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) { /* noop */ }
       } else {
         unlock();
         play('click');
@@ -244,6 +245,116 @@
     };
   })();
   PS.sound = sound;
+
+  /* ------------------------- AI voice announcements ------------------------ */
+  // Reads AI dispatch event alerts / bonuses / failures with the browser's
+  // speechSynthesis (zh-CN). It obeys the same sound switch as the SFX, and
+  // dedupes by event key through localStorage so the display and the scanner
+  // open on the same device announce each event only once.
+  const voice = (function () {
+    const DEDUPE_PREFIX = 'packsort.voice.dedupe.';
+    const DEDUPE_TTL = 15000;
+    const memorySeen = Object.create(null);
+    let voices = [];
+    window.__psVoiceLog = window.__psVoiceLog || [];
+
+    function supported() {
+      return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+    }
+    function loadVoices() {
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (_) { voices = []; }
+    }
+    if (supported()) {
+      loadVoices();
+      try { window.speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (_) { try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (_) { /* noop */ } }
+    }
+    function pickVoice() {
+      if (!voices.length) loadVoices();
+      const zh = voices.filter(function (v) {
+        return /^zh([-_]|$)/i.test(v.lang || '') || /Chinese|中文|普通话|Xiaoxiao|Yunxi|Yunyang|Huihui|Kangkang/i.test(v.name || '');
+      });
+      return zh.find(function (v) { return /zh[-_]CN/i.test(v.lang || ''); }) || zh[0] || null;
+    }
+    function clean(text) {
+      return String(text == null ? '' : text)
+        .replace(/PS[A-Z]+:[A-Za-z0-9_\-]+/g, '')
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+    function log(entry) {
+      try {
+        const arr = window.__psVoiceLog;
+        if (arr && arr.length < 80) arr.push(entry);
+      } catch (_) { /* noop */ }
+    }
+    function firstSeen(key) {
+      if (!key) return true;
+      const now = Date.now();
+      if (memorySeen[key] && now - memorySeen[key] < DEDUPE_TTL) return false;
+      try {
+        const raw = window.localStorage.getItem(DEDUPE_PREFIX + key);
+        if (raw && now - Number(raw) < DEDUPE_TTL) { memorySeen[key] = now; return false; }
+        window.localStorage.setItem(DEDUPE_PREFIX + key, String(now));
+      } catch (_) { /* storage may be unavailable */ }
+      memorySeen[key] = now;
+      return true;
+    }
+    function stop() {
+      try { if (supported()) window.speechSynthesis.cancel(); } catch (_) { /* noop */ }
+    }
+    /**
+     * speak(text, {key, rate, pitch, volume}) → true when handed to speechSynthesis.
+     * opts.key enables the cross-tab dedupe; without it every call is attempted.
+     */
+    function speak(text, opts) {
+      const o = opts || {};
+      const cleanText = clean(text);
+      if (!cleanText) return false;
+      const base = { key: o.key || '', text: cleanText, at: Date.now() };
+      if (!sound.isEnabled()) { log(Object.assign({ deduped: false, spoken: false, reason: 'muted' }, base)); return false; }
+      if (!supported()) { log(Object.assign({ deduped: false, spoken: false, reason: 'unsupported' }, base)); return false; }
+      if (o.key && !firstSeen(o.key)) { log(Object.assign({ deduped: true, spoken: false }, base)); return false; }
+      let u;
+      try {
+        u = new window.SpeechSynthesisUtterance(cleanText);
+        u.lang = o.lang || 'zh-CN';
+        u.rate = o.rate == null ? 1.04 : o.rate;
+        u.pitch = o.pitch == null ? 1.02 : o.pitch;
+        u.volume = o.volume == null ? 0.95 : o.volume;
+        const v = pickVoice();
+        if (v) u.voice = v;
+        // A newer announcement replaces the previous one instead of queueing up.
+        try { window.speechSynthesis.cancel(); } catch (_) { /* noop */ }
+        window.speechSynthesis.speak(u);
+        log(Object.assign({ deduped: false, spoken: true }, base));
+        return true;
+      } catch (_) {
+        log(Object.assign({ deduped: false, spoken: false, reason: 'error' }, base));
+        return false;
+      }
+    }
+    /** Read a newly arrived AI dispatch event. Dedupe key is the event seq, shared by both clients. */
+    function speakEvent(sessionId, event) {
+      if (!event) return false;
+      const type = String(event.type || '');
+      if (type !== 'event_alert' && type !== 'event_bonus' && type !== 'event_fail') return false;
+      const seq = event.seq != null ? event.seq : ((event.atUtc || '') + '|' + (event.title || ''));
+      const key = 'ev:' + (sessionId || '') + ':' + seq;
+      const title = String(event.title || '').trim();
+      const message = String(event.message || '').trim();
+      return speak(title ? (message ? title + '。' + message : title) : message, { key: key, rate: 1.04 });
+    }
+    /** Optional direct announcement of an active incident (state-driven fallback). */
+    function speakIncident(sessionId, incident) {
+      if (!incident || !incident.id) return false;
+      const key = 'incident:' + (sessionId || '') + ':' + incident.id;
+      const text = ['AI 突发事件', incident.title, incident.message].filter(Boolean).join('，');
+      return speak(text, { key: key, rate: 1.03 });
+    }
+    return { supported: supported, speak: speak, speakEvent: speakEvent, speakIncident: speakIncident, stop: stop, clean: clean };
+  })();
+  PS.voice = voice;
 
   /* -------------------------------- toasts --------------------------------- */
   const toastState = { items: [] };

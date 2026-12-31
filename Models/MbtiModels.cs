@@ -41,7 +41,7 @@ namespace MyPersonalWebsite.Models
         /// <summary>core | followup | done</summary>
         public string Stage { get; set; } = "core";
 
-        /// <summary>AI 模式的目标时长（5/10/15 分钟）；标准/完整版为 0。</summary>
+        /// <summary>AI 模式的目标时长（30/40/50 分钟）；标准/完整版为 0。</summary>
         public int TargetMinutes { get; set; }
         /// <summary>计划核心题数（含效度题）。</summary>
         public int CoreTarget { get; set; }
@@ -55,6 +55,8 @@ namespace MyPersonalWebsite.Models
         public string? PendingFollowUpsJson { get; set; }
         public string? BaselineScoresJson { get; set; }
         public string? FollowUpAxesJson { get; set; }
+        /// <summary>AI 预加载的未来核心题缓存（JSON 数组）；仅 AI 模式使用。</summary>
+        public string? PrefetchedQuestionsJson { get; set; }
 
         public string? ResultJson { get; set; }
         public string? MbtiType { get; set; }
@@ -534,6 +536,18 @@ namespace MyPersonalWebsite.Models
         public string Axis { get; set; } = "EI";
         public int Direction { get; set; } = 1;
         public bool Asked { get; set; }
+    }
+
+    /// <summary>AI 在用户作答当前题时，后台预生成的下一道（或下几道）核心题。</summary>
+    public class MbtiPrefetchedQuestion
+    {
+        /// <summary>对应 PlanJson 中的下标。</summary>
+        public int PlanIndex { get; set; }
+        public string Target { get; set; } = "EI";
+        public int Direction { get; set; } = 1;
+        public string Facet { get; set; } = string.Empty;
+        public string Prompt { get; set; } = string.Empty;
+        public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     }
 
     public class MbtiSpectrumCard

@@ -132,6 +132,7 @@
     'waitTitle', 'waitRoom',
     'jobShell', 'hudLive', 'hudStationTitle', 'hudRoom', 'hudCompleted', 'hudTotal',
     'hudNet', 'hudDeduct', 'hudTime', 'hudProgress', 'hudBar', 'hudDiff', 'hudDiffText',
+    'hudTimed', 'hudTimedLimit', 'hudTimedValue', 'hudTimedFill', 'hudTimedNote', 'hudTimedLabel',
     'aiStrip', 'aiMode', 'aiClean', 'aiCleanText', 'aiEvents', 'aiEventsText', 'aiMeter',
     'aiMeterFill', 'aiIntensity', 'aiNext',
     'incidentCard', 'incidentIcon', 'incidentKind', 'incidentTitle', 'incidentBonus',
@@ -157,6 +158,7 @@
     'finishSub', 'finishStars', 'finishNet', 'finishEarned', 'finishDeducted',
     'finishEventBonus', 'finishEvents', 'finishEventSummary', 'finishIncidents',
     'finishOrders', 'finishAccuracy', 'finishPenalties', 'finishTime', 'btnFinishReconnect',
+    'finishEyebrow', 'finishTimed', 'finishTimedPill', 'finishTimedLine', 'finishTimedNote',
     'abandonedTitle', 'abandonedText', 'btnAbandonedReconnect',
     'completeOverlay', 'completeAmount', 'completeName', 'completeNext',
     'hintToast', 'hintIcon', 'hintText',
@@ -223,12 +225,15 @@
     stageAnimTimer: null,
     numericScrollTimer: null,
     numericShakeTimer: null,
+    scrollHoldRaf: 0,
     jobCamAutoTried: false,
     camPermissionDenied: false,
     confettiTimer: null,
     clockTimer: null,
     uiTimer: null,
     audioPool: [],
+    /* R4 限时挑战：本地倒计时锚点 / 到期结算状态（由 captureTimedState 维护） */
+    timed: { active: false, deadlineMs: 0, offsetMs: 0, softLeftMs: null, softAt: 0, limitMinutes: 0, expiryRequested: false, settleSeq: 0 },
   };
 
   let connectCam = null;
@@ -337,10 +342,11 @@
     s = s.replace(/识别到的「[^」]*」/g, '识别到的条码');
     s = s.replace(/无需扫描「[^」]*」/g, '无需扫描该条码');
     s = s.replace(/PSNUM:[0-9]+/gi, '数字卡');
+    s = s.replace(/PSSKU:[A-Za-z0-9_\-]+/gi, '商品条码');
     s = s.replace(/PSORD:[A-Za-z0-9_\-]+/gi, '订单条码');
     s = s.replace(/PSSPEC:[A-Za-z0-9_\-]+/gi, '规格条码');
     s = s.replace(/PSLABEL:[A-Za-z0-9_\-]+/gi, '标签条码');
-    s = s.replace(/PS(?:ORD|SPEC|LABEL|NUM):?[A-Za-z0-9_\-]*/gi, '条码');
+    s = s.replace(/PS(?:ORD|SPEC|LABEL|NUM|SKU):?[A-Za-z0-9_\-]*/gi, '条码');
     s = s.replace(/（应为[^（）]*）/g, '');
     s = s.replace(/[ \t]{2,}/g, ' ').trim();
     return s;
@@ -399,6 +405,7 @@
       } catch (e) { /* ignore */ }
     }
     updateSoundButton();
+    syncVoiceMute();
     const unlock = () => {
       S.audioUnlocked = true;
       if (S.pendingSound) {
@@ -444,6 +451,35 @@
     D.soundToggle.setAttribute('aria-label', S.muted ? '开启音效' : '关闭音效');
     D.soundToggle.title = S.muted ? '开启音效' : '关闭音效';
     if (D.soundIcon) D.soundIcon.className = S.muted ? 'bi bi-volume-mute-fill' : 'bi bi-volume-up-fill';
+  }
+
+  /* R4：common.js（PS.sound / PS.voice）正常由 Scan.cshtml 在 scan.js 之前引入；
+     为兼容旧视图缓存/单独部署，检测不到 PS.voice 时在运行时补载一次（幂等，加载完成后立即对齐静音状态）。 */
+  let voiceLibLoading = false;
+  function ensureVoiceLib() {
+    if (window.PS && window.PS.voice) return true;
+    if (voiceLibLoading) return false;
+    voiceLibLoading = true;
+    try {
+      const s = document.createElement('script');
+      s.src = '/pack-sort/js/common.js';
+      s.async = false;
+      s.setAttribute('data-ps-lib', 'voice');
+      s.onload = () => { voiceLibLoading = false; syncVoiceMute(); };
+      s.onerror = () => { voiceLibLoading = false; };
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { voiceLibLoading = false; }
+    return false;
+  }
+
+  /* AI 事件语音（PS.voice，common.js）跟随扫码端的音效开关：静音时不朗读。 */
+  function syncVoiceMute() {
+    try {
+      if (!window.PS || !window.PS.sound) { ensureVoiceLib(); return; }
+      const want = !S.muted;
+      if (typeof PS.sound.isEnabled === 'function' && PS.sound.isEnabled() === want) return;
+      if (typeof PS.sound.setEnabled === 'function') PS.sound.setEnabled(want);
+    } catch (e) { /* ignore */ }
   }
 
   /* ------------------------------ 提示 / 反馈 / 动效 ------------------------------ */
@@ -700,6 +736,10 @@
     }
     if (prev === 'connect' && name !== 'connect') stopCamera(connectCam);
     if (prev === 'finish' && name !== 'finish' && D.finishConfetti) D.finishConfetti.innerHTML = '';
+    /* R4：离开/切换视图时释放「保持用户阅读位置」的滚动托底（见 restoreUserScroll）并取消其确认帧。 */
+    try { cancelAnimationFrame(S.scrollHoldRaf || 0); } catch (e) { /* ignore */ }
+    S.scrollHoldRaf = 0;
+    try { document.body.style.minHeight = ''; } catch (e) { /* ignore */ }
     try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
     return true;
   }
@@ -743,6 +783,187 @@
     D.numericConfirm.setAttribute('aria-disabled', (numericBusy || sending || !completeAll) ? 'true' : 'false');
   }
 
+  /* ------------------------------ R4 · 限时挑战倒计时 / 到期结算 ------------------------------ */
+  function resetTimedState() {
+    const t = S.timed;
+    t.active = false;
+    t.deadlineMs = 0;
+    t.offsetMs = 0;
+    t.softLeftMs = null;
+    t.softAt = 0;
+    t.limitMinutes = 0;
+    t.expiryRequested = false;
+    t.settleSeq += 1;
+    if (D.hudTimed) {
+      D.hudTimed.hidden = true;
+      D.hudTimed.classList.remove('is-urgent', 'is-critical', 'is-expired');
+      D.hudTimed.setAttribute('aria-label', '限时挑战');
+    }
+    if (D.hudTimedFill) D.hudTimedFill.style.width = '100%';
+    if (D.hudTimedValue) D.hudTimedValue.textContent = '--:--';
+  }
+
+  /* 以 deadlineUtc + serverNowUtc 校准本地时钟（不依赖本机时间），remainingSeconds 作为软校准上限。 */
+  function captureTimedState(state) {
+    const t = S.timed;
+    const now = Date.now();
+    const st = state && typeof state === 'object' ? state : null;
+    if (!st || !st.isTimed) {
+      t.active = false;
+      t.deadlineMs = 0;
+      t.offsetMs = 0;
+      t.softLeftMs = null;
+      t.expiryRequested = false;
+      return;
+    }
+    t.active = true;
+    const rem = Number(st.remainingSeconds);
+    let lim = Number(st.timeLimitMinutes);
+    if (!Number.isFinite(lim) || lim <= 0) {
+      const total = Number(st.durationSeconds);
+      if (Number.isFinite(total) && total > 0) lim = Math.max(1, Math.round(total / 60));
+    }
+    t.limitMinutes = Number.isFinite(lim) && lim > 0 ? Math.round(lim) : 0;
+    const deadline = Date.parse(st.deadlineUtc || '');
+    const serverNow = Date.parse(st.serverNowUtc || '');
+    t.offsetMs = Number.isFinite(serverNow) ? (serverNow - now) : 0;
+    if (Number.isFinite(deadline)) {
+      t.deadlineMs = deadline;
+      const localLeft = deadline - (now + t.offsetMs);
+      t.softLeftMs = Number.isFinite(rem) && rem >= 0 ? Math.min(localLeft, rem * 1000) : localLeft;
+    } else {
+      t.deadlineMs = 0;
+      t.softLeftMs = Number.isFinite(rem) && rem >= 0 ? rem * 1000 : (t.limitMinutes > 0 ? t.limitMinutes * 60000 : null);
+    }
+    t.softAt = now;
+    if (String(st.status || '') !== 'Playing') {
+      t.expiryRequested = true;
+    } else if (timedRemainingMs(now) === null || timedRemainingMs(now) > 0) {
+      t.expiryRequested = false;
+    }
+  }
+
+  function timedRemainingMs(now) {
+    const t = S.timed;
+    const at = Number.isFinite(now) ? now : Date.now();
+    let left = null;
+    if (t.deadlineMs > 0) {
+      const d = t.deadlineMs - (at + t.offsetMs);
+      left = left === null ? d : Math.min(left, d);
+    }
+    if (t.softLeftMs != null) {
+      const s = t.softLeftMs - (at - t.softAt);
+      left = left === null ? s : Math.min(left, s);
+    }
+    return left;
+  }
+
+  function isTimedExpiredNow() {
+    const st = S.state;
+    if (!st || !st.isTimed || String(st.status || '') !== 'Playing') return false;
+    const left = timedRemainingMs(Date.now());
+    return left !== null && left <= 0;
+  }
+
+  function formatClock(seconds) {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    const mm = Math.floor(total / 60);
+    const ss = total % 60;
+    return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+
+  function updateTimedHud(now) {
+    if (!D.hudTimed) return;
+    const st = S.state;
+    const t = S.timed;
+    const at = Number.isFinite(now) ? now : Date.now();
+    if (!st || !st.isTimed || !t.active || String(st.status || '') !== 'Playing') {
+      D.hudTimed.hidden = true;
+      D.hudTimed.classList.remove('is-urgent', 'is-critical', 'is-expired');
+      return;
+    }
+    const ms = timedRemainingMs(at);
+    const leftMs = Math.max(0, ms == null ? 0 : ms);
+    const leftSec = Math.ceil(leftMs / 1000);
+    const totalMs = Math.max(1000, (t.limitMinutes || 1) * 60000);
+    const pct = Math.max(0, Math.min(100, Math.round((leftMs / totalMs) * 100)));
+    D.hudTimed.hidden = false;
+    D.hudTimed.classList.toggle('is-urgent', leftSec <= 30);
+    D.hudTimed.classList.toggle('is-critical', leftSec <= 10);
+    D.hudTimed.classList.toggle('is-expired', leftSec <= 0);
+    if (D.hudTimedLimit) D.hudTimedLimit.textContent = t.limitMinutes > 0 ? ('限时 ' + t.limitMinutes + ' 分钟') : '限时挑战';
+    if (D.hudTimedLabel) D.hudTimedLabel.textContent = leftSec > 0 ? '剩余' : '时间到';
+    if (D.hudTimedValue) D.hudTimedValue.textContent = formatClock(leftSec);
+    if (D.hudTimedFill) D.hudTimedFill.style.width = pct + '%';
+    if (D.hudTimedNote) D.hudTimedNote.textContent = leftSec <= 0 ? '时间到 · 正在结算本班次…' : '超时后未完成订单不计件';
+    D.hudTimed.setAttribute('aria-label', (t.limitMinutes > 0 ? '限时 ' + t.limitMinutes + ' 分钟，' : '限时挑战，') + (leftSec > 0 ? '剩余 ' + leftSec + ' 秒' : '时间到，正在结算'));
+  }
+
+  function handleTimedExpiry() {
+    const st = S.state;
+    const t = S.timed;
+    if (!t.active || !st || !st.isTimed || String(st.status || '') !== 'Playing' || t.expiryRequested) return;
+    const now = Date.now();
+    /* 到点立即收起数字九宫格，避免超时后继续输入 / 提交 */
+    if (S.numeric && S.numeric.key) {
+      S.numeric.dismissed = true;
+      setNumericModalOpen(false);
+    }
+    t.expiryRequested = true;
+    if (S.view === 'job') {
+      showHint('限时时间到，正在结算本班次…', 'warn', 2600, 'timed-up');
+      playSound('click');
+    }
+    updateTimedHud(now);
+    t.settleSeq += 1;
+    requestTimedSettlement(0, t.settleSeq);
+  }
+
+  /* 倒计时归零后主动向后端拉一次 state：后端惰性结算为 Finished（timedOut），拿到后 applyState 切到结算页。 */
+  function requestTimedSettlement(attempt, seq) {
+    const t = S.timed;
+    const sid = S.sessionId;
+    const key = S.key;
+    const epoch = S.epoch;
+    if (!t.active || !t.expiryRequested || t.settleSeq !== seq) return;
+    const st = S.state;
+    if (!S.workspaceActive || !sid || !key || S.epoch !== epoch || S.sessionId !== sid || !st || !st.isTimed || String(st.status || '') !== 'Playing') return;
+    if (attempt > 24) {
+      if (S.epoch === epoch && S.sessionId === sid && S.state === st && String(st.status || '') === 'Playing') {
+        showHint('结算同步较慢，请稍候或刷新页面…', 'warn', 3000, 'timed-slow');
+        t.expiryRequested = false; /* 允许下一拍再试 */
+      }
+      return;
+    }
+    const retry = (delay) => {
+      if (S.epoch !== epoch || S.sessionId !== sid || t.settleSeq !== seq) return;
+      setTimeout(() => requestTimedSettlement(attempt + 1, seq), delay);
+    };
+    fetchWithTimeout(API + '/sessions/' + encodeURIComponent(sid) + '/state?k=' + encodeURIComponent(key) + '&_t=' + Date.now(), {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store',
+    }, 6000).then((res) => {
+      if (!res || !res.ok) throw new Error('state http ' + (res ? res.status : 'none'));
+      return res.json();
+    }).then((body) => {
+      if (S.epoch !== epoch || S.sessionId !== sid || t.settleSeq !== seq) return;
+      const next = body && (body.state || body.State || (body.data && body.data.state));
+      if (next && typeof next === 'object') applyState(next, {});
+      const cur = S.state;
+      if (cur && cur.isTimed && String(cur.status || '') === 'Playing' && S.epoch === epoch && S.sessionId === sid && t.settleSeq === seq) {
+        retry(650);
+      }
+    }).catch(() => {
+      retry(900);
+    });
+  }
+
+  function maybeExpireTimed(now) {
+    if (S.view !== 'job' || !isTimedExpiredNow()) return;
+    if (!S.timed.expiryRequested) handleTimedExpiry();
+  }
+
   function updateClock() {
     const now = Date.now();
     let elapsed = 0;
@@ -763,6 +984,8 @@
     }
     if (D.hudTime) D.hudTime.textContent = formatDuration(elapsed);
     if (D.finishTime) D.finishTime.textContent = formatDuration(elapsed);
+    updateTimedHud(now);
+    maybeExpireTimed(now);
   }
 
   /* ------------------------------ 连接阶段 ------------------------------ */
@@ -1116,6 +1339,7 @@
     hideCompleteOverlay();
     hideFeedback();
     hideHint();
+    resetTimedState();
     if (D.orderCard) {
       D.orderCard.dataset.orderId = '';
       D.orderCard.innerHTML = '';
@@ -1152,10 +1376,15 @@
     if (D.incidentHistory) D.incidentHistory.hidden = true;
     if (D.incidentHistoryList) D.incidentHistoryList.innerHTML = '';
     if (D.aiStrip) D.aiStrip.hidden = true;
-    if (D.manualModeChip) D.manualModeChip.hidden = true;
+    if (D.manualModeChip) {
+      D.manualModeChip.hidden = true;
+      D.manualModeChip.classList.remove('is-goods');
+      D.manualModeChip.innerHTML = '<i class="bi bi-printer" aria-hidden="true"></i> 实物物料 · 纸质订单';
+    }
     if (D.manualInput) D.manualInput.placeholder = '输入条码 / 备用';
     if (D.manualHintText) D.manualHintText.textContent = '摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。';
     document.body.classList.remove('is-physical');
+    document.body.classList.remove('is-goods');
     if (D.finishEvents) D.finishEvents.hidden = true;
     if (D.finishIncidents) D.finishIncidents.innerHTML = '';
     if (D.finishEventSummary) D.finishEventSummary.textContent = '';
@@ -1823,6 +2052,14 @@
       const seq = Number(e.seq);
       if (seq > S.lastSeenSeq) S.lastSeenSeq = seq;
       try { handleEvent(e, safeState); } catch (err) { /* 单个事件渲染失败不影响后续 */ }
+      /* R4：新到达的 AI 事件交给 PS.voice 朗读（按 ev:<sessionId>:<seq> 跨标签去重，跟随音效开关）。
+         首次进入 / 重连 / 刷新只在 initial 分支记录水位、不读旧事件；这里仅处理真正新到达的事件。 */
+      try {
+        if (window.PS && PS.voice && typeof PS.voice.speakEvent === 'function') {
+          const sid = S.sessionId || (safeState && safeState.id != null ? String(safeState.id) : '');
+          PS.voice.speakEvent(sid, e);
+        }
+      } catch (err) { /* 语音失败不影响事件处理 */ }
     }
   }
 
@@ -1837,13 +2074,14 @@
     const sameRev = !!S.state && Number.isFinite(rev) && rev === S.lastRev;
     const opt = opts || {};
 
-    if (sameRev && !initial) {
+    if (sameRev && !initial && String(state.status || '') === String(S.state.status || '')) {
       if (state.status === 'Playing' || state.status === 'Finished') { S.lastSyncAt = Date.now(); }
       return false;
     }
 
     const prevStatus = S.state ? String(S.state.status || '') : '';
     S.state = state;
+    captureTimedState(state);
     if (Number.isFinite(rev)) S.lastRev = rev;
     S.lastSyncAt = Date.now();
     S.pollLastOkAt = Date.now();
@@ -1865,6 +2103,43 @@
 
     renderState(state, { initial, prevStatus, rev });
     return true;
+  }
+
+  /* R4：完成一单 / 状态刷新时保持用户当前阅读位置。
+     scan.js 不再主动滚动；这里只抵消两种非预期漂移：
+       ① Chrome scroll anchoring：上方订单卡/阶段区高度变化时浏览器自动改 scrollY；
+       ② 换单后文档变短：原 scrollY 超过新的最大可滚距离，被浏览器 clamp 回底部。
+     做法：渲染前记下用户 scrollY（keepY），渲染后把 body 的最小高度托到「keepY + 视口高度」，
+     再 window.scrollTo(0, keepY)，并在随后几帧确认。用户自己滚动后，下一次状态刷新会以新位置为准。
+     进入 finish/connect 等视图切换时由 setView 清掉托底并回到顶部（视图切换允许回顶）。 */
+  function restoreUserScroll(keepY) {
+    try {
+      if (!(keepY > 0) || S.view !== 'job') return;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      const y = Math.round(keepY);
+      cancelAnimationFrame(S.scrollHoldRaf || 0);
+      // 先量当前内容高度（暂时去掉托底）；内容不足以容纳原 scrollY 时，用 body min-height 补足。
+      document.body.style.minHeight = '';
+      const fit = () => {
+        const need = y + vh;
+        const h = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+        if (h < need) document.body.style.minHeight = need + 'px';
+      };
+      fit();
+      if (Math.abs(window.scrollY - y) > 0.5) { try { window.scrollTo(0, y); } catch (e) { /* ignore */ } }
+      let tries = 0;
+      const tick = () => {
+        S.scrollHoldRaf = 0;
+        if (S.view !== 'job') return;
+        if (Math.abs(window.scrollY - y) > 0.5) {
+          fit();
+          try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+        }
+        tries += 1;
+        if (tries < 5) { try { S.scrollHoldRaf = requestAnimationFrame(tick); } catch (e) { /* ignore */ } }
+      };
+      try { S.scrollHoldRaf = requestAnimationFrame(tick); } catch (e) { /* ignore */ }
+    } catch (e) { /* ignore */ }
   }
 
   function renderState(state, opts) {
@@ -1910,6 +2185,8 @@
     }
 
     // Playing（或未知状态按作业界面处理）
+    // keepY：进入本函数时若已在作业视图，记录用户当前 scrollY；首次进入（connect→job）不保持，走视图切换回顶。
+    const keepY = S.view === 'job' ? window.scrollY : 0;
     const changedToJob = setView('job');
     if (S.pollStopped) {
       S.pollStopped = false;
@@ -1937,12 +2214,13 @@
         S.completeTimer = setTimeout(hideCompleteOverlay, 800);
       }
     }
-    if (!changedToJob && prevOrderId && order && order.id !== prevOrderId) {
-      const reduce = prefersReducedMotion();
-      try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) { /* ignore */ } }
-    }
+    /* R4 明确要求：完成一单切到下一单时【不要】自动滚动，保持用户当前阅读位置（scrollY 不变）。
+       此处在 R3 曾用 window.scrollTo({ top: 0 }) 回到顶部，现已移除；完成浮层 / 新订单提示均为 fixed 定位，不触发滚动。 */
+    updateTimedHud(Date.now());
+    if (isTimedExpiredNow()) handleTimedExpiry();
     maybeAutoStartJobCamera();
     refreshConnUI();
+    restoreUserScroll(keepY);
   }
 
   /* ------------------------------ 渲染：HUD / 订单 / 阶段 / 数字 / 图例 ------------------------------ */
@@ -1958,7 +2236,8 @@
     D.hudDeduct.textContent = ded > 0.004 ? `−¥${money(ded)}` : '¥0.00';
     D.hudDeduct.classList.toggle('is-neg', ded > 0.004);
     D.hudRoom.textContent = state.roomCode || S.roomCode || '——';
-    D.hudStationTitle.textContent = '包装作业中';
+    const goodsMode = String((state && state.materialMode) || '').toLowerCase() === 'goods';
+    D.hudStationTitle.textContent = goodsMode ? '商品条码接单中' : '包装作业中';
     if (D.hudDiff && D.hudDiffText) {
       const diff = difficultyMeta(state);
       if (diff) {
@@ -1988,15 +2267,25 @@
 
   /* ---------- AI 调度条 / 物料模式 / 活动事件卡 / 事件记录 ---------- */
   function renderMaterialMode(state) {
-    const physical = String((state && state.materialMode) || '').toLowerCase() === 'physical';
-    if (D.manualInput) D.manualInput.placeholder = physical ? '输入条码 / 订单号' : '输入条码 / 备用';
+    const mode = String((state && state.materialMode) || '').toLowerCase();
+    const physical = mode === 'physical';
+    const goods = mode === 'goods';
+    if (D.manualInput) D.manualInput.placeholder = goods ? '输入商品条码 / 商品编号 / 订单号' : (physical ? '输入条码 / 订单号' : '输入条码 / 备用');
     if (D.manualHintText) {
-      D.manualHintText.textContent = physical
-        ? '实物物料模式：显示端已隐藏条码，请扫描纸质订单条码页 / 可输入订单号；规格、标签与数字卡照常扫描。'
-        : '摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。';
+      D.manualHintText.textContent = goods
+        ? '商品条码模式：显示端只显示商品条码；扫描商品条码或输入商品编号（SKU）/ 订单号即可接单，规格与标签由系统自动核对，有数字项时弹出九宫格。'
+        : (physical
+          ? '实物物料模式：显示端已隐藏条码，请扫描纸质订单条码页 / 可输入订单号；规格、标签与数字卡照常扫描。'
+          : '摄像头未开启、反光或识别失败时，把条码内容输入或扫入这里后回车即可。外接扫码枪可直接在本框内扫码。');
     }
-    if (D.manualModeChip) D.manualModeChip.hidden = !physical;
+    if (D.manualModeChip) {
+      D.manualModeChip.hidden = !(physical || goods);
+      D.manualModeChip.classList.toggle('is-goods', goods);
+      if (goods) D.manualModeChip.innerHTML = '<i class="bi bi-upc-scan" aria-hidden="true"></i> 商品条码 · 只显示商品条码';
+      else if (physical) D.manualModeChip.innerHTML = '<i class="bi bi-printer" aria-hidden="true"></i> 实物物料 · 纸质订单';
+    }
     document.body.classList.toggle('is-physical', physical);
+    document.body.classList.toggle('is-goods', goods);
   }
 
   function renderAiStrip(state) {
@@ -2195,6 +2484,7 @@
     const extraLabels = Array.isArray(order.extraLabels) ? order.extraLabels : [];
     const extraSet = new Set(extraLabels.map((x) => String(x)));
     const physical = String(state.materialMode || '').toLowerCase() === 'physical';
+    const goods = String(state.materialMode || '').toLowerCase() === 'goods';
     const defFor = (id) => labelDefs.find((d) => d && (d.id === id || d.name === id)) || allLabels.find((d) => d && (d.id === id || d.name === id)) || null;
     const isDone = (id) => {
       if (accepted.indexOf(id) >= 0) return true;
@@ -2258,6 +2548,7 @@
         '</div>' +
         '<span class="order-ribbon-right">' +
           (physical ? '<span class="order-physical"><i class="bi bi-printer" aria-hidden="true"></i> 纸质订单页</span>' : '') +
+          (goods ? '<span class="order-goods"><i class="bi bi-upc-scan" aria-hidden="true"></i> 商品条码模式</span>' : '') +
           '<span class="order-station"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> 包装工位 A-07</span>' +
         '</span>' +
       '</div>' +
@@ -2334,6 +2625,7 @@
     const accepted = order && Array.isArray(order.acceptedLabels) ? order.acceptedLabels : [];
     const numericFields = order && Array.isArray(order.numericFields) ? order.numericFields : [];
     const physical = String(state.materialMode || '').toLowerCase() === 'physical';
+    const goods = String(state.materialMode || '').toLowerCase() === 'goods';
     const extraSet = new Set((order && Array.isArray(order.extraLabels) ? order.extraLabels : []).map((x) => String(x)));
     const nameOf = (id) => {
       const d = labelDefs.find((x) => x && (x.id === id || x.name === id)) || allLabels.find((x) => x && (x.id === id || x.name === id));
@@ -2355,6 +2647,8 @@
     } else if (stage === 'awaiting_order') {
       if (physical) {
         info = { icon: 'bi-printer', tag: '纸质订单', title: '扫描纸质订单条码页', desc: '本局为实物物料模式：请扫描纸质订单条码页 / 可输入订单号。' };
+      } else if (goods) {
+        info = { icon: 'bi-upc-scan', tag: '商品条码', title: '扫描商品条码接单', desc: '本局只显示商品条码：请扫描「' + (order.name || '本单物品') + '」的商品条码，或输入商品编号 / 订单号，确认开始包装这一单。' };
       } else {
         info = { icon: 'bi-upc-scan', tag: '订单条码', title: '扫描当前订单条码', desc: '先扫描「' + (order.name || '本单物品') + '」的订单条码，确认开始包装这一单。' };
       }
@@ -2362,12 +2656,12 @@
       if (showRec) {
         info = {
           icon: 'bi-box-seam', tag: '包装规格', title: '扫描推荐规格：' + (specName || '推荐规格'),
-          desc: '本单推荐使用 ' + (specName || '推荐规格') + (specCode ? '（' + specCode + '）' : '') + (specDims ? ' · ' + specDims : '') + '，请找到对应规格的条码并扫描。',
+          desc: '本单推荐使用 ' + (specName || '推荐规格') + (specCode ? '（' + specCode + '）' : '') + (specDims ? ' · ' + specDims : '') + (goods ? '；商品条码模式下规格由系统自动核对，无需再扫规格条码。' : '，请找到对应规格的条码并扫描。'),
         };
       } else {
         info = {
           icon: 'bi-rulers', tag: '自主判箱', title: '自主判箱：选择正确的包装规格',
-          desc: '本单不提供推荐规格。请根据「' + (order.name || '本单物品') + '」的尺寸与重量，自主判断合适的包装箱型，并扫描对应的规格条码。',
+          desc: '本单不提供推荐规格。请根据「' + (order.name || '本单物品') + '」的尺寸与重量，自主判断合适的包装箱型' + (goods ? '；商品条码模式下规格由系统自动核对，请稍候。' : '，并扫描对应的规格条码。'),
         };
       }
     } else if (stage === 'awaiting_labels') {
@@ -2390,9 +2684,11 @@
         ? {
           icon: 'bi-tags', tag: '物料标签',
           title: pending.length === 1 ? ('补贴标签：' + names[0]) : ('补贴剩余 ' + pending.length + ' 个标签'),
-          desc: '请依次扫描所需标签：' + names.join('、') + '。每扫对一个，上方清单会亮起一个勾。' + extraHint,
+          desc: goods
+            ? ('商品条码已识别，所需标签由系统自动确认：' + names.join('、') + '，无需再扫标签条码；请稍候。' + extraHint)
+            : ('请按所需标签依次扫描：' + names.join('、') + '。每扫对一个，上方清单会亮起一个勾。' + extraHint),
         }
-        : { icon: 'bi-tags', tag: '物料标签', title: '请扫描所需标签', desc: '请核对上方「所需标签」，逐一扫描并张贴。' };
+        : { icon: 'bi-tags', tag: '物料标签', title: goods ? '标签由系统自动确认' : '请扫描所需标签', desc: goods ? '商品条码模式下，所需标签已由系统自动确认，请稍候。' : '请核对上方「所需标签」，逐一扫描并张贴。' };
     } else if (stage === 'awaiting_numeric') {
       info = { icon: 'bi-grid-3x3-gap-fill', tag: '数字确认', title: '在数字九宫格中填写并确认', desc: '九宫格已弹出：点选输入格，用九宫格数字键填写全部数字项；也可以扫描数字卡自动填格。全部填完后再点「确认数字」。' };
     } else if (stage === 'done') {
@@ -2404,7 +2700,7 @@
     const shownIdx = stage === 'done' ? steps.length : Math.min(curIdx + 1, stepCount);
     const kicker = order ? 'STEP ' + String(shownIdx).padStart(2, '0') : 'STAND BY';
     const countText = order ? 'STEP ' + shownIdx + ' / ' + stepCount : 'STEP — / —';
-    const sig = JSON.stringify({ id: order ? order.id : '', stage, steps: steps.map((s) => s.label), kicker, tag: info.tag, title: info.title, desc: info.desc, icon: info.icon, countText });
+    const sig = JSON.stringify({ id: order ? order.id : '', stage, steps: steps.map((s) => s.label), kicker, tag: info.tag, title: info.title, desc: info.desc, icon: info.icon, countText, physical, goods });
     if (S.stageSig === sig) return;
     S.stageSig = sig;
 
@@ -2480,6 +2776,34 @@
     D.finishBadgeText.textContent = info.badge;
     D.finishTitle.textContent = info.title;
     D.finishSub.textContent = info.sub;
+    /* R4 限时挑战结算：标题 / 副标题 / 徽章 / 顶部「限时 N 分钟 · 完成 X / Y 单」行。
+       timedOut 时未完成订单不计件，净收入 / 计件 / 事件奖励 / 扣款仍按 state 展示。 */
+    const timed = !!state.isTimed;
+    const timedOut = timed && !!state.timedOut;
+    const limitMin = Math.max(0, Math.round(Number(state.timeLimitMinutes) || 0));
+    const doneN = intv(state.completedOrders);
+    const totalN = intv(state.totalOrders);
+    if (D.finishEyebrow) D.finishEyebrow.textContent = timed ? (timedOut ? 'TIME UP · 限时结束' : 'TIME CHALLENGE · 限时挑战') : 'SHIFT COMPLETE · 本班次完成';
+    if (D.finishTimed) {
+      D.finishTimed.hidden = !timed;
+      D.finishTimed.dataset.state = timedOut ? 'timeout' : 'done';
+      if (timed) {
+        if (D.finishTimedPill) D.finishTimedPill.textContent = timedOut ? '限时挑战 · 时间到' : '限时挑战 · 完成';
+        if (D.finishTimedLine) D.finishTimedLine.textContent = '限时 ' + limitMin + ' 分钟 · 完成 ' + doneN + ' / ' + totalN + ' 单';
+        if (D.finishTimedNote) D.finishTimedNote.textContent = timedOut ? '未完成订单不计件 · 仅按已完成订单结算' : '限时内完成全部订单 · 计件与事件奖励照常结算';
+      }
+    }
+    if (timed) {
+      if (timedOut) {
+        D.finishTitle.textContent = '限时挑战结束';
+        D.finishSub.textContent = '时间到！本班次按已完成的 ' + doneN + ' 单结算，未完成订单不计件。';
+        D.finishBadgeText.textContent = '限时挑战 · 时间到';
+      } else {
+        D.finishTitle.textContent = '限时挑战完成';
+        D.finishSub.textContent = '在 ' + limitMin + ' 分钟内完成全部 ' + totalN + ' 单，限时挑战达成！';
+        D.finishBadgeText.textContent = '限时挑战 · 完成';
+      }
+    }
     let starsHtml = '';
     for (let i = 0; i < 5; i += 1) {
       starsHtml += '<i class="bi bi-star-fill' + (i < info.stars ? '' : ' off') + '" aria-hidden="true"></i>';
@@ -2614,10 +2938,16 @@
       return;
     }
     const normalized = rawFields.map(NUM_NORMALIZE);
+    /* R4 限时：时间到后不再自动弹出/保持数字九宫格，等待结算视图切换。 */
+    const expired = isTimedExpiredNow();
+    if (expired && S.numeric.open) {
+      S.numeric.dismissed = true;
+      setNumericModalOpen(false);
+    }
     const ctxKey = order.id + '|' + normalized.map((f) => f.key + ':' + f.maxLength + ':' + f.label).join('|');
     if (S.numeric.key !== ctxKey) {
       clearTimeout(S.numericShakeTimer);
-      S.numeric = { key: ctxKey, fields: normalized, values: {}, activeKey: normalized[0].key, error: '', penalty: '', dismissed: false, open: false };
+      S.numeric = { key: ctxKey, fields: normalized, values: {}, activeKey: normalized[0].key, error: '', penalty: '', dismissed: expired, open: false };
       D.numericFields.dataset.count = String(normalized.length);
       D.numericFields.innerHTML = normalized.map((f, i) => {
         const fid = 'numInput_' + i;
@@ -2640,16 +2970,16 @@
       if (D.numericPenalty) D.numericPenalty.hidden = true;
       if (D.numericPenaltyAmount) D.numericPenaltyAmount.textContent = '';
       updateNumericUI();
-      setNumericModalOpen(true); // 进入 awaiting_numeric：自动弹出九宫格（不抢走手动输入框焦点，便于扫码枪连扫）
+      setNumericModalOpen(!expired); // 进入 awaiting_numeric：自动弹出九宫格（不抢走手动输入框焦点，便于扫码枪连扫）；限时已到则不弹
       clearTimeout(S.numericScrollTimer);
-      S.numericScrollTimer = setTimeout(() => {
+      if (!expired) S.numericScrollTimer = setTimeout(() => {
         if (S.view === 'job' && S.numeric.open && D.numericFields) {
           try { D.numericFields.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ }
         }
       }, 180);
     } else {
       D.numericKind.hidden = !(order.numericKindLabel || (order.numericKind && order.numericKind !== 'none'));
-      if (!S.numeric.dismissed) setNumericModalOpen(true);
+      if (!S.numeric.dismissed && !isTimedExpiredNow()) setNumericModalOpen(true);
       else setNumericModalOpen(false);
       updateNumericUI();
     }
@@ -2658,6 +2988,11 @@
   function reopenNumericModal() {
     const n = S.numeric;
     if (!n.key || S.view !== 'job') return;
+    if (isTimedExpiredNow()) {
+      handleTimedExpiry();
+      showHint('限时时间到，正在结算本班次，请稍候…', 'warn', 2200, 'timed-up');
+      return;
+    }
     n.dismissed = false;
     setNumericModalOpen(true);
     updateNumericUI();
@@ -2929,6 +3264,12 @@
     if (S.sending) { showHint('正在识别上一条，请稍候…', 'info', 1300, 'busy'); return; }
     if (hasPendingRetry()) { promptPendingRetry(); return; }
     if (!S.sessionId || !S.key || !S.state || !S.workspaceActive) return;
+    /* R4 限时：时间到后不再提交任何扫码 / 数字动作，立即触发一次结算刷新并提示。 */
+    if (S.state.status === 'Playing' && isTimedExpiredNow()) {
+      handleTimedExpiry();
+      showHint('限时时间到，正在结算本班次，请稍候…', 'warn', 2200, 'timed-up');
+      return;
+    }
     const actionId = makeActionId();
     const payload = opt.type === 'numeric'
       ? { key: S.key, actionId, type: 'numeric', values: opt.values }
@@ -3150,9 +3491,20 @@
   function normalizeManualCode(raw, state) {
     const code = String(raw || '').trim();
     if (!code) return code;
-    if (/^PS(?:ORD|SPEC|LABEL|NUM):/i.test(code)) return code;
+    if (/^PS(?:ORD|SPEC|LABEL|NUM|SKU):/i.test(code)) return code;
+    const goods = String((state && state.materialMode) || '').toLowerCase() === 'goods';
     const order = getActiveOrder(state);
     const orderNo = order && order.orderNo ? String(order.orderNo).trim() : '';
+    if (goods) {
+      /* 商品条码模式（R4）：手动输入 SKU → 补全为 PSSKU:<sku> 接单动作（等价于扫到商品条码）；
+         输入订单号 / 其它文本按原文提交，由服务端按「订单号或 SKU」纯文本匹配。 */
+      const gb = order && order.goodsBarcode ? String(order.goodsBarcode).trim() : '';
+      const stateGb = state && state.goodsBarcode ? String(state.goodsBarcode).trim() : '';
+      const rawGb = gb || stateGb;
+      const sku = order && order.sku ? String(order.sku).trim() : (rawGb ? rawGb.replace(/^PSSKU:/i, '').trim() : '');
+      if (sku && code.toUpperCase() === sku.toUpperCase()) return 'PSSKU:' + sku;
+      return code;
+    }
     if (orderNo && code.toUpperCase() === orderNo.toUpperCase()) return 'PSORD:' + orderNo;
     return code;
   }
@@ -3515,6 +3867,7 @@
         S.muted = !S.muted;
         try { localStorage.setItem(MUTE_STORE, S.muted ? '1' : '0'); } catch (e) { /* ignore */ }
         updateSoundButton();
+        syncVoiceMute();
         if (!S.muted) playSound('click');
         showHint(S.muted ? '音效已关闭' : '音效已开启', 'info', 1500, 'mute');
       });
@@ -3752,6 +4105,9 @@
 
   function init() {
     for (const id of DOM_IDS) D[id] = document.getElementById(id);
+
+    // R4：尽早补载 common.js（若视图已直接引入则空操作），确保首个 AI 事件到达前 PS.voice 就绪。
+    ensureVoiceLib();
 
     connectCam = makeCamera(D.connectVideo, 'connect');
     jobCam = makeCamera(D.jobVideo, 'job');

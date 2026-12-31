@@ -1,0 +1,409 @@
+﻿6: (function () {
+31: event_alert: AUDIO_BASE + 'event_alert.wav',
+32: event_bonus: AUDIO_BASE + 'event_bonus.wav',
+33: event_fail: AUDIO_BASE + 'event_fail.wav',
+38: event_alert: 0.62, event_bonus: 0.82, event_fail: 0.52,
+45: finish: 'viewFinish',
+84: const EVENT_DEFAULT_TITLES = {
+93: event_alert: 'AI 突发事件已触发',
+94: event_bonus: 'AI 事件奖励已发放',
+95: event_fail: 'AI 事件未达成',
+104: function incidentKind(type) {
+107: function pad2(n) {
+112: function incidentOrderSeq(inc, state) {
+126: 'scanTop', 'viewConnect', 'viewWait', 'viewJob', 'viewFinish', 'viewAbandoned',
+135: 'aiStrip', 'aiMode', 'aiClean', 'aiCleanText', 'aiEvents', 'aiEventsText', 'aiMeter',
+156: 'finishConfetti', 'finishCard', 'finishGrade', 'finishBadgeText', 'finishTitle',
+157: 'finishSub', 'finishStars', 'finishNet', 'finishEarned', 'finishDeducted',
+158: 'finishEventBonus', 'finishEvents', 'finishEventSummary', 'finishIncidents',
+159: 'finishOrders', 'finishAccuracy', 'finishPenalties', 'finishTime', 'btnFinishReconnect',
+163: 'eventToast', 'eventToastIcon', 'eventToastKicker', 'eventToastTitle', 'eventToastMsg',
+164: 'eventToastAmount', 'eventToastClose', 'eventToastTimer', 'miniConfetti',
+205: eventToastQueue: [],
+206: eventToastActive: null,
+207: eventToastTimer: null,
+238: function esc(value) {
+247: function sleep(ms) {
+251: function money(n) {
+256: function fmtYuan(n) {
+261: function intv(n) {
+266: function formatDuration(seconds) {
+279: function prefersReducedMotion() {
+287: function vibrate(pattern) {
+293: function toneClass(tone) {
+298: function iconClass(icon, fallback) {
+310: function difficultyMeta(state) {
+321: function showRecommendation(state, order) {
+332: function sanitizeText(input) {
+339: s = s.replace(/PSNUM:[0-9]+/gi, '数字卡');
+340: s = s.replace(/PSORD:[A-Za-z0-9_\-]+/gi, '订单条码');
+341: s = s.replace(/PSSPEC:[A-Za-z0-9_\-]+/gi, '规格条码');
+342: s = s.replace(/PSLABEL:[A-Za-z0-9_\-]+/gi, '标签条码');
+349: function safeJson(res) {
+357: async function fetchWithTimeout(url, options, timeoutMs) {
+369: function makeActionId() {
+391: function initAudio() {
+411: window.addEventListener(evt, unlock, { capture: true, passive: true });
+415: function playSound(name) {
+420: function playSoundNow(name) {
+423: const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+440: function updateSoundButton() {
+450: function flash(kind) {
+462: function shakeJob() {
+471: function showHint(text, tone, ms, key) {
+486: D.hintText.textContent = sanitizeText(text);
+494: function hideHint() {
+500: function showFeedback(opt) {
+507: D.fbTitle.textContent = sanitizeText(opt.title || '');
+516: D.fbMsg.textContent = sanitizeText(opt.message || '');
+526: const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+544: function hideFeedback() {
+553: function showCompleteOverlay(opt) {
+557: D.completeName.textContent = sanitizeText(opt && opt.name ? opt.name : '包装完成，计件收入已入账');
+558: D.completeNext.textContent = sanitizeText(opt && opt.next ? opt.next : '正在进入下一单…');
+561: const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+575: function hideCompleteOverlay() {
+582: function hideEventToast() {
+583: clearTimeout(S.eventToastTimer);
+584: S.eventToastTimer = null;
+585: if (D.eventToast) D.eventToast.hidden = true;
+586: if (D.eventToastTimer) D.eventToastTimer.classList.remove('is-running');
+587: S.eventToastActive = null;
+588: if (S.eventToastQueue.length) {
+589: S.eventToastTimer = setTimeout(pumpEventToast, 260);
+593: function pumpEventToast() {
+594: if (S.eventToastActive || !D.eventToast) return;
+595: const next = S.eventToastQueue.shift();
+597: clearTimeout(S.eventToastTimer);
+598: S.eventToastActive = next;
+600: D.eventToast.dataset.tone = tone;
+601: if (D.eventToastIcon) D.eventToastIcon.className = 'bi ' + iconClass(next.icon, 'bi-broadcast');
+602: if (D.eventToastKicker) D.eventToastKicker.textContent = sanitizeText(next.kicker || 'AI 突发事件');
+603: if (D.eventToastTitle) D.eventToastTitle.textContent = sanitizeText(next.title || '');
+604: if (D.eventToastMsg) D.eventToastMsg.textContent = sanitizeText(next.message || '');
+606: if (D.eventToastAmount) {
+607: D.eventToastAmount.textContent = amt;
+608: D.eventToastAmount.hidden = !amt;
+618: if (topPx) D.eventToast.style.top = topPx;
+619: else D.eventToast.style.removeProperty('top');
+620: D.eventToast.hidden = false;
+621: D.eventToast.style.animation = 'none';
+622: void D.eventToast.offsetWidth;
+623: D.eventToast.style.animation = '';
+625: const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+627: b.toasts.push({ tone, kicker: D.eventToastKicker ? D.eventToastKicker.textContent : '', title: D.eventToastTitle ? D.eventToastTitle.textContent : '',
+631: D.eventToast.style.setProperty('--et-dur', dur + 'ms');
+632: if (D.eventToastTimer) {
+633: D.eventToastTimer.classList.remove('is-running');
+634: void D.eventToastTimer.offsetWidth;
+635: D.eventToastTimer.classList.add('is-running');
+637: S.eventToastTimer = setTimeout(hideEventToast, dur);
+640: function showEventToast(opt) {
+641: if (!D.eventToast) return;
+642: S.eventToastQueue.push(opt || {});
+643: pumpEventToast();
+646: function clearEventToasts() {
+647: clearTimeout(S.eventToastTimer);
+648: S.eventToastTimer = null;
+649: S.eventToastQueue.length = 0;
+650: S.eventToastActive = null;
+651: if (D.eventToast) D.eventToast.hidden = true;
+652: if (D.eventToastTimer) D.eventToastTimer.classList.remove('is-running');
+656: function launchMiniConfetti() {
+684: function setView(name) {
+702: if (prev === 'finish' && name !== 'finish' && D.finishConfetti) D.finishConfetti.innerHTML = '';
+703: try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+707: function refreshConnUI() {
+721: if (st === 'Finished') { mode = 'online'; text = '本班次已完成'; }
+731: function setBusyUI() {
+746: function updateClock() {
+754: } else if (st.status === 'Finished') {
+758: if (st.status === 'Playing' && st.finishedAtUtc && st.connectedAtUtc) {
+760: const b = Date.parse(st.finishedAtUtc);
+765: if (D.finishTime) D.finishTime.textContent = formatDuration(elapsed);
+769: function updateConnectCamUI() {
+773: function setConnectError(tone, text) {
+784: D.connectErrorText.textContent = sanitizeText(text);
+787: function switchTab(tab) {
+804: function saveSession() {
+813: function restoreSession() {
+828: function clearSavedSession() {
+832: function parseConnectInput(input) {
+856: function joinFailureInfo(res, body) {
+861: const msg = sanitizeText(body && body.message ? String(body.message) : '');
+868: function showJoinOverlay(visible, kind, title, sub) {
+880: function animateJoinBar(targetPct, ms) {
+889: async function joinTarget(target, source) {
+958: try { focusEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+1006: function handleManualConnect() {
+1061: async function handleConnectScan(text) {
+1081: function resetToConnect(message) {
+1110: try { D.linkInput.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+1113: function resetViews() {
+1130: if (D.finishConfetti) D.finishConfetti.innerHTML = '';
+1147: clearEventToasts();
+1158: document.body.classList.remove('is-physical');
+1159: if (D.finishEvents) D.finishEvents.hidden = true;
+1160: if (D.finishIncidents) D.finishIncidents.innerHTML = '';
+1161: if (D.finishEventSummary) D.finishEventSummary.textContent = '';
+1179: function makeCamera(video, viewName) {
+1219: function activeCam() {
+1225: function camNodes(cam) {
+1238: function camTexts(cam, phase) {
+1250: function updateCamUI(cam) {
+1323: function stopStream(stream) {
+1331: async function requestStream(desiredId) {
+1359: async function startCamera(cam) {
+1445: function stopCamera(cam) {
+1464: function userStartCamera(cam) {
+1475: async function switchCamera(cam) {
+1513: function maybeAutoStartJobCamera() {
+1523: function getZxing() {
+1527: function ensureReader(cam) {
+1552: function startDecodeLoop(cam) {
+1558: function stopDecodeLoop(cam) {
+1566: function decodeTick(cam) {
+1608: if (text) handleDecoded(cam, text);
+1619: function handleDecoded(cam, raw) {
+1650: function debugRecent(raw, now) {
+1657: function getActiveOrder(state) {
+1662: function eventDefaultTitle(type) {
+1663: return EVENT_DEFAULT_TITLES[type] || '操作提示';
+1666: function handleEvent(ev, safeState) {
+1669: const title = sanitizeText(ev.title || '') || eventDefaultTitle(type);
+1670: const msg = sanitizeText(ev.message || '');
+1674: const b = window.__packflow || (window.__packflow = { sounds: [], events: [], fbs: [], toasts: [], completes: [] });
+1675: if (!Array.isArray(b.events)) b.events = [];
+1676: b.events.push({ seq: Number(ev.seq) || 0, type, outcome, amount, kind: ev.kind || '', at: Date.now() });
+1677: if (b.events.length > 120) b.events.splice(0, b.events.length - 120);
+1681: event_fail 的 outcome 是 error，但它是“奖励作废”的柔和提示，不能按扣款/错扫样式处理。 */
+1682: if (type === 'event_alert') {
+1683: playSound('event_alert');
+1684: showEventToast({
+1690: if (type === 'event_bonus') {
+1691: playSound('event_bonus');
+1695: showEventToast({
+1702: if (type === 'event_fail') {
+1703: playSound('event_fail');
+1705: showEventToast({
+1799: function processEvents(events, safeState, initial) {
+1800: if (!Array.isArray(events) || events.length === 0) return;
+1803: for (const e of events) {
+1812: for (const e of events) {
+1825: try { handleEvent(e, safeState); } catch (err) { /* 单个事件渲染失败不影响后续 */ }
+1829: function applyState(state, opts) {
+1841: if (state.status === 'Playing' || state.status === 'Finished') { S.lastSyncAt = Date.now(); }
+1853: processEvents(state.events, state, true);
+1855: processEvents(state.events, state, false);
+1857: if (Array.isArray(state.events) && state.events.length) {
+1859: for (const e of state.events) {
+1870: function renderState(state, opts) {
+1885: if (status === 'Finished') {
+1889: const changed = setView('finish');
+1890: renderFinish(state);
+1942: try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) { /* ignore */ } }
+1949: function renderHud(state) {
+1982: const bonus = Number(state.eventBonus) || 0;
+1985: renderMaterialMode(state);
+1990: function renderMaterialMode(state) {
+1991: const physical = String((state && state.materialMode) || '').toLowerCase() === 'physical';
+1992: if (D.manualInput) D.manualInput.placeholder = physical ? '输入条码 / 订单号' : '输入条码 / 备用';
+1994: D.manualHintText.textContent = physical
+1998: if (D.manualModeChip) D.manualModeChip.hidden = !physical;
+1999: document.body.classList.toggle('is-physical', physical);
+2002: function renderAiStrip(state) {
+2007: || st.nextEventOrderSeq != null || st.eventCount != null || st.eventBonus != null || incidents.length > 0
+2017: const resolved = incidents.length ? incidents.filter((i) => i && (i.status === 'success' || i.status === 'failed')).length : intv(st.eventCount);
+2018: const nextSeq = intv(st.nextEventOrderSeq);
+2021: if (D.aiEventsText) D.aiEventsText.textContent = '事件 ' + resolved + ' / ' + planned;
+2035: function labelNameById(state, id) {
+2049: function renderIncidents(state) {
+2066: const title = sanitizeText(active.title || (kind.label + ' · 事件'));
+2067: const msg = sanitizeText(active.message || '');
+2070: const extraName = sanitizeText(active.extraLabelName || (type === 'bulletin' ? labelNameById(state, active.extraLabelId) : ''));
+2116: function tickIncidentTimer() {
+2145: function renderIncidentHistory(state) {
+2167: '<b>' + esc(sanitizeText(inc.title || kind.label)) + '</b>' +
+2168: '<p>' + esc(sanitizeText(inc.resultMessage || inc.message || '')) + '</p>' +
+2176: function renderOrder(state, order) {
+2197: const physical = String(state.materialMode || '').toLowerCase() === 'physical';
+2210: extraLabels, materialMode: state.materialMode || '',
+2260: (physical ? '<span class="order-physical"><i class="bi bi-printer" aria-hidden="true"></i> 纸质订单页</span>' : '') +
+2323: function renderStage(state, order) {
+2324: const stage = order ? String(order.stage || 'awaiting_order') : 'awaiting_order';
+2336: const physical = String(state.materialMode || '').toLowerCase() === 'physical';
+2344: steps.push({ key: 'awaiting_order', label: '订单' });
+2345: steps.push({ key: 'awaiting_spec', label: '规格' });
+2346: if (labels.length) steps.push({ key: 'awaiting_labels', label: '标签' });
+2347: if (numericFields.length) steps.push({ key: 'awaiting_numeric', label: '数字' });
+2355: } else if (stage === 'awaiting_order') {
+2356: if (physical) {
+2361: } else if (stage === 'awaiting_spec') {
+2373: } else if (stage === 'awaiting_labels') {
+2396: } else if (stage === 'awaiting_numeric') {
+2433: function renderLegend(state) {
+2474: function renderFinish(state) {
+2478: D.finishCard.dataset.grade = grade;
+2479: D.finishGrade.textContent = grade;
+2480: D.finishBadgeText.textContent = info.badge;
+2481: D.finishTitle.textContent = info.title;
+2482: D.finishSub.textContent = info.sub;
+2487: D.finishStars.innerHTML = starsHtml;
+2488: D.finishStars.setAttribute('aria-label', info.stars + ' 星评级，共 5 星');
+2490: D.finishNet.textContent = fmtYuan(net);
+2491: D.finishNet.classList.toggle('is-neg', net < -0.004);
+2492: D.finishEarned.textContent = '+¥' + money(state.earned);
+2493: D.finishDeducted.textContent = '−¥' + money(state.deducted);
+2494: D.finishOrders.textContent = intv(state.completedOrders) + ' / ' + intv(state.totalOrders);
+2495: D.finishAccuracy.textContent = intv(state.accuracyPct) + '%';
+2496: D.finishPenalties.textContent = String(intv(state.penaltyCount));
+2498: const eventBonus = Number(state.eventBonus) || 0;
+2499: if (D.finishEventBonus) {
+2500: D.finishEventBonus.textContent = '+¥' + money(eventBonus);
+2501: D.finishEventBonus.classList.toggle('is-zero', eventBonus <= 0.004);
+2510: if (D.finishEvents) {
+2511: D.finishEvents.hidden = !(resolved.length > 0 || eventBonus > 0.004);
+2512: if (D.finishEventSummary) {
+2513: D.finishEventSummary.textContent = resolved.length
+2516: D.finishEventSummary.dataset.ok = String(okCount);
+2517: D.finishEventSummary.dataset.fail = String(failCount);
+2519: if (D.finishIncidents) {
+2520: D.finishIncidents.innerHTML = resolved.map((inc) => {
+2527: return '<div class="finish-incident tone-' + tone + (ok ? ' is-ok' : ' is-fail') + '" data-status="' + esc(inc.status || '') + '" data-type="' + esc(i
+2528: '<span class="finish-incident-ic" aria-hidden="true"><i class="bi ' + iconClass(inc.icon, kind.icon) + '"></i></span>' +
+2529: '<div class="finish-incident-copy">' +
+2530: '<b>' + esc(sanitizeText(inc.title || kind.label)) + '</b>' +
+2531: '<p>' + esc(sanitizeText(inc.resultMessage || inc.message || '')) + '</p>' +
+2534: '<div class="finish-incident-side"><em class="finish-incident-status">' + (ok ? '已达成' : '未达成') + '</em><b class="mono">' + esc(sideAmount) + '</b></di
+2542: function launchConfetti() {
+2543: const host = D.finishConfetti;
+2566: S.confettiTimer = setTimeout(() => { if (S.view !== 'finish') host.innerHTML = ''; }, 5400);
+2580: function setNumericModalOpen(open) {
+2591: function resetNumericState() {
+2607: function renderNumeric(state, order) {
+2609: const visible = !!(order && state.status === 'Playing' && order.stage === 'awaiting_numeric' && rawFields.length > 0);
+2643: setNumericModalOpen(true); // 进入 awaiting_numeric：自动弹出九宫格（不抢走手动输入框焦点，便于扫码枪连扫）
+2647: try { D.numericFields.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ }
+2658: function reopenNumericModal() {
+2667: function closeNumericModal() {
+2677: function showNumericError(message, penaltyAmount) {
+2680: n.error = sanitizeText(message || '') || '数字确认未通过，请核对已填数字后重试。';
+2693: if (activeInput) activeInput.focus({ preventScroll: true });
+2697: function updateNumericUI() {
+2753: function numInputs() {
+2757: function focusNumKey(key) {
+2760: try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+2764: function numericTyping() {
+2769: function applyDigit(d) {
+2823: try { nextInput.focus({ preventScroll: true }); } catch (e) { try { nextInput.focus(); } catch (e2) { /* ignore */ } }
+2829: function keypadBackspace() {
+2850: function keypadClear() {
+2864: function requestNumericSubmit() {
+2898: function hasPendingRetry() {
+2902: function setRetryBusy(busy) {
+2910: function showPendingFailure() {
+2923: function promptPendingRetry() {
+2928: function submitAction(opt) {
+2946: async function sendPending() {
+2996: const serverMsg = body && body.message ? sanitizeText(String(body.message)) : '';
+3029: function failPending(p, fail) {
+3046: function retryPendingAction() {
+3058: function handleActionResponse(body, p) {
+3062: if (Array.isArray(body.events)) for (const e of body.events) if (e && typeof e === 'object') merged.push(e);
+3063: if (body.event && typeof body.event === 'object') merged.push(body.event);
+3064: if (state && Array.isArray(state.events)) for (const e of state.events) if (e && typeof e === 'object') merged.push(e);
+3077: if (state) applyState(state, { skipEvents: true });
+3083: processEvents(unique, state || S.state || null, false);
+3085: const hasEvents = unique.length > 0;
+3088: const msg = sanitizeText(body.message || '');
+3090: if (!hasEvents) {
+3097: } else if (!hasEvents) {
+3124: const errEvents = unique.filter((e) => String(e.outcome || '').toLowerCase() === 'error');
+3125: const lastErr = errEvents.length ? errEvents[errEvents.length - 1] : null;
+3127: for (let i = errEvents.length - 1; i >= 0; i--) {
+3128: if (String(errEvents[i].type || '').toLowerCase() === 'deducted') {
+3129: pen = Math.abs(Number(errEvents[i].amount) || 0);
+3141: if (state) applyState(state, { skipEvents: true });
+3150: function normalizeManualCode(raw, state) {
+3156: if (orderNo && code.toUpperCase() === orderNo.toUpperCase()) return 'PSORD:' + orderNo;
+3160: function routeCode(raw, source) {
+3167: if (/^PSNUM:/i.test(code)) {
+3168: const m = /^PSNUM:([0-9]+)$/i.exec(code);
+3171: showHint('数字卡内容无法识别，请重新扫描或使用数字九宫格输入', 'warn', 2200, 'psnum-bad');
+3176: if (!order || order.stage !== 'awaiting_numeric' || !S.numeric.key) {
+3178: showHint('数字卡将在数字确认阶段使用，当前无需填写，不会扣款', 'info', 2400, 'psnum-early');
+3202: const outCode = source === 'manual' ? normalizeManualCode(code, S.state) : code;
+3208: function handleManualSubmit() {
+3235: if (!/^PSNUM:/i.test(raw)) S.recentRawAt.set(raw, Date.now());
+3238: try { D.manualInput.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+3243: function startPolling() {
+3248: function stopPolling() {
+3256: function schedulePollSoon(delay) {
+3264: async function pollState(force) {
+3316: function handleSessionFailure(status, serverMsg) {
+3347: function stopHub() {
+3373: function scheduleHubRetry(delay) {
+3383: function connectHub() {
+3473: function bindConnectUI() {
+3474: if (D.tabLink) D.tabLink.addEventListener('click', () => { switchTab('link'); setConnectError('', ''); });
+3475: if (D.tabRoom) D.tabRoom.addEventListener('click', () => { switchTab('room'); setConnectError('', ''); });
+3476: if (D.tabLink) D.tabLink.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); switchTab('ro
+3477: if (D.tabRoom) D.tabRoom.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); switchTab('link'
+3480: D.roomInput.addEventListener('input', () => {
+3485: D.roomInput.addEventListener('keydown', (e) => {
+3487: e.preventDefault();
+3493: D.keyInput.addEventListener('input', () => {
+3498: D.keyInput.addEventListener('keydown', (e) => {
+3500: e.preventDefault();
+3505: D.linkInput.addEventListener('input', () => setConnectError('', ''));
+3506: D.linkInput.addEventListener('keydown', (e) => {
+3508: e.preventDefault();
+3512: if (D.btnConnectManual) D.btnConnectManual.addEventListener('click', handleManualConnect);
+3514: D.soundToggle.addEventListener('click', () => {
+3522: if (D.btnFinishReconnect) D.btnFinishReconnect.addEventListener('click', () => resetToConnect('请扫描显示端新的连接二维码，或粘贴连接链接，开始下一班次。'));
+3523: if (D.btnAbandonedReconnect) D.btnAbandonedReconnect.addEventListener('click', () => resetToConnect('请扫描显示端新的连接二维码，或粘贴连接链接重新加入。'));
+3526: function bindCameraUI() {
+3529: if (connectStart) connectStart.addEventListener('click', (e) => { e.preventDefault(); userStartCamera(connectCam); });
+3530: if (jobStart) jobStart.addEventListener('click', (e) => { e.preventDefault(); userStartCamera(jobCam); });
+3531: if (D.connectCamSwitch) D.connectCamSwitch.addEventListener('click', () => switchCamera(connectCam));
+3532: if (D.connectCamStop) D.connectCamStop.addEventListener('click', () => { stopCamera(connectCam); showHint('摄像头已停止，可随时重新开启或手动连接', 'info', 1800, 'cam-st
+3533: if (D.jobCamSwitch) D.jobCamSwitch.addEventListener('click', () => switchCamera(jobCam));
+3534: if (D.jobCamStop) D.jobCamStop.addEventListener('click', () => { stopCamera(jobCam); showHint('摄像头已停止，可用下方手动输入继续作业', 'info', 2200, 'cam-stop'); });
+3537: function bindJobUI() {
+3539: D.manualForm.addEventListener('submit', (e) => {
+3540: e.preventDefault();
+3545: D.manualClear.addEventListener('click', () => {
+3548: try { D.manualInput.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+3551: if (D.fbClose) D.fbClose.addEventListener('click', hideFeedback);
+3552: if (D.fbRetry) D.fbRetry.addEventListener('click', retryPendingAction);
+3553: if (D.fbReconnect) D.fbReconnect.addEventListener('click', () => resetToConnect('请重新扫描显示端的连接二维码，或粘贴新的连接链接。'));
+3554: if (D.numericConfirm) D.numericConfirm.addEventListener('click', () => {
+3558: if (D.numericClose) D.numericClose.addEventListener('click', closeNumericModal);
+3559: if (D.numericReopen) D.numericReopen.addEventListener('click', reopenNumericModal);
+3560: if (D.numericBackdrop) D.numericBackdrop.addEventListener('click', closeNumericModal);
+3561: if (D.eventToastClose) D.eventToastClose.addEventListener('click', hideEventToast);
+3563: D.keypad.addEventListener('click', (e) => {
+3575: D.numericFields.addEventListener('pointerdown', (e) => {
+3587: D.numericFields.addEventListener('click', (e) => {
+3598: D.numericFields.addEventListener('input', (e) => {
+3622: try { nextInput.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+3626: D.numericFields.addEventListener('focusin', (e) => {
+3637: D.numericFields.addEventListener('keydown', (e) => {
+3641: e.preventDefault();
+3660: document.addEventListener('keydown', (e) => {
+3661: if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+3665: if (e.key === 'Escape') { e.preventDefault(); closeNumericModal(); return; }
+3670: if (inNumeric) return; // 输入格自己的 keydown 已处理（并 preventDefault）
+3672: e.preventDefault();
+3676: if (e.key === 'Backspace') { e.preventDefault(); keypadBackspace(); return; }
+3677: if (/^[0-9]$/.test(e.key)) { e.preventDefault(); applyDigit(e.key); return; }
+3680: D.orderCard.addEventListener('error', (e) => {
+3694: function setPendingHintIfAny() {
+3699: function bindMisc() {
+3700: document.addEventListener('visibilitychange', () => {
+3706: window.addEventListener('online', () => {
+3710: window.addEventListener('offline', () => refreshConnUI());
+3711: window.addEventListener('pagehide', () => {
+3717: function initFromUrl() {
+3753: function init() {
+3783: document.addEventListener('DOMContentLoaded', init);

@@ -1,0 +1,6 @@
+﻿DONE display-r4 task-22 | time=2026-12-31T18:02:31+08:00 | PASS 304 / FAIL 0
+landing 44/0 | goods 183/0 | timed-out 42/0 | regress 25/0 | mobile 10/0
+REPORT: scripts/pack-sort/e2e-r4-display/REPORT.md
+reports: report-r4-landing-1440.json report-goods-1440.json report-timed-out-1440.json report-regress-1440.json report-mobile-390.json
+shots: scripts/pack-sort/e2e-r4-display/shots/ (54 png) ; docs/pack-sort/screenshots/r4-display-*.png
+no open product defects; no backend bug; no backend/DB/service restarts by display-r4
