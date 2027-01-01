@@ -12,3 +12,136 @@
 /* 在 App 内打开下载页时，展示「已安装」提示替代下载面板 */
 .ch-dl__installed { display: none; }
 .ch-app-shell .ch-dl__installed { display: block; }
+
+/* ---------- 首次使用提示：应用自动更新功能 ---------- */
+.ch-feature-notice {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 11000;
+    width: min(640px, calc(100vw - 28px));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(242, 207, 141, .30);
+    background: rgba(14, 15, 34, .94);
+    color: #f5f1e8;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .42);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    font-family: var(--bs-body-font-family, system-ui, sans-serif);
+    line-height: 1.65;
+    animation: chNoticeIn .45s cubic-bezier(.22, 1, .36, 1) both;
+}
+.ch-feature-notice__icon {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    color: #241704;
+    background: linear-gradient(135deg, #fff0cd, #e6b96a);
+    box-shadow: 0 8px 22px rgba(227, 183, 108, .28);
+}
+.ch-feature-notice__body { flex: 1 1 auto; min-width: 0; }
+.ch-feature-notice__title {
+    display: block;
+    font-size: .95rem;
+    font-weight: 700;
+    color: #f7e4b9;
+    letter-spacing: .02em;
+    margin-bottom: 2px;
+}
+.ch-feature-notice__text {
+    margin: 0;
+    font-size: .82rem;
+    color: rgba(245, 241, 232, .78);
+}
+.ch-feature-notice__text strong { color: #f5f1e8; font-weight: 600; }
+.ch-feature-notice__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    align-self: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.ch-feature-notice__btn {
+    appearance: none;
+    border: 1px solid rgba(245, 241, 232, .22);
+    background: rgba(245, 241, 232, .06);
+    color: rgba(245, 241, 232, .86);
+    font-size: .78rem;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.ch-feature-notice__btn:hover {
+    background: rgba(245, 241, 232, .12);
+    border-color: rgba(242, 207, 141, .45);
+    color: #fff;
+}
+.ch-feature-notice__btn--primary {
+    border-color: transparent;
+    background: linear-gradient(120deg, #fff0cd, #e6b96a);
+    color: #241704;
+}
+.ch-feature-notice__btn--primary:hover {
+    background: linear-gradient(120deg, #fff6df, #f0c97f);
+    color: #1c1508;
+}
+html[data-theme="light"] .ch-feature-notice {
+    background: rgba(255, 253, 248, .97);
+    border-color: rgba(140, 100, 40, .28);
+    color: #1b1d35;
+    box-shadow: 0 22px 56px rgba(70, 48, 16, .22);
+}
+html[data-theme="light"] .ch-feature-notice__title { color: #7a4d0c; }
+html[data-theme="light"] .ch-feature-notice__text { color: #4a4f66; }
+html[data-theme="light"] .ch-feature-notice__text strong { color: #1b1d35; }
+html[data-theme="light"] .ch-feature-notice__btn {
+    border-color: rgba(28, 30, 56, .16);
+    background: rgba(28, 30, 56, .04);
+    color: #3f445c;
+}
+html[data-theme="light"] .ch-feature-notice__btn:hover {
+    background: rgba(28, 30, 56, .08);
+    border-color: rgba(140, 100, 40, .40);
+    color: #1b1d35;
+}
+html[data-theme="light"] .ch-feature-notice__btn--primary {
+    border-color: transparent;
+    background: linear-gradient(120deg, #fff0cd, #e6b96a);
+    color: #241704;
+}
+html[data-theme="light"] .ch-feature-notice__btn--primary:hover {
+    background: linear-gradient(120deg, #fff6df, #f0c97f);
+    color: #1c1508;
+}
+@keyframes chNoticeIn {
+    from { opacity: 0; transform: translate(-50%, 18px) scale(.98); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@media (max-width: 640px) {
+    .ch-feature-notice {
+        bottom: 78px;
+        padding: 14px;
+        gap: 11px;
+        flex-wrap: wrap;
+    }
+    .ch-feature-notice__body { flex-basis: calc(100% - 56px); }
+    .ch-feature-notice__actions { width: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ch-feature-notice { animation: none; }
+}

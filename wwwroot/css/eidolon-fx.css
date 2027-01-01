@@ -331,7 +331,7 @@
 
 .fx-tilt.is-tilting {
     border-color: rgba(243, 211, 152, 0.26);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(255, 255, 255, 0.045) inset;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(var(--ch-tint-rgb), 0.045) inset;
 }
 
 /* ---------- shared entrance reveal for report / Me ---------- */
@@ -667,7 +667,7 @@
     transition: transform 0.35s var(--fx-ease), color 0.3s ease;
 }
 
-.e-mode-card:hover .e-mode-card__list li { color: rgba(245, 241, 232, 0.9); }
+.e-mode-card:hover .e-mode-card__list li { color: rgba(var(--ch-ink-rgb), 0.9); }
 
 /* title & system cards */
 .e-title-card::after {
@@ -823,8 +823,8 @@
 }
 
 .test-card:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow: 0 42px 130px rgba(0, 0, 0, 0.62), 0 0 80px rgba(118, 82, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-color: rgba(var(--ch-tint-rgb), 0.16);
+    box-shadow: 0 42px 130px rgba(0, 0, 0, 0.62), 0 0 80px rgba(118, 82, 255, 0.06), inset 0 1px 0 rgba(var(--ch-tint-rgb), 0.08);
 }
 
 .test-card > .fx-glare {
@@ -1030,7 +1030,7 @@
 }
 
 .report-dim:hover {
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.035) inset;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(var(--ch-tint-rgb), 0.035) inset;
 }
 
 .report-dim.is-borderline:hover {
@@ -1064,7 +1064,7 @@
     100% { background-position: 200% 50%; }
 }
 
-.report-dimbar__track { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025); }
+.report-dimbar__track { box-shadow: inset 0 0 0 1px rgba(var(--ch-tint-rgb), 0.025); }
 
 .report-facet:hover .report-facet__top span { color: var(--e-ink); }
 .report-facet__top span { transition: color 0.25s ease; }
@@ -1189,9 +1189,9 @@
 
 /* Me */
 .e-me-card { transition: border-color 0.35s ease, box-shadow 0.5s var(--fx-ease); }
-.e-me-card:hover { border-color: rgba(255, 255, 255, 0.12); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34); }
+.e-me-card:hover { border-color: rgba(var(--ch-tint-rgb), 0.12); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34); }
 .e-me-title-item { transition: transform 0.4s var(--fx-ease), border-color 0.3s ease, background 0.3s ease; }
-.e-me-title-item:hover { transform: translateX(3px); border-color: rgba(243, 211, 152, 0.26); background: rgba(255, 255, 255, 0.035); }
+.e-me-title-item:hover { transform: translateX(3px); border-color: rgba(243, 211, 152, 0.26); background: rgba(var(--ch-tint-rgb), 0.035); }
 .e-me-title-item.is-equipped:hover { border-color: rgba(243, 211, 152, 0.52); }
 .e-me-title-item__badge { transition: transform 0.4s var(--fx-ease), box-shadow 0.4s ease; }
 .e-me-title-item:hover .e-me-title-item__badge { transform: rotate(-6deg) scale(1.07); box-shadow: 0 0 20px color-mix(in srgb, var(--rarity, var(--e-gold)) 22%, transparent); }

@@ -982,3 +982,403 @@ html[data-theme="light"] .ch-dl__home {
 }
 html[data-theme="light"] .ch-dl__btn:hover,
 html[data-theme="light"] .ch-dl__home:hover { color: #241704 !important; }
+
+/* ==========================================================================
+   全站对比度修复 · 主题感知变量
+   - 深色（默认）：与原先完全一致的暖白墨色 / 白色半透明叠层
+   - 浅色：统一为深墨色 / 深色半透明叠层，使组件样式里的 rgba 透明度沿用原设计
+   ========================================================================== */
+:root {
+    --ch-ink-rgb: 245, 241, 232;
+    --ch-tint-rgb: 255, 255, 255;
+    --ch-surface-rgb: 13, 15, 36;
+    --ch-ink: #f5f1e8;
+}
+html[data-theme="light"] {
+    --ch-ink-rgb: 27, 29, 53;
+    --ch-tint-rgb: 28, 30, 56;
+    --ch-surface-rgb: 255, 253, 248;
+    --ch-ink: #1b1d35;
+
+    /* 心象 EIDOLON 系列 */
+    --e-bg: #f7f3eb;
+    --e-bg-2: #efe8dc;
+    --e-ink: #1b1d35;
+    --e-muted: #545970;
+    --e-dim: #787d94;
+    --e-line: rgba(28, 30, 56, .10);
+    --e-line-strong: rgba(28, 30, 56, .20);
+    --e-card: rgba(255, 253, 248, .86);
+    --e-card-2: #fffdf8;
+    --e-gold: #8a5a14;
+    --e-gold-2: #6f470c;
+    --e-gold-soft: rgba(190, 140, 50, .14);
+    --e-violet: #5b46c8;
+    --e-violet-soft: rgba(91, 70, 200, .10);
+    --e-cyan: #0b6e7c;
+    --e-cyan-soft: rgba(11, 110, 124, .10);
+    --e-rose: #b13b5e;
+
+    /* 测评 / 合成 / 终止 / 报告特效 */
+    --t-bg: #f7f3eb;
+    --t-ink: #1b1d35;
+    --t-muted: #545970;
+    --t-dim: #787d94;
+    --t-line: rgba(28, 30, 56, .10);
+    --t-gold: #8a5a14;
+    --t-violet: #5b46c8;
+    --t-cyan: #0b6e7c;
+    --t-rose: #b13b5e;
+    --fx-gold: #8a5a14;
+    --fx-violet: #5b46c8;
+    --fx-cyan: #0b6e7c;
+
+    /* 单词游戏 / 棋盘 / 星轨回响 */
+    --wg-ink: #1b1d35;
+    --wg-muted: #555a72;
+    --wg-dim: #7a7f96;
+    --wg-gold: #8a5a14;
+    --wg-gold-deep: #6f470c;
+    --wg-line: rgba(28, 30, 56, .12);
+    --wg-line-strong: rgba(28, 30, 56, .22);
+    --wg-panel: #fffdf8;
+    --wg-mint: #127a59;
+    --wg-rose: #b13b5e;
+    --wg-red: #a52034;
+    --bg-surface: rgba(255, 253, 248, .82);
+    --bg-surface-hover: rgba(255, 253, 248, .98);
+    --bg-border: rgba(28, 30, 56, .10);
+    --bg-border-strong: rgba(28, 30, 56, .20);
+    --bg-text: #1b1d35;
+    --bg-muted: rgba(27, 29, 53, .72);
+    --bg-dim: rgba(27, 29, 53, .52);
+    --bg-glow: 0 20px 50px -22px rgba(90, 70, 40, .20);
+}
+
+/* ---------- MBTI 通用：浅色下不显示星空画布，环境光减弱 ---------- */
+html[data-theme="light"] .eidolon-page .e-stars,
+html[data-theme="light"] .eidolon-home .e-stars { display: none !important; }
+html[data-theme="light"] .e-ambient { opacity: .22 !important; }
+html[data-theme="light"] .eidolon-body { background: #f7f3eb !important; }
+
+/* ---------- 首页 · 人格星图展示块 ---------- */
+html[data-theme="light"] .eidolon-home {
+    color: var(--e-ink) !important;
+    background: linear-gradient(140deg, #fffaf2 0%, #f6eddc 52%, #f1eef4 100%) !important;
+    border-color: rgba(170, 120, 50, .28) !important;
+    box-shadow: 0 28px 70px -34px rgba(90, 70, 30, .35), inset 0 1px 0 rgba(255, 255, 255, .8) !important;
+}
+html[data-theme="light"] .eidolon-home__bg { opacity: .14 !important; filter: saturate(.7) contrast(.9); }
+html[data-theme="light"] .eidolon-home__veil {
+    background:
+        linear-gradient(90deg, rgba(255, 251, 243, .97) 0%, rgba(255, 251, 243, .90) 38%, rgba(255, 251, 243, .35) 70%, rgba(255, 250, 240, .62) 100%),
+        linear-gradient(180deg, rgba(255, 250, 240, .35) 0%, rgba(255, 249, 238, .22) 55%, rgba(248, 240, 226, .92) 100%) !important;
+}
+html[data-theme="light"] .eidolon-home .e-eyebrow { color: var(--e-gold) !important; }
+html[data-theme="light"] .eidolon-home__copy h2 { color: var(--e-ink) !important; }
+html[data-theme="light"] .eidolon-home__copy h2 em {
+    background: linear-gradient(105deg, #8a5a14 5%, #a06a1c 35%, #b13b5e 64%, #5b46c8 96%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+html[data-theme="light"] .eidolon-home__copy > p { color: #474c63 !important; }
+html[data-theme="light"] .eidolon-home__chips span {
+    background: rgba(60, 45, 20, .05) !important;
+    border-color: rgba(60, 45, 20, .18) !important;
+    color: #4c5068 !important;
+    backdrop-filter: none !important;
+}
+html[data-theme="light"] .eidolon-home__stats { border-top-color: rgba(60, 45, 20, .14) !important; }
+html[data-theme="light"] .eidolon-home__stat { color: #565b72 !important; }
+html[data-theme="light"] .eidolon-home__stat strong { color: var(--e-gold) !important; }
+html[data-theme="light"] .eidolon-home .e-btn--ghost {
+    color: var(--e-ink) !important;
+    background: rgba(255, 253, 248, .65) !important;
+    border-color: rgba(28, 30, 56, .20) !important;
+}
+html[data-theme="light"] .eidolon-home .e-btn--ghost:hover { background: #fffdf8 !important; color: var(--e-gold) !important; }
+html[data-theme="light"] .eidolon-home .home-orbit { border-color: rgba(140, 100, 40, .30) !important; }
+html[data-theme="light"] .eidolon-home .home-orbit--2 { border-color: rgba(91, 70, 200, .24) !important; }
+html[data-theme="light"] .eidolon-home .home-orbit--3 { border-color: rgba(28, 30, 56, .12) !important; }
+html[data-theme="light"] .eidolon-home .home-core {
+    background: radial-gradient(circle at 35% 30%, #fff6dd, #efc97b 48%, #b98b46 100%) !important;
+    box-shadow: 0 0 46px rgba(200, 150, 70, .45), 0 0 90px rgba(120, 100, 220, .22) !important;
+}
+html[data-theme="light"] .eidolon-home .home-type {
+    background: rgba(255, 253, 248, .90) !important;
+    border-color: rgba(28, 30, 56, .14) !important;
+    color: var(--e-gold) !important;
+    box-shadow: 0 12px 30px rgba(80, 60, 30, .14) !important;
+}
+html[data-theme="light"] .eidolon-home .home-type small { color: #555a72 !important; }
+html[data-theme="light"] .eidolon-home__wall-head { border-top-color: rgba(60, 45, 20, .14) !important; }
+html[data-theme="light"] .eidolon-home__wall-head h3 { color: var(--e-ink) !important; }
+html[data-theme="light"] .eidolon-home__wall-head h3 span { color: var(--e-gold) !important; }
+html[data-theme="light"] .eidolon-home__wall-head a { color: #555a72 !important; }
+html[data-theme="light"] .eidolon-home__wall-head a:hover { color: var(--e-gold) !important; }
+html[data-theme="light"] .eidolon-home__wall-cards .e-wall-card {
+    background: rgba(255, 253, 248, .86) !important;
+    border-color: rgba(28, 30, 56, .12) !important;
+    box-shadow: 0 12px 30px -20px rgba(80, 60, 30, .25) !important;
+    backdrop-filter: none !important;
+}
+
+/* ---------- 首页 · 星笺卡片 ---------- */
+html[data-theme="light"] .note-card {
+    --note-accent: #94601a;
+    --note-rgb: 148, 96, 26;
+    background:
+        radial-gradient(85% 72% at 96% 0%, rgba(var(--note-rgb), .16), transparent 62%),
+        linear-gradient(150deg, #fffdf8, #f5eee1) !important;
+    border-color: rgba(var(--note-rgb), .30) !important;
+    box-shadow: 0 28px 70px -44px rgba(90, 70, 30, .45), inset 0 1px 0 rgba(255, 255, 255, .8) !important;
+}
+html[data-theme="light"] .note-card[data-tone="water"] { --note-accent: #086576; --note-rgb: 8, 101, 118; }
+html[data-theme="light"] .note-card[data-tone="air"] { --note-accent: #5b46c8; --note-rgb: 91, 70, 200; }
+html[data-theme="light"] .note-card[data-tone="earth"] { --note-accent: #127a59; --note-rgb: 18, 122, 89; }
+html[data-theme="light"] .note-card__no,
+html[data-theme="light"] .note-card__foot > span { color: var(--eui-dim) !important; }
+html[data-theme="light"] .note-card__content h3 { color: var(--eui-ink) !important; }
+html[data-theme="light"] .note-card__content p { color: #43485f !important; }
+html[data-theme="light"] .note-card__try {
+    background: rgba(var(--note-rgb), .09) !important;
+    border-color: rgba(var(--note-rgb), .32) !important;
+}
+html[data-theme="light"] .note-card__try p { color: var(--eui-ink) !important; }
+html[data-theme="light"] .note-card__foot { border-top-color: rgba(28, 30, 56, .12) !important; }
+html[data-theme="light"] .note-card__copy { color: var(--eui-muted) !important; }
+html[data-theme="light"] .note-card__constellation { opacity: .32 !important; }
+
+/* ---------- MBTI 落地页 · 首屏改为晨光视觉 ---------- */
+html[data-theme="light"] .eidolon-hero__art,
+html[data-theme="light"] .eidolon-hero__veil { display: none !important; }
+html[data-theme="light"] .eidolon-hero {
+    background:
+        radial-gradient(680px 420px at 82% 38%, rgba(128, 100, 220, .10), transparent 70%),
+        radial-gradient(520px 360px at 96% 78%, rgba(64, 150, 170, .08), transparent 72%) !important;
+}
+html[data-theme="light"] .eidolon-hero__title { color: var(--e-ink) !important; text-shadow: none !important; }
+html[data-theme="light"] .eidolon-hero__title em {
+    background: linear-gradient(105deg, #6f470c 0%, #a06a1c 30%, #b13b5e 58%, #5b46c8 90%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: none !important;
+}
+html[data-theme="light"] .eidolon-hero__lead { color: #444960 !important; }
+html[data-theme="light"] .eidolon-hero__lead strong { color: var(--e-ink) !important; }
+html[data-theme="light"] .eidolon-hero__trust { color: #666b80 !important; }
+html[data-theme="light"] .eidolon-hero__trust svg { color: var(--e-gold) !important; opacity: 1 !important; }
+html[data-theme="light"] .proof-label { color: #666b80 !important; }
+html[data-theme="light"] .proof-sep { background: rgba(28, 30, 56, .16) !important; }
+html[data-theme="light"] .proof-num { color: var(--e-gold) !important; }
+html[data-theme="light"] .hero-float {
+    background: rgba(255, 253, 248, .92) !important;
+    border-color: rgba(28, 30, 56, .14) !important;
+    color: #3d4259 !important;
+    box-shadow: 0 14px 34px rgba(80, 60, 30, .14) !important;
+}
+html[data-theme="light"] .hero-float__type { color: var(--e-gold) !important; }
+html[data-theme="light"] .hero-orbit { border-color: rgba(140, 100, 40, .38) !important; }
+html[data-theme="light"] .hero-orbit::before { border-color: rgba(91, 70, 200, .22) !important; }
+html[data-theme="light"] .hero-orbit::after { box-shadow: 0 0 14px rgba(140, 100, 40, .45) !important; }
+html[data-theme="light"] .hero-orbit span { color: rgba(140, 100, 40, .55) !important; }
+html[data-theme="light"] .hero-coordinates { color: rgba(27, 29, 53, .45) !important; }
+html[data-theme="light"] .eidolon-hero__scroll { color: rgba(27, 29, 53, .50) !important; }
+html[data-theme="light"] .eidolon-page .e-type-marquee {
+    background: rgba(247, 243, 235, .82) !important;
+    border-top-color: rgba(28, 30, 56, .10) !important;
+}
+
+/* ---------- MBTI 页内按钮 / 通用文字在浅色下的可读性 ---------- */
+html[data-theme="light"] .eidolon-page .e-btn { color: #fff; }
+html[data-theme="light"] .eidolon-page .e-btn--gold { color: #241704 !important; }
+html[data-theme="light"] .eidolon-page .e-btn--ghost {
+    color: var(--e-ink) !important;
+    background: rgba(255, 253, 248, .62) !important;
+    border-color: rgba(28, 30, 56, .18) !important;
+}
+html[data-theme="light"] .eidolon-page .e-btn--ghost:hover { color: var(--e-gold) !important; background: #fffdf8 !important; }
+html[data-theme="light"] .eidolon-page .e-btn--card {
+    color: var(--e-ink) !important;
+    background: rgba(255, 253, 248, .70) !important;
+    border-color: rgba(28, 30, 56, .18) !important;
+}
+html[data-theme="light"] .eidolon-page .e-btn--card:hover { background: #fffdf8 !important; border-color: rgba(140, 100, 40, .45) !important; }
+html[data-theme="light"] .eidolon-page .e-text-link:hover { color: var(--e-gold-2) !important; }
+html[data-theme="light"] .eidolon-page .e-notice { color: #4c5068 !important; background: rgba(190, 140, 50, .08) !important; border-color: rgba(140, 100, 40, .22) !important; }
+
+/* ---------- BoardGame (棋盘对局) light theme overrides ---------- */
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] .bg-body {
+    background-color: #f7f3eb !important;
+}
+html[data-theme="light"] .bg-body {
+    color: #1b1d35 !important;
+    background: #f7f3eb !important;
+    background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(91, 70, 200, .10), transparent 45%),
+        radial-gradient(ellipse at 82% 12%, rgba(177, 59, 107, .08), transparent 42%),
+        radial-gradient(ellipse at 60% 85%, rgba(11, 110, 124, .06), transparent 50%) !important;
+}
+html[data-theme="light"] .bg-body a { color: #5b46c8 !important; }
+html[data-theme="light"] .bg-body a:hover { color: #3f2fa3 !important; }
+html[data-theme="light"] .bg-lobby-header h1,
+html[data-theme="light"] .bg-privacy h1 {
+    color: transparent !important;
+    background: linear-gradient(120deg, #5b3fc4, #b13b6b 55%, #94601a) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+html[data-theme="light"] .bg-lobby-header p { color: #545970 !important; }
+html[data-theme="light"] .bg-game-card {
+    background: linear-gradient(155deg, #fffdf8, #f4ecdf) !important;
+    border-color: rgba(28, 30, 56, .14) !important;
+    box-shadow: 0 18px 44px rgba(70, 48, 16, .10) !important;
+}
+html[data-theme="light"] .bg-game-card:hover {
+    background: #fffdf8 !important;
+    border-color: rgba(140, 100, 40, .45) !important;
+    box-shadow: 0 22px 52px rgba(70, 48, 16, .16) !important;
+}
+html[data-theme="light"] .bg-game-card .bg-title { color: #1b1d35 !important; }
+html[data-theme="light"] .bg-game-card .bg-desc { color: #4a4f66 !important; }
+html[data-theme="light"] .bg-game-card .bg-tag {
+    background: rgba(28, 30, 56, .05) !important;
+    border-color: rgba(28, 30, 56, .12) !important;
+    color: #454a61 !important;
+}
+html[data-theme="light"] .bg-game-card .bg-icon { filter: drop-shadow(0 6px 10px rgba(70, 48, 16, .18)); }
+html[data-theme="light"] .bg-join-room {
+    background: rgba(255, 253, 248, .90) !important;
+    border-color: rgba(28, 30, 56, .12) !important;
+    box-shadow: 0 12px 32px rgba(70, 48, 16, .08);
+}
+html[data-theme="light"] .bg-join-label { color: #3f445c !important; }
+html[data-theme="light"] .bg-join-input,
+html[data-theme="light"] .bg-chat-input input,
+html[data-theme="light"] .bg-guest-form input {
+    background: #fffdf8 !important;
+    color: #1b1d35 !important;
+    border-color: rgba(28, 30, 56, .16) !important;
+}
+html[data-theme="light"] .bg-join-input::placeholder,
+html[data-theme="light"] .bg-chat-input input::placeholder { color: #7a7f95 !important; }
+html[data-theme="light"] .bg-modal,
+html[data-theme="light"] .bg-error-card {
+    background: linear-gradient(155deg, #fffdf8, #f5eee2) !important;
+    border-color: rgba(28, 30, 56, .14) !important;
+    box-shadow: 0 28px 70px rgba(40, 30, 10, .22) !important;
+    color: #1b1d35 !important;
+}
+html[data-theme="light"] .bg-modal h2,
+html[data-theme="light"] .bg-modal h3,
+html[data-theme="light"] .bg-replay-title,
+html[data-theme="light"] .bg-play-title h1,
+html[data-theme="light"] .bg-player .name,
+html[data-theme="light"] .bg-move-item.latest { color: #1b1d35 !important; }
+html[data-theme="light"] .bg-modal-section h4,
+html[data-theme="light"] .bg-modal-help,
+html[data-theme="light"] .bg-modal-close { color: #4a4f66 !important; }
+html[data-theme="light"] .bg-btn {
+    background: #fffdf8 !important;
+    color: #1b1d35 !important;
+    border-color: rgba(28, 30, 56, .18) !important;
+}
+html[data-theme="light"] .bg-btn:hover {
+    background: #f3ebdd !important;
+    color: #1b1d35 !important;
+    border-color: rgba(140, 100, 40, .45) !important;
+}
+html[data-theme="light"] .bg-btn-primary,
+html[data-theme="light"] .bg-btn-primary:hover,
+html[data-theme="light"] .bg-chat-input button {
+    color: #fff !important;
+    background: linear-gradient(130deg, #6d4fd0, #c2417a 55%, #b46a1c) !important;
+    border-color: transparent !important;
+}
+html[data-theme="light"] .bg-btn-ghost { background: transparent !important; color: #4a4f66 !important; }
+html[data-theme="light"] .bg-btn-danger {
+    background: rgba(220, 38, 38, .07) !important;
+    color: #b3261e !important;
+    border-color: rgba(179, 38, 30, .25) !important;
+}
+html[data-theme="light"] .bg-room-code {
+    background: rgba(91, 70, 200, .10) !important;
+    color: #4c38b8 !important;
+}
+html[data-theme="light"] .bg-qr-wrap { background: #fffdf8 !important; }
+html[data-theme="light"] .bg-qr-wrap img { background: #fff !important; }
+html[data-theme="light"] .bg-status-pill {
+    background: rgba(18, 122, 69, .10) !important;
+    color: #127a45 !important;
+}
+html[data-theme="light"] .bg-replay-pill {
+    background: rgba(91, 70, 200, .10) !important;
+    color: #4c38b8 !important;
+}
+html[data-theme="light"] .bg-replay-tab { background: #fffdf8 !important; color: #4a4f66 !important; }
+html[data-theme="light"] .bg-replay-tab:hover { color: #1b1d35 !important; }
+html[data-theme="light"] .bg-replay-tab.active { color: #fff !important; background: linear-gradient(130deg, #6d4fd0, #c2417a) !important; }
+html[data-theme="light"] .bg-replay-play { color: #5b46c8 !important; }
+html[data-theme="light"] .bg-replay-empty { color: #6c7086 !important; }
+html[data-theme="light"] .bg-replay-result.win { background: rgba(190, 140, 50, .14) !important; color: #94601a !important; }
+html[data-theme="light"] .bg-chat-msg {
+    background: rgba(28, 30, 56, .04) !important;
+    color: #40455c !important;
+}
+html[data-theme="light"] .bg-chat-msg.mine { background: rgba(91, 70, 200, .10) !important; }
+html[data-theme="light"] .bg-chat-msg .sender { color: #0b6e7c !important; }
+html[data-theme="light"] .bg-toast {
+    background: rgba(255, 253, 248, .97) !important;
+    color: #1b1d35 !important;
+    border-color: rgba(28, 30, 56, .14) !important;
+    box-shadow: 0 14px 34px rgba(40, 30, 10, .18) !important;
+}
+html[data-theme="light"] .bg-gameover-card h2 { color: #8a3b7a !important; }
+html[data-theme="light"] .bg-error-card h2 { color: #b3261e !important; }
+html[data-theme="light"] .bg-error-card #errorMessage { color: #4a4f66 !important; }
+html[data-theme="light"] .bg-error-toggle {
+    background: rgba(28, 30, 56, .04) !important;
+    color: #4a4f66 !important;
+}
+html[data-theme="light"] .bg-error-toggle:hover { color: #1b1d35 !important; }
+html[data-theme="light"] .bg-error-detail {
+    background: rgba(28, 30, 56, .05) !important;
+    color: #8a1c14 !important;
+}
+html[data-theme="light"] .bg-privacy-card {
+    background: #fffdf8 !important;
+    color: #40455c !important;
+    border-color: rgba(28, 30, 56, .14) !important;
+}
+html[data-theme="light"] .bg-privacy-card h2 { color: #1b1d35 !important; }
+html[data-theme="light"] .bg-privacy-scroll h4 { color: #4c38b8 !important; }
+html[data-theme="light"] .bg-privacy-modal h3 {
+    color: transparent !important;
+    background: linear-gradient(120deg, #1b1d35, #5b46c8 45%, #b13b5e) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+html[data-theme="light"] .bg-promo-panel {
+    background: #fffdf8 !important;
+    border-color: rgba(28, 30, 56, .12) !important;
+    box-shadow: 0 20px 50px rgba(70, 48, 16, .12) !important;
+}
+html[data-theme="light"] .bg-promo-title {
+    background: linear-gradient(120deg, #5b3fc4, #b13b6b, #94601a) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+html[data-theme="light"] .bg-promo-sub { color: #545970 !important; }
+
+/* Keep the homepage showcase gold CTA readable on both themes (the unified link rule is more specific). */
+html[data-theme] body.eui-body .eidolon-home a.e-btn.e-btn--gold,
+html[data-theme] body.eui-body .eidolon-home a.e-btn.e-btn--gold:hover {
+    color: #1c1508 !important;
+}

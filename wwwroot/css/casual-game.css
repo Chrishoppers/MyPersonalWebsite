@@ -3,7 +3,7 @@
 /* 排行榜 */
 .lb-empty {
     text-align: center;
-    color: rgba(255,255,255,0.3);
+    color: rgba(var(--ch-tint-rgb),0.3);
     font-size: 0.85rem;
     padding: 1.2rem 0;
 }
@@ -13,7 +13,7 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.55rem 0.8rem;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(var(--ch-tint-rgb),0.04);
     font-size: 0.9rem;
 }
 
@@ -35,7 +35,7 @@
     display: inline-block;
     min-width: 1.6rem;
     text-align: center;
-    color: rgba(255,255,255,0.4);
+    color: rgba(var(--ch-tint-rgb),0.4);
     font-weight: 700;
 }
 
@@ -45,7 +45,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: rgba(255,255,255,0.85);
+    color: rgba(var(--ch-tint-rgb),0.85);
     font-weight: 600;
 }
 
@@ -84,7 +84,7 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: rgba(255,255,255,0.6);
+    color: rgba(var(--ch-tint-rgb),0.6);
     font-size: 0.9rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
@@ -96,12 +96,12 @@
     flex-wrap: wrap;
     gap: 0.9rem;
     align-items: center;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(var(--ch-tint-rgb),0.03);
+    border: 1px solid rgba(var(--ch-tint-rgb),0.06);
     border-radius: 14px;
     padding: 0.6rem 1rem;
     font-size: 0.82rem;
-    color: rgba(255,255,255,0.4);
+    color: rgba(var(--ch-tint-rgb),0.4);
 }
 
 .my-best-bar b {

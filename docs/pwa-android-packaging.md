@@ -85,6 +85,7 @@ dotnet publish android\ChrisHopperApp\ChrisHopperApp.csproj -c Release -f net11.
   - SHA-256：`34B3EEBF8DB1976CDE8852FABB363DCF0D0531371F44027DC58B088EE42A0F08`
   - 包名 `com.chrishopper.starmap`，versionCode 3 / versionName 1.1.0，minSdk 24，targetSdk 37
   - 1.1.0 相对 1.0.1：新图标；App 内自动检查更新 + 专属更新界面；网页主题同步到 App 状态栏 / 导航栏 / 更新界面（Android 12+ 支持从按钮扩散的圆形主题揭示动画）；应用内登录用长期令牌记忆（默认 30 天滑动续期）
+  - 网页端 1.1.0 同步更新：浅色 / 深色主题全站适配（首页星图展示、星笺、MBTI 各页、棋盘对局等统一文字与背景对比度）；首次访问会一次性提示「应用自动更新」入口（App 内可直接打开更新界面，网页端引导下载安卓版）；Service Worker 缓存版本升至 `ch-pwa-v6`
   - 原生 ABI：`arm64-v8a`、`x86_64`（.NET 11 CoreCLR 不产出 32 位，老式 32 位机装不上）
   - 权限只有 `android.permission.INTERNET`
 - 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口（在 App 内自动隐藏）；下载地址为 `/downloads/chris-hopper-android-1.1.0.apk`。`Program.cs` 已为 `.apk` 注册 MIME 类型 `application/vnd.android.package-archive`（`.NET` 静态文件中间件默认不认识 `.apk`，不注册会直接 404，不会自动回退成 `application/octet-stream`）。
