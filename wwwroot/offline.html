@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#05060f" />
+    <title>离线中 · Chris hopper</title>
+    <style>
+        :root { color-scheme: dark; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(120% 90% at 50% 0%, #10131c 0%, #05060f 60%, #04050a 100%);
+            color: #e8f0ff;
+            font-family: "Noto Sans SC", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            padding: 24px; box-sizing: border-box;
+        }
+        .card { text-align: center; max-width: 360px; }
+        .icon { width: 84px; height: 84px; border-radius: 22px; background: #05060f; border: 1px solid rgba(154,169,193,.35); padding: 6px; box-sizing: border-box; }
+        h1 { font-size: 22px; margin: 22px 0 10px; font-weight: 600; letter-spacing: .04em; }
+        p { margin: 0 0 22px; color: #9aa9c1; font-size: 14px; line-height: 1.8; }
+        button {
+            appearance: none; border: 1px solid rgba(168,216,255,.45); background: rgba(168,216,255,.10);
+            color: #a8d8ff; font-size: 15px; padding: 10px 26px; border-radius: 999px; cursor: pointer;
+        }
+        button:active { transform: scale(.97); }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img class="icon" src="/images/pwa/icon-192.png" alt="Chris hopper" />
+        <h1>暂时离线了</h1>
+        <p>连上网络后刷新即可继续。<br />首次打开若较慢，是在唤醒服务器，请稍等片刻。</p>
+        <button type="button" onclick="location.reload()">重新加载</button>
+    </main>
+    <script>
+        window.addEventListener('online', function () { location.reload(); });
+    </script>
+</body>
+</html>

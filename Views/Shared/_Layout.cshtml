@@ -60,11 +60,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05060f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="星图" />
+    <link rel="manifest" href="~/manifest.webmanifest" asp-append-version="true" />
     <meta name="description" content="Chris hopper 的个人星图：记录学习、思考与作品，在理性与想象之间持续建造。" />
     <title>@ViewData["Title"] · Chris hopper</title>
     <link rel="icon" type="image/svg+xml" href="~/images/brand/chris-hopper-favicon.svg" asp-append-version="true" />
     <link rel="alternate icon" type="image/x-icon" href="~/images/brand/chris-hopper-favicon.ico" asp-append-version="true" />
-    <link rel="apple-touch-icon" sizes="180x180" href="~/images/brand/chris-hopper-favicon-180.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/pwa/apple-touch-icon-180.png" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -77,6 +82,7 @@
 <link rel="stylesheet" href="~/css/legacy-polish.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/feature-notify.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pwa-install.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/page-motion.css" asp-append-version="true" />
     <script>
         (function () {
@@ -298,5 +304,7 @@
         <script src="~/js/scroll-atelier.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_PwaInstall" />
+    <script src="~/js/pwa.js" asp-append-version="true" defer></script>
 </body>
 </html>
