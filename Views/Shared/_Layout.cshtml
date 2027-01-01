@@ -60,6 +60,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05060f" />
+    <script>
+        (function () {
+            // 尽早确定主题，避免首屏闪烁。优先用户主动选择，其次跟随系统。
+            try {
+                var key = "ch-theme";
+                var saved = null;
+                try { saved = window.localStorage.getItem(key); } catch (e) { }
+                var theme = (saved === "light" || saved === "dark")
+                    ? saved
+                    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+                document.documentElement.setAttribute("data-theme", theme);
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute("content", theme === "light" ? "#f6f2ea" : "#05060f");
+                var iosBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+                if (iosBar) iosBar.setAttribute("content", theme === "light" ? "default" : "black-translucent");
+            } catch (e) { }
+        })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -140,6 +158,7 @@
         <link rel="stylesheet" href="~/css/eidolon-fx.css" asp-append-version="true" />
         <link rel="stylesheet" href="~/css/eidolon-scroll-cue.css" asp-append-version="true" />
     }
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
 </head>
 <body class="@bodyClass" data-eui-page="@currentPath">
     <partial name="_RouteCurtain" />
@@ -160,12 +179,14 @@
             <a class="navbar-brand eui-brand eui-brand--lockup" href="@(isRestricted == 1 ? "/Resource/Index" : "/")" aria-label="Chris Hopper 首页">
                 @if (isRestricted == 1)
                 {
-                    <img class="eui-brand__mark" src="~/images/brand/chris-hopper-mark-on-dark.svg" alt="" width="1313" height="906" asp-append-version="true" />
+                    <img class="eui-brand__mark eui-brand__mark--dark" src="~/images/brand/chris-hopper-mark-on-dark.svg" alt="" width="1313" height="906" asp-append-version="true" />
+                    <img class="eui-brand__mark eui-brand__mark--light" src="~/images/brand/chris-hopper-mark-on-light.svg" alt="" width="1313" height="906" asp-append-version="true" />
                     <span class="eui-brand__fallback">资源专区</span>
                 }
                 else
                 {
-                    <img class="eui-brand__logo" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
+                    <img class="eui-brand__logo eui-brand__logo--dark" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
+                    <img class="eui-brand__logo eui-brand__logo--light" src="~/images/brand/chris-hopper-logo-on-light.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
                 }
             </a>
 
@@ -191,6 +212,10 @@
                 </nav>
 
                 <div class="eui-nav-actions">
+                    <button type="button" class="eui-icon-btn theme-toggle" data-theme-toggle aria-label="切换到浅色模式" title="切换到浅色模式">
+                        <i class="bi bi-sun" aria-hidden="true"></i>
+                        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                    </button>
                     @if (userId.HasValue && isRestricted == 1)
                     {
                         <a class="eui-logout" href="/Auth/Logout" aria-label="退出登录"><i class="bi bi-box-arrow-right"></i><span>退出</span></a>
@@ -241,7 +266,8 @@
         <div class="eui-footer__inner">
             <div class="eui-footer__brand">
                 <a href="/" class="eui-brand eui-brand--footer eui-brand--lockup" aria-label="Chris Hopper 首页">
-                    <img class="eui-brand__logo eui-brand__logo--footer" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
+                    <img class="eui-brand__logo eui-brand__logo--dark eui-brand__logo--footer" src="~/images/brand/chris-hopper-logo-on-dark.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
+                    <img class="eui-brand__logo eui-brand__logo--light eui-brand__logo--footer" src="~/images/brand/chris-hopper-logo-on-light.svg" alt="Chris Hopper" width="6151" height="1208" asp-append-version="true" />
                 </a>
                 <p>把好奇心当作坐标，<br />在理性与想象之间，建造自己的星图。</p>
                 <span class="eui-footer__motto"><i class="bi bi-stars"></i> Build · Play · Reflect</span>
@@ -274,6 +300,7 @@
                     {
                         <a href="/Home/Changelog"><i class="bi bi-tag"></i> @siteVersion · 更新日志</a>
                     }
+                    <a href="javascript:void(0)" class="ch-app-update-link" id="chAppUpdateLink" style="display:none"><i class="bi bi-arrow-repeat"></i> 检查应用更新</a>
                     <a href="/Mbti/Privacy">隐私声明</a>
                     <a href="/Mbti/Disclaimer">免责声明</a>
                 </div>
@@ -317,6 +344,7 @@
         <script src="~/js/scroll-atelier.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <script src="~/js/pwa.js" asp-append-version="true" defer></script>
 </body>
 </html>

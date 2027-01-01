@@ -22,14 +22,17 @@ public class MainActivity : Activity, IDownloadListener
     private const int FileChooserRequestCode = 1001;
     private WebView? _web;
     private IValueCallback? _fileCallback;
+    private AppJsBridge? _jsBridge;
+    private AppUpdateInfo? _pendingAutoUpdate;
+    private bool _resumed;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
 
-        var background = Color.ParseColor("#05060f");
-        Window?.SetStatusBarColor(background);
-        Window?.SetNavigationBarColor(background);
+        // 原生壳颜色跟随系统浅色 / 深色；网页加载后会按用户保存的主题再同步一次
+        var background = new Color(GetColor(Resource.Color.window_background));
+        ApplySystemBars(background);
 
         var web = new WebView(this);
         web.SetBackgroundColor(background);
@@ -42,7 +45,7 @@ public class MainActivity : Activity, IDownloadListener
         settings.AllowContentAccess = true;
         settings.MediaPlaybackRequiresUserGesture = false;
         // 给 UA 加上本 App 的标记：站点据此隐藏「下载安卓 App」等安装入口
-        settings.UserAgentString = (settings.UserAgentString ?? "Mozilla/5.0") + " ChrisHopperApp/1.0.1";
+        settings.UserAgentString = (settings.UserAgentString ?? "Mozilla/5.0") + " ChrisHopperApp/" + UpdateService.CurrentVersionName;
         settings.MixedContentMode = MixedContentHandling.NeverAllow;
         settings.JavaScriptCanOpenWindowsAutomatically = true;
         settings.SetSupportMultipleWindows(false);
@@ -63,6 +66,9 @@ public class MainActivity : Activity, IDownloadListener
         web.SetWebViewClient(new AppWebViewClient(this));
         web.SetWebChromeClient(new AppChromeClient(this));
         web.SetDownloadListener(this);
+        var bridge = new AppJsBridge(this);
+        _jsBridge = bridge;
+        web.AddJavascriptInterface(bridge, "ChApp");
 
         if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
         {
@@ -76,6 +82,17 @@ public class MainActivity : Activity, IDownloadListener
         _web = web;
         SetContentView(web);
         web.LoadUrl(HomeUrl);
+
+        // 每次启动自动检查一次更新；用户跳过同一版本后不会重复打扰
+        if (!UpdateService.AutoCheckedThisSession)
+        {
+            UpdateService.AutoCheckedThisSession = true;
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(1800).ConfigureAwait(false);
+                RunOnUiThread(() => _ = AutoCheckForUpdateAsync());
+            });
+        }
     }
 
     internal WebView? Browser => _web;
@@ -124,6 +141,66 @@ public class MainActivity : Activity, IDownloadListener
         return true;
     }
 
+    /// <summary>网页切换主题后同步系统栏与 WebView 背景，避免闪白或颜色断层。</summary>
+    internal void ApplyThemeFromWeb(string? theme)
+    {
+        var light = string.Equals(theme, "light", StringComparison.OrdinalIgnoreCase);
+        // 记住网页端选择的主题，原生更新界面也沿用同一套配色
+        GetSharedPreferences("ch-theme", 0)?.Edit()?.PutString("theme", light ? "light" : "dark")?.Apply();
+        var background = light ? Color.ParseColor("#F6F2EA") : Color.ParseColor("#05060F");
+        ApplySystemBars(background, light);
+        _web?.SetBackgroundColor(background);
+    }
+
+#pragma warning disable CS0618, CA1422
+    private void ApplySystemBars(Color color, bool? lightOverride = null)
+    {
+        Window?.SetStatusBarColor(color);
+        Window?.SetNavigationBarColor(color);
+        if (Window?.DecorView == null) return;
+        var isLight = lightOverride ?? IsColorLight(color);
+        var flags = (int)Window.DecorView.SystemUiVisibility;
+        flags &= ~(int)SystemUiFlags.LightStatusBar;
+        if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+        {
+            flags &= ~(int)SystemUiFlags.LightNavigationBar;
+        }
+        if (isLight)
+        {
+            flags |= (int)SystemUiFlags.LightStatusBar;
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+            {
+                flags |= (int)SystemUiFlags.LightNavigationBar;
+            }
+        }
+        Window.DecorView.SystemUiVisibility = (StatusBarVisibility)flags;
+    }
+#pragma warning restore CS0618, CA1422
+
+    private static bool IsColorLight(Color color)
+    {
+        return (0.299 * (double)color.R + 0.587 * (double)color.G + 0.114 * (double)color.B) > 150;
+    }
+
+    private async Task AutoCheckForUpdateAsync()
+    {
+        var info = await UpdateService.FetchLatestAsync().ConfigureAwait(false);
+        if (!UpdateService.IsNewer(info)) return;
+        if (UpdateService.SkippedVersion == info!.VersionName) return;
+        RunOnUiThread(() =>
+        {
+            if (IsFinishing || IsDestroyed) return;
+            if (_resumed)
+            {
+                UpdateActivity.Show(this, info, false);
+            }
+            else
+            {
+                _pendingAutoUpdate = info;
+            }
+        });
+    }
+
     protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
     {
         if (requestCode == FileChooserRequestCode)
@@ -167,6 +244,7 @@ public class MainActivity : Activity, IDownloadListener
 
     protected override void OnPause()
     {
+        _resumed = false;
         CookieManager.Instance?.Flush();
         _web?.OnPause();
         base.OnPause();
@@ -175,19 +253,46 @@ public class MainActivity : Activity, IDownloadListener
     protected override void OnResume()
     {
         base.OnResume();
+        _resumed = true;
         _web?.OnResume();
+        if (_pendingAutoUpdate != null)
+        {
+            var pending = _pendingAutoUpdate;
+            _pendingAutoUpdate = null;
+            UpdateActivity.Show(this, pending, false);
+        }
     }
 
     protected override void OnDestroy()
     {
+        _jsBridge = null;
         if (_web != null)
         {
+            _web.RemoveJavascriptInterface("ChApp");
             _web.SetWebChromeClient(null);
             _web.SetWebViewClient(null!);
             _web.Destroy();
             _web = null;
         }
         base.OnDestroy();
+    }
+
+    /// <summary>暴露给网页的极简桥接：同步主题、打开原生更新界面。</summary>
+    private sealed class AppJsBridge(MainActivity activity) : Java.Lang.Object
+    {
+        [JavascriptInterface]
+        [Java.Interop.Export("setTheme")]
+        public void SetTheme(string? theme)
+        {
+            activity.RunOnUiThread(() => activity.ApplyThemeFromWeb(theme));
+        }
+
+        [JavascriptInterface]
+        [Java.Interop.Export("openUpdate")]
+        public void OpenUpdate()
+        {
+            activity.RunOnUiThread(() => UpdateActivity.Show(activity, null, true));
+        }
     }
 
     private sealed class AppWebViewClient(MainActivity activity) : WebViewClient

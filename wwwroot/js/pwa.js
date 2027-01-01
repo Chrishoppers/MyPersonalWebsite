@@ -23,6 +23,26 @@
         document.documentElement.classList.add('ch-app-shell');
     }
 
+    // 原生安卓壳内提供「检查应用更新」入口，打开原生更新界面
+    function bindNativeUpdateEntry() {
+        try {
+            var nativeApp = window.ChApp;
+            if (!nativeApp || typeof nativeApp.openUpdate !== 'function') return;
+            var link = document.getElementById('chAppUpdateLink');
+            if (!link) return;
+            link.style.display = 'inline-flex';
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                try { nativeApp.openUpdate(); } catch (e) { }
+            });
+        } catch (e) { }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindNativeUpdateEntry);
+    } else {
+        bindNativeUpdateEntry();
+    }
+
     // 注册 Service Worker（仅 HTTPS 或 localhost 生效；失败不影响网页）
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {

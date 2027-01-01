@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#05060F</color>
+    <color name="brand_text">#C5EBFF</color>
+    <color name="update_bg">#05060F</color>
+    <color name="update_card">#10142B</color>
+    <color name="update_card_border">#262A48</color>
+    <color name="update_text">#F5F1E8</color>
+    <color name="update_muted">#A7A9C0</color>
+    <color name="update_dim">#707491</color>
+    <color name="update_accent">#F2CF8D</color>
+    <color name="update_accent_soft">#2A2418</color>
+    <color name="update_on_accent">#1A1205</color>
+    <color name="update_secondary_bg">#181C36</color>
+    <color name="update_track">#242A4C</color>
+    <color name="update_good">#91E4BD</color>
+    <color name="update_error">#FF9CA8</color>
+</resources>

@@ -1,0 +1,13 @@
+{
+  "versionCode": 3,
+  "versionName": "1.1.0",
+  "apkUrl": "https://chris-hopper.org/downloads/chris-hopper-android-1.1.0.apk",
+  "sizeBytes": 12226331,
+  "publishedAt": "2027-01-01",
+  "notes": [
+    "图标焕新：午夜蓝 + 极光 + 暖金星光的新版「CH」图标",
+    "支持浅色 / 深色主题，并同步到应用更新界面",
+    "新增「检查更新」与专属更新界面，启动时自动检查新版本",
+    "应用内登录可保持 30 天，不必每次重新登录"
+  ]
+}

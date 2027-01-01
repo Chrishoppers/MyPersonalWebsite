@@ -30,12 +30,13 @@
 
 | 文件 | 作用 |
 |---|---|
-| `ChrisHopperApp.csproj` | `net11.0-android`；`ApplicationId com.chrishopper.starmap`；显示名「星图」；版本 1.0.1（versionCode 2）；minSdk 24（Android 7.0）；targetSdk 37；输出 APK；CoreCLR（`PublishReadyToRun=false`，不能再用 `RunAOTCompilation=false`，.NET 11 会报 XA1044） |
-| `MainActivity.cs` | 全屏 WebView：开启 JS / DOM Storage / Cookie；UA 追加 `ChrisHopperApp/1.0.1`（站点据此隐藏 App 内的下载入口；1.0.0 靠安卓 WebView 的 `; wv)` 识别）；同域链接留在 App 内，外链（http(s) 其它域名、mailto、tel 等）交给系统浏览器；支持 `<input type=file>` 文件选择上传；下载链接交给系统浏览器；返回键先网页后退再退出；主文档网络错误（`OnReceivedError`）或 HTTP 5xx（`OnReceivedHttpError`，Render 部署/休眠常见 502/503）时显示本地占位页；系统栏 / 输入法 insets 适配；暂停时 Flush Cookie |
+| `ChrisHopperApp.csproj` | `net11.0-android`；`ApplicationId com.chrishopper.starmap`；显示名「星图」；版本 1.1.0（versionCode 3）；minSdk 24（Android 7.0）；targetSdk 37；输出 APK；CoreCLR（`PublishReadyToRun=false`，不能再用 `RunAOTCompilation=false`，.NET 11 会报 XA1044） |
+| `MainActivity.cs` | 全屏 WebView：开启 JS / DOM Storage / Cookie；UA 追加 `ChrisHopperApp/1.1.0`（站点据此隐藏 App 内的下载入口；1.0.0 靠安卓 WebView 的 `; wv)` 识别）；同域链接留在 App 内，外链（http(s) 其它域名、mailto、tel 等）交给系统浏览器；支持 `<input type=file>` 文件选择上传；下载链接交给系统浏览器；返回键先网页后退再退出；主文档网络错误（`OnReceivedError`）或 HTTP 5xx（`OnReceivedHttpError`，Render 部署/休眠常见 502/503）时显示本地占位页；系统栏 / 输入法 insets 适配；暂停时 Flush Cookie；通过 `ChApp` JS 桥接收网页主题（状态栏 / 导航栏 / WebView 底色同步并记入 SharedPreferences）；启动后延迟自动检查更新；`我的` 页可手动打开更新界面 |
+| `UpdateService.cs`、`UpdateActivity.cs` | 应用内更新：读取 `https://chris-hopper.org/downloads/android-update.json`（带时间戳防缓存，10 秒超时，失败静默）；有更高 versionCode 时弹出专属原生更新界面，展示当前 / 最新版本、更新说明、下载进度与状态；确认后经系统 DownloadManager 下载 APK 并拉起系统安装（首次需允许「安装未知应用」）；支持「稍后再说」本次进程内跳过。更新界面自动适配浅色 / 深色（跟随网页端选过的主题或系统） |
 | `Assets/offline.html` | App 内置占位页（`file:///android_asset/offline.html`），内容与 `wwwroot/offline.html` 相同；用线上图标探测服务器是否恢复，恢复后自动打开 `https://chris-hopper.org/` |
 | `AndroidManifest.xml` | INTERNET 权限、禁止明文流量、禁用新的返回手势回调（保证 WebView 返回键逻辑生效） |
-| `Resources/values/styles.xml`、`colors.xml`、`strings.xml`、`ic_launcher_background.xml` | 深色主题 `#05060F`、应用名「星图」、图标底色 |
-| `Resources/mipmap-*/appicon*.png`、`mipmap-anydpi-v26/*.xml` | 从站点的 `icon-512.png` 生成的各密度启动图标（含自适应图标前景） |
+| `Resources/values/styles.xml`、`values-night/colors.xml`、`colors.xml`、`strings.xml`、`ic_launcher_background.xml` | 日间 / 夜间主题 `#F6F2EA` / `#05060F`、应用名「星图」、图标底色与更新界面配色 |
+| `Resources/mipmap-*/appicon*.png`、`mipmap-anydpi-v26/*.xml` | 1.1.0 新图标：午夜蓝渐变 + 极光光晕背景，透明前景的淡蓝渐变「CH」与暖金星光（`tools/generate-app-icons.py` 生成）；含 legacy 方形 / 圆形与自适应图标 |
 
 注意：根目录的 `MyPersonalWebsite.csproj` 通过 `<DefaultItemExcludes>$(DefaultItemExcludes);android\**</DefaultItemExcludes>` 把安卓目录排除在网站编译之外，否则网站的 C# 编译会把 `MainActivity.cs` 当成自己的代码而报错。
 
@@ -79,20 +80,21 @@ dotnet publish android\ChrisHopperApp\ChrisHopperApp.csproj -c Release -f net11.
 - 密码与别名说明：`C:\Users\CSH\.android\chris-hopper-signing.txt`
 - 以上两个文件都已通过 `.gitignore`（`*.keystore`、`*.jks`、`keystore.properties`）排除，**永远不要提交到 GitHub**。丢失密钥库或密码 = 以后新版无法覆盖安装旧版。
 - `apksigner verify` 结果：v2 / v3 签名均通过（v1 关闭）。
-- 发布 APK：`wwwroot/downloads/chris-hopper-android-1.0.1.apk`（旧版 `chris-hopper-android-1.0.0.apk` 仍保留在同一目录）
-  - 大小 10,849,659 字节（约 10.35 MB）
-  - SHA-256：`636653EB6F14EBCF61E175A7D22806723E475A87FA21AF1C7A3EC29BF6F57C9C`
-  - 包名 `com.chrishopper.starmap`，versionCode 2 / versionName 1.0.1，minSdk 24，targetSdk 37
-  - 1.0.1 相对 1.0.0：UA 增加应用标记；主文档遇到 Render 502/503 时显示内置占位页；下载页/页脚在 App 内隐藏
+- 发布 APK：`wwwroot/downloads/chris-hopper-android-1.1.0.apk`（旧版 `chris-hopper-android-1.0.1.apk`、`1.0.0.apk` 仍保留在同一目录）
+  - 大小 12,226,331 字节（约 11.66 MB）
+  - SHA-256：`34B3EEBF8DB1976CDE8852FABB363DCF0D0531371F44027DC58B088EE42A0F08`
+  - 包名 `com.chrishopper.starmap`，versionCode 3 / versionName 1.1.0，minSdk 24，targetSdk 37
+  - 1.1.0 相对 1.0.1：新图标；App 内自动检查更新 + 专属更新界面；网页主题同步到 App 状态栏 / 导航栏 / 更新界面（Android 12+ 支持从按钮扩散的圆形主题揭示动画）；应用内登录用长期令牌记忆（默认 30 天滑动续期）
   - 原生 ABI：`arm64-v8a`、`x86_64`（.NET 11 CoreCLR 不产出 32 位，老式 32 位机装不上）
   - 权限只有 `android.permission.INTERNET`
-- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口（在 App 内自动隐藏）；下载地址为 `/downloads/chris-hopper-android-1.0.1.apk`。`Program.cs` 已为 `.apk` 注册 MIME 类型 `application/vnd.android.package-archive`（`.NET` 静态文件中间件默认不认识 `.apk`，不注册会直接 404，不会自动回退成 `application/octet-stream`）。
+- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口（在 App 内自动隐藏）；下载地址为 `/downloads/chris-hopper-android-1.1.0.apk`。`Program.cs` 已为 `.apk` 注册 MIME 类型 `application/vnd.android.package-archive`（`.NET` 静态文件中间件默认不认识 `.apk`，不注册会直接 404，不会自动回退成 `application/octet-stream`）。
+- 更新清单：`wwwroot/downloads/android-update.json`（`versionCode` / `versionName` / `apkUrl` / `sizeBytes` / `publishedAt` / `notes`）。App 只认 `https://` 的 APK 地址且 `versionCode` 必须大于当前值。
 
 ### 发新版流程
 
 1. 改 `ChrisHopperApp.csproj` 里的 `ApplicationDisplayVersion` 与 `ApplicationVersion`（后者必须递增）。
 2. 用上面的 `dotnet publish` 命令重新签名打包。
-3. 把新 APK 复制到 `wwwroot/downloads/chris-hopper-android-<版本>.apk`，更新 `Views/Home/Download.cshtml` 中的链接、大小、版本和本文件的哈希；推送到 GitHub 后 Render 自动部署。
+3. 把新 APK 复制到 `wwwroot/downloads/chris-hopper-android-<版本>.apk`，更新 `Views/Home/Download.cshtml` 中的链接、大小、版本、`wwwroot/downloads/android-update.json` 的 `versionCode` / `versionName` / `apkUrl` / `sizeBytes` / `notes`（同时把 `UpdateService.CurrentVersionCode` / `CurrentVersionName` 与 csproj 版本一起递增），以及本文件的哈希；推送到 GitHub 后 Render 自动部署。用户在已装旧版 App 里等待下个启动或点「检查更新」即可升级。
 
 ### 备选方案（当前未使用）
 

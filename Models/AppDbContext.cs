@@ -15,6 +15,7 @@ namespace MyPersonalWebsite.Models
         public DbSet<Message> Messages { get; set; }
         public DbSet<ContactRequest> ContactRequests { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<UserRememberToken> UserRememberTokens { get; set; }
         public DbSet<AboutMe> AboutMeContents { get; set; }
         public DbSet<PasswordReset> PasswordResets { get; set; }
         public DbSet<BlogLike> BlogLikes { get; set; }
@@ -51,6 +52,13 @@ namespace MyPersonalWebsite.Models
             modelBuilder.Entity<EmailVerificationState>()
                 .HasIndex(s => s.Email)
                 .IsUnique();
+
+            // “记住我”持久登录：令牌摘要唯一，按用户批量撤销
+            modelBuilder.Entity<UserRememberToken>()
+                .HasIndex(t => t.TokenHash)
+                .IsUnique();
+            modelBuilder.Entity<UserRememberToken>()
+                .HasIndex(t => t.UserId);
 
             // 智能拍题：每个用户只有一条个人策略，记录按用户/时间查询
             modelBuilder.Entity<SolverUserPolicy>()

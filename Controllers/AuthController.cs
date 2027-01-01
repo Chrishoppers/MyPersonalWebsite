@@ -31,6 +31,7 @@ namespace MyPersonalWebsite.Controllers
         private readonly RegistrationPassService _registrationPassService;
         private readonly RegistrationPassScanService _registrationPassScanService;
         private readonly EmailVerificationService _emailVerificationService;
+        private readonly RememberLoginService _rememberLogin;
 
         public AuthController(
             DataSyncService dataSync,
@@ -41,7 +42,8 @@ namespace MyPersonalWebsite.Controllers
             MbtiLocalAuthService localAuth,
             RegistrationPassService registrationPassService,
             RegistrationPassScanService registrationPassScanService,
-            EmailVerificationService emailVerificationService)
+            EmailVerificationService emailVerificationService,
+            RememberLoginService rememberLogin)
         {
             _dataSync = dataSync;
             _emailService = emailService;
@@ -52,6 +54,7 @@ namespace MyPersonalWebsite.Controllers
             _registrationPassService = registrationPassService;
             _registrationPassScanService = registrationPassScanService;
             _emailVerificationService = emailVerificationService;
+            _rememberLogin = rememberLogin;
         }
 
         // ============================================================
@@ -471,7 +474,7 @@ namespace MyPersonalWebsite.Controllers
 
 [HttpPost]
 [ValidateAntiForgeryToken]
-public async Task<IActionResult> Login(string username, string password, string? returnUrl = null)
+public async Task<IActionResult> Login(string username, string password, string? returnUrl = null, bool rememberMe = false)
 {
     ViewBag.ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
     ViewBag.LocalDemoEnabled = _localAuth.IsEnabled;
@@ -495,6 +498,8 @@ public async Task<IActionResult> Login(string username, string password, string?
         var local = await _localAuth.ValidateAsync(username, password);
         if (local != null)
         {
+            // 本地演示账号不写持久令牌，避免把演示身份留在真实浏览器里。
+            await ClearRememberCookieAsync();
             HttpContext.Session.SetInt32("UserId", local.Id);
             HttpContext.Session.SetString("Username", local.Username);
             HttpContext.Session.SetString("UserEmail", local.Email);
@@ -591,6 +596,12 @@ public async Task<IActionResult> Login(string username, string password, string?
     // ⭐⭐⭐ 必须设置受限状态 ⭐⭐⭐
     HttpContext.Session.SetInt32("IsRestricted", user.IsRestricted ? 1 : 0);
 
+    // “记住我”：默认由登录页勾选；勾选后写 30 天 HttpOnly 令牌，Session 丢失也能自动恢复。
+    if (rememberMe)
+        await PersistRememberCookieAsync(user.Id);
+    else
+        await ClearRememberCookieAsync();
+
     // ⭐ 如果是受限用户，跳转到资源大厅
     if (user.IsRestricted)
     {
@@ -612,8 +623,9 @@ public async Task<IActionResult> Login(string username, string password, string?
         // ============================================================
         // 登出
         // ============================================================
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
+            await ClearRememberCookieAsync();
             HttpContext.Session.Clear();
             return RedirectToAction("Index", "Home");
         }
@@ -684,6 +696,9 @@ public async Task<IActionResult> AutoLogin(string token)
     // ⭐⭐⭐ 关键修复：设置受限用户状态 ⭐⭐⭐
     HttpContext.Session.SetInt32("IsRestricted", user.IsRestricted ? 1 : 0);
 
+    // 邮件自动登录成功后同样持久化，方便下次直接打开。
+    await PersistRememberCookieAsync(user.Id);
+
     // ⭐ 如果是受限用户，跳转到资源大厅
     if (user.IsRestricted)
     {
@@ -746,6 +761,9 @@ public async Task<IActionResult> AutoLogin(string token)
             user.PasswordHash = PasswordHelper.HashPassword(newPassword);
             await _dataSync.UpdateUserAsync(user);
 
+            // 密码变更后立即使所有设备上的持久登录令牌失效
+            await _rememberLogin.RevokeAllForUserAsync(userId.Value);
+            await ClearRememberCookieAsync();
             HttpContext.Session.Clear();
             TempData["Message"] = "✅ 密码修改成功！请使用新密码重新登录";
             return RedirectToAction("Login");
@@ -857,6 +875,8 @@ public async Task<IActionResult> AutoLogin(string token)
 
             reset.IsUsed = true;
             await _context.SaveChangesAsync();
+            await _rememberLogin.RevokeAllForUserAsync(reset.UserId);
+            await ClearRememberCookieAsync();
 
             TempData["Message"] = "密码重置成功！请用新密码登录";
             return RedirectToAction("Login");
@@ -924,6 +944,7 @@ public async Task<IActionResult> AutoLogin(string token)
             HttpContext.Session.SetString("UserEmail", user.Email);
             HttpContext.Session.SetInt32("IsAdmin", user.IsAdmin ? 1 : 0);
             HttpContext.Session.SetInt32("IsRestricted", user.IsRestricted ? 1 : 0);
+            await PersistRememberCookieAsync(user.Id);
             TempData["Message"] = "注册成功，已自动通过审核并登录";
             if (user.IsRestricted) return RedirectToAction("Index", "Resource");
             if (user.IsAdmin) return RedirectToAction("Dashboard", "Admin");
@@ -941,6 +962,50 @@ public async Task<IActionResult> AutoLogin(string token)
             ViewBag.ScanQrVerified = scanState.QrVerified;
             ViewBag.ScanBarcodeVerified = scanState.BarcodeVerified;
             ViewBag.PassVerified = invalid == null && scanState.Verified;
+        }
+
+        // ============================================================
+        // 持久登录 Cookie 辅助
+        // ============================================================
+        private async Task PersistRememberCookieAsync(int userId)
+        {
+            if (Request.Cookies.TryGetValue(RememberLoginService.CookieName, out var oldToken) &&
+                !string.IsNullOrWhiteSpace(oldToken))
+            {
+                await _rememberLogin.RevokeAsync(oldToken!);
+            }
+
+            RememberToken? issued = null;
+            try
+            {
+                issued = await _rememberLogin.IssueAsync(userId);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"⚠️ 记住登录写入失败: {ex.Message}");
+            }
+
+            if (issued == null)
+            {
+                Response.Cookies.Delete(RememberLoginService.CookieName,
+                    RememberLoginService.CreateDeleteOptions(HttpContext));
+                return;
+            }
+
+            Response.Cookies.Append(RememberLoginService.CookieName, issued.Token,
+                RememberLoginService.CreateCookieOptions(HttpContext, issued.ExpiresAtUtc));
+        }
+
+        private async Task ClearRememberCookieAsync()
+        {
+            if (Request.Cookies.TryGetValue(RememberLoginService.CookieName, out var oldToken) &&
+                !string.IsNullOrWhiteSpace(oldToken))
+            {
+                await _rememberLogin.RevokeAsync(oldToken!);
+            }
+
+            Response.Cookies.Delete(RememberLoginService.CookieName,
+                RememberLoginService.CreateDeleteOptions(HttpContext));
         }
 
         private static async Task<(string? Data, string? Error)> TryReadAvatarDataAsync(IFormFile? avatar)

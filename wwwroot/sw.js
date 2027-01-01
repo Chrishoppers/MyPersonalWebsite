@@ -7,7 +7,7 @@
  *  - API / SignalR Hub / 支付 / 登录：完全不拦截，交给浏览器
  *  - 修改缓存内容时请把 VERSION 加一
  */
-const VERSION = 'ch-pwa-v4';
+const VERSION = 'ch-pwa-v5';
 const STATIC_CACHE = VERSION + '-static';
 const OFFLINE_URL = '/offline.html';
 const NAV_TIMEOUT_MS = 10000;
@@ -17,8 +17,11 @@ const CORE_ASSETS = [
   '/manifest.webmanifest',
   '/images/pwa/icon-192.png',
   '/images/pwa/icon-512.png',
+  '/images/pwa/icon-maskable-512.png',
   '/css/app-shell.css',
-  '/js/pwa.js'
+  '/css/theme.css',
+  '/js/pwa.js',
+  '/js/theme.js'
 ];
 
 self.addEventListener('install', function (event) {

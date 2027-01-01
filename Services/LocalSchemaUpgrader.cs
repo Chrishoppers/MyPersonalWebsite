@@ -104,6 +104,23 @@ CREATE TABLE IF NOT EXISTS ""EmailVerificationStates"" (
                 "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_EmailVerificationStates_Email\" ON \"EmailVerificationStates\" (\"Email\");");
 
             // ============================================================
+            // 持久登录（“记住我”）：兼容已有本地库
+            // ============================================================
+            await db.Database.ExecuteSqlRawAsync(@"
+CREATE TABLE IF NOT EXISTS ""UserRememberTokens"" (
+    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_UserRememberTokens"" PRIMARY KEY AUTOINCREMENT,
+    ""UserId"" INTEGER NOT NULL,
+    ""TokenHash"" TEXT NOT NULL,
+    ""ExpiresAt"" TEXT NOT NULL,
+    ""CreatedAt"" TEXT NOT NULL,
+    ""LastUsedAt"" TEXT NULL
+);");
+            await db.Database.ExecuteSqlRawAsync(
+                "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_UserRememberTokens_TokenHash\" ON \"UserRememberTokens\" (\"TokenHash\");");
+            await db.Database.ExecuteSqlRawAsync(
+                "CREATE INDEX IF NOT EXISTS \"IX_UserRememberTokens_UserId\" ON \"UserRememberTokens\" (\"UserId\");");
+
+            // ============================================================
             // 智能拍题：设置 / 个人策略 / 使用记录（兼容已有本地库）
             // ============================================================
             await db.Database.ExecuteSqlRawAsync(@"
