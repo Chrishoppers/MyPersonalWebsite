@@ -85,7 +85,7 @@ dotnet publish android\ChrisHopperApp\ChrisHopperApp.csproj -c Release -f net11.
   - 包名 `com.chrishopper.starmap`，versionCode 1 / versionName 1.0.0，minSdk 24，targetSdk 37
   - 原生 ABI：`arm64-v8a`、`x86_64`（.NET 11 CoreCLR 不产出 32 位，老式 32 位机装不上）
   - 权限只有 `android.permission.INTERNET`
-- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口；下载地址为 `/downloads/chris-hopper-android-1.0.0.apk`。如果 Render/Kestrel 未给 `.apk` 注册 MIME，静态文件中间件会自动按 `application/octet-stream` 下发，浏览器仍会下载。
+- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口；下载地址为 `/downloads/chris-hopper-android-1.0.0.apk`。`Program.cs` 已为 `.apk` 注册 MIME 类型 `application/vnd.android.package-archive`（`.NET` 静态文件中间件默认不认识 `.apk`，不注册会直接 404，不会自动回退成 `application/octet-stream`）。
 
 ### 发新版流程
 

@@ -330,9 +330,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-// 静态文件：补充 .webmanifest 的 MIME 类型（PWA 清单）
+// 静态文件：补充 .webmanifest（PWA 清单）与 .apk（安卓安装包）的 MIME 类型
 var staticFileContentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
 staticFileContentTypes.Mappings[".webmanifest"] = "application/manifest+json";
+staticFileContentTypes.Mappings[".apk"] = "application/vnd.android.package-archive";
 app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = staticFileContentTypes
