@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationId>com.chrishopper.starmap</ApplicationId>
     <ApplicationTitle>星图</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
     <TrimMode>full</TrimMode>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <PublishReadyToRun>false</PublishReadyToRun>

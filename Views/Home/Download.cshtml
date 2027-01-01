@@ -125,6 +125,30 @@
         line-height: 1.9;
     }
     .ch-dl__ios a { color: #c5ebff; }
+    .ch-dl__installed {
+        margin-top: 38px;
+        padding: 26px 28px;
+        border-radius: 22px;
+        background: linear-gradient(160deg, rgba(26, 43, 77, .55), rgba(10, 17, 34, .75));
+        border: 1px solid rgba(197, 235, 255, .14);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    }
+    .ch-dl__installed h2 { margin: 0 0 8px; }
+    .ch-dl__installed p { margin: 0 0 18px; color: #a9bcd6; font-size: 15px; line-height: 1.8; }
+    .ch-dl__home {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 30px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #7fcbff, #c5ebff);
+        color: #06101f;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .ch-dl__home:hover { color: #06101f; }
+    .ch-dl__home:active { transform: scale(.97); }
     @@media (max-width: 600px) {
         .ch-dl { padding: 72px 18px 56px; }
         .ch-dl h1 { font-size: 25px; }
@@ -144,30 +168,38 @@
 
     <div class="ch-dl__panel">
         <ul class="ch-dl__meta">
-            <li><strong>版本</strong> 1.0.0</li>
+            <li><strong>版本</strong> 1.0.1</li>
             <li><strong>大小</strong> 约 10.3 MB</li>
             <li><strong>系统</strong> Android 7.0 及以上（64 位）</li>
             <li><strong>费用</strong> 免费</li>
         </ul>
-        <a class="ch-dl__btn" href="/downloads/chris-hopper-android-1.0.0.apk" download>
+        <a class="ch-dl__btn" href="/downloads/chris-hopper-android-1.0.1.apk" download>
             <i class="bi bi-android2"></i> 下载安卓 APK
         </a>
         <p class="ch-dl__alt">也可以直接使用网页版：<a href="/">打开星图</a>（可“添加到主屏幕”，iPhone 同样适用）</p>
     </div>
 
-    <h2>安装步骤</h2>
-    <ol>
-        <li>点击上面的按钮下载 APK 文件。</li>
-        <li>下载完成后点击通知或文件打开它；如果系统提示“安装未知应用”，请在设置里允许当前浏览器安装应用。</li>
-        <li>如果出现 Play 保护机制提示，选择“仍要安装”。</li>
-        <li>安装完成后，桌面上会出现“星图”图标，打开即可使用。</li>
-    </ol>
-
-    <div class="ch-dl__note">
-        这个 App 是包在原生 WebView 里的个人站，内容始终与 <code>chris-hopper.org</code> 同步；更新网站即可更新 App，无需重新下载。需要联网使用，服务器休息时首次打开可能需要等半分钟。
+    <div class="ch-dl__installed">
+        <h2>你已经在使用星图 App</h2>
+        <p>当前页面就是 App 内的体验，不需要再下载或安装。服务器唤醒或部署新版本时，页面会先显示星图的简介占位内容，恢复后自动刷新。</p>
+        <a class="ch-dl__home" href="/">回到首页</a>
     </div>
 
-    <p class="ch-dl__ios">
-        <i class="bi bi-apple"></i> iPhone / iPad：请用 Safari 打开站点，点分享按钮，选择“添加到主屏幕”，即可获得同样的全屏 App 体验。
-    </p>
+    <div class="ch-dl__install">
+        <h2>安装步骤</h2>
+        <ol>
+            <li>点击上面的按钮下载 APK 文件。</li>
+            <li>下载完成后点击通知或文件打开它；如果系统提示“安装未知应用”，请在设置里允许当前浏览器安装应用。</li>
+            <li>如果出现 Play 保护机制提示，选择“仍要安装”。</li>
+            <li>安装完成后，桌面上会出现“星图”图标，打开即可使用。</li>
+        </ol>
+
+        <div class="ch-dl__note">
+            这个 App 是包在原生 WebView 里的个人站，内容始终与 <code>chris-hopper.org</code> 同步；安装一次后点开就一直是最新的网站，无需重复下载。需要联网使用，服务器休息时首次打开可能需要等半分钟；这期间页面会先显示星图简介，恢复后自动进入。
+        </div>
+
+        <p class="ch-dl__ios">
+            <i class="bi bi-apple"></i> iPhone / iPad：请用 Safari 打开站点，点分享按钮，选择“添加到主屏幕”，即可获得同样的全屏 App 体验。
+        </p>
+    </div>
 </div>

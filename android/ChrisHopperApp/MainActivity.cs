@@ -41,6 +41,8 @@ public class MainActivity : Activity, IDownloadListener
         settings.AllowFileAccess = true;
         settings.AllowContentAccess = true;
         settings.MediaPlaybackRequiresUserGesture = false;
+        // 给 UA 加上本 App 的标记：站点据此隐藏「下载安卓 App」等安装入口
+        settings.UserAgentString = (settings.UserAgentString ?? "Mozilla/5.0") + " ChrisHopperApp/1.0.1";
         settings.MixedContentMode = MixedContentHandling.NeverAllow;
         settings.JavaScriptCanOpenWindowsAutomatically = true;
         settings.SetSupportMultipleWindows(false);
@@ -202,6 +204,20 @@ public class MainActivity : Activity, IDownloadListener
             if (request?.IsForMainFrame == true && !current.StartsWith("file://", StringComparison.Ordinal))
             {
                 view.LoadUrl(OfflineAssetUrl);
+            }
+        }
+
+        // Render 部署或休眠期间主文档可能返回 502 / 503 / 504：显示内置的星图占位页，恢复后自动回到首页
+        public override void OnReceivedHttpError(WebView? view, IWebResourceRequest? request, WebResourceResponse? errorResponse)
+        {
+            if (view == null || errorResponse == null) return;
+            if (request?.IsForMainFrame == true && errorResponse.StatusCode >= 500)
+            {
+                var current = view.Url ?? string.Empty;
+                if (!current.StartsWith("file://", StringComparison.Ordinal))
+                {
+                    view.LoadUrl(OfflineAssetUrl);
+                }
             }
         }
     }

@@ -1,0 +1,14 @@
+/* 已安装 App（安卓 WebView 壳 / PWA 独立窗口）内的界面调整
+ * 悬浮的「安装到手机」按钮与说明卡片已经整体移除；
+ * 这里只负责隐藏页面内嵌的安装 / 下载入口，例如页脚「下载安卓 App」。
+ * 规则由 wwwroot/js/pwa.js 与 _Layout.cshtml 里的早期脚本添加 html.ch-app-shell 后生效。
+ */
+.ch-app-shell .js-app-download-link,
+.ch-app-shell .ch-dl__panel,
+.ch-app-shell .ch-dl__install {
+    display: none !important;
+}
+
+/* 在 App 内打开下载页时，展示「已安装」提示替代下载面板 */
+.ch-dl__installed { display: none; }
+.ch-app-shell .ch-dl__installed { display: block; }

@@ -10,15 +10,15 @@
 | `wwwroot/images/pwa/icon-192.png` / `icon-512.png` | 普通图标（由 `wwwroot/images/brand/chris-hopper-favicon-256.png` 生成） |
 | `wwwroot/images/pwa/icon-maskable-512.png` | 安卓自适应图标用（纯色底） |
 | `wwwroot/images/pwa/apple-touch-icon-180.png` | iOS 主屏图标 |
-| `wwwroot/sw.js` | Service Worker：静态资源缓存优先；页面导航只走网络（不缓存 HTML，避免登录态串号）；API / SignalR / 支付 / 登录不拦截 |
-| `wwwroot/offline.html` | 断网时的离线页 |
-| `wwwroot/css/pwa-install.css` | 「安装到手机」悬浮按钮与底部说明卡片样式 |
-| `wwwroot/js/pwa.js` | 注册 SW、接管 `beforeinstallprompt`、按平台（安卓 / iOS Safari / 微信）给出安装引导 |
-| `Views/Shared/_PwaInstall.cshtml` | 安装引导 HTML 片段，由 `_Layout.cshtml` 引入 |
+| `wwwroot/sw.js` | Service Worker（`VERSION = ch-pwa-v4`）：静态资源缓存优先；页面导航只走网络、不缓存 HTML（避免登录态串号），但网络失败 / Render 部署或休眠返回 5xx / 超过 10 秒无响应时，用预缓存的占位页顶替；API / SignalR / 支付 / 登录不拦截 |
+| `wwwroot/offline.html` | 站内占位页（同时是断网页）：完整的星图简介、功能预览卡片与连接状态，内联 CSS/JS、不依赖外部资源；每 5 秒探测一次 `/sw.js?ping=`，服务器恢复后自动刷新 |
+| `wwwroot/css/app-shell.css` | 已安装 App 环境（`html.ch-app-shell`）下的样式：隐藏页脚「下载安卓 App」、下载页的下载面板与安装说明，改为显示「你已经在使用星图 App」 |
+| `wwwroot/js/pwa.js` | 注册 Service Worker；识别已安装环境（`display-mode: standalone` / `minimal-ui`、`navigator.standalone`、UA 里的 `ChrisHopperApp/` 或安卓 WebView 的 `; wv)`），给 `<html>` 加上 `ch-app-shell` |
 | `Program.cs` | `UseStaticFiles` 补充 `.webmanifest` 的 MIME 类型 `application/manifest+json` |
 
 说明：
-- 仅有 `_Layout.cshtml` 布局的页面带安装按钮；`Layout = null` 的独立游戏页没有引导，但**不影响已安装应用的使用**（应用从 `/` 启动，走主布局）。
+- 原「安装到手机」悬浮按钮与底部说明卡片（`_PwaInstall.cshtml`、`pwa-install.css`、`beforeinstallprompt` 逻辑）已整体移除；安装入口只保留页脚「下载安卓 App」与下载页（在已安装 App 内自动隐藏）。
+- `_Layout.cshtml` 的 `<head>` 内联脚本会提前识别已安装环境并加 `ch-app-shell`，避免页脚下载入口闪现。
 - 调试后若改了缓存策略，请把 `wwwroot/sw.js` 顶部的 `VERSION` 加一，让旧缓存失效。
 - iOS 不能用网页直接装 IPA，iPhone / iPad 走 PWA：Safari 打开站点 → 分享 → 添加到主屏幕。
 
@@ -30,9 +30,9 @@
 
 | 文件 | 作用 |
 |---|---|
-| `ChrisHopperApp.csproj` | `net11.0-android`；`ApplicationId com.chrishopper.starmap`；显示名「星图」；版本 1.0.0（versionCode 1）；minSdk 24（Android 7.0）；targetSdk 37；输出 APK；CoreCLR（`PublishReadyToRun=false`，不能再用 `RunAOTCompilation=false`，.NET 11 会报 XA1044） |
-| `MainActivity.cs` | 全屏 WebView：开启 JS / DOM Storage / Cookie；同域链接留在 App 内，外链（http(s) 其它域名、mailto、tel 等）交给系统浏览器；支持 `<input type=file>` 文件选择上传；下载链接交给系统浏览器；返回键先网页后退再退出；主文档加载失败时显示本地离线页；系统栏 / 输入法 insets 适配；暂停时 Flush Cookie |
-| `Assets/offline.html` | App 内置离线页（`file:///android_asset/offline.html`），「重新加载」回到线上首页 |
+| `ChrisHopperApp.csproj` | `net11.0-android`；`ApplicationId com.chrishopper.starmap`；显示名「星图」；版本 1.0.1（versionCode 2）；minSdk 24（Android 7.0）；targetSdk 37；输出 APK；CoreCLR（`PublishReadyToRun=false`，不能再用 `RunAOTCompilation=false`，.NET 11 会报 XA1044） |
+| `MainActivity.cs` | 全屏 WebView：开启 JS / DOM Storage / Cookie；UA 追加 `ChrisHopperApp/1.0.1`（站点据此隐藏 App 内的下载入口；1.0.0 靠安卓 WebView 的 `; wv)` 识别）；同域链接留在 App 内，外链（http(s) 其它域名、mailto、tel 等）交给系统浏览器；支持 `<input type=file>` 文件选择上传；下载链接交给系统浏览器；返回键先网页后退再退出；主文档网络错误（`OnReceivedError`）或 HTTP 5xx（`OnReceivedHttpError`，Render 部署/休眠常见 502/503）时显示本地占位页；系统栏 / 输入法 insets 适配；暂停时 Flush Cookie |
+| `Assets/offline.html` | App 内置占位页（`file:///android_asset/offline.html`），内容与 `wwwroot/offline.html` 相同；用线上图标探测服务器是否恢复，恢复后自动打开 `https://chris-hopper.org/` |
 | `AndroidManifest.xml` | INTERNET 权限、禁止明文流量、禁用新的返回手势回调（保证 WebView 返回键逻辑生效） |
 | `Resources/values/styles.xml`、`colors.xml`、`strings.xml`、`ic_launcher_background.xml` | 深色主题 `#05060F`、应用名「星图」、图标底色 |
 | `Resources/mipmap-*/appicon*.png`、`mipmap-anydpi-v26/*.xml` | 从站点的 `icon-512.png` 生成的各密度启动图标（含自适应图标前景） |
@@ -79,13 +79,14 @@ dotnet publish android\ChrisHopperApp\ChrisHopperApp.csproj -c Release -f net11.
 - 密码与别名说明：`C:\Users\CSH\.android\chris-hopper-signing.txt`
 - 以上两个文件都已通过 `.gitignore`（`*.keystore`、`*.jks`、`keystore.properties`）排除，**永远不要提交到 GitHub**。丢失密钥库或密码 = 以后新版无法覆盖安装旧版。
 - `apksigner verify` 结果：v2 / v3 签名均通过（v1 关闭）。
-- 发布 APK：`wwwroot/downloads/chris-hopper-android-1.0.0.apk`
-  - 大小 10,845,563 字节（约 10.34 MB）
-  - SHA-256：`0C47BE689E92614034472F7797874435FCB60EE6B306306CD09E9F492D43777F`
-  - 包名 `com.chrishopper.starmap`，versionCode 1 / versionName 1.0.0，minSdk 24，targetSdk 37
+- 发布 APK：`wwwroot/downloads/chris-hopper-android-1.0.1.apk`（旧版 `chris-hopper-android-1.0.0.apk` 仍保留在同一目录）
+  - 大小 10,849,659 字节（约 10.35 MB）
+  - SHA-256：`636653EB6F14EBCF61E175A7D22806723E475A87FA21AF1C7A3EC29BF6F57C9C`
+  - 包名 `com.chrishopper.starmap`，versionCode 2 / versionName 1.0.1，minSdk 24，targetSdk 37
+  - 1.0.1 相对 1.0.0：UA 增加应用标记；主文档遇到 Render 502/503 时显示内置占位页；下载页/页脚在 App 内隐藏
   - 原生 ABI：`arm64-v8a`、`x86_64`（.NET 11 CoreCLR 不产出 32 位，老式 32 位机装不上）
   - 权限只有 `android.permission.INTERNET`
-- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口；下载地址为 `/downloads/chris-hopper-android-1.0.0.apk`。`Program.cs` 已为 `.apk` 注册 MIME 类型 `application/vnd.android.package-archive`（`.NET` 静态文件中间件默认不认识 `.apk`，不注册会直接 404，不会自动回退成 `application/octet-stream`）。
+- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口（在 App 内自动隐藏）；下载地址为 `/downloads/chris-hopper-android-1.0.1.apk`。`Program.cs` 已为 `.apk` 注册 MIME 类型 `application/vnd.android.package-archive`（`.NET` 静态文件中间件默认不认识 `.apk`，不注册会直接 404，不会自动回退成 `application/octet-stream`）。
 
 ### 发新版流程
 
@@ -102,7 +103,8 @@ dotnet publish android\ChrisHopperApp\ChrisHopperApp.csproj -c Release -f net11.
 
 ## 三、Render 免费版注意点
 
-1. 免费实例闲置约 15 分钟休眠，首次打开需冷启动 30–60 秒；App 内置离线页会提示「服务器从休息中醒来可能需要半分钟」，但不能根治。
+1. 免费实例闲置约 15 分钟休眠，首次打开需冷启动 30–60 秒；新旧页面与 App 内置占位页都会在等待期间显示星图简介，并在恢复后自动刷新，但不能根治冷启动。
+   Render 重新部署期间，已有 Service Worker 的浏览器会先拿到占位页（10 秒无响应或 5xx 即显示），部署完成后自动进入真正页面；第一次访问且未装过 Service Worker 的浏览器只能看到 Render 自身的响应。
 2. 免费实例文件系统是临时的：重启/重新部署后 `PersonalSite.db` 与上传文件会丢。MBTI 已有 Turso 备份；其他写入 SQLite 的模块需要确认数据是否落到 Turso。
 3. 免费实例每月 750 实例小时、100GB 带宽，个人使用与几十人内测足够。
 4. 如果长期有真实用户，考虑 Render 付费实例（约 $7/月）或用外部定时 ping 保活（不保证稳定）。

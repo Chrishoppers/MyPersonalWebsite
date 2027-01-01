@@ -82,10 +82,22 @@
 <link rel="stylesheet" href="~/css/legacy-polish.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/feature-notify.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/brand.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pwa-install.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/page-motion.css" asp-append-version="true" />
     <script>
         (function () {
+            // 已安装 App（安卓 WebView 壳或主屏幕独立窗口）：提前标记，避免页脚下载入口闪现
+            try {
+                var ua = navigator.userAgent || "";
+                var standalone = (window.matchMedia && (
+                    window.matchMedia("(display-mode: standalone)").matches ||
+                    window.matchMedia("(display-mode: minimal-ui)").matches
+                )) || navigator.standalone === true;
+                var nativeShell = /ChrisHopperApp\//i.test(ua) || (/Android/i.test(ua) && /;\s*wv\)/i.test(ua));
+                if (standalone || nativeShell) {
+                    document.documentElement.classList.add("ch-app-shell");
+                }
+            } catch (e2) { /* normal navigation remains fully usable */ }
             try {
                 if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
                 if (window.sessionStorage.getItem("ch-route-arrival") === "1") {
@@ -249,7 +261,7 @@
                     <a href="/Home/Contact">联系我</a>
                     <a href="/Home/Profile">个人资料</a>
                     <a href="/Mbti">人格星图</a>
-                    <a href="/Home/Download"><i class="bi bi-phone"></i> 下载安卓 App</a>
+                    <a href="/Home/Download" class="js-app-download-link"><i class="bi bi-phone"></i> 下载安卓 App</a>
                 </div>
                 <div class="eui-footer__col">
                     <h2>站点</h2>
@@ -305,7 +317,6 @@
         <script src="~/js/scroll-atelier.js" asp-append-version="true"></script>
     }
     @await RenderSectionAsync("Scripts", required: false)
-    <partial name="_PwaInstall" />
     <script src="~/js/pwa.js" asp-append-version="true" defer></script>
 </body>
 </html>
