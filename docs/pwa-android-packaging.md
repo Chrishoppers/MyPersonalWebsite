@@ -1,8 +1,8 @@
 # PWA 与安卓 APK 打包说明
 
-本文件记录 2027-01 为站点添加的 PWA 基础，以及从网站下载 APK 的后续步骤（全部零成本）。
+本文件记录 2027-01 为站点添加的 PWA 基础，以及最终采用的安卓 APK 方案（全部零成本）。
 
-## 一、已经完成的 PWA 基础（APK 打包的前置条件）
+## 一、PWA 基础（已完成并上线）
 
 | 文件 | 作用 |
 |---|---|
@@ -20,63 +20,89 @@
 说明：
 - 仅有 `_Layout.cshtml` 布局的页面带安装按钮；`Layout = null` 的独立游戏页没有引导，但**不影响已安装应用的使用**（应用从 `/` 启动，走主布局）。
 - 调试后若改了缓存策略，请把 `wwwroot/sw.js` 顶部的 `VERSION` 加一，让旧缓存失效。
-- `Pages/Home` 未改动，站点原有功能不受影响。
+- iOS 不能用网页直接装 IPA，iPhone / iPad 走 PWA：Safari 打开站点 → 分享 → 添加到主屏幕。
 
-## 二、把 APK 放上自己的网站（安卓，¥0）
+## 二、安卓 App 方案（已实现）：.NET Android 原生 WebView 壳
 
-苹果不允许从网页直接安装 IPA，因此「网站下载安装」只做安卓 APK；iOS 用户走 PWA（Safari → 添加到主屏幕）。
+没有使用 Capacitor（本机没有 Node），也没有走 PWABuilder 在线生成，而是用本机已装的 Visual Studio 18 Insiders 自带安卓工作负载，直接编译出一个原生 Android 应用。它把 `https://chris-hopper.org/` 全屏装进系统 WebView，所以网站更新后 App 内容即时更新，无需重新发版。
 
-### 方案 A：PWABuilder 生成 TWA（推荐，本机无需任何工具）
+### 源码结构（`android/ChrisHopperApp/`）
 
-TWA（Trusted Web Activity）就是用 Chrome 内核全屏装载你的网站，包体极小，网站更新后 App 无需重新发版。
+| 文件 | 作用 |
+|---|---|
+| `ChrisHopperApp.csproj` | `net11.0-android`；`ApplicationId com.chrishopper.starmap`；显示名「星图」；版本 1.0.0（versionCode 1）；minSdk 24（Android 7.0）；targetSdk 37；输出 APK；CoreCLR（`PublishReadyToRun=false`，不能再用 `RunAOTCompilation=false`，.NET 11 会报 XA1044） |
+| `MainActivity.cs` | 全屏 WebView：开启 JS / DOM Storage / Cookie；同域链接留在 App 内，外链（http(s) 其它域名、mailto、tel 等）交给系统浏览器；支持 `<input type=file>` 文件选择上传；下载链接交给系统浏览器；返回键先网页后退再退出；主文档加载失败时显示本地离线页；系统栏 / 输入法 insets 适配；暂停时 Flush Cookie |
+| `Assets/offline.html` | App 内置离线页（`file:///android_asset/offline.html`），「重新加载」回到线上首页 |
+| `AndroidManifest.xml` | INTERNET 权限、禁止明文流量、禁用新的返回手势回调（保证 WebView 返回键逻辑生效） |
+| `Resources/values/styles.xml`、`colors.xml`、`strings.xml`、`ic_launcher_background.xml` | 深色主题 `#05060F`、应用名「星图」、图标底色 |
+| `Resources/mipmap-*/appicon*.png`、`mipmap-anydpi-v26/*.xml` | 从站点的 `icon-512.png` 生成的各密度启动图标（含自适应图标前景） |
 
-1. 先把上面的 PWA 改动部署到 Render，确认 `https://<你的域名>/manifest.webmanifest` 能打开（Content-Type 应为 `application/manifest+json`）。
-2. 打开 [PWABuilder](https://www.pwabuilder.com/)，输入站点地址 → Start → 选 **Android** → Generate Package。
-3. 填写包名（如 `com.chrishopper.starmap`）、应用名「星图」、版本；PWABuilder 会生成：
-   - `*.apk`（安卓手机直接安装）和 `*.aab`（商店用）
-   - `signing.keystore` / `signing-key-info.txt`（**务必妥善备份，以后更新必须用同一把签名**）
-4. 下载的压缩包里通常附有 `assetlinks.json` 内容（`package_name` + `sha256_cert_fingerprints`）。把这段 JSON 保存为网站里的：
-   `wwwroot/.well-known/assetlinks.json`
-   格式（示例，指纹用 PWABuilder 给你的真实值）：
+注意：根目录的 `MyPersonalWebsite.csproj` 通过 `<DefaultItemExcludes>$(DefaultItemExcludes);android\**</DefaultItemExcludes>` 把安卓目录排除在网站编译之外，否则网站的 C# 编译会把 `MainActivity.cs` 当成自己的代码而报错。
 
-   ```json
-   [
-     {
-       "relation": ["delegate_permission/common.handle_all_urls"],
-       "target": {
-         "namespace": "android_app",
-         "package_name": "com.chrishopper.starmap",
-         "sha256_cert_fingerprints": ["AA:BB:CC:...:FF"]
-       }
-     }
-   ]
-   ```
+### 本机构建环境（已安装好）
 
-   参考模板见 `docs/assetlinks.example.json`。**没有正确的 assetlinks.json，TWA 会退回带地址栏的普通浏览器标签，不会真正全屏。**
-5. 把生成的 APK 放到 `wwwroot/downloads/`（自己新建），部署后即可通过类似
-   `https://<你的域名>/downloads/xingtu.apk`
-   直接下载。建议在站点加一个说明页提示：安卓需要允许「安装未知来源应用」。
-6. 站点必须保持 HTTPS（Render 免费版自带），否则无法安装 PWA/TWA。
+- .NET SDK 11.0.101，workloads：android 37.2.31/11.0.100（另有 ios / maccatalyst / maui-windows 已装但本机无 Mac 构建链）。
+- JDK：Microsoft OpenJDK 21.0.8，位于 `%LOCALAPPDATA%\Android\Jdk`。
+- Android SDK：`%LOCALAPPDATA%\Android\Sdk`
+  - `cmdline-tools\21.0`（sdkmanager 19.0 自报版本）
+  - `platform-tools` 37.0.3、`platforms;android-37.0`、`build-tools;37.0.0`
+  - 已接受全部 SDK 许可协议。
+- 踩坑记录：MSBuild 的 `InstallAndroidDependencies` 目标在下载 microsoft-jdk（aka.ms）时卡在 10% 不动；改为用 curl 手工下载 JDK 与 command-line tools 并解压、再用 `sdkmanager.bat` 安装包，最后给 dotnet 传 `AndroidSdkDirectory` / `JavaSdkDirectory` 即可。
+- 没有连接真机或模拟器（`adb devices` 为空），因此只做了构建期静态验证，未做真机安装冒烟测试。
 
-### 方案 B：Capacitor 套壳（不依赖 Chrome，但需要本机构建环境）
+### 构建命令（PowerShell）
 
-需要 Node.js + Android Studio（或 GitHub Actions 云构建）。生成的是一个自带 WebView 的 APK，不需要 assetlinks.json，网站更新也即时生效（因为加载的是线上页面）。
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"; $jdk = "$env:LOCALAPPDATA\Android\Jdk"
 
-```bash
-npm init -y
-npm i -D @capacitor/cli
-npm i @capacitor/core @capacitor/android
-npx cap init "星图" "com.chrishopper.starmap" --web-dir=wwwroot
-npx cap add android
-npx cap sync android
-npx cap open android   # Android Studio 中 Build → Build APK(s)
+# 调试包
+dotnet build android\ChrisHopperApp\ChrisHopperApp.csproj -c Debug -f net11.0-android `
+  "-p:AndroidSdkDirectory=$sdk" "-p:JavaSdkDirectory=$jdk"
+
+# 发布签名包（读取本机保存的签名信息，不要把密码写进仓库）
+$info = Get-Content "$env:USERPROFILE\.android\chris-hopper-signing.txt"
+$ks    = ($info | Where-Object { $_ -like 'keystore=*' })  -replace '^keystore=', ''
+$alias = ($info | Where-Object { $_ -like 'alias=*' })    -replace '^alias=', ''
+$pass  = ($info | Where-Object { $_ -like 'storepass=*' }) -replace '^storepass=', ''
+dotnet publish android\ChrisHopperApp\ChrisHopperApp.csproj -c Release -f net11.0-android `
+  "-p:AndroidSdkDirectory=$sdk" "-p:JavaSdkDirectory=$jdk" "-p:AndroidPackageFormat=apk" `
+  "-p:AndroidKeyStore=true" "-p:AndroidSigningKeyStore=$ks" "-p:AndroidSigningKeyAlias=$alias" `
+  "-p:AndroidSigningKeyPass=$pass" "-p:AndroidSigningStorePass=$pass"
+# 产物：android\ChrisHopperApp\bin\Release\net11.0-android\publish\com.chrishopper.starmap-Signed.apk
 ```
 
-若以后需要，我可以再加一套 GitHub Actions 自动打包工作流（推送到 GitHub 后自动出 APK），不占本地环境。
+### 签名与发布物（请务必备份）
+
+- 发布密钥库：`C:\Users\CSH\.android\chris-hopper-release.keystore`
+  - 类型 PKCS12，别名 `chrishopper`，RSA 2048，有效期 10000 天
+  - 证书 SHA-256 指纹：`60:8D:A4:05:C0:B6:38:F3:C9:33:FA:18:43:1E:41:A7:27:B3:39:EF:B0:01:7D:D4:59:C5:00:43:35:21:9E:C6`
+- 密码与别名说明：`C:\Users\CSH\.android\chris-hopper-signing.txt`
+- 以上两个文件都已通过 `.gitignore`（`*.keystore`、`*.jks`、`keystore.properties`）排除，**永远不要提交到 GitHub**。丢失密钥库或密码 = 以后新版无法覆盖安装旧版。
+- `apksigner verify` 结果：v2 / v3 签名均通过（v1 关闭）。
+- 发布 APK：`wwwroot/downloads/chris-hopper-android-1.0.0.apk`
+  - 大小 10,845,563 字节（约 10.34 MB）
+  - SHA-256：`0C47BE689E92614034472F7797874435FCB60EE6B306306CD09E9F492D43777F`
+  - 包名 `com.chrishopper.starmap`，versionCode 1 / versionName 1.0.0，minSdk 24，targetSdk 37
+  - 原生 ABI：`arm64-v8a`、`x86_64`（.NET 11 CoreCLR 不产出 32 位，老式 32 位机装不上）
+  - 权限只有 `android.permission.INTERNET`
+- 下载页：`/Home/Download`（`Views/Home/Download.cshtml`，`HomeController.Download`），页脚「关于」栏有「下载安卓 App」入口；下载地址为 `/downloads/chris-hopper-android-1.0.0.apk`。如果 Render/Kestrel 未给 `.apk` 注册 MIME，静态文件中间件会自动按 `application/octet-stream` 下发，浏览器仍会下载。
+
+### 发新版流程
+
+1. 改 `ChrisHopperApp.csproj` 里的 `ApplicationDisplayVersion` 与 `ApplicationVersion`（后者必须递增）。
+2. 用上面的 `dotnet publish` 命令重新签名打包。
+3. 把新 APK 复制到 `wwwroot/downloads/chris-hopper-android-<版本>.apk`，更新 `Views/Home/Download.cshtml` 中的链接、大小、版本和本文件的哈希；推送到 GitHub 后 Render 自动部署。
+
+### 备选方案（当前未使用）
+
+- **TWA（PWABuilder）**：更小的包体、用 Chrome 内核；需要在 `wwwroot/.well-known/assetlinks.json` 写入包名与签名指纹（模板见 `docs/assetlinks.example.json`，其中指纹是占位符），否则会退回带地址栏的普通标签页。
+- **Capacitor**：需要 Node.js。`npm i@capacitor/core @capacitor/android` 后用 Android Studio 或 CI 构建；与现在的 .NET 壳效果类似。
+- **iOS 原生安装包**：需要 Apple Developer Program（$99/年）和 Mac 构建环境，网页不能直接安装 IPA。目前的 iOS 方案是 PWA；若将来有预算，可以把同一站点的 Capacitor 工程放到 GitHub Actions 的 macOS runner 上出 IPA（上架仍需 Apple 审核）。
+- 也可以把 APK 作为 GitHub Release 附件发布（仓库是公开的，Release 下载更方便且不占 Render 带宽），但当前采用站内下载页这一条路径。
 
 ## 三、Render 免费版注意点
 
-1. 免费实例闲置约 15 分钟休眠，首次打开需冷启动 30–60 秒；`offline.html` 与加载占位可缓解，但无法根治。
+1. 免费实例闲置约 15 分钟休眠，首次打开需冷启动 30–60 秒；App 内置离线页会提示「服务器从休息中醒来可能需要半分钟」，但不能根治。
 2. 免费实例文件系统是临时的：重启/重新部署后 `PersonalSite.db` 与上传文件会丢。MBTI 已有 Turso 备份；其他写入 SQLite 的模块需要确认数据是否落到 Turso。
 3. 免费实例每月 750 实例小时、100GB 带宽，个人使用与几十人内测足够。
 4. 如果长期有真实用户，考虑 Render 付费实例（约 $7/月）或用外部定时 ping 保活（不保证稳定）。

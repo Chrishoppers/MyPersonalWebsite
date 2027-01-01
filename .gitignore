@@ -445,3 +445,8 @@ scripts/ego-shots/
 # ===== 心象 EIDOLON · 版本发布说明（不被通用 [Rr]eleases/ 规则忽略） =====
 !docs/releases/
 !docs/releases/**
+
+# Android signing material (never commit)
+*.keystore
+*.jks
+keystore.properties

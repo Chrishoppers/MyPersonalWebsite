@@ -119,6 +119,11 @@ namespace MyPersonalWebsite.Controllers
             return View(versions);
         }
 
+        public IActionResult Download()
+        {
+            return View();
+        }
+
         public async Task<IActionResult> About()
         {
             var sections = await _dataSync.GetAboutMeAsync();

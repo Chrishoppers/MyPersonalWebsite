@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- ✅ 关闭默认的 Content 自动包含，避免重复 -->
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <!-- 安卓壳工程独立编译，不参与网站项目 -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);android\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

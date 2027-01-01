@@ -1,0 +1,173 @@
+@{
+    ViewData["Title"] = "下载安卓 App";
+}
+
+<style>
+    .ch-dl {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 96px 24px 72px;
+        color: #eaf4ff;
+    }
+    .ch-dl__hero {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        flex-wrap: wrap;
+    }
+    .ch-dl__icon {
+        width: 96px;
+        height: 96px;
+        border-radius: 24px;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, .55), 0 0 0 1px rgba(197, 235, 255, .16);
+    }
+    .ch-dl__eyebrow {
+        margin: 0 0 8px;
+        font-size: 12px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #8ea4c0;
+    }
+    .ch-dl h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #eaf4ff;
+    }
+    .ch-dl__sub {
+        margin: 0;
+        color: #8ea4c0;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .ch-dl__panel {
+        margin-top: 38px;
+        padding: 28px;
+        border-radius: 22px;
+        background: linear-gradient(160deg, rgba(26, 43, 77, .55), rgba(10, 17, 34, .75));
+        border: 1px solid rgba(197, 235, 255, .14);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    }
+    .ch-dl__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        margin: 0 0 22px;
+        padding: 0;
+        list-style: none;
+        color: #a9bcd6;
+        font-size: 14px;
+    }
+    .ch-dl__meta strong { color: #eaf4ff; font-weight: 600; }
+    .ch-dl__btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 36px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #7fcbff, #c5ebff);
+        color: #06101f;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-decoration: none;
+        box-shadow: 0 14px 34px rgba(127, 203, 255, .3);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .ch-dl__btn:hover {
+        color: #06101f;
+        transform: translateY(-2px);
+        box-shadow: 0 18px 42px rgba(127, 203, 255, .42);
+    }
+    .ch-dl__btn:active { transform: scale(.97); }
+    .ch-dl__alt {
+        margin: 16px 0 0;
+        font-size: 13px;
+        color: #8ea4c0;
+    }
+    .ch-dl__alt a { color: #c5ebff; text-decoration: underline; text-underline-offset: 3px; }
+    .ch-dl h2 {
+        margin: 40px 0 14px;
+        font-size: 19px;
+        font-weight: 600;
+        color: #eaf4ff;
+    }
+    .ch-dl ol, .ch-dl ul {
+        margin: 0;
+        padding-left: 22px;
+        color: #a9bcd6;
+        font-size: 15px;
+        line-height: 1.95;
+    }
+    .ch-dl code {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(197, 235, 255, .1);
+        color: #c5ebff;
+        font-size: 13px;
+        word-break: break-all;
+    }
+    .ch-dl__note {
+        margin-top: 18px;
+        padding: 14px 18px;
+        border-left: 3px solid rgba(127, 203, 255, .65);
+        border-radius: 8px;
+        background: rgba(127, 203, 255, .07);
+        color: #a9bcd6;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+    .ch-dl__ios {
+        margin-top: 34px;
+        color: #8ea4c0;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+    .ch-dl__ios a { color: #c5ebff; }
+    @@media (max-width: 600px) {
+        .ch-dl { padding: 72px 18px 56px; }
+        .ch-dl h1 { font-size: 25px; }
+        .ch-dl__panel { padding: 22px 18px; }
+    }
+</style>
+
+<div class="ch-dl">
+    <div class="ch-dl__hero">
+        <img class="ch-dl__icon" src="~/images/pwa/icon-192.png" alt="星图 App 图标" asp-append-version="true" />
+        <div>
+            <p class="ch-dl__eyebrow">Android App</p>
+            <h1>星图 · 安装到手机</h1>
+            <p class="ch-dl__sub">一把装进口袋的个人星图：游戏、人格、塔罗与全部作品。</p>
+        </div>
+    </div>
+
+    <div class="ch-dl__panel">
+        <ul class="ch-dl__meta">
+            <li><strong>版本</strong> 1.0.0</li>
+            <li><strong>大小</strong> 约 10.3 MB</li>
+            <li><strong>系统</strong> Android 7.0 及以上（64 位）</li>
+            <li><strong>费用</strong> 免费</li>
+        </ul>
+        <a class="ch-dl__btn" href="/downloads/chris-hopper-android-1.0.0.apk" download>
+            <i class="bi bi-android2"></i> 下载安卓 APK
+        </a>
+        <p class="ch-dl__alt">也可以直接使用网页版：<a href="/">打开星图</a>（可“添加到主屏幕”，iPhone 同样适用）</p>
+    </div>
+
+    <h2>安装步骤</h2>
+    <ol>
+        <li>点击上面的按钮下载 APK 文件。</li>
+        <li>下载完成后点击通知或文件打开它；如果系统提示“安装未知应用”，请在设置里允许当前浏览器安装应用。</li>
+        <li>如果出现 Play 保护机制提示，选择“仍要安装”。</li>
+        <li>安装完成后，桌面上会出现“星图”图标，打开即可使用。</li>
+    </ol>
+
+    <div class="ch-dl__note">
+        这个 App 是包在原生 WebView 里的个人站，内容始终与 <code>chris-hopper.org</code> 同步；更新网站即可更新 App，无需重新下载。需要联网使用，服务器休息时首次打开可能需要等半分钟。
+    </div>
+
+    <p class="ch-dl__ios">
+        <i class="bi bi-apple"></i> iPhone / iPad：请用 Safari 打开站点，点分享按钮，选择“添加到主屏幕”，即可获得同样的全屏 App 体验。
+    </p>
+</div>
