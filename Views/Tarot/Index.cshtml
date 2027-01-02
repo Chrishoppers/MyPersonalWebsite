@@ -1720,7 +1720,7 @@
     function renderReading(md, fallback, errorDetail, warning) {
         if (fallback) {
             $('readingStatus').innerHTML = '🌙 本次为本地牌义解读（AI 服务暂不可用）' +
-                (errorDetail ? '<div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:5px;">' + escapeHtml(errorDetail) + '</div>' : '');
+                (errorDetail ? '<div style="font-size:0.72rem;color:var(--t-muted, rgba(255,255,255,0.35));margin-top:5px;">' + escapeHtml(errorDetail) + '</div>' : '');
         } else {
             $('readingStatus').innerHTML = '🌙 解读完成 · 愿你听见内心的声音';
         }
@@ -1778,7 +1778,7 @@
     function updateFollowupHint() {
         var remaining = (STATUS && typeof STATUS.remaining === 'number') ? STATUS.remaining : '—';
         $('followupHint').innerHTML = '💡 追问 / 补充说明会额外消耗 <b>1 次</b> 占卜次数（今日剩余 <b>' + remaining + '</b> 次）<br>' +
-            '<span style="color:rgba(255,255,255,0.35);font-size:0.72rem;">👇 AI 的问题可多选；不选问题、直接在输入框填写内容，则视为补充说明。</span>';
+            '<span style="color:var(--t-muted, rgba(255,255,255,0.35));font-size:0.72rem;">👇 AI 的问题可多选；不选问题、直接在输入框填写内容，则视为补充说明。</span>';
     }
 
     function renderFollowupChips() {

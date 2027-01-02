@@ -7,7 +7,7 @@
  *  - API / SignalR Hub / 支付 / 登录：完全不拦截，交给浏览器
  *  - 修改缓存内容时请把 VERSION 加一
  */
-const VERSION = 'ch-pwa-v6';
+const VERSION = 'ch-pwa-v7';
 const STATIC_CACHE = VERSION + '-static';
 const OFFLINE_URL = '/offline.html';
 const NAV_TIMEOUT_MS = 10000;
